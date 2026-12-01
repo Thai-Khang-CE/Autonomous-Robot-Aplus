@@ -45,3 +45,16 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# AI build output and local experiment artifacts
+/ai/build/
+/ai/dist/
+/ai/tools/
+/ai/**/*.egg-info/
+/ai/**/*.zip
+/ai/reports/week09/*.aux
+/ai/reports/week09/*.log
+/ai/reports/week09/*.out
+/ai/reports/week09/*.toc
+/ai/reports/week09/*.bbl
+/ai/reports/week09/*.blg

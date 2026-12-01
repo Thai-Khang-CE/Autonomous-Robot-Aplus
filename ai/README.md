@@ -25,34 +25,27 @@ docs/               implementation_notes, experiments, integration_contract, lea
 reports/week09/     viet_section.tex, main.tex, references.bib, figures/, tables/
 ```
 
-## Setup (Windows, Git Bash; tested 2026-11-13)
+## Setup
 
-Python 3.12.10, CPU only. `uv` was used to create the virtual environment.
-
-```bash
-cd ~/projects/robot-aplus-week9-rl
-uv venv .venv --python 3.12
-uv pip install --python .venv/Scripts/python.exe torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python .venv/Scripts/python.exe -r requirements.txt
-uv pip install --python .venv/Scripts/python.exe -e .
-```
-
-On Linux/WSL replace `.venv/Scripts/python.exe` by `.venv/bin/python`. Without `uv`:
-`python -m venv .venv && .venv/bin/pip install ...`. The exact transitive versions are in
-`requirements-lock.txt`.
-
-## Verify
+Use Python 3.12 and Poetry 2.5. From the repository root, install from the shared
+`poetry.lock` and run the existing checks:
 
 ```bash
-PY=.venv/Scripts/python.exe
-$PY -m pytest                          # unit tests incl. Gymnasium + SB3 env checkers
-$PY scripts/check_environment.py       # machine info, versions, env contract -> results/environment_report.json
+poetry env use 3.12
+poetry sync
+poetry run python -m pip check
+poetry run python -m pytest
+poetry run python ai/scripts/check_environment.py
 ```
+
+Poetry installs CPU PyTorch from the explicit PyTorch index. The files
+`requirements*.txt` in this directory record historical experiment environments.
 
 ## Reproduce the Week 9 experiment
 
 ```bash
-PY=.venv/Scripts/python.exe
+cd ai
+PY=$(poetry env info --executable)
 # 1. smoke tests (pipeline check only)
 $PY scripts/train.py --algo ppo --timesteps 4096 --seed 0 --label smoke --eval-freq 2048
 $PY scripts/train.py --algo sac --timesteps 3000 --seed 0 --label smoke --eval-freq 1500 --set learning_starts=500
@@ -60,7 +53,7 @@ $PY scripts/train.py --algo sac --timesteps 3000 --seed 0 --label smoke --eval-f
 $PY scripts/evaluate.py --policy random --seed 0
 $PY scripts/evaluate.py --policy heuristic
 # 3. training: controlled (50k, seed 0) + extended (200k, seeds 0,1,2), PPO and SAC, in parallel
-bash scripts/run_training_batch.sh
+PY="$PY" bash scripts/run_training_batch.sh
 # 4. evaluate all checkpoints, aggregate, plot, write RUN_MANIFEST.md
 $PY scripts/run_experiments.py --stages evaluate,summarize,plot,manifest,tests
 ```

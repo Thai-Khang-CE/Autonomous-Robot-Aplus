@@ -9,6 +9,7 @@ type, source data and producing command for each item.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,7 @@ rows: list[dict] = []
 
 
 def rel(p: Path) -> str:
-    return p.resolve().relative_to(PROJECT_ROOT).as_posix()
+    return Path(os.path.relpath(p.resolve(), PROJECT_ROOT)).as_posix()
 
 
 def add(dst: Path, kind: str, source: str, command: str, config: str = "", seed: str = "") -> None:
@@ -135,8 +136,10 @@ def main() -> None:
             "stdout of scripts/check_environment.py", "scripts/check_environment.py")
         add(d1 / "check_environment_terminal.png", "rendered log (not a desktop screenshot)",
             rel(d1 / "check_environment_output.txt"), "scripts/render_log_image.py")
-    for f in ("requirements.txt", "requirements-lock.txt", "pyproject.toml"):
+    for f in ("requirements.txt", "requirements-lock.txt"):
         copy(PROJECT_ROOT / f, d1, "dependency record", "uv pip freeze / manual pin")
+    for f in ("pyproject.toml", "poetry.lock"):
+        copy(PROJECT_ROOT.parent / f, d1, "dependency record", "poetry lock")
     for f in sorted((PROJECT_ROOT / "configs").glob("*.yaml")):
         copy(f, d1 / "configs", "configuration", "-")
     fig("environment_overview", d1, "gymnasium_environment", "scripts/plot_environment.py",

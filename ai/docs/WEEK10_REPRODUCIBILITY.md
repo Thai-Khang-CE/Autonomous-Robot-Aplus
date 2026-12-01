@@ -4,17 +4,15 @@ The Week 9 environment, YAML defaults, policy architecture and outcome definitio
 
 ## Environment
 
-Run commands from the repository's `ai/` directory. Use Python 3.12.10 and a new virtual environment. The experiment used Torch 2.15.0 CPU and Optuna 5.1.0. The inherited lock contains Windows package versions. For the full resolved environment, see `logs/environment.json` in the Week 10 evidence bundle.
+From the repository root, run `poetry env use 3.12` and `poetry sync` with Poetry 2.5. See the [AI setup instructions](../README.md#setup) for verification commands. Then run the experiment commands from `ai/` as shown below.
+
+The original Windows experiment used Python 3.12.10, Torch 2.15.0 CPU, and Optuna 5.1.0. `requirements-week10.txt` and `requirements-lock.txt` record the historical environment. For the full original runtime record, see `logs/environment.json` in the evidence bundle.
 
 ```powershell
-python -m venv .venv
-$py = (Resolve-Path .venv/Scripts/python.exe).Path
-uv pip install --python $py --index https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match -r requirements-week10.txt
-& $py -m pip check
-$env:PYTHONPATH = (Resolve-Path src).Path
+cd ai
+$py = poetry env info --executable
 $env:OMP_NUM_THREADS = '1'
 $env:OPENBLAS_NUM_THREADS = '1'
-& $py -m pytest -p no:cacheprovider -v
 ```
 
 Set `$handoff` to an isolated extraction of the supplied Week 9 ZIP, with its `configs/` and `results/` directories directly inside. The prior virtual environment is unnecessary. Consult [the handoff audit](WEEK9_HANDOFF_AUDIT.md) for input hashes and recovered model status. To reproduce the full runs, use a fresh evidence directory.
@@ -48,7 +46,7 @@ The runner uses CPU and one Torch intra-op thread per worker. Pass `--workers 1`
 
 Training scenario seeds are below 1,000,000. Week 10 validation uses 2,100,000 through 2,100,009 per category and final test uses 3,000,000 through 3,000,049. The inherited test namespace between them is audit-only. The test simulator geometry is serialized at full precision and hashed before screening. Candidate evaluation reads only validation scenarios. The final evaluator requires selected configurations, confirmation manifests and verified checkpoint hashes for both algorithms before opening the test suite.
 
-Screening maximizes validation success minus 0.5 times validation collision rate. Equal scores prefer lower collision rate, then earlier trial number. The best alternative advances alongside the inherited configuration, regardless of how the original configuration ranked. Configurations and all overrides are in `configs/week10/protocol.yaml`. PPO checks that the transition budget is a multiple of the vectorized rollout and that the batch divides the rollout. SAC retains the inherited replay capacity and validates the warm-up against the train budget.
+Screening maximizes validation success minus 0.5 times validation collision rate. Equal scores prefer lower collision rate, then earlier trial number. The best alternative advances alongside the inherited configuration, regardless of how the original configuration ranked. Configurations and all overrides are in `configs/hyperparameter_search/protocol.yaml`. PPO checks that the transition budget is a multiple of the vectorized rollout and that the batch divides the rollout. SAC retains the inherited replay capacity and validates the warm-up against the train budget.
 
 Each study uses a separate file-backed Optuna journal. Start one screening driver per algorithm. Rerun the same phase against the same evidence root to resume completed trial records and attempt interrupted candidates again. A partially trained model is never used as the starting point for a replacement trial. Confirmation similarly verifies completed runs and restarts unfinished attempts with fresh models. The journal backend was chosen after the Windows application-control policy blocked SQLAlchemy's native extension before any SQLite trial ran.
 

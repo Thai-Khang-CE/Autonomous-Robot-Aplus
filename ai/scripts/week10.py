@@ -26,7 +26,7 @@ from robot_aplus_rl.scenarios import CATEGORIES, TRAIN_SEED_LIMIT, Scenario, gen
 from train import ACTIVATIONS, ALGOS, EpisodeLogCallback, flat_params, reload_check, versions
 
 CONFIGS = PROJECT_ROOT / "configs"
-PROTOCOL = CONFIGS / "week10/protocol.yaml"
+PROTOCOL = CONFIGS / "hyperparameter_search/protocol.yaml"
 
 
 def digest(path: Path) -> str:
