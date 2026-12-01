@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="robot_aplus">
+  <xacro:arg name="motion_qualification" default="false"/>
   <!-- Reuse the complete team description; geometry and inertia remain authoritative. -->
   <xacro:include filename="$(find robot_aplus_description)/urdf/mobile_robot.urdf.xacro"/>
   <gazebo reference="left_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
@@ -28,7 +29,7 @@
       <min_angular_acceleration>-0.6</min_angular_acceleration><max_angular_acceleration>0.6</max_angular_acceleration>
     </plugin>
     <plugin filename="libcommand_watchdog.so" name="robot_aplus::CommandWatchdog">
-      <allow_motion>false</allow_motion>
+      <motion_qualification>$(arg motion_qualification)</motion_qualification>
     </plugin>
     <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
       <topic>/model/robot_aplus/joint_state</topic>

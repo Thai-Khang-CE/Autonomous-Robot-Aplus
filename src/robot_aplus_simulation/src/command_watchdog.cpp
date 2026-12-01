@@ -11,6 +11,7 @@
 #include <gz/plugin/Register.hh>
 #include <gz/sim/Model.hh>
 #include <gz/sim/System.hh>
+#include <gz/sim/Util.hh>
 #include <gz/sim/components/JointVelocityCmd.hh>
 #include <gz/transport/Node.hh>
 #include <sdf/Element.hh>
@@ -34,13 +35,16 @@ public:
     left_ = model.JointByName(ecm, "left_wheel_joint");
     right_ = model.JointByName(ecm, "right_wheel_joint");
     const std::string prefix = "/model/" + model.Name(ecm);
-    allow_motion_ = sdf->Get<bool>("allow_motion", false).first;
+    model_ = entity;
+    qualification_ = sdf->Get<bool>("motion_qualification", false).first;
     drive_ = node_.Advertise<gz::msgs::Twist>(prefix + "/guarded_cmd_vel");
     status_ = node_.Advertise<gz::msgs::StringMsg>(prefix + "/command_watchdog/status");
     const bool subscribed = node_.Subscribe(prefix + "/cmd_vel", &CommandWatchdog::OnCommand, this);
     const bool advertised = node_.Advertise(prefix + "/command_watchdog/estop",
                                             &CommandWatchdog::OnEmergencyStop, this);
-    configured_ = subscribed && advertised && drive_.Valid() && status_.Valid() &&
+    const bool armAdvertised = node_.Advertise(prefix + "/command_watchdog/arm_qualification",
+                                               &CommandWatchdog::OnArm, this);
+    configured_ = subscribed && advertised && armAdvertised && drive_.Valid() && status_.Valid() &&
                   left_ != gz::sim::kNullEntity && right_ != gz::sim::kNullEntity;
   }
 
@@ -62,24 +66,39 @@ public:
     ever_running_ = ever_running_ || !info.paused;
     if (has_command_ && now - received_ > timeout_ && latched_.empty()) latched_ = "expired";
 
+    const auto pose = gz::sim::worldPose(model_, ecm);
+    if (armed_ && latched_.empty() &&
+        (now - armed_at_ > std::chrono::seconds(2) ||
+         !std::isfinite(pose.Pos().X()) || !std::isfinite(pose.Pos().Y()) ||
+         !std::isfinite(pose.Rot().Yaw()) ||
+         std::hypot(pose.Pos().X(), pose.Pos().Y()) > 0.09 ||
+         std::abs(pose.Rot().Yaw()) > 0.12))
+      latched_ = "qualification_boundary";
+
     const char* state = !configured_ ? "configuration_fault" :
                         !latched_.empty() ? latched_.c_str() :
                         info.paused ? "paused" :
                         !has_command_ ? "awaiting_command" :
-                        !allow_motion_ ? "zero_only" : "leased";
+                        !armed_ ? "zero_only" : "leased";
     const bool can_drive = configured_ && latched_.empty() && !info.paused &&
-                           has_command_ && allow_motion_;
+                           has_command_ && armed_;
     if (!can_drive || IsZero(command_)) ZeroWheelTargets(ecm);
 
     if (now - last_publish_ >= std::chrono::milliseconds(20)) {
       drive_.Publish(can_drive ? command_ : gz::msgs::Twist{});
       last_publish_ = now;
     }
-    if (now - last_status_ >= std::chrono::milliseconds(100)) {
+    if (now - last_status_ >= std::chrono::milliseconds(20)) {
       const bool zero = WheelIsZero(ecm, left_) && WheelIsZero(ecm, right_);
       gz::msgs::StringMsg message;
+      const auto sim = std::chrono::duration<double>(info.simTime).count();
+      const auto wall = std::chrono::duration<double>(now.time_since_epoch()).count();
       message.set_data(std::string(state) + (zero ? " wheel_targets_zero=true" :
-                                                   " wheel_targets_zero=false"));
+                                                   " wheel_targets_zero=false") +
+                       " sim=" + std::to_string(sim) + " wall=" + std::to_string(wall) +
+                       " x=" + std::to_string(pose.Pos().X()) +
+                       " y=" + std::to_string(pose.Pos().Y()) +
+                       " yaw=" + std::to_string(pose.Rot().Yaw()));
       status_.Publish(message);
       last_status_ = now;
     }
@@ -104,16 +123,29 @@ private:
     }
     const double linear = message.linear().x();
     const double angular = message.angular().z();
-    if (!(linear >= 0.0 && linear <= 0.25 && std::abs(angular) <= 0.7) ||
+    if (!(linear >= 0.0 && linear <= 0.03 &&
+          (qualification_ ? std::abs(angular) <= 0.08 : angular == 0.0)) ||
         message.linear().y() != 0.0 || message.linear().z() != 0.0 ||
         message.angular().x() != 0.0 || message.angular().y() != 0.0 ||
-        (!allow_motion_ && !IsZero(message))) {
+        (!armed_ && !IsZero(message))) {
       latched_ = "invalid_command";
       return;
     }
     command_ = message;
     received_ = now;
     has_command_ = true;
+  }
+
+  bool OnArm(const gz::msgs::Boolean& request, gz::msgs::Boolean& response)
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (request.data() && qualification_ && configured_ && has_command_ &&
+        IsZero(command_) && !armed_ && latched_.empty() && Clock::now() - received_ <= timeout_) {
+      armed_at_ = Clock::now();
+      armed_ = true;
+      response.set_data(true);
+    }
+    return true;
   }
 
   bool OnEmergencyStop(const gz::msgs::Boolean& request, gz::msgs::Boolean& response)
@@ -138,10 +170,12 @@ private:
     return command && command->Data().size() == 1 && command->Data().front() == 0.0;
   }
 
+  gz::sim::Entity model_{gz::sim::kNullEntity};
   gz::sim::Entity left_{gz::sim::kNullEntity};
   gz::sim::Entity right_{gz::sim::kNullEntity};
   std::mutex mutex_;
   gz::msgs::Twist command_;
+  Clock::time_point armed_at_{};
   Clock::time_point received_{};
   Clock::time_point last_step_{};
   Clock::time_point last_publish_{};
@@ -149,7 +183,8 @@ private:
   const std::chrono::milliseconds timeout_{300};
   std::string latched_;
   bool configured_{false};
-  bool allow_motion_{false};
+  bool qualification_{false};
+  bool armed_{false};
   bool has_command_{false};
   bool ever_running_{false};
   gz::transport::Node::Publisher drive_;

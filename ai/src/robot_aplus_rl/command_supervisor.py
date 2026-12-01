@@ -6,7 +6,7 @@ import math
 
 from robot_aplus_rl.config import EnvConfig
 from robot_aplus_rl.offline_control import ControlLimits, OfflineInputs, Velocity
-from robot_aplus_rl.scan_observation import ScanPreprocessor
+from robot_aplus_rl.scan_observation import ScanMount, ScanPreprocessor
 
 POLICY_TOPIC = "/cmd_vel_policy"
 FINAL_TOPIC = "/cmd_vel"
@@ -33,6 +33,7 @@ class StopReason(StrEnum):
     DISARMED = "disarmed"
     EMERGENCY_STOP = "emergency_stop"
     ROUTING_CONFLICT = "routing_conflict"
+    DOWNSTREAM_STOP = "downstream_stop"
     CLOCK_FAULT = "clock_fault"
     TIMER_OVERRUN = "timer_overrun"
     MISSING_TF = "missing_tf"
@@ -63,8 +64,10 @@ def _slew(previous: float, target: float, maximum_change: float) -> float:
 class CommandSafetySupervisor:
     """A supervisor instance is owned by a separate wall-clock process."""
 
-    def __init__(self, config: EnvConfig, limits: ControlLimits = ControlLimits()) -> None:
-        self._scan = ScanPreprocessor(config)
+    def __init__(
+        self, config: EnvConfig, limits: ControlLimits = ControlLimits(), mount: ScanMount = ScanMount()
+    ) -> None:
+        self._scan = ScanPreprocessor(config, mount)
         self._limits = limits
         self._base_clearance = max(config.robot_radius, limits.minimum_clearance)
         self._goal_tolerance = config.goal_tolerance
@@ -77,15 +80,35 @@ class CommandSafetySupervisor:
         self._last_command_at: float | None = None
         self._requires_new_command_after: float | None = None
 
-    def arm(self, now: float) -> bool:
-        if self._is_emergency_stopped or not math.isfinite(now) or now < 0.0:
+    def arm(self, now: float, feedback: SafetyFeedback | None = None) -> bool:
+        if (
+            self._is_emergency_stopped or self._armed_at is not None
+            or not math.isfinite(now) or now < 0.0
+        ):
             return False
+        if feedback is not None:
+            if (
+                feedback.has_clock_rewound or feedback.sim_time is None
+                or not math.isfinite(feedback.sim_time) or feedback.sim_time < 0.0
+                or feedback.clock_advanced_at is None
+                or not _is_fresh(now, feedback.clock_advanced_at, self._limits.max_sample_age)
+            ):
+                return False
+            self._last_sensor_times = None
+            if self._feedback_fault(now, feedback) is not None:
+                self._last_sensor_times = None
+                return False
+        self._last_sensor_times = None
+        self._last_sim_time = feedback.sim_time if feedback is not None else None
         self._armed_at = now
         self._last_tick = now
         self._last_command_at = None
         self._requires_new_command_after = now
         self._previous = Velocity()
         return True
+
+    def downstream_stop(self) -> SafetyDecision:
+        return self._disarm(StopReason.DOWNSTREAM_STOP)
 
     def emergency_stop(self) -> SafetyDecision:
         self._is_emergency_stopped = True
@@ -118,7 +141,7 @@ class CommandSafetySupervisor:
         if feedback.clock_advanced_at is None or not _is_fresh(
             now, feedback.clock_advanced_at, self._limits.max_sample_age
         ):
-            return self._stop(StopReason.CLOCK_FAULT)
+            return self._disarm(StopReason.CLOCK_FAULT)
 
         reason = self._feedback_fault(now, feedback)
         if reason is not None:
@@ -162,6 +185,11 @@ class CommandSafetySupervisor:
             or not _is_fresh(feedback.sim_time, stamp.sim_time, max_age)
             for stamp in (inputs.scan_stamp, inputs.pose_stamp)
         ) or abs(inputs.scan_stamp.sim_time - inputs.pose_stamp.sim_time) > self._limits.max_sensor_skew + 1e-9:
+            return StopReason.STALE_FEEDBACK
+        if self._armed_at is not None and (
+            inputs.scan_stamp.received_at <= self._armed_at
+            or inputs.pose_stamp.received_at <= self._armed_at
+        ):
             return StopReason.STALE_FEEDBACK
         sensor_times = inputs.scan_stamp.sim_time, inputs.pose_stamp.sim_time
         if self._last_sensor_times is not None and any(

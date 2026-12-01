@@ -1,5 +1,6 @@
 """Read-only ROS inputs shared by the independent supervisor and policy worker."""
 
+from collections import deque
 import math
 from time import monotonic
 
@@ -37,7 +38,7 @@ def _planar_yaw(rotation) -> float:
 class RosPolicyInputs:
     def __init__(self, node: Node) -> None:
         self._scan = None
-        self._odom = None
+        self._odom = deque(maxlen=8)
         self._goal = None
         self._sim_time = None
         self._clock_advanced_at = None
@@ -53,7 +54,7 @@ class RosPolicyInputs:
         self._scan = message, SensorStamp(stamp_seconds(message.header.stamp), monotonic())
 
     def _on_odom(self, message: Odometry) -> None:
-        self._odom = message, SensorStamp(stamp_seconds(message.header.stamp), monotonic())
+        self._odom.append((message, SensorStamp(stamp_seconds(message.header.stamp), monotonic())))
 
     def _on_goal(self, message: PoseStamped) -> None:
         self._goal = message
@@ -73,10 +74,10 @@ class RosPolicyInputs:
         )
 
     def _sample(self) -> tuple[OfflineInputs | None, bool]:
-        if self._scan is None or self._odom is None or self._goal is None:
+        if self._scan is None or not self._odom or self._goal is None:
             return None, True
         scan, scan_stamp = self._scan
-        odom, pose_stamp = self._odom
+        odom, pose_stamp = self._odom[-1]
         goal = self._goal
         if (
             scan.header.frame_id != LIDAR_FRAME or odom.header.frame_id != ODOM_FRAME
@@ -88,15 +89,26 @@ class RosPolicyInputs:
             mount = self._tf.lookup_transform(
                 COMMAND_FRAME, LIDAR_FRAME, Time.from_msg(scan.header.stamp)
             ).transform
-            # Check the complete pose chain at the observation timestamp without waiting.
-            self._tf.lookup_transform(ODOM_FRAME, COMMAND_FRAME, Time.from_msg(odom.header.stamp))
             if not (
                 abs(mount.translation.x) <= 1e-6 and abs(mount.translation.y) <= 1e-6
                 and abs(_planar_yaw(mount.rotation)) <= 1e-6
             ):
                 return None, False
-            yaw = _planar_yaw(odom.pose.pose.orientation)
         except (TransformException, ValueError):
+            return None, False
+        # Odom can arrive before its matching dynamic TF. Use the newest paired
+        # sample without blocking or substituting a transform from another time.
+        for odom, pose_stamp in reversed(self._odom):
+            if (odom.header.frame_id != ODOM_FRAME or odom.child_frame_id != FOOTPRINT_FRAME
+                    or pose_stamp.sim_time <= 0.0):
+                continue
+            try:
+                self._tf.lookup_transform(ODOM_FRAME, COMMAND_FRAME, Time.from_msg(odom.header.stamp))
+                yaw = _planar_yaw(odom.pose.pose.orientation)
+                break
+            except (TransformException, ValueError):
+                continue
+        else:
             return None, False
         pose_xy = odom.pose.pose.position
         goal_xy = goal.pose.position

@@ -13,9 +13,12 @@ from launch_ros.actions import Node
 def start(context):
     share = Path(get_package_share_directory('robot_aplus_simulation'))
     world = LaunchConfiguration('world').perform(context)
-    if world not in ('baseline', 'aplus_indoor_world'):
-        raise ValueError('world must be baseline or aplus_indoor_world')
-    description = xacro.process_file(str(share / 'urdf/simulation.urdf.xacro')).toxml()
+    if world not in ('baseline', 'aplus_indoor_world', 'motion_safety_fixture'):
+        raise ValueError('unsupported world')
+    description = xacro.process_file(
+        str(share / 'urdf/simulation.urdf.xacro'),
+        mappings={'motion_qualification': 'true' if world == 'motion_safety_fixture' else 'false'},
+    ).toxml()
     gui = LaunchConfiguration('gui').perform(context) == 'true'
     args = ['gz', 'sim', '-r', '-v', '3']
     if not gui:

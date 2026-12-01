@@ -218,3 +218,97 @@ def test_supervisor_expires_command_while_policy_process_is_blocked(cfg):
             worker.terminate()
             worker.join(2)
     assert worker.exitcode == 0
+
+
+def test_verified_no_returns_preserve_other_sensor_safety_checks(cfg):
+    from robot_aplus_rl.scan_observation import ScanMount
+
+    supervisor = CommandSafetySupervisor(cfg, mount=ScanMount(is_positive_infinity_no_return=True))
+    assert supervisor.arm(10.0)
+    feedback = make_feedback(10.05)
+    scan = feedback.inputs.scan
+    inputs = replace(feedback.inputs, scan=replace(scan, ranges=(math.inf,) * 360))
+    feedback = replace(feedback, inputs=inputs)
+    candidate = PolicyCommand(Velocity(0.02, 0.0), 10.03)
+    assert supervisor.tick(10.05, candidate, feedback, has_exclusive_route=True).velocity.linear > 0
+    for invalid, reason in (
+        (math.nan, StopReason.INVALID_OBSERVATION),
+        (-math.inf, StopReason.INVALID_OBSERVATION),
+        (0.05, StopReason.INVALID_OBSERVATION),
+        (0.12, StopReason.CLEARANCE_GUARD),
+    ):
+        modified = replace(inputs, scan=replace(scan, ranges=(invalid,) + (math.inf,) * 359))
+        feedback = replace(feedback, inputs=modified)
+        assert_zero(supervisor.tick(10.1, candidate, feedback, has_exclusive_route=True), reason)
+
+    missing = replace(feedback, inputs=None)
+    assert_zero(
+        supervisor.tick(10.15, candidate, missing, has_exclusive_route=True), StopReason.MISSING_FEEDBACK
+    )
+    stale = replace(feedback, inputs=inputs, clock_advanced_at=10.37)
+    assert_zero(
+        supervisor.tick(10.37, candidate, stale, has_exclusive_route=True), StopReason.STALE_FEEDBACK
+    )
+
+
+def test_pause_invalidates_arm_and_requires_fresh_sensors_and_command(cfg):
+    supervisor = CommandSafetySupervisor(cfg)
+    assert supervisor.arm(10.0, make_feedback(10.0, 2.0))
+    initial = PolicyCommand(Velocity(0.02, 0.0), 10.03)
+    assert_zero(
+        supervisor.tick(10.05, initial, make_feedback(10.0, 2.0),
+                        has_exclusive_route=True),
+        StopReason.STALE_FEEDBACK,
+    )
+    assert supervisor.tick(
+        10.1, PolicyCommand(initial.velocity, 10.08), make_feedback(10.1, 2.1),
+        has_exclusive_route=True,
+    ).velocity.linear > 0
+    # /clock stops advancing while monotonic wall time continues.
+    paused = replace(make_feedback(10.1, 2.1), clock_advanced_at=10.1)
+    assert_zero(
+        supervisor.tick(10.42, initial, paused, has_exclusive_route=True),
+        StopReason.TIMER_OVERRUN,
+    )
+    assert_zero(
+        supervisor.tick(10.46, PolicyCommand(initial.velocity, 10.45),
+                        make_feedback(10.46, 2.1), has_exclusive_route=True),
+        StopReason.DISARMED,
+    )
+    assert not supervisor.arm(10.47, paused)
+    resumed = make_feedback(10.5, 2.2)
+    assert supervisor.arm(10.5, resumed)
+    assert_zero(
+        supervisor.tick(10.55, PolicyCommand(initial.velocity, 10.52),
+                        resumed, has_exclusive_route=True),
+        StopReason.STALE_FEEDBACK,
+    )
+    fresh = make_feedback(10.6, 2.3)
+    assert_zero(
+        supervisor.tick(10.6, initial, fresh, has_exclusive_route=True),
+        StopReason.STALE_COMMAND,
+    )
+    assert supervisor.tick(
+        10.65, PolicyCommand(initial.velocity, 10.62),
+        make_feedback(10.65, 2.35), has_exclusive_route=True,
+    ).velocity.linear > 0
+
+
+def test_stalled_sim_clock_disarms_without_waiting_for_new_candidate(cfg):
+    supervisor = CommandSafetySupervisor(cfg)
+    assert supervisor.arm(10.0)
+    candidate = PolicyCommand(Velocity(0.02, 0.0), 10.02)
+    assert supervisor.tick(10.05, candidate, make_feedback(10.05), has_exclusive_route=True
+                           ).velocity.linear > 0
+    paused = replace(make_feedback(10.1), clock_advanced_at=10.05)
+    assert supervisor.tick(10.1, candidate, paused, has_exclusive_route=True
+                           ).velocity.linear > 0
+    assert_zero(
+        supervisor.tick(10.37, candidate, paused, has_exclusive_route=True),
+        StopReason.CLOCK_FAULT,
+    )
+    assert_zero(
+        supervisor.tick(10.45, PolicyCommand(candidate.velocity, 10.44),
+                        make_feedback(10.45), has_exclusive_route=True),
+        StopReason.DISARMED,
+    )

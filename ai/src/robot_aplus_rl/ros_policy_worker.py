@@ -12,6 +12,7 @@ from robot_aplus_rl.command_supervisor import COMMAND_FRAME, POLICY_TOPIC
 from robot_aplus_rl.config import load_env_config
 from robot_aplus_rl.offline_control import OfflinePolicyAdapter, Velocity
 from robot_aplus_rl.policy_runtime import PolicyRuntime, PolicyType
+from robot_aplus_rl.scan_observation import ScanMount
 from robot_aplus_rl.ros_policy_inputs import RosPolicyInputs
 
 
@@ -22,7 +23,9 @@ class PolicyWorkerNode(Node):
             raise ValueError("policy output must remain on its private topic")
         config = load_env_config()
         self._inputs = RosPolicyInputs(self)
-        self._adapter = OfflinePolicyAdapter(policy, config)
+        self._adapter = OfflinePolicyAdapter(
+            policy, config, mount=ScanMount(is_positive_infinity_no_return=self.declare_parameter("laser_inf_is_no_return", False).value is True)
+        )
         self._publisher = self.create_publisher(TwistStamped, POLICY_TOPIC, 1)
         self.create_timer(config.dt, self._tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
 

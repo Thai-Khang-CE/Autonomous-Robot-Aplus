@@ -1,3 +1,4 @@
+from collections import deque
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -10,6 +11,7 @@ from nav_msgs.msg import Odometry
 from rclpy.clock import ClockType
 from rclpy.node import Node
 from sensor_msgs.msg import LaserScan
+from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from tf2_ros import LookupException
 
@@ -25,6 +27,7 @@ def fake_ros(monkeypatch):
     feedback = Mock()
     monkeypatch.setattr(Node, "__init__", lambda self, name: setattr(self, "_test_name", name))
     monkeypatch.setattr(Node, "resolve_topic_name", lambda self, topic: topic)
+    monkeypatch.setattr(Node, "declare_parameter", lambda self, name, value: SimpleNamespace(value=value))
 
     def add_publisher(node, kind, topic, qos):
         publisher = Mock()
@@ -41,6 +44,7 @@ def fake_ros(monkeypatch):
                         lambda node, period, callback, *, clock: timers.update({
                             node._test_name: (period, clock.clock_type)
                         }))
+    monkeypatch.setattr(Node, "get_logger", lambda self: Mock())
     monkeypatch.setattr(Node, "count_publishers", lambda self, topic: 1)
     monkeypatch.setattr(ros_command_supervisor, "RosPolicyInputs", lambda _: feedback)
     monkeypatch.setattr(ros_policy_worker, "RosPolicyInputs", lambda _: feedback)
@@ -63,6 +67,7 @@ def test_routes_and_estop_with_fake_transport(fake_ros, monkeypatch):
 
     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
     fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
+    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
     assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
     monkeypatch.setattr(ros_policy_worker, "monotonic_ns", lambda: 10_000_000_000)
     worker._tick()
@@ -75,6 +80,7 @@ def test_routes_and_estop_with_fake_transport(fake_ros, monkeypatch):
     assert candidate.twist.linear.x > 0
     supervisor._on_candidate(candidate)
     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.22)
+    supervisor._on_downstream(String(data="leased wheel_targets_zero=false"))
     supervisor._tick()
     assert final_sink.publish.call_args.args[0].linear.x > 0
     assert supervisor._emergency_stop(Trigger.Request(), Trigger.Response()).success
@@ -123,6 +129,7 @@ def test_missing_transform_and_translated_lidar_fail_without_a_tf_wait():
     goal = PoseStamped()
     goal.header.frame_id = "odom"
     source = object.__new__(RosPolicyInputs)
+    source._odom = deque(maxlen=8)
     source._on_scan(scan)
     source._on_odom(odom)
     source._on_goal(goal)
@@ -137,3 +144,77 @@ def test_missing_transform_and_translated_lidar_fail_without_a_tf_wait():
     transform.transform.translation.x = 0.15
     source._tf.lookup_transform.return_value = transform
     assert source._sample() == (None, False)
+
+
+def test_latest_odometry_waiting_for_tf_does_not_invalidate_paired_sample():
+    scan = LaserScan()
+    scan.header.frame_id = "lidar_link"
+    scan.header.stamp.sec = 1
+    scan.header.stamp.nanosec = 100_000_000
+    goal = PoseStamped()
+    goal.header.frame_id = "odom"
+    source = object.__new__(RosPolicyInputs)
+    source._odom = deque(maxlen=8)
+    source._on_scan(scan)
+    source._on_goal(goal)
+    for delta in (100_000_000, 120_000_000):
+        odom = Odometry()
+        odom.header.frame_id = "odom"
+        odom.child_frame_id = "base_footprint"
+        odom.header.stamp.sec = 1
+        odom.header.stamp.nanosec = delta
+        odom.pose.pose.orientation.w = 1.0
+        source._on_odom(odom)
+    identity = TransformStamped()
+    identity.transform.rotation.w = 1.0
+    source._tf = Mock()
+
+    def lookup(target, frame, stamp):
+        if target == "odom" and stamp.nanoseconds == 1_120_000_000:
+            raise LookupException("newest TF has not arrived")
+        return identity
+
+    source._tf.lookup_transform.side_effect = lookup
+    inputs, has_tf = source._sample()
+    assert has_tf
+    assert inputs.pose_stamp.sim_time == pytest.approx(1.1)
+
+
+
+def test_downstream_pause_latches_supervisor_until_fresh_rearm(fake_ros, monkeypatch):
+    supervisor = ros_command_supervisor.CommandSupervisorNode()
+    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
+    fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
+    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
+    assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.1)
+    supervisor._on_downstream(String(data="paused wheel_targets_zero=true"))
+    assert supervisor._candidate is None
+    assert not supervisor._arm(Trigger.Request(), Trigger.Response()).success
+    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.2)
+    supervisor._on_downstream(String(data="leased wheel_targets_zero=false"))
+    candidate = TwistStamped()
+    candidate.header.frame_id = COMMAND_FRAME
+    candidate.header.stamp.sec = 10
+    candidate.header.stamp.nanosec = 190_000_000
+    candidate.twist.linear.x = 0.02
+    supervisor._on_candidate(candidate)
+    fake_ros.feedback.snapshot.return_value = make_feedback(10.2, 1.2)
+    supervisor._tick()
+    assert fake_ros.publishers["command_safety_supervisor"][2].publish.call_args.args[0] == Twist()
+    assert not supervisor._arm(Trigger.Request(), Trigger.Response()).success
+
+
+def test_missing_downstream_status_blocks_arm_and_disarms_active_session(fake_ros, monkeypatch):
+    supervisor = ros_command_supervisor.CommandSupervisorNode()
+    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
+    fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
+    assert not supervisor._arm(Trigger.Request(), Trigger.Response()).success
+    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
+    assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.4)
+    fake_ros.feedback.snapshot.return_value = make_feedback(10.4, 1.4)
+    supervisor._tick()
+    assert fake_ros.publishers["command_safety_supervisor"][2].publish.call_args.args[0] == Twist()
+    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
+    assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
