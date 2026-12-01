@@ -1,0 +1,195 @@
+"""Independent command gate. No ROS callbacks or policy inference run here."""
+
+from dataclasses import dataclass
+from enum import StrEnum
+import math
+
+from robot_aplus_rl.config import EnvConfig
+from robot_aplus_rl.offline_control import ControlLimits, OfflineInputs, Velocity
+from robot_aplus_rl.scan_observation import ScanPreprocessor
+
+POLICY_TOPIC = "/cmd_vel_policy"
+FINAL_TOPIC = "/cmd_vel"
+COMMAND_FRAME = "base_link"
+
+
+@dataclass(frozen=True)
+class PolicyCommand:
+    velocity: Velocity
+    created_at: float  # Host monotonic timestamp taken before inference.
+
+
+@dataclass(frozen=True)
+class SafetyFeedback:
+    inputs: OfflineInputs | None
+    sim_time: float | None
+    clock_advanced_at: float | None
+    has_tf: bool
+    has_clock_rewound: bool = False
+
+
+class StopReason(StrEnum):
+    FORWARDED = "forwarded"
+    DISARMED = "disarmed"
+    EMERGENCY_STOP = "emergency_stop"
+    ROUTING_CONFLICT = "routing_conflict"
+    CLOCK_FAULT = "clock_fault"
+    TIMER_OVERRUN = "timer_overrun"
+    MISSING_TF = "missing_tf"
+    MISSING_FEEDBACK = "missing_feedback"
+    STALE_FEEDBACK = "stale_feedback"
+    INVALID_OBSERVATION = "invalid_observation"
+    CLEARANCE_GUARD = "clearance_guard"
+    GOAL_REACHED = "goal_reached"
+    MISSING_COMMAND = "missing_command"
+    STALE_COMMAND = "stale_command"
+    INVALID_COMMAND = "invalid_command"
+
+
+@dataclass(frozen=True)
+class SafetyDecision:
+    reason: StopReason
+    velocity: Velocity = Velocity()
+
+
+def _is_fresh(now: float, stamp: float, max_age: float) -> bool:
+    return math.isfinite(stamp) and stamp >= 0.0 and -1e-9 <= now - stamp <= max_age + 1e-9
+
+
+def _slew(previous: float, target: float, maximum_change: float) -> float:
+    return min(previous + maximum_change, max(previous - maximum_change, target))
+
+
+class CommandSafetySupervisor:
+    """A supervisor instance is owned by a separate wall-clock process."""
+
+    def __init__(self, config: EnvConfig, limits: ControlLimits = ControlLimits()) -> None:
+        self._scan = ScanPreprocessor(config)
+        self._limits = limits
+        self._base_clearance = max(config.robot_radius, limits.minimum_clearance)
+        self._goal_tolerance = config.goal_tolerance
+        self._armed_at: float | None = None
+        self._is_emergency_stopped = False
+        self._previous = Velocity()
+        self._last_tick: float | None = None
+        self._last_sim_time: float | None = None
+        self._last_sensor_times: tuple[float, float] | None = None
+        self._last_command_at: float | None = None
+        self._requires_new_command_after: float | None = None
+
+    def arm(self, now: float) -> bool:
+        if self._is_emergency_stopped or not math.isfinite(now) or now < 0.0:
+            return False
+        self._armed_at = now
+        self._last_tick = now
+        self._last_command_at = None
+        self._requires_new_command_after = now
+        self._previous = Velocity()
+        return True
+
+    def emergency_stop(self) -> SafetyDecision:
+        self._is_emergency_stopped = True
+        return self._stop(StopReason.EMERGENCY_STOP)
+
+    def tick(
+        self, now: float, command: PolicyCommand | None, feedback: SafetyFeedback,
+        *, has_exclusive_route: bool,
+    ) -> SafetyDecision:
+        if self._is_emergency_stopped:
+            return self._stop(StopReason.EMERGENCY_STOP)
+        if self._armed_at is None:
+            return self._stop(StopReason.DISARMED)
+        if not has_exclusive_route:
+            return self._disarm(StopReason.ROUTING_CONFLICT)
+        assert self._last_tick is not None
+        if not math.isfinite(now) or now < self._last_tick:
+            return self._disarm(StopReason.CLOCK_FAULT)
+        dt = now - self._last_tick
+        self._last_tick = now
+        if dt > self._limits.max_tick_gap:
+            return self._disarm(StopReason.TIMER_OVERRUN)
+        if (
+            feedback.has_clock_rewound or feedback.sim_time is None
+            or not math.isfinite(feedback.sim_time) or feedback.sim_time < 0
+            or (self._last_sim_time is not None and feedback.sim_time < self._last_sim_time)
+        ):
+            return self._disarm(StopReason.CLOCK_FAULT)
+        self._last_sim_time = feedback.sim_time
+        if feedback.clock_advanced_at is None or not _is_fresh(
+            now, feedback.clock_advanced_at, self._limits.max_sample_age
+        ):
+            return self._stop(StopReason.CLOCK_FAULT)
+
+        reason = self._feedback_fault(now, feedback)
+        if reason is not None:
+            return self._stop(reason)
+        if command is None:
+            return self._stop(StopReason.MISSING_COMMAND)
+        if (
+            not _is_fresh(now, command.created_at, self._limits.max_sample_age)
+            or (
+                self._requires_new_command_after is not None
+                and command.created_at < self._requires_new_command_after
+            )
+            or (self._last_command_at is not None and command.created_at < self._last_command_at)
+        ):
+            return self._stop(StopReason.STALE_COMMAND)
+        self._last_command_at = command.created_at
+        velocity = command.velocity
+        if not (
+            0.0 <= velocity.linear <= self._limits.max_linear_velocity
+            and abs(velocity.angular) <= self._limits.max_angular_velocity
+        ):
+            return self._stop(StopReason.INVALID_COMMAND)
+        if velocity == Velocity():
+            return self._stop(StopReason.FORWARDED)
+        self._previous = Velocity(
+            _slew(self._previous.linear, velocity.linear, self._limits.max_linear_acceleration * dt),
+            _slew(self._previous.angular, velocity.angular, self._limits.max_angular_acceleration * dt),
+        )
+        return SafetyDecision(StopReason.FORWARDED, self._previous)
+
+    def _feedback_fault(self, now: float, feedback: SafetyFeedback) -> StopReason | None:
+        inputs = feedback.inputs
+        if not feedback.has_tf:
+            return StopReason.MISSING_TF
+        if inputs is None:
+            return StopReason.MISSING_FEEDBACK
+        assert feedback.sim_time is not None
+        max_age = self._limits.max_sample_age
+        if any(
+            not _is_fresh(now, stamp.received_at, max_age)
+            or not _is_fresh(feedback.sim_time, stamp.sim_time, max_age)
+            for stamp in (inputs.scan_stamp, inputs.pose_stamp)
+        ) or abs(inputs.scan_stamp.sim_time - inputs.pose_stamp.sim_time) > self._limits.max_sensor_skew + 1e-9:
+            return StopReason.STALE_FEEDBACK
+        sensor_times = inputs.scan_stamp.sim_time, inputs.pose_stamp.sim_time
+        if self._last_sensor_times is not None and any(
+            current < previous
+            for current, previous in zip(sensor_times, self._last_sensor_times, strict=True)
+        ):
+            return StopReason.STALE_FEEDBACK
+        self._last_sensor_times = sensor_times
+        try:
+            sample = self._scan.build(inputs.scan, inputs.pose, inputs.goal)
+        except (TypeError, ValueError, OverflowError):
+            return StopReason.INVALID_OBSERVATION
+        speed = self._previous.linear
+        clearance = self._base_clearance + speed * max_age + speed**2 / (
+            2.0 * self._limits.max_linear_acceleration
+        )
+        if sample.minimum_range <= clearance:
+            return StopReason.CLEARANCE_GUARD
+        if sample.goal_distance <= self._goal_tolerance:
+            return StopReason.GOAL_REACHED
+        return None
+
+    def _disarm(self, reason: StopReason) -> SafetyDecision:
+        self._armed_at = None
+        return self._stop(reason)
+
+    def _stop(self, reason: StopReason) -> SafetyDecision:
+        self._previous = Velocity()
+        if self._armed_at is not None and reason is not StopReason.FORWARDED:
+            self._requires_new_command_after = self._last_tick
+        return SafetyDecision(reason)

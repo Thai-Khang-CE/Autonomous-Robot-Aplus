@@ -1,0 +1,220 @@
+from dataclasses import replace
+import math
+import multiprocessing
+from time import monotonic, sleep
+
+import numpy as np
+import pytest
+
+from robot_aplus_rl.command_supervisor import (
+    CommandSafetySupervisor,
+    PolicyCommand,
+    SafetyFeedback,
+    StopReason,
+)
+from robot_aplus_rl.offline_control import OfflineInputs, OfflinePolicyAdapter, SensorStamp, Velocity
+from robot_aplus_rl.scan_observation import LaserScan, PlanarGoal, PlanarPose
+
+
+def make_feedback(now, sim=2.0):
+    stamp = SensorStamp(sim, now)
+    inputs = OfflineInputs(
+        LaserScan("lidar_link", (2.0,) * 360, -math.pi, math.tau / 359, 0.08, 10.0),
+        stamp,
+        PlanarPose("odom", 0.0, 0.0, 0.0),
+        stamp,
+        PlanarGoal("odom", 4.0, 0.0),
+    )
+    return SafetyFeedback(inputs, sim, now, True)
+
+
+def assert_zero(decision, reason):
+    assert decision.reason == reason
+    assert decision.velocity == Velocity()
+
+
+def moving_supervisor(cfg):
+    supervisor = CommandSafetySupervisor(cfg)
+    assert supervisor.arm(10.0)
+    decision = supervisor.tick(
+        10.05, PolicyCommand(Velocity(0.25, 0.7), 10.02), make_feedback(10.05),
+        has_exclusive_route=True,
+    )
+    assert decision.velocity.linear == pytest.approx(0.006)
+    assert decision.velocity.angular == pytest.approx(0.03)
+    return supervisor
+
+
+@pytest.mark.parametrize(
+    "mutate, reason",
+    [
+        (lambda fb: replace(fb, has_tf=False), StopReason.MISSING_TF),
+        (lambda fb: replace(fb, inputs=None), StopReason.MISSING_FEEDBACK),
+        (lambda fb: replace(fb, clock_advanced_at=9.7), StopReason.CLOCK_FAULT),
+        (lambda fb: replace(fb, has_clock_rewound=True), StopReason.CLOCK_FAULT),
+        (lambda fb: replace(fb, inputs=replace(fb.inputs, scan_stamp=SensorStamp(1.99, 10.1))),
+         StopReason.STALE_FEEDBACK),
+        (lambda fb: replace(fb, inputs=replace(fb.inputs, scan_stamp=SensorStamp(1.0, 10.1))),
+         StopReason.STALE_FEEDBACK),
+        (lambda fb: replace(fb, inputs=replace(fb.inputs, pose_stamp=SensorStamp(2.0, 9.7))),
+         StopReason.STALE_FEEDBACK),
+        (lambda fb: replace(fb, inputs=replace(fb.inputs, goal=PlanarGoal("map", 4.0, 0.0))),
+         StopReason.INVALID_OBSERVATION),
+        (lambda fb: replace(fb, inputs=replace(
+            fb.inputs, scan=replace(fb.inputs.scan, ranges=(math.nan,) * 360)
+        )), StopReason.INVALID_OBSERVATION),
+        (lambda fb: replace(fb, inputs=replace(
+            fb.inputs, scan=replace(fb.inputs.scan, ranges=(0.2,) + (2.0,) * 359)
+        )), StopReason.CLEARANCE_GUARD),
+    ],
+)
+def test_supervisor_stops_on_independent_feedback_fault(cfg, mutate, reason):
+    supervisor = moving_supervisor(cfg)
+    decision = supervisor.tick(
+        10.1, PolicyCommand(Velocity(0.25, 0.0), 10.07), mutate(make_feedback(10.1)),
+        has_exclusive_route=True,
+    )
+    assert_zero(decision, reason)
+
+
+@pytest.mark.parametrize(
+    "candidate, reason",
+    [
+        (None, StopReason.MISSING_COMMAND),
+        (PolicyCommand(Velocity(0.25, 0.0), 9.7), StopReason.STALE_COMMAND),
+        (PolicyCommand(Velocity(0.25, 0.0), 10.11), StopReason.STALE_COMMAND),
+        (PolicyCommand(Velocity(0.25, 0.0), 10.01), StopReason.STALE_COMMAND),
+        (PolicyCommand(Velocity(float("nan"), 0), 10.09), StopReason.INVALID_COMMAND),
+        (PolicyCommand(Velocity(0, float("inf")), 10.09), StopReason.INVALID_COMMAND),
+        (PolicyCommand(Velocity(0.251, 0), 10.09), StopReason.INVALID_COMMAND),
+        (PolicyCommand(Velocity(-0.1, 0), 10.09), StopReason.INVALID_COMMAND),
+        (PolicyCommand(Velocity(), 10.09), StopReason.FORWARDED),
+    ],
+)
+def test_invalid_or_explicit_stop_candidate_produces_zero(cfg, candidate, reason):
+    supervisor = moving_supervisor(cfg)
+    decision = supervisor.tick(10.1, candidate, make_feedback(10.1), has_exclusive_route=True)
+    assert_zero(decision, reason)
+
+
+def test_old_command_cannot_resume_after_feedback_recovers(cfg):
+    supervisor = moving_supervisor(cfg)
+    old = PolicyCommand(Velocity(0.2, 0.0), 10.06)
+    assert_zero(
+        supervisor.tick(
+            10.1, old, replace(make_feedback(10.1), has_tf=False), has_exclusive_route=True
+        ),
+        StopReason.MISSING_TF,
+    )
+    assert_zero(
+        supervisor.tick(10.15, old, make_feedback(10.15), has_exclusive_route=True),
+        StopReason.STALE_COMMAND,
+    )
+    new = PolicyCommand(old.velocity, 10.16)
+    assert supervisor.tick(
+        10.2, new, make_feedback(10.2), has_exclusive_route=True
+    ).velocity.linear == pytest.approx(0.006)
+
+
+def test_startup_routing_conflict_and_timer_overrun_disarm(cfg):
+    supervisor = CommandSafetySupervisor(cfg)
+    candidate = PolicyCommand(Velocity(0.2, 0.0), 9.99)
+    assert_zero(supervisor.tick(10.0, candidate, make_feedback(10.0), has_exclusive_route=True),
+                StopReason.DISARMED)
+    supervisor = moving_supervisor(cfg)
+    assert_zero(supervisor.tick(10.1, candidate, make_feedback(10.1), has_exclusive_route=False),
+                StopReason.ROUTING_CONFLICT)
+    assert_zero(supervisor.tick(10.15, candidate, make_feedback(10.15), has_exclusive_route=True),
+                StopReason.DISARMED)
+    assert supervisor.arm(10.16)
+    assert_zero(supervisor.tick(10.5, candidate, make_feedback(10.5), has_exclusive_route=True),
+                StopReason.TIMER_OVERRUN)
+
+
+def test_emergency_stop_is_immediate_latched_and_cannot_arm(cfg):
+    supervisor = moving_supervisor(cfg)
+    assert_zero(supervisor.emergency_stop(), StopReason.EMERGENCY_STOP)
+    assert not supervisor.arm(10.1)
+    assert_zero(
+        supervisor.tick(
+            10.15, PolicyCommand(Velocity(0.2, 0.0), 10.14), make_feedback(10.15),
+            has_exclusive_route=True,
+        ), StopReason.EMERGENCY_STOP,
+    )
+
+
+def _policy_process(cfg, pipe, ready, start_work, enter_hang, release):
+    class HangOnSecondPrediction:
+        calls = 0
+
+        def predict(self, observation):
+            self.calls += 1
+            if self.calls == 2:
+                enter_hang.set()
+                if not release.wait(5):
+                    raise TimeoutError("test did not release model")
+            return np.array([1.0, 0.0], dtype=np.float32)
+
+    adapter = OfflinePolicyAdapter(HangOnSecondPrediction(), cfg)
+    ready.set()
+    if not start_work.wait(5):
+        raise TimeoutError("test did not start model")
+    start = monotonic() - 0.1
+    adapter.tick(make_feedback(start, 1.0).inputs, sim_time=1.0, monotonic_time=start)
+    stamp = monotonic()
+    result = adapter.tick(make_feedback(stamp, 1.1).inputs, sim_time=1.1, monotonic_time=stamp)
+    pipe.send(PolicyCommand(result.velocity, stamp))
+    stamp = monotonic()
+    result = adapter.tick(make_feedback(stamp, 1.2).inputs, sim_time=1.2, monotonic_time=stamp)
+    pipe.send(PolicyCommand(result.velocity, stamp))
+    pipe.close()
+
+
+def test_supervisor_expires_command_while_policy_process_is_blocked(cfg):
+    ctx = multiprocessing.get_context("spawn")
+    receive, send = ctx.Pipe(duplex=False)
+    blocked, release = ctx.Event(), ctx.Event()
+    ready, start_work = ctx.Event(), ctx.Event()
+    worker = ctx.Process(target=_policy_process, args=(cfg, send, ready, start_work, blocked, release))
+    supervisor = CommandSafetySupervisor(cfg)
+    worker.start()
+    send.close()
+    try:
+        assert ready.wait(8)
+        assert supervisor.arm(monotonic())
+        start_work.set()
+        assert receive.poll(2)
+        command = receive.recv()
+        assert blocked.wait(2)
+        now = monotonic()
+        first = supervisor.tick(now, command, make_feedback(now), has_exclusive_route=True)
+        assert first.velocity.linear > 0
+        while monotonic() < command.created_at + 0.8:
+            now = monotonic()
+            result = supervisor.tick(now, command, make_feedback(now), has_exclusive_route=True)
+            if result.reason == StopReason.STALE_COMMAND:
+                assert_zero(result, StopReason.STALE_COMMAND)
+                assert worker.is_alive()
+                assert not release.is_set()
+                print(f"blocked worker: supervisor zero at candidate age {now - command.created_at:.3f}s")
+                break
+            sleep(0.01)
+        else:
+            pytest.fail("supervisor did not expire the blocked worker's candidate")
+        release.set()
+        assert receive.poll(2)
+        late = receive.recv()
+        now = monotonic()
+        assert_zero(
+            supervisor.tick(now, late, make_feedback(now), has_exclusive_route=True),
+            StopReason.STALE_COMMAND,
+        )
+    finally:
+        start_work.set()
+        release.set()
+        receive.close()
+        worker.join(3)
+        if worker.is_alive():
+            worker.terminate()
+            worker.join(2)
+    assert worker.exitcode == 0
