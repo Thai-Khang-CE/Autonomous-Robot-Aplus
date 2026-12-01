@@ -32,7 +32,7 @@ class CommandSupervisorNode(Node):
         self._safety = CommandSafetySupervisor(
             load_env_config(), mount=ScanMount(is_positive_infinity_no_return=self.declare_parameter("laser_inf_is_no_return", False).value is True)
         )
-        self._inputs = RosPolicyInputs(self)
+        self._inputs = RosPolicyInputs(self, monitor_gazebo_clock=True)
         self._candidate = None
         self._last_reason = None
         self._downstream_state = None
@@ -138,6 +138,7 @@ def main() -> None:
         finally:
             if rclpy.ok():
                 node._publish(Velocity())
+            node._inputs.close()
             node.destroy_node()
     finally:
         rclpy.try_shutdown()

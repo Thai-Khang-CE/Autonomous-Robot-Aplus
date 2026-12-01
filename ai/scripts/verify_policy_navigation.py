@@ -179,16 +179,14 @@ def probe(args):
     odometry, scans, candidates, accepted = [], [], [], []
     with ExitStack() as stack:
         worker = None
-        if args.phase != "preflight":
-            worker = process(
-                stack, directory / "worker.log", sys.executable, "-m",
-                "robot_aplus_rl.ros_policy_worker", "--algorithm", args.algorithm,
-                "--checkpoint", str(args.checkpoint), "--expected-sha256",
-                args.expected_sha256, "--ros-args", "-p",
-                "qualification_max_linear_mps:=0.02", "-p",
-                "qualification_max_angular_radps:=0.04",
-            )
-        launch = process(stack, launch_log, "timeout", "-k", "6s", "-s", "INT", "60s",
+        gazebo = GazeboNode()
+        assert len(gazebo.topic_info("/world/aplus/clock")[0]) == 0, (
+            "stale Gazebo world clock publisher before launch"
+        )
+        assert len(gazebo.topic_info("/clock")[0]) == 0, (
+            "stale Gazebo root clock publisher before launch"
+        )
+        launch = process(stack, launch_log, "timeout", "-k", "6s", "-s", "INT", "90s",
                          "ros2", "launch", "robot_aplus_simulation", "simulation.launch.py",
                          "gui:=false", "world:=motion_safety_fixture",
                          "isolated_scan_bridge:=true")
@@ -196,7 +194,6 @@ def probe(args):
         process(stack, directory / "odometry_bridge.log", "ros2", "run", "ros_gz_bridge",
                 "parameter_bridge", f"{ODOM}@nav_msgs/msg/Odometry[gz.msgs.Odometry",
                 "--ros-args", "-r", f"{ODOM}:=/qualification/odometry")
-        gazebo = GazeboNode()
         requests = stack.enter_context(ThreadPoolExecutor(max_workers=1))
         rclpy.init()
         stack.callback(rclpy.try_shutdown)
@@ -242,7 +239,18 @@ def probe(args):
                     return
             raise TimeoutError(f"{args.phase} condition not reached")
 
-        wait(lambda: len(scans) >= 3 and len(odometry) >= 3, 14)
+        wait(lambda: len(scans) >= 3 and len(odometry) >= 3
+             and len(node.get_publishers_info_by_topic("/clock")) == 1
+             and len(gazebo.topic_info("/world/aplus/clock")[0]) == 1, 30)
+        assert len(node.get_publishers_info_by_topic("/clock")) == 1, (
+            "ROS clock must have exactly one publisher"
+        )
+        assert len(gazebo.topic_info("/world/aplus/clock")[0]) == 1, (
+            "Gazebo world clock must have exactly one publisher"
+        )
+        assert len(gazebo.topic_info("/clock")[0]) == 1, (
+            "Gazebo root clock must have exactly one publisher"
+        )
         assert all(len(scan.ranges) == 360 and all(math.isfinite(x) for x in scan.ranges)
                    for _, scan in scans[-3:]), "fixture LaserScan is not healthy"
         assert abs(odometry[-1][2]) < 0.005 and abs(odometry[-1][3]) < 0.005
@@ -294,7 +302,16 @@ def probe(args):
                               "scan_count": len(scans[-1][1].ranges)}), flush=True)
             return
 
-        assert worker is not None
+        # Start inference only after a single advancing simulator clock and
+        # fresh fixture data exist; a stale simulator is rejected before launch.
+        worker = process(
+            stack, directory / "worker.log", sys.executable, "-m",
+            "robot_aplus_rl.ros_policy_worker", "--algorithm", args.algorithm,
+            "--checkpoint", str(args.checkpoint), "--expected-sha256",
+            args.expected_sha256, "--ros-args", "-p",
+            "qualification_max_linear_mps:=0.02", "-p",
+            "qualification_max_angular_radps:=0.04",
+        )
         # Cleanup releases a paused worker only after the downstream e-stop callback.
         stack.callback(lambda: os.kill(worker.pid, signal.SIGCONT)
                        if worker.poll() is None else None)

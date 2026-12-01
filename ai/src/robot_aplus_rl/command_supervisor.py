@@ -26,6 +26,8 @@ class SafetyFeedback:
     clock_advanced_at: float | None
     has_tf: bool
     has_clock_rewound: bool = False
+    clock_epoch: int = 0
+    clock_publisher_count: int | None = None
 
 
 class StopReason(StrEnum):
@@ -76,6 +78,7 @@ class CommandSafetySupervisor:
         self._previous = Velocity()
         self._last_tick: float | None = None
         self._last_sim_time: float | None = None
+        self._armed_clock_epoch: int | None = None
         self._last_sensor_times: tuple[float, float] | None = None
         self._last_command_at: float | None = None
         self._requires_new_command_after: float | None = None
@@ -88,7 +91,10 @@ class CommandSafetySupervisor:
             return False
         if feedback is not None:
             if (
-                feedback.has_clock_rewound or feedback.sim_time is None
+                feedback.has_clock_rewound
+                or (feedback.clock_publisher_count is not None
+                    and feedback.clock_publisher_count != 1)
+                or feedback.sim_time is None
                 or not math.isfinite(feedback.sim_time) or feedback.sim_time < 0.0
                 or feedback.clock_advanced_at is None
                 or not _is_fresh(now, feedback.clock_advanced_at, self._limits.max_sample_age)
@@ -100,6 +106,7 @@ class CommandSafetySupervisor:
                 return False
         self._last_sensor_times = None
         self._last_sim_time = feedback.sim_time if feedback is not None else None
+        self._armed_clock_epoch = feedback.clock_epoch if feedback is not None else None
         self._armed_at = now
         self._last_tick = now
         self._last_command_at = None
@@ -132,7 +139,12 @@ class CommandSafetySupervisor:
         if dt > self._limits.max_tick_gap:
             return self._disarm(StopReason.TIMER_OVERRUN)
         if (
-            feedback.has_clock_rewound or feedback.sim_time is None
+            feedback.has_clock_rewound
+            or (feedback.clock_publisher_count is not None
+                and feedback.clock_publisher_count != 1)
+            or (self._armed_clock_epoch is not None
+                and feedback.clock_epoch != self._armed_clock_epoch)
+            or feedback.sim_time is None
             or not math.isfinite(feedback.sim_time) or feedback.sim_time < 0
             or (self._last_sim_time is not None and feedback.sim_time < self._last_sim_time)
         ):
@@ -214,6 +226,7 @@ class CommandSafetySupervisor:
 
     def _disarm(self, reason: StopReason) -> SafetyDecision:
         self._armed_at = None
+        self._armed_clock_epoch = None
         return self._stop(reason)
 
     def _stop(self, reason: StopReason) -> SafetyDecision:

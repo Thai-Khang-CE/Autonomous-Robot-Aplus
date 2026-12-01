@@ -1,4 +1,5 @@
 from collections import deque
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -46,8 +47,8 @@ def fake_ros(monkeypatch):
                         }))
     monkeypatch.setattr(Node, "get_logger", lambda self: Mock())
     monkeypatch.setattr(Node, "count_publishers", lambda self, topic: 1)
-    monkeypatch.setattr(ros_command_supervisor, "RosPolicyInputs", lambda _: feedback)
-    monkeypatch.setattr(ros_policy_worker, "RosPolicyInputs", lambda _: feedback)
+    monkeypatch.setattr(ros_command_supervisor, "RosPolicyInputs", lambda _, **kwargs: feedback)
+    monkeypatch.setattr(ros_policy_worker, "RosPolicyInputs", lambda _, **kwargs: feedback)
     return SimpleNamespace(publishers=publishers, subscriptions=subscriptions, timers=timers,
                            feedback=feedback)
 
@@ -279,3 +280,41 @@ def test_empty_stop_event_does_not_change_supervisor_state(fake_ros):
                                       "/policy_safety/stop_request"][1]
     callback(String(data=""))
     assert not supervisor._safety._is_emergency_stopped
+
+
+def test_worker_clock_epoch_reset_requires_new_inputs(fake_ros, monkeypatch):
+    policy = Mock()
+    policy.predict.return_value = np.array([1.0, 0.0], dtype=np.float32)
+    worker = ros_policy_worker.PolicyWorkerNode(policy)
+    publisher = fake_ros.publishers["policy_worker"][2]
+    for wall, sim in ((10.0, 1.0), (10.2, 1.2)):
+        fake_ros.feedback.snapshot.return_value = make_feedback(wall, sim)
+        monkeypatch.setattr(ros_policy_worker, "monotonic_ns", lambda t=wall: int(t * 1e9))
+        worker._tick()
+    assert publisher.publish.call_args.args[0].twist.linear.x > 0
+    fake_ros.feedback.snapshot.return_value = replace(
+        make_feedback(10.4, 0.01), clock_epoch=1, has_clock_rewound=True
+    )
+    monkeypatch.setattr(ros_policy_worker, "monotonic_ns", lambda: 10_400_000_000)
+    worker._tick()
+    assert publisher.publish.call_args.args[0].twist == Twist()
+    assert worker._adapter._clock is None
+    fake_ros.feedback.snapshot.return_value = replace(
+        make_feedback(10.6, 0.2), clock_epoch=1, inputs=None
+    )
+    monkeypatch.setattr(ros_policy_worker, "monotonic_ns", lambda: 10_600_000_000)
+    worker._tick()
+    assert publisher.publish.call_args.args[0].twist == Twist()
+    assert policy.predict.call_count == 1
+
+
+def test_worker_duplicate_clock_sources_force_zero(fake_ros, monkeypatch):
+    worker = ros_policy_worker.PolicyWorkerNode(Mock())
+    publisher = fake_ros.publishers["policy_worker"][2]
+    fake_ros.feedback.snapshot.return_value = replace(
+        make_feedback(10.0, 1.0), clock_publisher_count=2
+    )
+    monkeypatch.setattr(ros_policy_worker, "monotonic_ns", lambda: 10_000_000_000)
+    worker._tick()
+    assert publisher.publish.call_args.args[0].twist == Twist()
+    assert worker._last_reason == "clock_source_conflict"

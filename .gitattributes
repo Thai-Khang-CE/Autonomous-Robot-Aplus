@@ -1,3 +1,6 @@
 # Preserve byte-for-byte raw simulator evidence, including CSV CRLF and log spacing.
 ai/evidence/controlled_navigation/** -text -diff
 ai/evidence/stop_latency/** -text -diff
+
+ai/evidence/controlled_policy_navigation/** -text -diff
+ai/evidence/clock_recovery/** -text -diff

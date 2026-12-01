@@ -117,6 +117,13 @@ class OfflinePolicyAdapter:
         self._stamps: tuple[SensorStamp, SensorStamp] | None = None
         self._has_clock_rewound = False
 
+    def reset_epoch(self) -> None:
+        """Discard every time- and action-dependent value after a simulation reset."""
+        self._previous = Velocity()
+        self._clock = None
+        self._stamps = None
+        self._has_clock_rewound = False
+
     def tick(
         self, inputs: OfflineInputs | None, *, sim_time: float | None, monotonic_time: float | None
     ) -> ControlDecision:

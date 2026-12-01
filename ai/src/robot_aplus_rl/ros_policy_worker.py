@@ -33,21 +33,30 @@ class PolicyWorkerNode(Node):
                 raise ValueError("qualification caps exceed the simulator envelope")
             limits = replace(limits, max_linear_velocity=linear_cap,
                              max_angular_velocity=angular_cap)
-        self._inputs = RosPolicyInputs(self)
+        self._inputs = RosPolicyInputs(self, monitor_gazebo_clock=True)
         self._adapter = OfflinePolicyAdapter(
             policy, config, limits=limits,
             mount=ScanMount(is_positive_infinity_no_return=self.declare_parameter("laser_inf_is_no_return", False).value is True)
         )
         self._publisher = self.create_publisher(TwistStamped, POLICY_TOPIC, 1)
+        self._clock_epoch = 0
         self._last_reason = None
         self.create_timer(config.dt, self._tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
 
     def _tick(self) -> None:
         started_at = monotonic_ns()
         feedback = self._inputs.snapshot()
-        if feedback.has_clock_rewound:
+        if feedback.clock_epoch != self._clock_epoch:
+            self._adapter.reset_epoch()
+            self._clock_epoch = feedback.clock_epoch
             velocity = Velocity()
             reason = "clock_rewound"
+        elif feedback.clock_publisher_count is not None and feedback.clock_publisher_count != 1:
+            velocity = Velocity()
+            reason = "clock_source_conflict"
+        elif feedback.has_clock_rewound:
+            velocity = Velocity()
+            reason = "clock_recovery_pending"
         else:
             decision = self._adapter.tick(
                 feedback.inputs, sim_time=feedback.sim_time, monotonic_time=started_at / 1e9
@@ -79,6 +88,7 @@ def main() -> None:
         try:
             rclpy.spin(node)
         finally:
+            node._inputs.close()
             node.destroy_node()
     finally:
         rclpy.try_shutdown()
