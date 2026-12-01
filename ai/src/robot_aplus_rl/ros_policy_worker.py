@@ -1,6 +1,7 @@
 """ROS policy process. Writes only stamped candidates to the private policy topic."""
 
 import argparse
+from dataclasses import replace
 from time import monotonic_ns
 
 from geometry_msgs.msg import TwistStamped
@@ -10,7 +11,7 @@ from rclpy.node import Node
 
 from robot_aplus_rl.command_supervisor import COMMAND_FRAME, POLICY_TOPIC
 from robot_aplus_rl.config import load_env_config
-from robot_aplus_rl.offline_control import OfflinePolicyAdapter, Velocity
+from robot_aplus_rl.offline_control import ControlLimits, OfflinePolicyAdapter, Velocity
 from robot_aplus_rl.policy_runtime import PolicyRuntime, PolicyType
 from robot_aplus_rl.scan_observation import ScanMount
 from robot_aplus_rl.ros_policy_inputs import RosPolicyInputs
@@ -22,11 +23,23 @@ class PolicyWorkerNode(Node):
         if self.resolve_topic_name(POLICY_TOPIC) != POLICY_TOPIC:
             raise ValueError("policy output must remain on its private topic")
         config = load_env_config()
+        linear_cap = float(self.declare_parameter("qualification_max_linear_mps", 0.0).value)
+        angular_cap = float(self.declare_parameter("qualification_max_angular_radps", 0.0).value)
+        if (linear_cap == 0.0) != (angular_cap == 0.0):
+            raise ValueError("qualification linear and angular caps must be set together")
+        limits = ControlLimits()
+        if linear_cap != 0.0:
+            if not (0.0 < linear_cap <= 0.03 and 0.0 < angular_cap <= 0.08):
+                raise ValueError("qualification caps exceed the simulator envelope")
+            limits = replace(limits, max_linear_velocity=linear_cap,
+                             max_angular_velocity=angular_cap)
         self._inputs = RosPolicyInputs(self)
         self._adapter = OfflinePolicyAdapter(
-            policy, config, mount=ScanMount(is_positive_infinity_no_return=self.declare_parameter("laser_inf_is_no_return", False).value is True)
+            policy, config, limits=limits,
+            mount=ScanMount(is_positive_infinity_no_return=self.declare_parameter("laser_inf_is_no_return", False).value is True)
         )
         self._publisher = self.create_publisher(TwistStamped, POLICY_TOPIC, 1)
+        self._last_reason = None
         self.create_timer(config.dt, self._tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
 
     def _tick(self) -> None:
@@ -34,10 +47,16 @@ class PolicyWorkerNode(Node):
         feedback = self._inputs.snapshot()
         if feedback.has_clock_rewound:
             velocity = Velocity()
+            reason = "clock_rewound"
         else:
-            velocity = self._adapter.tick(
+            decision = self._adapter.tick(
                 feedback.inputs, sim_time=feedback.sim_time, monotonic_time=started_at / 1e9
-            ).velocity
+            )
+            velocity = decision.velocity
+            reason = decision.reason
+        if reason != self._last_reason:
+            self.get_logger().info(f"policy_worker_reason={reason}")
+            self._last_reason = reason
         message = TwistStamped()
         message.header.frame_id = COMMAND_FRAME
         # The private topic uses same-host monotonic time, captured before inference.

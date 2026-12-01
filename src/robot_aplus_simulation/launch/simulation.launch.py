@@ -20,6 +20,7 @@ def start(context):
         mappings={'motion_qualification': 'true' if world == 'motion_safety_fixture' else 'false'},
     ).toxml()
     gui = LaunchConfiguration('gui').perform(context) == 'true'
+    isolated_scan = LaunchConfiguration('isolated_scan_bridge').perform(context) == 'true'
     args = ['gz', 'sim', '-r', '-v', '3']
     if not gui:
         args += ['-s', '--headless-rendering']
@@ -30,22 +31,31 @@ def start(context):
     env = dict(os.environ)
     env['GZ_SIM_SYSTEM_PLUGIN_PATH'] = plugin_path + \
         os.pathsep + env.get('GZ_SIM_SYSTEM_PLUGIN_PATH', '')
-    return [
+    actions = [
         ExecuteProcess(cmd=args, output='screen', additional_env=env),
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[{'robot_description': description, 'use_sim_time': True}], output='screen'),
         Node(package='ros_gz_bridge', executable='parameter_bridge',
-             parameters=[{'config_file': str(share / 'config/bridge.yaml'), 'use_sim_time': True}],
+             parameters=[{'config_file': str(share / 'config' / ('bridge_policy_isolated.yaml' if isolated_scan else 'bridge.yaml')), 'use_sim_time': True}],
              output='screen'),
         Node(package='ros_gz_sim', executable='create',
              arguments=['-world', 'aplus', '-name', 'robot_aplus', '-topic', 'robot_description',
                         '-x', '0', '-y', '0', '-z', '0.005'], output='screen'),
     ]
+    if isolated_scan:
+        actions.append(Node(
+            package='ros_gz_bridge', executable='parameter_bridge',
+            arguments=['/lidar@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+                       '--ros-args', '-r', '/lidar:=/scan'],
+            output='screen',
+        ))
+    return actions
 
 
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='aplus_indoor_world'),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('isolated_scan_bridge', default_value='false', choices=['true', 'false']),
         OpaqueFunction(function=start),
     ])

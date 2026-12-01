@@ -1,0 +1,30 @@
+[INFO] [1796119636.058943278] [policy_worker]: policy_worker_reason=no_input
+[INFO] [1796119636.870819310] [policy_worker]: policy_worker_reason=invalid_stamp
+[INFO] [1796119637.091317485] [policy_worker]: policy_worker_reason=applied
+[INFO] [1796119645.748383766] [policy_worker]: policy_worker_reason=missed_tick
+[INFO] [1796119645.996837360] [policy_worker]: policy_worker_reason=invalid_stamp
+[INFO] [1796119646.603686011] [policy_worker]: policy_worker_reason=applied
+[INFO] [1796119647.189750480] [policy_worker]: policy_worker_reason=invalid_stamp
+[INFO] [1796119647.389635449] [policy_worker]: policy_worker_reason=applied
+[INFO] [1796119649.589654790] [policy_worker]: policy_worker_reason=stale_input
+[INFO] [1796119649.789668896] [policy_worker]: policy_worker_reason=clock_stalled
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_policy_worker.py", line 88, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_policy_worker.py", line 80, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 789, in _wait_for_ready_callbacks
+    wait_set.wait(timeout_nsec)
+KeyboardInterrupt

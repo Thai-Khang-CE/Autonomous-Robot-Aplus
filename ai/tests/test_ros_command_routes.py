@@ -218,3 +218,64 @@ def test_missing_downstream_status_blocks_arm_and_disarms_active_session(fake_ro
     assert fake_ros.publishers["command_safety_supervisor"][2].publish.call_args.args[0] == Twist()
     supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
     assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+
+
+def test_policy_worker_qualification_caps_are_explicit_and_bounded(fake_ros, monkeypatch):
+    values = {
+        "qualification_max_linear_mps": 0.02,
+        "qualification_max_angular_radps": 0.04,
+    }
+    monkeypatch.setattr(Node, "declare_parameter",
+                        lambda self, name, default: SimpleNamespace(value=values.get(name, default)))
+    policy = Mock()
+    policy.predict.return_value = np.array([1.0, -1.0], dtype=np.float32)
+    worker = ros_policy_worker.PolicyWorkerNode(policy)
+    assert worker._adapter._limits.max_linear_velocity == 0.02
+    assert worker._adapter._limits.max_angular_velocity == 0.04
+    fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
+    monkeypatch.setattr(ros_policy_worker, "monotonic_ns", lambda: 10_000_000_000)
+    worker._tick()
+    fake_ros.feedback.snapshot.return_value = make_feedback(10.2, 1.2)
+    monkeypatch.setattr(ros_policy_worker, "monotonic_ns", lambda: 10_200_000_000)
+    worker._tick()
+    candidate = fake_ros.publishers["policy_worker"][2].publish.call_args.args[0]
+    assert 0 < candidate.twist.linear.x <= 0.02
+    assert -0.04 <= candidate.twist.angular.z < 0
+
+
+@pytest.mark.parametrize("linear, angular", [(0.02, 0.0), (0.031, 0.04), (0.02, 0.081)])
+def test_policy_worker_rejects_incomplete_or_unsafe_qualification_caps(
+    fake_ros, monkeypatch, linear, angular
+):
+    values = {"qualification_max_linear_mps": linear,
+              "qualification_max_angular_radps": angular}
+    monkeypatch.setattr(Node, "declare_parameter",
+                        lambda self, name, default: SimpleNamespace(value=values.get(name, default)))
+    with pytest.raises(ValueError, match="qualification"):
+        ros_policy_worker.PolicyWorkerNode(Mock())
+
+
+def test_correlated_stop_request_latches_zero_despite_blocked_policy(fake_ros, monkeypatch):
+    supervisor = ros_command_supervisor.CommandSupervisorNode()
+    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 42.0)
+    candidate = TwistStamped()
+    candidate.header.frame_id = COMMAND_FRAME
+    candidate.twist.linear.x = 0.02
+    supervisor._on_candidate(candidate)
+    callback = fake_ros.subscriptions["command_safety_supervisor",
+                                      "/policy_safety/stop_request"][1]
+    callback(String(data="trial-stop-42"))
+    final = fake_ros.publishers["command_safety_supervisor"][2]
+    assert final.publish.call_args.args[0] == Twist()
+    assert supervisor._candidate is None
+    assert supervisor._safety._is_emergency_stopped
+    supervisor._tick()
+    assert final.publish.call_args.args[0] == Twist()
+
+
+def test_empty_stop_event_does_not_change_supervisor_state(fake_ros):
+    supervisor = ros_command_supervisor.CommandSupervisorNode()
+    callback = fake_ros.subscriptions["command_safety_supervisor",
+                                      "/policy_safety/stop_request"][1]
+    callback(String(data=""))
+    assert not supervisor._safety._is_emergency_stopped

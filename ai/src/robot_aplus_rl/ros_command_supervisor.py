@@ -39,6 +39,7 @@ class CommandSupervisorNode(Node):
         self._downstream_at = None
         self._publisher = self.create_publisher(Twist, FINAL_TOPIC, 1)
         self.create_subscription(TwistStamped, POLICY_TOPIC, self._on_candidate, 1)
+        self.create_subscription(String, "/policy_safety/stop_request", self._on_stop_request, 10)
         self.create_subscription(
             String, "/model/robot_aplus/command_watchdog/status", self._on_downstream, 10
         )
@@ -63,6 +64,18 @@ class CommandSupervisorNode(Node):
         if self._downstream_state not in ("zero_only", "leased"):
             self._candidate = None
             self._publish(self._safety.downstream_stop().velocity)
+
+    def _on_stop_request(self, message: String) -> None:
+        event_id = message.data
+        if not event_id or len(event_id) > 64:
+            return
+        detected_at = monotonic()
+        self.get_logger().info(f"stop_event={event_id} stage=supervisor_detected wall={detected_at:.9f}")
+        self._publish(self._safety.emergency_stop().velocity)
+        self._candidate = None
+        self.get_logger().info(
+            f"stop_event={event_id} stage=zero_published wall={monotonic():.9f}"
+        )
 
     def _downstream_ready(self, now: float) -> bool:
         return (

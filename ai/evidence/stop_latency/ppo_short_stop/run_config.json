@@ -1,0 +1,28 @@
+{
+  "algorithm": "ppo",
+  "checkpoint": "/mnt/c/Users/Viet.Nguyen.Van/projects/robot-aplus-week9-rl/results/ppo/extended_seed0/final_model.zip",
+  "checkpoint_sha256": "0c4f66119aa1ad32b08a89e192f206de455d395fc8a3a02cf201c4cb0ba420b5",
+  "world": "motion_safety_fixture",
+  "start_xy_yaw": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "goal_xy": [
+    0.8,
+    0.0
+  ],
+  "worker_linear_cap_mps": 0.02,
+  "worker_angular_cap_radps": 0.04,
+  "stop_time_wall_s": 0.85,
+  "stop_distance_m": 0.04,
+  "stop_rotation_rad": 0.03,
+  "fixture_fingerprint": {
+    "libcommand_watchdog.so": "3a74845f4f40a43bfe1a27c32fe1da8f24e59e38aa9392cf037904c645c38078",
+    "motion_safety_fixture.sdf": "a4e2b49bf9a2ca840c86d9663ef9e3754864718484b4ac1544ecbf4ad8c3f380",
+    "simulation.urdf.xacro": "bb3e0ec660076331f615d2c604045d0913e7fb8e3ea17d46c16624d8f6b8c869",
+    "bridge.yaml": "ced6c7f006298060edbc88426362aaea2632b7f43b4dbb765ea800025248069c",
+    "bridge_policy_isolated.yaml": "530347d18d1a0f81fada81b3231e0ba8bcf22f41d5cf20cdf354dcbbec84df62",
+    "ros_policy_worker.py": "45c24ff6fbc4611bcf9208354ebc24af5adf10772b100cdf55b6a21d4b845c7e"
+  }
+}

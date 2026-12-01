@@ -44,7 +44,10 @@ public:
                                             &CommandWatchdog::OnEmergencyStop, this);
     const bool armAdvertised = node_.Advertise(prefix + "/command_watchdog/arm_qualification",
                                                &CommandWatchdog::OnArm, this);
-    configured_ = subscribed && advertised && armAdvertised && drive_.Valid() && status_.Valid() &&
+    const bool eventAdvertised = node_.Advertise(prefix + "/command_watchdog/stop_event",
+                                                &CommandWatchdog::OnStopEvent, this);
+    configured_ = subscribed && advertised && armAdvertised && eventAdvertised &&
+                  drive_.Valid() && status_.Valid() &&
                   left_ != gz::sim::kNullEntity && right_ != gz::sim::kNullEntity;
   }
 
@@ -98,7 +101,9 @@ public:
                        " sim=" + std::to_string(sim) + " wall=" + std::to_string(wall) +
                        " x=" + std::to_string(pose.Pos().X()) +
                        " y=" + std::to_string(pose.Pos().Y()) +
-                       " yaw=" + std::to_string(pose.Rot().Yaw()));
+                       " yaw=" + std::to_string(pose.Rot().Yaw()) +
+                       " stop_event=" + (stop_event_.empty() ? "none" : stop_event_) +
+                       " stop_received_wall=" + std::to_string(stop_received_wall_));
       status_.Publish(message);
       last_status_ = now;
     }
@@ -156,6 +161,20 @@ private:
     return true;
   }
 
+  bool OnStopEvent(const gz::msgs::StringMsg& request, gz::msgs::StringMsg& response)
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (request.data().empty() || request.data().size() > 64) {
+      response.set_data("invalid_stop_event");
+      return true;
+    }
+    stop_event_ = request.data();
+    stop_received_wall_ = std::chrono::duration<double>(Clock::now().time_since_epoch()).count();
+    latched_ = "emergency_stop";
+    response.set_data(stop_event_);
+    return true;
+  }
+
   void ZeroWheelTargets(gz::sim::EntityComponentManager& ecm) const
   {
     for (const auto joint : {left_, right_}) {
@@ -182,6 +201,8 @@ private:
   Clock::time_point last_status_{};
   const std::chrono::milliseconds timeout_{300};
   std::string latched_;
+  std::string stop_event_;
+  double stop_received_wall_{0.0};
   bool configured_{false};
   bool qualification_{false};
   bool armed_{false};

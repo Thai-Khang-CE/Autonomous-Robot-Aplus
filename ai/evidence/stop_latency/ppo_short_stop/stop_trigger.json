@@ -1,0 +1,6 @@
+{
+  "event_id": "ppo-emergency_stop-750",
+  "monotonic_wall": 710.821479978,
+  "sim_time_latest_odom": 8.64,
+  "phase": "emergency_stop"
+}
