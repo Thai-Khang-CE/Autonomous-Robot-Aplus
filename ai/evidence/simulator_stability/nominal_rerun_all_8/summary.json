@@ -1,0 +1,11 @@
+{
+  "reset_mode": "all",
+  "initial_arm": true,
+  "post_reset_arm": false,
+  "new_epoch_rearm": true,
+  "gazebo_epoch": 1,
+  "commands": 139,
+  "nonzero_commands": 0,
+  "ros_clock_publishers_max": 1,
+  "gazebo_clock_publishers_max": 1
+}

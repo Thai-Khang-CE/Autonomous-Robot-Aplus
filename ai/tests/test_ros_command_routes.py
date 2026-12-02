@@ -182,14 +182,15 @@ def test_latest_odometry_waiting_for_tf_does_not_invalidate_paired_sample():
 
 
 
-def test_downstream_pause_latches_supervisor_until_fresh_rearm(fake_ros, monkeypatch):
+@pytest.mark.parametrize("state", ("paused", "simulator_stalled", "expired"))
+def test_downstream_fault_latches_supervisor_until_fresh_rearm(fake_ros, monkeypatch, state):
     supervisor = ros_command_supervisor.CommandSupervisorNode()
     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
     fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
     supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
     assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.1)
-    supervisor._on_downstream(String(data="paused wheel_targets_zero=true"))
+    supervisor._on_downstream(String(data=f"{state} wheel_targets_zero=true"))
     assert supervisor._candidate is None
     assert not supervisor._arm(Trigger.Request(), Trigger.Response()).success
     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.2)
@@ -318,3 +319,26 @@ def test_worker_duplicate_clock_sources_force_zero(fake_ros, monkeypatch):
     worker._tick()
     assert publisher.publish.call_args.args[0].twist == Twist()
     assert worker._last_reason == "clock_source_conflict"
+
+
+def test_supervisor_discards_candidate_and_arm_on_epoch_change(fake_ros, monkeypatch):
+    supervisor = ros_command_supervisor.CommandSupervisorNode()
+    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
+    fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
+    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
+    assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+    candidate = TwistStamped()
+    candidate.header.frame_id = COMMAND_FRAME
+    candidate.header.stamp.sec = 10
+    candidate.twist.linear.x = 0.02
+    supervisor._on_candidate(candidate)
+    assert supervisor._candidate is not None
+    fake_ros.feedback.snapshot.return_value = replace(
+        make_feedback(10.1, 0.0), clock_epoch=1, has_clock_rewound=True,
+        inputs=None,
+    )
+    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.1)
+    supervisor._tick()
+    assert supervisor._candidate is None
+    assert supervisor._safety._armed_at is None
+    assert fake_ros.publishers["command_safety_supervisor"][2].publish.call_args.args[0] == Twist()

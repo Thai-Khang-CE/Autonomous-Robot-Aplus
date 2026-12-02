@@ -1,8 +1,10 @@
 """Read-only ROS inputs shared by the independent supervisor and policy worker."""
 
 from collections import deque
-from threading import Lock
+from threading import Lock, Thread
 import math
+import subprocess
+import sys
 from time import monotonic
 
 from geometry_msgs.msg import PoseStamped
@@ -47,6 +49,10 @@ class RosPolicyInputs:
         self._gazebo_clock_received_at = None
         self._gazebo_epoch_events = 0
         self._gazebo_epoch_applied = 0
+        self._gazebo_clock_publishers = None
+        self._gazebo_topology_checked_at = None
+        self._gazebo_topology_process = None
+        self._gazebo_topology_thread = None
         self._scan = None
         self._odom = deque(maxlen=8)
         self._goal = None
@@ -72,10 +78,42 @@ class RosPolicyInputs:
                 GazeboClock, "/world/aplus/clock", self._on_gazebo_clock
             ):
                 raise RuntimeError("Gazebo world clock subscription failed")
+            # Gazebo topic_info can block for seconds. Isolate its Python
+            # binding so it cannot hold the supervisor process's GIL.
+            self._gazebo_topology_process = subprocess.Popen(
+                [sys.executable, "-u", "-m", "robot_aplus_rl.gz_clock_topology_monitor"],
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1,
+            )
+            self._gazebo_topology_thread = Thread(target=self._read_gazebo_topology, daemon=True)
+            self._gazebo_topology_thread.start()
 
     def close(self) -> None:
         if self._gazebo is not None:
+            if self._gazebo_topology_process is not None:
+                self._gazebo_topology_process.terminate()
+                try:
+                    self._gazebo_topology_process.wait(timeout=2.0)
+                except subprocess.TimeoutExpired:
+                    self._gazebo_topology_process.kill()
+                    self._gazebo_topology_process.wait(timeout=2.0)
+            if self._gazebo_topology_thread is not None:
+                self._gazebo_topology_thread.join(timeout=2.0)
             self._gazebo.unsubscribe("/world/aplus/clock")
+
+    def _read_gazebo_topology(self) -> None:
+        assert self._gazebo_topology_process is not None
+        assert self._gazebo_topology_process.stdout is not None
+        for line in self._gazebo_topology_process.stdout:
+            try:
+                stamp, count = line.split()
+                checked_at, publishers = float(stamp), int(count)
+                if publishers < 0 or checked_at > monotonic():
+                    continue
+            except (ValueError, OverflowError):
+                continue
+            with self._gazebo_clock_lock:
+                self._gazebo_clock_publishers = publishers
+                self._gazebo_topology_checked_at = checked_at
 
     def _on_gazebo_clock(self, message) -> None:
         stamp = message.sim
@@ -151,14 +189,34 @@ class RosPolicyInputs:
         self._sim_time = sim_time
 
     def snapshot(self) -> SafetyFeedback:
+        started_at = monotonic()
         has_fresh_gazebo_clock = self._apply_gazebo_clock_events()
+        gazebo_clock_at = monotonic()
         inputs, has_tf = self._sample()
+        sample_at = monotonic()
         ros_publishers = self._node.count_publishers("/clock")
+        ros_graph_at = monotonic()
         if self._gazebo is None:
             clock_publishers = ros_publishers
         else:
-            gazebo_publishers = len(self._gazebo.topic_info("/world/aplus/clock")[0])
-            clock_publishers = 1 if ros_publishers == gazebo_publishers == 1 else 0
+            with self._gazebo_clock_lock:
+                gazebo_publishers = self._gazebo_clock_publishers
+                checked_at = self._gazebo_topology_checked_at
+            has_fresh_topology = (
+                checked_at is not None and 0.0 <= monotonic() - checked_at <= 0.4
+            )
+            clock_publishers = (
+                1 if has_fresh_topology and ros_publishers == gazebo_publishers == 1 else 0
+            )
+        finished_at = monotonic()
+        if finished_at - started_at > 0.10:
+            self._node.get_logger().warning(
+                f"input_snapshot_health wall={finished_at:.9f} "
+                f"gazebo_clock_ms={(gazebo_clock_at - started_at) * 1000:.3f} "
+                f"sample_tf_ms={(sample_at - gazebo_clock_at) * 1000:.3f} "
+                f"ros_graph_ms={(ros_graph_at - sample_at) * 1000:.3f} "
+                f"gazebo_graph_ms={(finished_at - ros_graph_at) * 1000:.3f}"
+            )
         return SafetyFeedback(
             inputs, self._sim_time, self._clock_advanced_at, has_tf,
             self._clock_recovery_pending or self._reset_status_seen or not has_fresh_gazebo_clock,

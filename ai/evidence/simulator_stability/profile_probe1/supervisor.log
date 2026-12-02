@@ -1,0 +1,48 @@
+[INFO] [1796182114.586267944] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796182116.796553806] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796182117.095996509] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796182117.636204012] [command_safety_supervisor]: arm_transition wall=10086.334591638 epoch=0 sim=4.712 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796182117.654814627] [command_safety_supervisor]: arm_transition wall=10086.353760675 epoch=0 sim=4.729 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796182117.675062861] [command_safety_supervisor]: arm_transition wall=10086.374438860 epoch=0 sim=4.748 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796182117.696689068] [command_safety_supervisor]: arm_transition wall=10086.395131627 epoch=0 sim=4.765 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796182117.716310869] [command_safety_supervisor]: arm_transition wall=10086.414340000 epoch=0 sim=4.781 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796182117.740138438] [command_safety_supervisor]: arm_transition wall=10086.437561271 epoch=0 sim=4.803 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796182117.760125933] [command_safety_supervisor]: arm_transition wall=10086.458271484 epoch=0 sim=4.821 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796182117.781729089] [command_safety_supervisor]: arm_transition wall=10086.478970286 epoch=0 sim=4.84 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 153, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 716, in _wait_for_ready_callbacks
+    context_stack.enter_context(sub.handle)
+  File "/usr/lib/python3.12/contextlib.py", line 527, in enter_context
+    self._push_cm_exit(cm, _exit)
+  File "/usr/lib/python3.12/contextlib.py", line 546, in _push_cm_exit
+    self._push_exit_callback(_exit_wrapper, True)
+  File "/usr/lib/python3.12/contextlib.py", line 549, in _push_exit_callback
+    self._exit_callbacks.append((is_sync, callback))
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 164, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 156, in main
+    node._publish(Velocity())
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 145, in _publish
+    self._publisher.publish(message)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/publisher.py", line 70, in publish
+    self.__publisher.publish(msg)
+rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:423

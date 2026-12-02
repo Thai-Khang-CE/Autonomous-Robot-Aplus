@@ -4,3 +4,7 @@ ai/evidence/stop_latency/** -text -diff
 
 ai/evidence/controlled_policy_navigation/** -text -diff
 ai/evidence/clock_recovery/** -text -diff
+ai/evidence/clock_epoch_integration/** -text -diff
+ai/evidence/watchdog_lifecycle/** -text -diff
+
+ai/evidence/simulator_stability/** -text -diff

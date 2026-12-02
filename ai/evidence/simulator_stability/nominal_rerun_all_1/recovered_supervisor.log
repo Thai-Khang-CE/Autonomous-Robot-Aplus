@@ -1,0 +1,48 @@
+[INFO] [1796182994.753030561] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796182995.483681952] [command_safety_supervisor]: arm_transition wall=10941.578369836 epoch=0 sim=3.19 clock_publishers=0 clock_pending=False has_inputs=False has_tf=True downstream=None accepted=False
+[INFO] [1796182995.566190960] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796182995.687971556] [command_safety_supervisor]: arm_transition wall=10941.784671416 epoch=0 sim=3.328 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182995.892260414] [command_safety_supervisor]: arm_transition wall=10941.988551652 epoch=0 sim=3.46 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182996.096818159] [command_safety_supervisor]: arm_transition wall=10942.193223539 epoch=0 sim=3.577 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182996.304584387] [command_safety_supervisor]: arm_transition wall=10942.400804562 epoch=0 sim=3.695 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182996.510831136] [command_safety_supervisor]: arm_transition wall=10942.605279050 epoch=0 sim=3.819 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182996.715109475] [command_safety_supervisor]: arm_transition wall=10942.811573873 epoch=0 sim=3.943 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182996.922100345] [command_safety_supervisor]: arm_transition wall=10943.018231938 epoch=0 sim=4.076 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182997.136171139] [command_safety_supervisor]: arm_transition wall=10943.230425625 epoch=0 sim=4.142 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182997.349389953] [command_safety_supervisor]: arm_transition wall=10943.444335074 epoch=0 sim=4.249 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796182997.365175959] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796182997.569590563] [command_safety_supervisor]: command_safety_reason=stale_command
+[INFO] [1796182997.614583871] [command_safety_supervisor]: command_safety_reason=forwarded
+[INFO] [1796182997.865050763] [command_safety_supervisor]: command_safety_reason=stale_feedback
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 174, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 163, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 924, in _spin_once_impl
+    handler()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 270, in __call__
+    self._execute_coroutine_step(self._handler)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+    result = coro.send(None)
+             ^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 600, in handler
+    await call_coroutine()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 488, in _execute
+    await await_or_execute(sub.callback, *msg_tuple)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 116, in await_or_execute
+    return callback(*args)
+           ^^^^^^^^^^^^^^^
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_policy_inputs.py", line 180, in _on_clock
+    sim_time = stamp_seconds(stamp)
+               ^^^^^^^^^^^^^^^^^^^^
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_policy_inputs.py", line 30, in stamp_seconds
+    def stamp_seconds(stamp) -> float:
+    
+KeyboardInterrupt

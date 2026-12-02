@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 424, in <module>
+    run(args.output, args.reset_mode)
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 343, in run
+    wait(lambda: len(gazebo.topic_info(WATCHDOG)[0]) == 0
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 230, in wait
+    raise TimeoutError(label)
+TimeoutError: old_model_removed

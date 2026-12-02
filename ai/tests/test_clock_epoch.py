@@ -1,6 +1,7 @@
 """Clock epochs must stop output and discard all data from the prior simulation."""
 
 from dataclasses import replace
+from time import monotonic
 from unittest.mock import Mock
 
 import pytest
@@ -160,6 +161,8 @@ def test_direct_gazebo_reset_invalidates_epoch_when_ros_bridge_misses_jump(sourc
     gazebo = Mock()
     gazebo.topic_info.return_value = ([object()], [])
     inputs._gazebo = gazebo
+    inputs._gazebo_clock_publishers = 1
+    inputs._gazebo_topology_checked_at = monotonic()
     for value in (1, 2, 3):
         inputs._on_clock(clock(value))
     inputs._on_scan(LaserScan())
@@ -186,12 +189,30 @@ def test_direct_gazebo_clock_stale_and_duplicate_sources_block_arm(source):
     gazebo = Mock()
     gazebo.topic_info.return_value = ([object(), object()], [])
     inputs._gazebo = gazebo
+    inputs._gazebo_clock_publishers = 2
+    inputs._gazebo_topology_checked_at = monotonic()
     for value in (1, 2, 3):
         inputs._on_clock(clock(value))
     assert inputs.snapshot().clock_publisher_count == 0
-    gazebo.topic_info.return_value = ([object()], [])
+    inputs._gazebo_clock_publishers = 1
+    assert inputs.snapshot().clock_publisher_count == 1
+    inputs._gazebo_topology_checked_at = 1.0
+    assert inputs.snapshot().clock_publisher_count == 0
+    inputs._gazebo_topology_checked_at = monotonic()
     inputs._gazebo_clock_received_at = 1.0
     assert inputs.snapshot().has_clock_rewound
     from types import SimpleNamespace
     inputs._on_gazebo_clock(SimpleNamespace(sim=SimpleNamespace(sec=3, nsec=0)))
     assert not inputs.snapshot().has_clock_rewound
+    gazebo.topic_info.assert_not_called()  # supervisor tick reads only cached topology
+
+
+def test_isolated_gazebo_topology_updates_cache_and_ignores_invalid_lines(source):
+    from io import StringIO
+    inputs, _, _ = source
+    process = Mock()
+    process.stdout = StringIO(f"invalid\n{monotonic():.9f} 1\n")
+    inputs._gazebo_topology_process = process
+    inputs._read_gazebo_topology()
+    assert inputs._gazebo_clock_publishers == 1
+    assert monotonic() - inputs._gazebo_topology_checked_at < 0.1

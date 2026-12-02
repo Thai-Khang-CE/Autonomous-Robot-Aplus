@@ -1,9 +1,11 @@
 // Simulator-side command lease and independent emergency stop.
 #include <chrono>
 #include <cmath>
+#include <iostream>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <unistd.h>
 
 #include <gz/msgs/boolean.pb.h>
 #include <gz/msgs/stringmsg.pb.h>
@@ -25,6 +27,14 @@ class CommandWatchdog final : public gz::sim::System,
                               public gz::sim::ISystemReset
 {
 public:
+  ~CommandWatchdog() override
+  {
+    std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid()
+              << " entity=" << model_ << " wall="
+              << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count()
+              << std::endl;
+  }
+
   // DiffDrive uses priority 0. Override its wheel targets in the same PreUpdate phase.
   PriorityType ConfigurePriority() override { return 10; }
 
@@ -49,11 +59,19 @@ public:
     configured_ = subscribed && advertised && armAdvertised && eventAdvertised &&
                   drive_.Valid() && status_.Valid() &&
                   left_ != gz::sim::kNullEntity && right_ != gz::sim::kNullEntity;
+    std::cerr << "watchdog_lifecycle event=configure pid=" << getpid()
+              << " entity=" << model_ << " configured=" << configured_ << " wall="
+              << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count()
+              << std::endl;
   }
 
-  void Reset(const gz::sim::UpdateInfo&, gz::sim::EntityComponentManager& ecm) override
+  void Reset(const gz::sim::UpdateInfo& info, gz::sim::EntityComponentManager& ecm) override
   {
     std::lock_guard<std::mutex> lock(mutex_);
+    std::cerr << "watchdog_lifecycle event=reset pid=" << getpid()
+              << " entity=" << model_ << " sim_ns=" << info.simTime.count() << " wall="
+              << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count()
+              << std::endl;
     latched_ = "reset";
     ZeroWheelTargets(ecm);
   }
@@ -63,11 +81,28 @@ public:
     const auto now = Clock::now();
     std::lock_guard<std::mutex> lock(mutex_);
     if (info.paused && has_command_ && ever_running_ && latched_.empty()) latched_ = "paused";
-    if (has_command_ && ever_running_ && now - last_step_ > timeout_ && latched_.empty())
+    if (has_command_ && ever_running_ && now - last_step_ > timeout_ && latched_.empty()) {
+      std::cerr << "watchdog_health event=simulator_stalled pid=" << getpid()
+                << " entity=" << model_ << " wall="
+                << std::chrono::duration<double>(now.time_since_epoch()).count()
+                << " gap_ms="
+                << std::chrono::duration<double, std::milli>(now - last_step_).count()
+                << " sim_ns=" << info.simTime.count()
+                << " paused=" << info.paused << std::endl;
       latched_ = "simulator_stalled";
+    }
     last_step_ = now;
     ever_running_ = ever_running_ || !info.paused;
-    if (has_command_ && now - received_ > timeout_ && latched_.empty()) latched_ = "expired";
+    if (has_command_ && now - received_ > timeout_ && latched_.empty()) {
+      std::cerr << "watchdog_health event=expired pid=" << getpid()
+                << " entity=" << model_ << " wall="
+                << std::chrono::duration<double>(now.time_since_epoch()).count()
+                << " command_age_ms="
+                << std::chrono::duration<double, std::milli>(now - received_).count()
+                << " sim_ns=" << info.simTime.count()
+                << " paused=" << info.paused << std::endl;
+      latched_ = "expired";
+    }
 
     const auto pose = gz::sim::worldPose(model_, ecm);
     if (armed_ && latched_.empty() &&

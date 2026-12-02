@@ -9,6 +9,7 @@ import math
 import os
 from pathlib import Path
 from queue import SimpleQueue
+import re
 import subprocess
 from time import monotonic
 
@@ -29,11 +30,25 @@ ROOT_CLOCK = "/clock"
 WATCHDOG = "/model/robot_aplus/command_watchdog/status"
 
 
+def gazebo_process_identity(log_path: Path):
+    if not log_path.exists():
+        return None
+    match = re.search(r"\[gz-1\]: process started with pid \[(\d+)\]", log_path.read_text(errors="replace"))
+    if match is None:
+        return None
+    pid = int(match.group(1))
+    proc_stat = Path(f"/proc/{pid}/stat")
+    if not proc_stat.exists():
+        return {"pid": pid, "alive": False, "start_ticks": None}
+    fields = proc_stat.read_text().rsplit(")", 1)[1].split()
+    return {"pid": pid, "alive": True, "start_ticks": int(fields[19])}
+
+
 def stamp(message):
     return message.sec + (message.nsec if hasattr(message, "nsec") else message.nanosec) / 1e9
 
 
-def run(output: Path, duplicate: bool, reset: bool) -> None:
+def run(output: Path, duplicate: bool, reset: bool, reset_time_only: bool = False) -> None:
     output.mkdir(parents=True, exist_ok=False)
     if (os.environ.get("ROS_AUTOMATIC_DISCOVERY_RANGE") != "LOCALHOST"
             or not os.environ.get("ROS_DOMAIN_ID")
@@ -48,7 +63,9 @@ def run(output: Path, duplicate: bool, reset: bool) -> None:
     topology = []
     with ExitStack() as stack:
         gazebo = GazeboNode()
-        requests = stack.enter_context(ThreadPoolExecutor(max_workers=1))
+        if gazebo.topic_info(WORLD_CLOCK)[0] or gazebo.topic_info(ROOT_CLOCK)[0]:
+            raise RuntimeError("clock publisher already exists in isolated Gazebo partition")
+        requests = stack.enter_context(ThreadPoolExecutor(max_workers=3))
         def on_gazebo_clock(message, source):
             received = monotonic()
             queue.put((received, "gz:" + source, stamp(message.sim)))
@@ -93,6 +110,10 @@ def run(output: Path, duplicate: bool, reset: bool) -> None:
         reset_requested = False
         reset_response_logged = False
         reset_future = None
+        model_before = None
+        model_after = None
+        model_before_future = None
+        model_after_future = None
         deadline = monotonic() + (30 if reset else 22 if duplicate else 16)
         duplicate_due = monotonic() + 6
         last_ros_sim = None
@@ -105,6 +126,15 @@ def run(output: Path, duplicate: bool, reset: bool) -> None:
                 if item[1] == "ros:/clock":
                     last_ros_sim = item[2]
             now = monotonic()
+            if reset and model_before_future is None and now >= duplicate_due - 1:
+                model_before_future = requests.submit(
+                    subprocess.run, ("gz", "model", "--list"),
+                    capture_output=True, text=True, timeout=5, check=False,
+                )
+            if model_before_future is not None and model_before_future.done() and model_before is None:
+                result = model_before_future.result()
+                model_before = {"returncode": result.returncode, "stdout": result.stdout,
+                                "stderr": result.stderr, "wall": now}
             if duplicate and second is None and now >= duplicate_due:
                 second = process(stack, output / "launch_second.log", *launch_args)
                 events.append(("launch_second", now, second.pid))
@@ -116,8 +146,11 @@ def run(output: Path, duplicate: bool, reset: bool) -> None:
                     and last_ros_sim is not None and last_ros_sim >= 1.0):
                 reset_requested = True
                 request = WorldControl()
-                request.reset.all = True
-                events.append(("reset_requested", now, None))
+                if reset_time_only:
+                    request.reset.time_only = True
+                else:
+                    request.reset.all = True
+                events.append(("reset_requested", now, "time_only" if reset_time_only else "all"))
                 reset_future = requests.submit(
                     gazebo.request, "/world/aplus/control", request,
                     WorldControl, GazeboBoolean, 3000
@@ -126,6 +159,15 @@ def run(output: Path, duplicate: bool, reset: bool) -> None:
                 reset_response_logged = True
                 ok, response = reset_future.result()
                 events.append(("reset_acknowledged", monotonic(), ok and response.data))
+            if reset and last_epoch > 0 and model_after_future is None:
+                model_after_future = requests.submit(
+                    subprocess.run, ("gz", "model", "--list"),
+                    capture_output=True, text=True, timeout=5, check=False,
+                )
+            if model_after_future is not None and model_after_future.done() and model_after is None:
+                result = model_after_future.result()
+                model_after = {"returncode": result.returncode, "stdout": result.stdout,
+                               "stderr": result.stderr, "wall": now}
             if now >= next_topology:
                 feedback = inputs.snapshot()
                 if feedback.clock_epoch != last_epoch:
@@ -141,9 +183,17 @@ def run(output: Path, duplicate: bool, reset: bool) -> None:
                 ]
                 topology.append({
                     "wall": now, "clock_publishers": publishers,
+                    "gz_process": gazebo_process_identity(output / "launch_first.log"),
+                    "gz_clock_sources": [str(source) for source in gazebo.topic_info(WORLD_CLOCK)[0]],
                     "cmd_vel_publishers": final_publishers,
                     "gz_world_clock_publishers": len(gazebo.topic_info(WORLD_CLOCK)[0]),
                     "gz_root_clock_publishers": len(gazebo.topic_info(ROOT_CLOCK)[0]),
+                    "gz_watchdog_publishers": len(gazebo.topic_info(WATCHDOG)[0]),
+                    "gz_guarded_publishers": len(gazebo.topic_info("/model/robot_aplus/guarded_cmd_vel")[0]),
+                    "gz_lidar_publishers": len(gazebo.topic_info("/lidar")[0]),
+                    "gz_odom_publishers": len(gazebo.topic_info("/model/robot_aplus/odometry")[0]),
+                    "ros_scan_publishers": node.count_publishers("/scan"),
+                    "ros_odom_publishers": node.count_publishers("/odom"),
                     "clock_epoch": feedback.clock_epoch,
                     "clock_recovery_pending": feedback.has_clock_rewound,
                     "clock_source_count": feedback.clock_publisher_count,
@@ -172,6 +222,10 @@ def run(output: Path, duplicate: bool, reset: bool) -> None:
         writer.writerows(samples)
     (output / "events.json").write_text(json.dumps(events, indent=2))
     (output / "topology.json").write_text(json.dumps(topology, indent=2))
+    if reset:
+        (output / "model_lifecycle.json").write_text(json.dumps(
+            {"before": model_before, "after": model_after}, indent=2
+        ))
     previous = {}
     backward = []
     for wall, source, value in samples:
@@ -185,6 +239,7 @@ def run(output: Path, duplicate: bool, reset: bool) -> None:
     summary = {
         "duplicate_launch": duplicate,
         "intentional_reset": reset,
+        "reset_mode": "time_only" if reset_time_only else "all" if reset else None,
         "clock_samples": {
             source: sum(item[1] == source for item in samples)
             for source in sorted({row[1] for row in samples})
@@ -213,10 +268,12 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--duplicate", action="store_true")
     parser.add_argument("--reset", action="store_true")
+    parser.add_argument("--reset-time-only", action="store_true")
     args = parser.parse_args()
-    if args.duplicate and args.reset:
+    if args.duplicate and (args.reset or args.reset_time_only):
         parser.error("choose one clock fault per trace")
-    run(args.output, args.duplicate, args.reset)
+    run(args.output, args.duplicate, args.reset or args.reset_time_only,
+        args.reset_time_only)
 
 
 if __name__ == "__main__":

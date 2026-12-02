@@ -1,0 +1,3 @@
+mode,iteration,domain,exit_code,output
+all,1,171,0,/home/nvviet05/robot_aplus_ws/simulator_stability_evidence/nominal_all_1
+all,2,172,1,/home/nvviet05/robot_aplus_ws/simulator_stability_evidence/nominal_all_2
