@@ -1,0 +1,44 @@
+[
+  {
+    "path": "ai/docs/policy_runtime_verification.md",
+    "sha256": "8b6515ce4fb3433e182bdc687adfbbcf911997fee900d36b31bd5bbcc3804097",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/policy_localization_accuracy_analysis.md",
+    "sha256": "343dbad60620f4fdc11035ff70fe432e6a3d051102d4ff9fdc2f6b6917bf9671",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/observer_freshness_race_analysis.md",
+    "sha256": "62d363aedda008809412bdf118de50849534e06ae9807e7cb5c38c6f46c0e3b0",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/emergency_stop_latency_analysis.md",
+    "sha256": "0a49171fb990273fe8d284663c5f67ae2e609d55563ae5b729dbd6a6f6bcdb1c",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/supervisor_rearm_verification.md",
+    "sha256": "5095d15a0ba044cb2ea96a8c6691332ba7c1e27710029b15b03ba9ee55f62737",
+    "numeric_order_equal": false,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/closed_loop_fault_recovery.md",
+    "sha256": "fa13a4369c7a7c5e8836606b1bd17ce28a9e4e3aeb2ea35bedc421def07a1a48",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  }
+]

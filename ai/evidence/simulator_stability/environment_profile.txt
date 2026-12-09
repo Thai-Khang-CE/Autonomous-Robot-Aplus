@@ -1,0 +1,13 @@
+date_utc=2026-12-02T03:53:31+00:00
+Linux LAP-17 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Model name:                              13th Gen Intel(R) Core(TM) i7-1355U
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.5Gi        12Gi       9.0Mi       1.9Gi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
+some avg10=0.00 avg60=0.05 avg300=0.83 total=55849780
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+some avg10=0.00 avg60=0.00 avg300=0.00 total=0
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+    Device: llvmpipe (LLVM 20.1.2, 256 bits) (0xffffffff)
+OpenGL vendor string: Mesa
+OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits)

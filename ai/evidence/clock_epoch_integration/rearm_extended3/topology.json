@@ -1,0 +1,315 @@
+[
+  {
+    "wall": 6877.921284967,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6878.179294875,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6878.437007021,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6878.696577209,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6878.950627754,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6879.202414313,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6879.459626041,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6879.715338984,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6879.971469158,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6880.227978105,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6880.486495307,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 0,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6880.739935182,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 1,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": null,
+    "gz_sim": null
+  },
+  {
+    "wall": 6880.99468464,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 1,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": null,
+    "ros_sim": 0.002,
+    "gz_sim": 0.002
+  },
+  {
+    "wall": 6881.245234587,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 1,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": "awaiting_command",
+    "ros_sim": 0.002,
+    "gz_sim": 0.002
+  },
+  {
+    "wall": 6881.497747517,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 1,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": "awaiting_command",
+    "ros_sim": 0.002,
+    "gz_sim": 0.002
+  },
+  {
+    "wall": 6881.758158128,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 1,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": "awaiting_command",
+    "ros_sim": 0.002,
+    "gz_sim": 0.002
+  },
+  {
+    "wall": 6882.008295933,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 1,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": "simulator_stalled",
+    "ros_sim": 0.024,
+    "gz_sim": 0.026
+  },
+  {
+    "wall": 6882.263577383,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 1,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": "simulator_stalled",
+    "ros_sim": 0.1,
+    "gz_sim": 0.1
+  },
+  {
+    "wall": 6882.515709535,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 1,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": "simulator_stalled",
+    "ros_sim": 0.216,
+    "gz_sim": 0.215
+  },
+  {
+    "wall": 6882.766623256,
+    "gz_epoch": 0,
+    "ros_clock_publishers": [
+      {
+        "name": "ros_gz_bridge",
+        "gid": "010ffb46392d3e570000000000001903"
+      }
+    ],
+    "gz_world_clock_publishers": 1,
+    "cmd_vel_publishers": [
+      "command_safety_supervisor"
+    ],
+    "policy_publishers": 1,
+    "watchdog": "simulator_stalled",
+    "ros_sim": 0.349,
+    "gz_sim": 0.347
+  }
+]

@@ -1,0 +1,56 @@
+[INFO] [1796180160.773633838] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796180162.420951078] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796180162.947249562] [command_safety_supervisor]: arm_transition wall=8183.896451994 epoch=0 sim=4.051 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796180162.971280284] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796180163.021501282] [command_safety_supervisor]: command_safety_reason=forwarded
+[INFO] [1796180163.294913792] [command_safety_supervisor]: arm_transition wall=8184.245178073 epoch=2 sim=None clock_publishers=1 clock_pending=True has_inputs=False has_tf=True downstream=zero_only accepted=False
+[INFO] [1796180163.396071769] [command_safety_supervisor]: clock_epoch_transition wall=8184.347270139 old=0 new=2 sim=None
+[INFO] [1796180163.404260384] [command_safety_supervisor]: command_safety_reason=clock_fault
+[INFO] [1796180163.408412143] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796180163.621548263] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796180166.470784795] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796180167.066568715] [command_safety_supervisor]: arm_transition wall=8188.016380018 epoch=2 sim=3.277 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796180167.071852851] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796180167.121843720] [command_safety_supervisor]: command_safety_reason=stale_command
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 153, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 924, in _spin_once_impl
+    handler()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 270, in __call__
+    self._execute_coroutine_step(self._handler)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+    result = coro.send(None)
+             ^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 600, in handler
+    await call_coroutine()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 488, in _execute
+    await await_or_execute(sub.callback, *msg_tuple)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 116, in await_or_execute
+    return callback(*args)
+           ^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/tf2_ros/transform_listener.py", line 133, in callback
+    self.buffer.set_transform(transform, who)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/tf2_ros/buffer.py", line 111, in set_transform
+    def set_transform(self, transform: TransformStamped, authority: str) -> None:
+
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 164, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 156, in main
+    node._publish(Velocity())
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 145, in _publish
+    self._publisher.publish(message)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/publisher.py", line 70, in publish
+    self.__publisher.publish(msg)
+rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:423

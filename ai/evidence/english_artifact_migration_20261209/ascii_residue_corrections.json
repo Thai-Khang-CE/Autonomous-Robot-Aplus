@@ -1,0 +1,20 @@
+{
+  "translated_remaining_ascii_vietnamese": [
+    "ai/docs/b1b_completion_review.md",
+    "ai/docs/prearm_10_run_qualification.md",
+    "ai/docs/prearm_reliability_qualification.md",
+    "ai/docs/shutdown_runtime_verification.md",
+    "ai/docs/wsl_clock_rate_remediation.md",
+    "ai/evidence/b1b_navigation_gate_current_20261208/b1b_completion_review.before_handoff_update.en.md",
+    "ai/evidence/runtime_prearm_stall_20261208/reports_before/b1b_completion_review.en.md",
+    "ai/evidence/runtime_prearm_stall_20261208/reports_before/prearm_reliability_qualification.en.md",
+    "ai/evidence/wsl_clock_rate_recovery_20261208/remediation_report_before_fallback.en.md",
+    "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/b1b_completion_review.en.md",
+    "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/prearm_reliability_qualification.en.md",
+    "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/b1b_completion_review.en.md",
+    "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/prearm_reliability_qualification.en.md",
+    "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/b1b_completion_review.en.md",
+    "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/prearm_reliability_qualification.en.md"
+  ],
+  "recorded_input_identifiers_preserved": true
+}

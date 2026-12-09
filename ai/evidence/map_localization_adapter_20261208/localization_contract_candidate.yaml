@@ -1,0 +1,33 @@
+status: offline_verified_candidate_runtime_not_run
+information_contract: fixed map goal, AMCL map assistance, no ground-truth feedback
+default_enabled: false
+source_node: amcl, namespace /, unique observed GID on /tf and /amcl_pose; source
+  change or multiple sources require new session
+maximum_tf_receipt_wall_s: 0.3
+maximum_underlying_scan_age_sim_s: 0.3
+maximum_sensor_skew_sim_s: 0.15
+tf_expiry_postdate_sim_s: 1.0
+actual_correction_validity: bounded odom movement, not a required 300 ms correction
+  period
+maximum_motion_without_filter_correction:
+  distance_m: 0.05
+  yaw_rad: 0.1
+AMCL_motion_update_thresholds:
+  distance_m: 0.02
+  yaw_rad: 0.04
+  resample_interval: 1
+rationale: correction triggers below motion-validity bounds leave 0.03 m and 0.06
+  rad reserve for observation/TF latency; values frozen before candidate runtime,
+  not fitted to held-out
+covariance_limits:
+  maximum_xy_std_m: 0.25
+  maximum_yaw_std_rad: 0.25
+  PSD_and_symmetry_required: true
+maximum_single_map_correction:
+  translation_m: 0.25
+  yaw_rad: 0.25
+reset_or_identity_change_or_large_jump: invalidate input state, require whole new
+  fixture session and explicit arm; no within-session recovery automation
+motion_thresholds_changed: false
+checkpoint_changed: false
+evaluation_success_changed: false

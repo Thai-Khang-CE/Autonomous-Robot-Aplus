@@ -20,10 +20,15 @@ from typing import Any
 
 import gymnasium as gym
 import numpy as np
-from gymnasium import spaces
 
 from robot_aplus_rl.config import EnvConfig, load_env_config
 from robot_aplus_rl.geometry import first_contact_fraction, goal_distance_and_bearing, unicycle_step
+from robot_aplus_rl.navigation_contract import (
+    action_space,
+    decode_action,
+    encode_observation,
+    observation_space,
+)
 from robot_aplus_rl.rewards import compute_reward
 from robot_aplus_rl.scenarios import TRAIN_SEED_LIMIT, Scenario, generate_scenario
 from robot_aplus_rl.sensors import cast_rays, ray_angles
@@ -51,10 +56,8 @@ class Navigation2DEnv(gym.Env):
         self._pool_index = 0
 
         n = self.cfg.num_rays
-        low = np.concatenate([np.zeros(n + 1), [-1.0, -1.0]]).astype(np.float32)
-        high = np.ones(n + 3, dtype=np.float32)
-        self.observation_space = spaces.Box(low=low, high=high, dtype=np.float32)
-        self.action_space = spaces.Box(-1.0, 1.0, shape=(2,), dtype=np.float32)
+        self.observation_space = observation_space(n)
+        self.action_space = action_space()
 
         self._ray_offsets = ray_angles(n)
         cats = list(self.cfg.train_category_weights)
@@ -81,23 +84,10 @@ class Navigation2DEnv(gym.Env):
 
     def _observation(self) -> np.ndarray:
         dist, bearing = self._goal_terms()
-        obs = np.empty(self.cfg.num_rays + 3, dtype=np.float32)
-        obs[: self.cfg.num_rays] = self._ranges() / self.cfg.max_range
-        obs[self.cfg.num_rays] = min(dist / self.cfg.world_diagonal, 1.0)
-        obs[-2] = math.sin(bearing)
-        obs[-1] = math.cos(bearing)
-        return np.clip(obs, self.observation_space.low, self.observation_space.high)
+        return encode_observation(self._ranges(), dist, bearing, self.cfg)
 
     def action_to_velocity(self, action: np.ndarray) -> tuple[float, float]:
-        a = np.asarray(action, dtype=np.float64).reshape(-1)
-        if a.shape != (2,):
-            raise ValueError(f"action must have shape (2,), got {np.shape(action)}")
-        if not np.all(np.isfinite(a)):
-            raise ValueError(f"action contains non-finite values: {a}")
-        a = np.clip(a, -1.0, 1.0)
-        v = (a[0] + 1.0) / 2.0 * self.cfg.max_linear_velocity
-        w = a[1] * self.cfg.max_angular_velocity
-        return float(v), float(w)
+        return decode_action(np.asarray(action, dtype=np.float64).reshape(-1), self.cfg)
 
     def _select_scenario(self, options: dict[str, Any] | None) -> Scenario:
         options = options or {}

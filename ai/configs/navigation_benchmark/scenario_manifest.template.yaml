@@ -1,0 +1,33 @@
+manifest_status: template_not_frozen
+manifest_version: 1
+approval_source: null
+world_version: null
+robot_model_version: null
+footprint_version: null
+required_scenario_fields:
+  - scenario_id
+  - category
+  - split
+  - world_version
+  - scenario_seed
+  - evaluation_repeat_id
+  - start_pose
+  - goal_pose
+  - feasible_reference_path_m
+allowed_categories:
+  - open
+  - indoor
+  - narrow
+allowed_splits:
+  - train
+  - validation
+  - held_out_test
+pose_fields:
+  - x_m
+  - y_m
+  - yaw_rad
+notes:
+  - "Template only; do not freeze until protocol and motion scope are approved."
+  - "A route reference must account for robot footprint and obstacle geometry."
+  - "Keep training, scenario, and evaluation-repeat seed roles distinct."
+scenarios: []

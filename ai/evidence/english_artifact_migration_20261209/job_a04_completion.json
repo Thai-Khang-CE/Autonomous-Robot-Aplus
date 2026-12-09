@@ -1,0 +1,126 @@
+{
+  "job_id": "job_a04",
+  "status": "completed",
+  "completed_count": 8,
+  "assigned_count": 8,
+  "files": [
+    {
+      "path": "ai/docs/owner_prearm_acceptance.md",
+      "translated_sha256": "40e9b96ed700ce8a109e52c4b5f8c544fced01c7f60f45e5955b51f3b70cd688",
+      "checks": {
+        "original_sha256": true,
+        "vietnamese_prose_absent": true,
+        "numeric_sequence_preserved": true,
+        "inline_literals_preserved": true,
+        "code_blocks_preserved": true,
+        "link_targets_preserved": true,
+        "status_sequence_preserved": true,
+        "line_structure_preserved": true
+      }
+    },
+    {
+      "path": "ai/docs/reset_reliability_verification.md",
+      "translated_sha256": "aa831ac7ba81eb0e5855984c35b3f0649cced6e5fe03820f9609477158fd5b41",
+      "checks": {
+        "original_sha256": true,
+        "vietnamese_prose_absent": true,
+        "numeric_sequence_preserved": true,
+        "inline_literals_preserved": true,
+        "code_blocks_preserved": true,
+        "link_targets_preserved": true,
+        "status_sequence_preserved": true,
+        "line_structure_preserved": true
+      }
+    },
+    {
+      "path": "ai/docs/controlled_navigation_report.md",
+      "translated_sha256": "9e8483c22d777fc1e14598f21d5658121fe161b16d2acca654b96225230780df",
+      "checks": {
+        "original_sha256": true,
+        "vietnamese_prose_absent": true,
+        "numeric_sequence_preserved": true,
+        "inline_literals_preserved": true,
+        "code_blocks_preserved": true,
+        "link_targets_preserved": true,
+        "status_sequence_preserved": true,
+        "line_structure_preserved": true
+      }
+    },
+    {
+      "path": "ai/docs/gazebo_safety_acceptance.md",
+      "translated_sha256": "3afb2121e617e5261ca6d3c689525e7f3b8205aa831e71881201e2e1124cb029",
+      "checks": {
+        "original_sha256": true,
+        "vietnamese_prose_absent": true,
+        "numeric_sequence_preserved": true,
+        "inline_literals_preserved": true,
+        "code_blocks_preserved": true,
+        "link_targets_preserved": true,
+        "status_sequence_preserved": true,
+        "line_structure_preserved": true
+      }
+    },
+    {
+      "path": "ai/docs/stop_latency_acceptance.md",
+      "translated_sha256": "c6d19a61e8e9a10df08ff7ff231f441539fcc10b18a65ce31afe25ad0204444b",
+      "checks": {
+        "original_sha256": true,
+        "vietnamese_prose_absent": true,
+        "numeric_sequence_preserved": true,
+        "inline_literals_preserved": true,
+        "code_blocks_preserved": true,
+        "link_targets_preserved": true,
+        "status_sequence_preserved": true,
+        "line_structure_preserved": true
+      }
+    },
+    {
+      "path": "ai/docs/laser_scan_validation.md",
+      "translated_sha256": "7275f3edefc6a104b296bcc307e229c45673e773205530621016d25fe64c1dd6",
+      "checks": {
+        "original_sha256": true,
+        "vietnamese_prose_absent": true,
+        "numeric_sequence_preserved": true,
+        "inline_literals_preserved": true,
+        "code_blocks_preserved": true,
+        "link_targets_preserved": true,
+        "status_sequence_preserved": true,
+        "line_structure_preserved": true
+      }
+    },
+    {
+      "path": "ai/docs/safety_gate_decision.md",
+      "translated_sha256": "d08fe9a27de33e33d051dc49d02020f3dff910afdcf6d666887128768c11c2f3",
+      "checks": {
+        "original_sha256": true,
+        "vietnamese_prose_absent": true,
+        "numeric_sequence_preserved": true,
+        "inline_literals_preserved": true,
+        "code_blocks_preserved": true,
+        "link_targets_preserved": true,
+        "status_sequence_preserved": true,
+        "line_structure_preserved": true
+      }
+    },
+    {
+      "path": "ai/docs/ros_command_path_verification.md",
+      "translated_sha256": "f8c4ce786571fd273a39648cf335a041dfb37fc26d09a661cc1eb052efb47075",
+      "checks": {
+        "original_sha256": true,
+        "vietnamese_prose_absent": true,
+        "numeric_sequence_preserved": true,
+        "inline_literals_preserved": true,
+        "code_blocks_preserved": true,
+        "link_targets_preserved": true,
+        "status_sequence_preserved": true,
+        "line_structure_preserved": true
+      }
+    }
+  ],
+  "git_diff_check": {
+    "exit_code": 0,
+    "status": "PASS"
+  },
+  "simulation_tests_commit_push": "NOT RUN as instructed",
+  "issues": []
+}

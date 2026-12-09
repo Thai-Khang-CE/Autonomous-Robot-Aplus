@@ -1,0 +1,30 @@
+[WARN] [1796182371.892290064] [command_safety_supervisor]: input_snapshot_health wall=10334.357047028 gazebo_clock_ms=0.005 sample_tf_ms=0.002 ros_graph_ms=0.054 gazebo_graph_ms=1940.457
+[WARN] [1796182371.893450190] [command_safety_supervisor]: supervisor_health wall=10334.772205262 tick_gap_ms=59.290 snapshot_ms=2355.680 epoch=0
+[INFO] [1796182371.896259819] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[WARN] [1796182371.899566260] [command_safety_supervisor]: supervisor_health wall=10334.777711057 tick_gap_ms=2360.828 snapshot_ms=0.358 epoch=0
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 174, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 163, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 757, in _wait_for_ready_callbacks
+    entity_count += waitable.get_num_entities()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/waitable.py", line 38, in __add__
+    result = self.__class__()
+             ^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/waitable.py", line 26, in __init__
+    def __init__(
+
+KeyboardInterrupt

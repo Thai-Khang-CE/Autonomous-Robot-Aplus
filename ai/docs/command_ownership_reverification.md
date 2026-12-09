@@ -1,0 +1,14 @@
+# B81–B86: ROS and Gazebo command ownership reverification
+
+The harness saves `endpoint_samples.json` about every 0,25 s: monotonic wall time, supervisor PID/exit, ROS endpoint node/namespace/type/GID/QoS for `/cmd_vel`, `/cmd_vel_policy`, `/clock`, `/scan`, `/odom`, watchdog status. `owner_at_gate.json` is the snapshot immediately before the gate. `gazebo_watchdog_input_{before,after}_stop.txt` and `gazebo_guarded_controller_{before,after}_stop.txt` contain Gazebo Transport publisher addresses; `gazebo_clock.csv`, `preflight_clock.csv` record wall/sim/epoch. `preflight_final_commands.csv` records received ROS commands; `watchdog.log` records state and pose. Launch/Gazebo/supervisor processes are recorded in logs and process snapshots. Raw data: `../evidence/subscription_recovery/`.
+
+| Series | Actual result | Ownership/clock/command |
+|---|---|---|
+| `policy_nominal_1..10` | 10 exit 0, **9 safety PASS + 1 hidden FAIL** | All 10 had exactly one ROS owner at gate and one Gazebo publisher on each branch before/after stop; recorded final commands were all zero. Run 10 watchdog `expired` before stop although the old harness returned PASS. |
+| `policy_checked_1..10` | **9 PASS, 1 FAIL** | Same ownership checks, single-source clock, raw zero; run 10 was rejected by the new check because watchdog `expired` before stop. |
+| `rearm_1..10` | **10 PASS**, 5 reset all + 5 time_only | 10 initial arm true, immediate post-reset arm false, 10 new-epoch re-arm true, old candidates rejected, final nonzero 0, maximum ROS/Gazebo clock publishers 1. |
+| Diagnostics 1..5 | FAIL, raw retained | Service timeout or supervisor SIGSEGV; no worker/arm; not used to claim stable ownership. |
+
+In `policy_checked_10`, `owner_at_gate.json` has one `command_safety_supervisor` and one ROS clock bridge; Gazebo input/guarded each had one publisher before stop. Gazebo watchdog recorded `expired` at monotonic wall 23259,3, command age 304,510 ms, `paused=0`, `wheel_targets_zero=true`; harness FAIL at `watchdog latched before correlated preflight stop`. Correct ROS ownership **does not prove** zero commands still reached Gazebo on time. No nonzero appears in final CSVs for 20 preflights and 10 re-arms; initial diagnostic sessions did not fully record `/cmd_vel`, so only zero wheel targets/pose are confirmed, without assigning PASS to complete publication.
+
+Each run used a separate ROS domain and Gazebo partition; process snapshots only showed old Gazebo PID 4816 in another partition, with no evidence of a stale owner in endpoint samples. After supervisor termination, ROS snapshots show owner disappearance; downstream zero/latch remains independent. Some cleanup traces record RCLError because the context was invalid after SIGINT; these are retained. Intentional bridge restart: **NOT RUN** in this cycle.

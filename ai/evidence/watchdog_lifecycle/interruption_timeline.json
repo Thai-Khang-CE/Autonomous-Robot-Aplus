@@ -1,0 +1,48 @@
+{
+  "captured_utc": "2026-12-02T02:59:49.836272+00:00",
+  "wsl_boot_utc": "2026-12-02 00:39:44",
+  "wsl_boot_id": "4e080385-d527-4a89-b696-6b1ec07c4f34",
+  "old_trace_files_mtime_utc": {
+    "events.json": "2026-12-02T02:35:40.159178+00:00",
+    "topology.json": "2026-12-02T02:35:40.160292+00:00",
+    "launch_first.log": "2026-12-02T02:35:39.858842+00:00"
+  },
+  "old_trace_gazebo_pid": 11895,
+  "old_trace_launch_events": [
+    [
+      "trace_start",
+      6961.57518912,
+      null
+    ],
+    [
+      "launch_first",
+      6961.576189187,
+      11889
+    ],
+    [
+      "reset_requested",
+      6968.04147305,
+      "all"
+    ],
+    [
+      "reset_acknowledged",
+      6971.058373856,
+      false
+    ],
+    [
+      "clock_epoch",
+      6974.554784814,
+      1
+    ],
+    [
+      "trace_end",
+      6991.577965984,
+      null
+    ]
+  ],
+  "old_trace_last_watchdog_publisher_wall_monotonic": 6968.006351565,
+  "old_trace_first_missing_watchdog_publisher_wall_monotonic": 6971.046396748,
+  "old_trace_last_gazebo_clock_publisher_count": 1,
+  "old_trace_last_watchdog_publisher_count": 0,
+  "old_trace_gazebo_exit_before_trace_end": false
+}

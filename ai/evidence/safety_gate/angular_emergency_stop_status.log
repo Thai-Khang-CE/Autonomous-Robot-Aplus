@@ -1,0 +1,12 @@
+{"fixture_front_m": 1.1000672578811646, "expected_m": 1.1000421196747967, "scan_count": 360, "front_ray_rad": 0.008750930428504944, "scan_mae_m": 0.0016053144109432877, "scan_max_error_m": 0.0057907425142635915}
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:42013, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:39811, gz.msgs.Twist
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:39811, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:39811, gz.msgs.Twist
+
+{"phase": "angular_emergency_stop", "pass": true, "fault_wall": 18534.30645711, "pre_fault_odom_radps": 0.04999999994864966, "pre_fault_gazebo_radps": 0.053777777777781054, "stop_gazebo_wall_s": 0.021493889998964733, "stop_odom_wall_s": 0.0509428189980099, "post_fault_ground_rotation_rad": 5.3000000000000096e-05, "post_fault_odom_rotation_rad": 0.0008499999996083776, "final_odom_radps": 0.0, "status": "emergency_stop"}
+data: true

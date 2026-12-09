@@ -1,0 +1,55 @@
+protocol_status: draft_not_approved
+stage_alias: Stage C-SIM
+scope: Gazebo navigation benchmark and optimization
+source_context_date: 2026-12-06
+official_acceptance_specification: unverified
+motion_authorized: false
+
+# The following values came from proposed context and are not acceptance gates.
+proposed_scenario_count: 150
+proposed_scenario_distribution:
+  open: 50
+  indoor: 50
+  narrow: 50
+proposed_success_rate_target: 0.80
+
+# Fill only from an approved source; do not infer from the toy 2D environment.
+approval:
+  source: null
+  version: null
+  approver: null
+  approved_at: null
+  motion_scope: null
+reproducibility:
+  git_sha: null
+  dirty_patch_sha256: null
+  ros_distribution_and_version: null
+  gazebo_version: null
+  rmw_implementation: null
+  world_sha256: null
+  robot_model_sha256: null
+  footprint_spec_version: null
+  observation_spec_version: null
+  action_spec_version: null
+  policy_checkpoint_sha256: null
+episode:
+  goal_tolerance_m: null
+  goal_hold_duration_sim_s: null
+  timeout_sim_s: null
+  collision_definition: null
+  pose_source_for_path: null
+  reset_and_rearm_procedure: null
+scenario_splits:
+  train: null
+  validation: null
+  held_out_test: null
+seed_roles:
+  training_seed: null
+  scenario_seed: null
+  evaluation_repeat_seed: null
+methods:
+  - Nav2
+  - PPO
+  - SAC
+shared_safety_supervisor_required: true
+one_active_navigation_method_per_episode: true

@@ -1,0 +1,29 @@
+{
+  "duplicate_launch": false,
+  "intentional_reset": true,
+  "clock_samples": {
+    "gz:/clock": 13873,
+    "gz:/world/aplus/clock": 13874,
+    "ros:/clock": 20683,
+    "watchdog": 113
+  },
+  "backward_or_invalid": [
+    [
+      4631.426313466,
+      "gz:/world/aplus/clock",
+      1.501,
+      0.0
+    ],
+    [
+      4631.426750687,
+      "gz:/clock",
+      1.501,
+      0.0
+    ]
+  ],
+  "clock_publishers_max": 1,
+  "gazebo_world_clock_publishers_max": 1,
+  "clock_epoch_max": 1,
+  "nonzero_command_owner": false,
+  "watchdog_status_count": 113
+}

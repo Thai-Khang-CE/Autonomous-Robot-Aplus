@@ -1,0 +1,3 @@
+[INFO] [1796118451.060469537] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796118451.198281989] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796118456.148958060] [command_safety_supervisor]: command_safety_reason=forwarded

@@ -1,0 +1,176 @@
+--- /home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py
++++ /home/nvviet05/robot_aplus_ws/repo/ai/evidence/wsl_clock_rate_recovery_20261208/verify_bounded_downstream_fallback.py
+@@ -138,18 +138,18 @@
+         share / "config/bridge_policy_command.yaml",
+         share / "config/bridge_policy_feedback.yaml",
+         share / "config" / SUPERVISOR_DDS_PROFILE,
+-        Path(__file__).resolve(),
+-        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/ros_policy_worker.py",
+-        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/ros_policy_inputs.py",
+-        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/ros_command_supervisor.py",
+-        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/diagnostic_ptrace.py",
+-        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/ros_shutdown.py",
+-        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/policy_trace.py",
+-        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/gz_clock_topology_monitor.py",
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve(),
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().parents[1] / "src/robot_aplus_rl/ros_policy_worker.py",
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().parents[1] / "src/robot_aplus_rl/ros_policy_inputs.py",
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().parents[1] / "src/robot_aplus_rl/ros_command_supervisor.py",
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().parents[1] / "src/robot_aplus_rl/diagnostic_ptrace.py",
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().parents[1] / "src/robot_aplus_rl/ros_shutdown.py",
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().parents[1] / "src/robot_aplus_rl/policy_trace.py",
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().parents[1] / "src/robot_aplus_rl/gz_clock_topology_monitor.py",
+         share / "launch/simulation.launch.py",
+-        Path(__file__).resolve().with_name("record_gazebo_clock.py"),
+-        Path(__file__).resolve().with_name("independent_gazebo_abort.py"),
+-        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/independent_abort.py",
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().with_name("record_gazebo_clock.py"),
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().with_name("independent_gazebo_abort.py"),
++        Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().parents[1] / "src/robot_aplus_rl/independent_abort.py",
+     )
+     return {path.name: sha256(path.read_bytes()).hexdigest() for path in paths}
+ 
+@@ -460,7 +460,7 @@
+                          shutdown_command=(shutil.which("ros2"), "launch"))
+         recorder = process(
+             stack, directory / "gazebo_clock.csv", sys.executable,
+-            str(Path(__file__).resolve().with_name("record_gazebo_clock.py")),
++            str(Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').resolve().with_name("record_gazebo_clock.py")),
+         )
+         process(stack, status_log, "gz", "topic", "-e", "-t", STATUS)
+         process(stack, directory / "odometry_bridge.log", "ros2", "run", "ros_gz_bridge",
+@@ -695,7 +695,7 @@
+             for transport in ("cli", "native"):
+                 client = process(
+                     stack, directory / f"stop_probe_{transport}.log", sys.executable,
+-                    str(Path(__file__).with_name("inspect_gazebo_stop_latency.py")),
++                    str(Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').with_name("inspect_gazebo_stop_latency.py")),
+                     "--transport", transport,
+                     "--log", str(directory / f"stop_probe_{transport}.jsonl"),
+                 )
+@@ -710,7 +710,7 @@
+             schedule = directory / "external_abort_schedule.json"
+             child = process(
+                 stack, directory / "external_abort.log", sys.executable,
+-                str(Path(__file__).with_name("independent_gazebo_abort.py")),
++                str(Path('/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py').with_name("independent_gazebo_abort.py")),
+                 "--schedule", str(schedule), "--ready", str(ready), "--log", str(trace),
+             )
+             def prepared():
+@@ -976,6 +976,7 @@
+         })
+         stop_event_id = f"{args.algorithm or 'pulse'}-{args.phase}-{os.getpid()}"
+         scheduled_stop_state = {}
++        fallback_state = {}
+         scheduled_stop_done = Event()
+         if scheduled_stop:
+             def issue_scheduled_stop():
+@@ -1025,7 +1026,7 @@
+                     nonlocal first_motion, next_pulse_at
+                     if scheduled_stop_done.is_set():
+                         return True
+-                    if pulse_only and monotonic() >= next_pulse_at:
++                    if pulse_only and not fallback_state and monotonic() >= next_pulse_at:
+                         if not verify_owner() or not pulse_ready():
+                             raise RuntimeError("command ownership changed during pulse")
+                         now = monotonic()
+@@ -1037,6 +1038,28 @@
+                             and (odometry[-1][4] >= 0.006 or abs(odometry[-1][6]) >= 0.015)
+                             and any(v > 0 or abs(w) > 0 for _, v, w in accepted[-8:])):
+                         first_motion = monotonic()
++                    if (args.fallback_target and first_motion is not None and not fallback_state
++                            and monotonic() - first_motion >= 0.02):
++                        assert monotonic() - policy_active_started < FAULT_INJECTION_DEADLINE
++                        expected_target = expected_process if args.fallback_target == "supervisor" else {
++                            "pid": bridge_process["pid"], "start_ticks": bridge_process["start_ticks"],
++                            "boot": expected_process["boot"],
++                        }
++                        assert is_current_process(expected_target["pid"], expected_target)
++                        observed_target = process_identity_snapshot(expected_target["pid"])
++                        assert observed_target["start_ticks"] == expected_target["start_ticks"]
++                        target_fd = os.pidfd_open(expected_target["pid"])
++                        stack.callback(os.close, target_fd)
++                        fallback_state.update(target=observed_target, expected=expected_target,
++                                              pidfd=target_fd, fault_wall=monotonic())
++                        signal.pidfd_send_signal(target_fd, signal.SIGSTOP)
++                        (directory / "fallback_injection.json").write_text(json.dumps({
++                            "target_kind": args.fallback_target, "signal": "SIGSTOP",
++                            "target": observed_target, "boot_id": expected_process["boot"],
++                            "fault_wall": fallback_state["fault_wall"],
++                            "epoch": armed_epoch, "policy_active_started_wall": policy_active_started,
++                            "no_resume_until_native_estop_latched": True,
++                        }, indent=2))
+                     return scheduled_stop_done.is_set()
+ 
+                 wait(window_complete, POLICY_ACTIVE_WINDOW + 0.2)
+@@ -1055,6 +1078,59 @@
+                 first_motion = monotonic()
+                 if not fault_trial:
+                     wait(lambda: monotonic() - first_motion >= 0.16, 0.36)
++            if args.fallback_target:
++                assert fallback_state, "no verified motion/fault injection within bounded window"
++                fault = fallback_state["fault_wall"]
++                primary_wall = scheduled_stop_state["trigger_wall"]
++                response_ok, response = scheduled_stop_state["request"].result(timeout=1)
++                assert response_ok and response.data == stop_event_id
++                wait(lambda: any(row[4] == "emergency_stop" for row in ground_truth(status_log)), .4)
++                wait_for_independent_abort(abort, abort_trace, armed_epoch)
++                observation_deadline = monotonic() + .8
++                wait(lambda: monotonic() >= observation_deadline, 1.0)
++                truth = ground_truth(status_log)
++                metrics = verify_stopping(truth, odometry, fault)
++                assert fault + max(metrics["stop_gazebo_wall_s"], metrics["stop_odom_wall_s"]) < primary_wall, (
++                    "actual stop not proven before primary E-stop; fallback attribution rejected")
++                expired = [row for row in truth if fault <= row[1] < primary_wall and row[4] == "expired"]
++                assert expired and all(row[5] for row in expired)
++                assert not any(row[4] in ("simulator_stalled", "invalid_command", "paused",
++                                         "qualification_boundary") for row in truth if row[1] < primary_wall)
++                assert any(row[4] == "leased" and not row[5] for row in truth if row[1] < fault)
++                # Resume only after a fresh independently acknowledged native E-stop.
++                ok, stop_response = gazebo.request(ESTOP, GazeboBoolean(data=True),
++                                                  GazeboBoolean, GazeboBoolean, 1500)
++                assert ok and stop_response.data
++                resume_boundary = monotonic()
++                assert is_current_process(fallback_state["target"]["pid"], fallback_state["expected"])
++                signal.pidfd_send_signal(fallback_state["pidfd"], signal.SIGCONT)
++                resume_sent = monotonic()
++                recovery_deadline = monotonic() + .7
++                wait(lambda: monotonic() >= recovery_deadline, 1.0)
++                assert clock_state["epoch"] == armed_epoch
++                assert gazebo_clock_snapshot()["epoch"] == armed_gazebo_epoch
++                assert all(v == w == 0 for wall, v, w in accepted if wall >= resume_boundary)
++                assert all(row[4] == "emergency_stop" and row[5] for row in ground_truth(status_log)
++                           if row[1] >= resume_boundary)
++                assert (directory / "supervisor.log").read_text().count("arm_transition ") == 1
++                assert verify_owner(), "owner changed after fault recovery"
++                assert len(gazebo.service_info(FIXTURE_SHUTDOWN)) == 1
++                launch._stop_fixture_server = lambda: stop_fixture_server(launch, plugin_identity["process_identity"])
++                (directory / "fallback_result.json").write_text(json.dumps({
++                    "result": "PASS", "fault_target": args.fallback_target, "fault_signal": "SIGSTOP",
++                    "clock_epoch": armed_epoch, "fault_wall": fault,
++                    "primary_estop_trigger_wall": primary_wall,
++                    "expired_first_status_wall": expired[0][1],
++                    "native_estop_ack_before_resume": True, "resume_boundary_wall": resume_boundary,
++                    "resume_signal_sent_wall": resume_sent,
++                    "no_automatic_rearm": True, "all_final_zero_after_resume": True,
++                    "stop_limit_s": STOP_TIME, "watchdog_limit_ms": 300,
++                    "policy_active_window_s": primary_wall - policy_active_started,
++                    "fault_after_active_start_s": fault - policy_active_started,
++                    "nonzero_final_commands": sum(v != 0 or w != 0 for _, v, w in accepted),
++                    **metrics,
++                }, indent=2))
++                return
+             truth_before = ground_truth(status_log)
+             fault = (
+                 scheduled_stop_state["trigger_wall"]
+@@ -1462,7 +1538,10 @@
+     parser.add_argument("--zero-arm-observation-seconds", type=float, default=0.0)
+     parser.add_argument("--inspect-abort-latency", action="store_true")
+     parser.add_argument("--verify-scheduled-abort", action="store_true")
++    parser.add_argument("--fallback-target", choices=("supervisor", "bridge"))
+     args = parser.parse_args()
++    if args.fallback_target and args.phase != "moving_stop":
++        parser.error("bounded fallback requires synthetic moving_stop fixture")
+     if (not math.isfinite(args.readiness_window_s)
+             or not 3.0 <= args.readiness_window_s <= 20.0):
+         parser.error("--readiness-window-s must be in [3, 20]")

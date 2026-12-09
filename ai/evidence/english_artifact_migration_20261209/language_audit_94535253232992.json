@@ -1,0 +1,1475 @@
+{
+  "intent": "language and preservation audit only; not robot safety qualification",
+  "current_documents": [
+    {
+      "path": "SOURCE_SNAPSHOT.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "06b3402b5143ca81766d844696baec36c10054c4c66ecfc30f7a2464a95f34cc",
+      "current_sha256": "77c353fa7d0c2ff259ce81c5fe7fef742822b3f020dd0805db35c65a7cca4180",
+      "numeric_tokens_removed": {
+        "+119": 1,
+        "+120": 1
+      },
+      "numeric_tokens_added": {
+        "120": 1,
+        "119": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/README.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "26468278c34254121bea3513a9c52b02402dbacfd317c7992fb797307002426a",
+      "current_sha256": "74c7daca0baf2ce4f263c3fad1c32022abc700c19a381ef21ceb2f06825edfb9",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/amcl_policy_adapter_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "e8f52433b64b792e6846021578de18d18541e92cd1431f131da75201e1439e9a",
+      "current_sha256": "cb7f22d351f2f9309917e360e89620b663b09832fdd3abe420f7035c1ac873e7",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/angular_stop_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "853bda2229cdfa4603332333a92f1401a8cea482ba41fa4caaf09f9594d602c2",
+      "current_sha256": "e8d33d44270a03ffbe212fe2bb8794e35e037e22c7c04fa2093bb2324c392f12",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/b1b_bounded_policy_motion_qualification_2026-12-08.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "ee72e486ccc181994b3a2fe56643bbf63fc6bf4cda257091ecab1e260dd98759",
+      "current_sha256": "f016b9598e273090cb502a4a637bd1678e34d5c96408f30c453a9ec912aed330",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/b1b_completion_review.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "65151219fb37370d6f12116f51a346185b3feb0a31a4ccf8bcbe52e62afa6327",
+      "current_sha256": "c4f6dadfd805b3e80638f98c2e88248a48ca6eb0fb72292b46f0194d4d1e9298",
+      "numeric_tokens_removed": {
+        ".10": 1,
+        ".026012": 1,
+        ".053767": 1,
+        ".197447": 1,
+        ".241749": 1,
+        ".289301": 1,
+        ".360209": 1,
+        ".85": 2,
+        ".430": 1,
+        ".311467": 1,
+        ".336671": 1,
+        ".276607": 1,
+        ".337303": 1,
+        ".1279": 1,
+        ".376": 1,
+        "233": 1
+      },
+      "numeric_tokens_added": {
+        "1": 2,
+        "10": 1,
+        "0.026012": 1,
+        "0.053767": 1,
+        "0.197447": 1,
+        "0.241749": 1,
+        "0.289301": 1,
+        "0.360209": 1,
+        "0.85": 2,
+        "430": 1,
+        "2": 8,
+        "0.311467": 1,
+        "0.336671": 1,
+        "0.276607": 1,
+        "0.337303": 1,
+        "1279": 1,
+        "376": 1,
+        "0": 7,
+        "-233": 1
+      },
+      "link_targets_removed": {
+        "#k\u1ebft-qu\u1ea3-m\u1edbi-nh\u1ea5t-v\u00e0-quy\u1ebft-\u0111\u1ecbnh-\u0111\u00f3ng-b1b": 2
+      },
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/b1b_gate_resolution_2026-12-06.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "3d5151615249e0cc9b41abd29f194c0ade0fa3ba4ce4d2c4665ace796b5a24b6",
+      "current_sha256": "f9c46a8592ef71991dbf15363ead16e5e74a458452c49c80df6519c6a25bf795",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/b1b_gate_status.md",
+      "remaining_vietnamese_glyphs": 234,
+      "changed": false,
+      "original_sha256": "439b547c669a4f85e6b9d55142c7a7ec8baf6daa0d637a2eeaeb000303b24f92",
+      "current_sha256": "439b547c669a4f85e6b9d55142c7a7ec8baf6daa0d637a2eeaeb000303b24f92",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/b1b_ppo_bounded_stop_harness_correction_2026-12-08.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "f4d58d4e93ddb5fcacdc75a39bee3ad92c22f45e073c4be5206807571e9a5440",
+      "current_sha256": "e3bec413b85af792566d55bb5b577946e4daf0943734436f7b4c8cc6b3c8c717",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/b1b_timeout_fault_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "d9c5f6a6909be91adf8e93535e766a1c1bbb289f6c951192063fca3e4477529c",
+      "current_sha256": "e6f8bec29ebb3f0d4bd19aed90fee7c554568b2f74cacc27191bf9a5b160dfd9",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/candidate_recovery_root_cause.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "13e771a1a7bb21eb1e3d56e920f0ec48ccf69f1402eeba152c2e076b1de29c03",
+      "current_sha256": "f307b8d85947e34504c42c3e9be81e6e77cbea84b232056c6f6331b11b44a417",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/clock_epoch_integration.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "e3ae4d8d9d9fd3341104e78c69f56965eb38259a32ebbeaceae7f7d8676b6eff",
+      "current_sha256": "b01ba6140ab12cbe7b1d84888bec0fe0cb1d6145267e8dad6f3a1e2dbba22d7c",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/clock_rearm_acceptance.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "3ffdd6ab9c1a2bbd025138531f47566b80c3c006fc07f34de8ff8d0ce7d54b64",
+      "current_sha256": "14545fd8c282abaae9554c13c19614e8ed55f86582903033ac1ec6d9353f81b3",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/clock_recovery_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "0731d95910754464da3acdb5289bc736396029e8c46ed727bcb248bc7e2440c9",
+      "current_sha256": "f4eabd30a3b1cc4ae19d716ef4ef3199bf09739cfcbc4e309ffd6511b62c6869",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/clock_synchronization_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "a50ee04d62301b9f1650d6f5135d5aaf23d193783c831e3e2c5133d17ec7733d",
+      "current_sha256": "bfc400564322eedadfcd6067531a52eeb5a3225f9eba1ba09a5eeb520908bc58",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/closed_loop_fault_recovery.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "c20e9e9f27f201160cac92a35bab8695bc71a18e2d2ba68d2fb418a1e6091f13",
+      "current_sha256": "fa13a4369c7a7c5e8836606b1bd17ce28a9e4e3aeb2ea35bedc421def07a1a48",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/closed_loop_readiness_decision.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "aae679a5728f96962de69e8cc72503fad305b667f730f0e77be41d3dfe8475d5",
+      "current_sha256": "13f69755310dee0abe2fbd22950e301e0ccec360ef4dc9ea2d04d98894fc6559",
+      "numeric_tokens_removed": {
+        "1": 1
+      },
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/command_bridge_isolation_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "3674a0dd5351b5d8084d6252d08eeaa19b556da0f21462bd6668cfb5bafd56b4",
+      "current_sha256": "250303de53cff2014c195bde6e0fc3c691037e74141749961175467073ca87e3",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/command_delivery_latency_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "a49dc5a4ddf9931e3dc22f12f4f6b8496ce48cf815f7a4a0a685fa69c3b08ca2",
+      "current_sha256": "377d0cb22d881b82264142a9dfe3943ab04ff36bff587e5b2c74f9873d11318a",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/command_owner_identity_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "fe5acd86c63355c9e18423d005e70437625e4dfe94322e3830b12a4282e6953d",
+      "current_sha256": "f90ae43eab62e5732875e333a7170df65cea8de6a618b06412f1a54c8b82b562",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/command_ownership_reverification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "3113470b65884ec0331a993aff37ee7f8d8e463731b09b2c469994244f55546f",
+      "current_sha256": "84e0dafe7a327fde2d8fb9822ebf29d79dc7e774a0d2d4f416ca80e6a261a0df",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/command_safety_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "af9f3e0f14f3fb84cc5eb21d7ef0cd1a1daecf95d885edcc2d6aad0b72326c29",
+      "current_sha256": "2bf9d75410addc131edb035b3879a4121ea1d4ca9952fb25bd016f172b09ad4f",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/command_startup_readiness.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "713f8e342e0db0d3dc81107aa4c14267ada300d6d43f25faaa8769bdcdef3ab0",
+      "current_sha256": "5a6d81942798f3ae8f26704633a7e12a28094b13971d96a395372ab4ad38c6b5",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/controlled_goal_navigation_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "1cece60384ca888183e802acebb9359b26666ec20c4f7bd5464a1c7cfeaf5374",
+      "current_sha256": "72b42aeb251bd4e5e17dd79da8fcf2783b04aa48882d41f6edd4546c0e41c699",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/controlled_motion_safety.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "8fd0961bb48b5b36733bdbc3a503bf02d66014c6a57a42b1de1b3e3ca72f8ac8",
+      "current_sha256": "12461221f04d752ad59018e9cd6e57581950b2e2ec70fc7c467210ac44e33503",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/controlled_navigation_acceptance.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "28f0f0a7ffa24c5740375c0da37bb92701ccb0dcd5dfadc77923817b0b66409c",
+      "current_sha256": "d55ee6368165a7188fa06d497468efc81964620833736cd8cceb46fa728e8afb",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/controlled_navigation_report.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "e6eac01fa8af4b5ee3b236b205671ec4613baeb548abb16c416cc6c09e659ef0",
+      "current_sha256": "9e8483c22d777fc1e14598f21d5658121fe161b16d2acca654b96225230780df",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/controlled_navigation_results.md",
+      "remaining_vietnamese_glyphs": 79,
+      "changed": false,
+      "original_sha256": "c10cbb600705012cd1f8d8448f23a41c2697cb46883fbca2515e2717959a51c6",
+      "current_sha256": "c10cbb600705012cd1f8d8448f23a41c2697cb46883fbca2515e2717959a51c6",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/controlled_policy_pilot_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "da929b2b8a76208a5f5aafd1bb4105a11983fb5bff40d1c161598a22cb53c8dd",
+      "current_sha256": "214f0540658002ae9e11e28341d7648ca426422a3561d6997b99d12cf4af1d8d",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/cooperative_shutdown_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "888e0e345d437a8c9dbd410f92963b1eee32a9e49d288a9061d4447bb83c657b",
+      "current_sha256": "86ad809f585f790339de6f64a5704151c9db3dafb1c375719d995ff0f62a423b",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/downstream_stop_verification.md",
+      "remaining_vietnamese_glyphs": 235,
+      "changed": false,
+      "original_sha256": "b583da79db13ba4a60d6ee0967ec1febb1994ec71baca0cfdeade0cde45d1fdf",
+      "current_sha256": "b583da79db13ba4a60d6ee0967ec1febb1994ec71baca0cfdeade0cde45d1fdf",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/emergency_stop_latency_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "7ebee110e8befa88ffb780eae605b5d1ba49144169dbeaf731cfe4fa8b738550",
+      "current_sha256": "0a49171fb990273fe8d284663c5f67ae2e609d55563ae5b729dbd6a6f6bcdb1c",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/emergency_stop_remediation.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "5d4e9ff63e166a997a85f20a5348fff147193d65213a5578104431d247c96fb7",
+      "current_sha256": "24008ba2b1684778edb597046bd1e7f554194491e17d1d5116c646abc1b337da",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/environment_recovery_b87.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "5478babdc4a5ec95905bbdb4156add704b0766d6933de459ca5ff3d64c4aec55",
+      "current_sha256": "27ed61834558442e457a3e65af250bde70546aec5a5439e83a21919b201906de",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/estop_probe_recovery.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "572721e8a1e7481a5f9908bb2abc3c25331f523b1fdc20bd3938a980a17eeb40",
+      "current_sha256": "7d61bc5d2b31d034304807b9669f0e8fce5063633381399288e45844f9489f0f",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/evidence_finalization_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "28d4994569185382813fd1fa02201de0cc19daab08bb667be8c3f76a73b7f5ec",
+      "current_sha256": "011febcddd118683ae27e2f26b0f16825bafcb72454312a56c7a65e51a0ba35f",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/fastdds_loopback_remediation.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "595f2bb6cc94841a398c7aedc9715e403ade03ec04715a60983c7a8a6a150b9b",
+      "current_sha256": "c9d0aee30e3cab684b0e3415b384b394c6534482591dd498c2e87f0a8b2e85a3",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/focused_scheduling_diagnosis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "97cf933464be225fd16809186da0c5fda6f4ab1bb24a4ede7884c087271e7d3e",
+      "current_sha256": "e11345bded66ebadbcfc430ca6f5c5e87f7b2c8ee51507effe49166e9528114e",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/gazebo_integration_report.md",
+      "remaining_vietnamese_glyphs": 145,
+      "changed": false,
+      "original_sha256": "1fb5b2c81ff706009b953e0f70ea963e897fc7b23ca3696c8978342f2065c579",
+      "current_sha256": "1fb5b2c81ff706009b953e0f70ea963e897fc7b23ca3696c8978342f2065c579",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/gazebo_safety_acceptance.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "405ac95ba250df9e991e8e178448a1f08ba31ad8be7e4f3a90bef18592f13025",
+      "current_sha256": "3afb2121e617e5261ca6d3c689525e7f3b8205aa831e71881201e2e1124cb029",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/gazebo_shutdown_lifecycle_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "cdf331a84ddc5be6e9d8904552398c3c73f8329622c025b0f73fad2544ced547",
+      "current_sha256": "a992060efe6e150589bce25eeaf27e40ac3aaf7396132d901b6c669223bebcd6",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/independent_abort_timing_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "5048327b7a3e6ee0f347b29e9e3e52ded04a8bead89f273ca97e1f7b38cb8c2e",
+      "current_sha256": "6a3fbb903a0d3101b7495b3be42305bb05c1677a2e024bbfec41554d858565ca",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/integration_readiness_report.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "52913aa68a0b2a9cbd98abe8319362e62e527d6c966d5727e535218955b8f1d0",
+      "current_sha256": "78631a28019b0c1e4cbc45c11b4e0a544c4c7c8f06837e81d18a57699e6d7c9e",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/interrupted_session_recovery.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "da443a32368f8770edf8c4c0c978b5427957422be15927a76c87361d4cb29060",
+      "current_sha256": "ddd46bee634c564c15df629cf1c2a4d344ba5f805c6ffbe90fc90cf66ad60092",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/isolated_publish_native_diagnosis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "a1715abafff7b7748832ef60e2ac311e81e435162f264442691d450b15ac652e",
+      "current_sha256": "feaa45c082dbfcbda6c6c24ef07b21ff5c2d617ecba82f0c075c0ecf1ac6663f",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/laser_scan_validation.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "40692795a31505a2b4eb317fc2cb02a50987dae4209baf9ea4deeab9ce9e6706",
+      "current_sha256": "7275f3edefc6a104b296bcc307e229c45673e773205530621016d25fe64c1dd6",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/learning_guide_vi.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "b08b4bf956d522b9493555e16ed7ef3e2f716ed7d189dde123555ea277dea132",
+      "current_sha256": "19c160777ae2da56991f28a642aded36fb17701aea0dc558b196feb178eb3f02",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/loopback_motion_acceptance.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "847822a8ecbeacd4e3353eb551106b4545b26b7a0108d16ec9cd479f6ed876e3",
+      "current_sha256": "5ec2666d9d9e4b6d550c8ee5fc5207dee8c025bdd1fbddb5a847d0aff2bf4899",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/motion_stop_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "54cbcba36311cf9b1d8c5f51492ca698970782545eaf7ef46788d888b2c10f96",
+      "current_sha256": "4278e80a09e4c27977cdbdeb9c47b3f68a6de5297c15b9e0b70a6923339b5d95",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/native_publish_wait_diagnosis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "6ec5df175e9219a87a60813057988ea8430d4f97bd659dfe66be16a1c932580d",
+      "current_sha256": "79eb2ee519288be9ae321d2cecedc278a4dcdfbebda788fcff85ccbd2adce0a7",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/nav2_command_magnitude_analysis_2026-12-09.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "f96e1eda6112d3e62b3479e1cc04637360356233156b4e188c0d122f3e218d25",
+      "current_sha256": "83e63899344d0aeafb690f6e509957abf9b62ca9c45fd0546e64e0d67805e8d2",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/nav2_delivery_margin_verification_2026-12-09.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "a0fd6fd48a0a4814a87379878dbda83b3d087cf56ddc1255e8ded3c26b0ccb57",
+      "current_sha256": "f7a07b8879bf5d6187c2b7132a0845d27c373c3f01db244d7a93d89def7c9b1c",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/nav2_stale_stamp_and_overlay_diagnosis_2026-12-09.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "97b2e792d0b6a51a5a2487013d59222ec34430022c63c02102897c90e80b9745",
+      "current_sha256": "9b82433ba747cd8d220d6ff445297b1e96c27462eda8c52ff57d68a3cf2aa315",
+      "numeric_tokens_removed": {
+        "7": 4,
+        "9": 1
+      },
+      "numeric_tokens_added": {
+        "07": 4,
+        "09": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/navigation_policy_pilot_results.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "346d288521446b0feea37fe65444a9fd6492007753f6992cdc6762625eb76208",
+      "current_sha256": "36b69aec44a11461c6fad55f769cbb707522e6ca11b3a88ef652339b71230ab5",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/observation_compatibility.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "6de0e2f0255501c8dde9ce8b9de692aef583b4b70a59e2ac67ce5de5aaf135e2",
+      "current_sha256": "1bf9548c267783ca2ecf457d143964bee2b2a7054f6cbe725fc17ec0e55d3f37",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/observer_freshness_race_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "99207f4cdfbc4d0858bd52c53f8876c814d5192d32013b27f1458b31f22c0e3b",
+      "current_sha256": "62d363aedda008809412bdf118de50849534e06ae9807e7cb5c38c6f46c0e3b0",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/owner_gate_integration_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "1c1afb323f0b211db51e4fc5a9780767ed66e55a211fa85a49d967ef30be1801",
+      "current_sha256": "9ae1709e2a5c9944571aceae5ac147e64937e1b243c881e9228fb2824256504a",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/owner_prearm_acceptance.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "e02a7d8feffb328eca419e7927e320ba858c5f447fdb78a6cc6136b6369bf83c",
+      "current_sha256": "40e9b96ed700ce8a109e52c4b5f8c544fced01c7f60f45e5955b51f3b70cd688",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/pause_resume_timing_report.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "0ff1a486732faa10a6d467e03a61c86ba91e71d3c09224c724f4200271ccab31",
+      "current_sha256": "b9c37bfcfd6943c5a3cad36ff07fec394fc1f862e9294bf94e2da190a99117ca",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/pid_namespace_trace_verification.md",
+      "remaining_vietnamese_glyphs": 146,
+      "changed": false,
+      "original_sha256": "dcbf1c8940f240fad93eaa4aaec69cdc95a5f9b57a9ad8a521ce192595d4d510",
+      "current_sha256": "dcbf1c8940f240fad93eaa4aaec69cdc95a5f9b57a9ad8a521ce192595d4d510",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/policy_localization_accuracy_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "77f5ff5cfe301203df5db90e10e415ad5c6abab28f2108f3a8ba162150b3f0a6",
+      "current_sha256": "343dbad60620f4fdc11035ff70fe432e6a3d051102d4ff9fdc2f6b6917bf9671",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/policy_navigation_evaluation.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "a84dc62ddc5db134ca8420ab3e2a3d718ac9ac0299a5cad0de0dffdf07cc06fb",
+      "current_sha256": "a0eb85db3cd490007f04563daf39663c5e3ecf04e74d758646fa5a578a925a80",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/policy_prearm_acceptance.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "fff908983eb963a6d9d63326c6d067796a8ceecf7df40725f8060a1bbc390795",
+      "current_sha256": "c459eaa486d775cf2df86bac69e553419c5199e4763507ec561ab3f03a4224ba",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/policy_runtime_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "1c69229873447c62d576204ac6764f71c1d56e15521d7b2a74d551ce664e0e87",
+      "current_sha256": "8b6515ce4fb3433e182bdc687adfbbcf911997fee900d36b31bd5bbcc3804097",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/prearm_10_run_qualification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "19b3ff790c160740928852078602115a72f3ac33711d636eb55887ac9a61b010",
+      "current_sha256": "063df7a8b82c8ba6d6900bfd640fb53fcf5e0615deb201e7507c596df182242d",
+      "numeric_tokens_removed": {
+        "10": 3,
+        "120": 1,
+        "230": 1,
+        "1.0045": 1
+      },
+      "numeric_tokens_added": {
+        "-10": 3,
+        "-120": 1,
+        "-230": 1,
+        "-1.0045": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {
+        "run_01": 1
+      }
+    },
+    {
+      "path": "ai/docs/prearm_handoff_latency_remediation.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "9620b16c0068279709a18125c91b4e2badf7cb1bc09a5ec00b9b7c4ea5d23d1a",
+      "current_sha256": "5ac9bd28dc0f0262df9b9786cc148b0d3866bdc02cdda4cbd2e9bad6d816c1b1",
+      "numeric_tokens_removed": {
+        ".1279": 1,
+        ".376": 1
+      },
+      "numeric_tokens_added": {
+        "1279": 1,
+        "376": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {
+        "arm\\n": 1
+      }
+    },
+    {
+      "path": "ai/docs/prearm_qualification_decision.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "d319c35b826053a1156210c6b2db9bb85f1b7199b13c40a6cc0696ef437baa4c",
+      "current_sha256": "f95755aab495cc5ffd217ac305aff940689fa19c8a648c3341ee4a948f17d275",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/prearm_reliability_decision.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "c808f339d7bdc95991cffc556d492107b7ff6793cb9e6c9137a8f1555be559a8",
+      "current_sha256": "d0dc2ac5c803e9a1f542c55044e861298c819d66301b9bacbae21937cf419c40",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/prearm_reliability_qualification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "3176174b764490d303c0f3b22b444f075585d3824694b795e4b6ae0374ce9fde",
+      "current_sha256": "b26b5e9a4cecd3c639ef62f123bf39db89143e9ee264588148233d16726eddd1",
+      "numeric_tokens_removed": {
+        ".10": 1,
+        ".430": 1,
+        "2": 1,
+        ".1279": 1,
+        ".376": 1
+      },
+      "numeric_tokens_added": {
+        "10": 2,
+        "430": 1,
+        "1279": 1,
+        "376": 1,
+        "300.924": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/prearm_runtime_acceptance.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "3c79430c1296f187b87f8d3f3b14c703970d54fd585ee55c6eb3e8110535c0f2",
+      "current_sha256": "798f14cb9f7f4a3be75ce85761eca544e1b815e917e1713351014ba297ac288e",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/prelive_integration_report.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "b8eb5c91564022d909a53fcd1047e6acc91f880551485225646359a991866f23",
+      "current_sha256": "e8295fdc879f086902e33894ca94a0718fb4270e7ee7d48b680f88a69f344051",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/rearm_reverification.md",
+      "remaining_vietnamese_glyphs": 180,
+      "changed": false,
+      "original_sha256": "e20e7698ac0eeb58ee63cfd00d9f7ee3aa84851b01904dca253c3fd83896dd54",
+      "current_sha256": "e20e7698ac0eeb58ee63cfd00d9f7ee3aa84851b01904dca253c3fd83896dd54",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/reset_reliability_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "8d817001afe5f2e95e7649ae930bf11b1ffa454018b68d40b9bf640adcf7855e",
+      "current_sha256": "aa831ac7ba81eb0e5855984c35b3f0649cced6e5fe03820f9609477158fd5b41",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/ros_command_path_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "591ac732a26456bf902e1d7d0713b43e6a7a620f1a2f4c24f915cbcf0fbd0fe4",
+      "current_sha256": "f8c4ce786571fd273a39648cf335a041dfb37fc26d09a661cc1eb052efb47075",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/ros_subscription_failure_analysis.md",
+      "remaining_vietnamese_glyphs": 236,
+      "changed": false,
+      "original_sha256": "12486edd5bc478aed99262eab9d3a9faa04e832f7c5946f195b7ef3b29f80cce",
+      "current_sha256": "12486edd5bc478aed99262eab9d3a9faa04e832f7c5946f195b7ef3b29f80cce",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/run_01_evidence_finalization_review.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "da6e8b3a3f8199cb653f5ca3ce6223b57fae934250a59d0649b38624d188c0e1",
+      "current_sha256": "bc345baf2958b65ed71c8e1ebabde115a635bec1e7336600ef8123131f63ca2e",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/runtime_latency_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "ea84ad604c63c83a9d2b2d9ba14f2876d315a83645225e54b7378927355ce8a2",
+      "current_sha256": "3d958a32dd718ceafed4c1ef978704f711aac547d76ce724d9680841f0fa3726",
+      "numeric_tokens_removed": {
+        ".10": 2,
+        ".430": 1,
+        ".1279": 1,
+        ".376": 1
+      },
+      "numeric_tokens_added": {
+        "10": 2,
+        "430": 1,
+        "1279": 1,
+        "376": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/runtime_prearm_stall_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "4c03e92a5c84221852e04faf4b7bc8f8cd2b468aa06eaca4098c13ef0e2c4260",
+      "current_sha256": "94dd530be70da45ba656abcc81df9ebe322e8d6cfce15b1ff2935c08917d6217",
+      "numeric_tokens_removed": {
+        ".10": 1,
+        ".430": 1,
+        ".376": 1,
+        "39147.27202": 1
+      },
+      "numeric_tokens_added": {
+        "10": 1,
+        "430": 1,
+        "376": 1,
+        "39147": 1,
+        "27202": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/sac_motion_qualification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "60228efdda0234ace7a3e07b66b05c8fc20d48ab73064a8767cd5fc7ac951537",
+      "current_sha256": "5ef0b7c64be0ebc69f337048f8a9b68ed52b40a2b812a8011c11dfbd7624083c",
+      "numeric_tokens_removed": {
+        ".698": 1
+      },
+      "numeric_tokens_added": {
+        "698": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/safety_gate_decision.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "bc0ad727d835f0d43ead9846afd37fd0dcbd9c6748a83774bc90b916d50df4fc",
+      "current_sha256": "d08fe9a27de33e33d051dc49d02020f3dff910afdcf6d666887128768c11c2f3",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/safety_validation.md",
+      "remaining_vietnamese_glyphs": 256,
+      "changed": false,
+      "original_sha256": "c20b7105ce8f4c8d67048404daade4c0f43ea8401f8364441683b8b76b261d0b",
+      "current_sha256": "c20b7105ce8f4c8d67048404daade4c0f43ea8401f8364441683b8b76b261d0b",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/sensor_equivalence_report.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "738591158dab2347aa60ad6f958c6fbfc4eaa652875f76185bf42a1f67056035",
+      "current_sha256": "f10ad65806d3a7e44e15b00cb00836b081e3ca686369de1ca4bbc94ff571fdfe",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/shutdown_contract_diagnosis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "e536a8195fbde64160e69be4e38832e6277f35594cc8bfe5aa595a6dd046d42a",
+      "current_sha256": "a02fd04815bb391d11b9de3668806cbe0d14265f8c65a33dd464fa212fbed9bb",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/shutdown_owner_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "f8410139e74b044eeff7d240791c99f394706c4381750e14ecfe781583dc2ea7",
+      "current_sha256": "d9d0cb462c04e1455d6cfd34dfcf9f817e0e2bc78893bfb3b54368f666be05d4",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/shutdown_runtime_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "1c2c4e4721d094d20b57b9529ec0634c8f5ec943e177b149a96ba1e5518233b7",
+      "current_sha256": "d11e41260fb7771b86f03cc97d1372f8981aa368a4183da2d491441ccd6ad2ec",
+      "numeric_tokens_removed": {
+        "10": 1,
+        "14": 1
+      },
+      "numeric_tokens_added": {
+        "-10": 1,
+        "-14": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/simulator_readiness_decision.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "5d7d9122aac414756e1ef318f15d65b78ad2f96eff86c8cb82f78d01ec53aa35",
+      "current_sha256": "dc7043d429045e39df1435bca09a7dd70cf60e518ab90ffab274ef5f2f5c7e67",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/simulator_resource_profile.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "061732d38c8e4ad42c996a9eb4db9328faea2e3d3e754aeacbbadf96255ec9fc",
+      "current_sha256": "458c69e6d15158abd6007f1c3c4a050154624f11b4acf61c8947403d903320ee",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/simulator_stability_analysis.md",
+      "remaining_vietnamese_glyphs": 307,
+      "changed": false,
+      "original_sha256": "9187052baf8ca7a2e6e3bed16b918c4c0a2bb96c21aad85359393121119a7e0f",
+      "current_sha256": "9187052baf8ca7a2e6e3bed16b918c4c0a2bb96c21aad85359393121119a7e0f",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_c3_partial_analysis_2026-12-09.md",
+      "remaining_vietnamese_glyphs": 264,
+      "changed": false,
+      "original_sha256": "23952d1e22a768f1c73a775c824d8d1fd6a1eeb0a016c7d41fa08d71aaedab44",
+      "current_sha256": "23952d1e22a768f1c73a775c824d8d1fd6a1eeb0a016c7d41fa08d71aaedab44",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_c4_release_assessment_2026-12-09.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "002277452a93e52ca8b092a819d70646de41f135892611a40397715d543d1004",
+      "current_sha256": "c0d95a406c2f45b3b7f5cc47159b39aca0516ca0f805225ae9d334fca23fae1e",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_checklist.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "9dc25a3b34f0dbc8b652a5ad7fdddf174194b5b1d1336795c7bdd70978847c04",
+      "current_sha256": "85a4c823304c11da1ae8a6d7ccbc515c42e1d7c23b5ddc5af78e9f6e74250c6d",
+      "numeric_tokens_removed": {
+        "0.15": 1,
+        "0.04": 1
+      },
+      "numeric_tokens_added": {
+        "-0.15": 1,
+        "-0.04": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_current_completion_status.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "053f4f2117b2640668a98d9248451adae52541c142129a4c1c2c29485c547a9a",
+      "current_sha256": "5603a9b204444ca56b401e7a3a03f4b676126bf6dd38a6e1c1769ac82bbe9a35",
+      "numeric_tokens_removed": {
+        ".10": 1,
+        ".430": 1,
+        ".1279": 1,
+        ".376": 1
+      },
+      "numeric_tokens_added": {
+        "10": 1,
+        "430": 1,
+        "1279": 1,
+        "376": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_execution_status.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "cd73a741af1654bb2fe556555ade0afb2c794b0789ae1590a19efa7e60d30c6d",
+      "current_sha256": "bc0a0c8ca39b290b20aed38f95ff0593e533aa96316090e5247135a29f4ed60b",
+      "numeric_tokens_removed": {
+        ".10": 1,
+        ".026012": 1,
+        ".053767": 1,
+        ".197447": 1,
+        ".241749": 1,
+        ".289301": 1,
+        ".360209": 1,
+        ".85": 2,
+        ".430": 1,
+        ".311467": 1,
+        ".336671": 1,
+        ".276607": 1,
+        ".337303": 1,
+        ".1279": 1,
+        ".376": 1
+      },
+      "numeric_tokens_added": {
+        "2": 4,
+        "10": 1,
+        "0.026012": 1,
+        "0.053767": 1,
+        "0.197447": 1,
+        "0.241749": 1,
+        "0.289301": 1,
+        "0.360209": 1,
+        "0.85": 2,
+        "430": 1,
+        "0.311467": 1,
+        "0.336671": 1,
+        "0.276607": 1,
+        "0.337303": 1,
+        "1279": 1,
+        "376": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_nav2_cleanup_and_policy_feedback.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "46542ee9e8fb3f3f7a8a2c001de03268d2f336b0b3a170abe92a7f784e9421ec",
+      "current_sha256": "0690342f5a038ab2c4721bfb92291b7c80081702ff506313ad78cc42cecd2e74",
+      "numeric_tokens_removed": {
+        "0": 1
+      },
+      "numeric_tokens_added": {
+        "-0": 1
+      },
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_nav2_composed_pilot.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "fc7694f653d90cf0d1fdc4698c1ee3ca249d29ee844ecba258e2c1f9f29be17c",
+      "current_sha256": "ef3750fe16b63ce68bebac2757e43bd1b392c6e5f9291fc14d3e018fc62082f7",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_nav2_runtime_stability.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "e89b903ebe22b25843c5ec2b9b18594a2758c59db5a27bd94ea699154ba8e997",
+      "current_sha256": "ad552e7c40b68be8ded4d4b2ef424e859ff6e257aa533ac3030e0f90901be811",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_offline_preparation_report.md",
+      "remaining_vietnamese_glyphs": 255,
+      "changed": false,
+      "original_sha256": "2843b9e3d9959421ef81be1d957c7eb392b565559c2ac28784a0939e3bf2742c",
+      "current_sha256": "2843b9e3d9959421ef81be1d957c7eb392b565559c2ac28784a0939e3bf2742c",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_parameter_recommendation.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "af15e25dc65141c16abaf9ed7fde1673abf74adcd5afbe2d40ff8ba289d4019b",
+      "current_sha256": "3ad07fc8e4c397e2e31f01323175fd2c45954f59dc5aaf55f9557ccc7f253ca4",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_protocol/README.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "03fcd44d9d70c50c102c94fdd081106eea095389feccaf19eb5fb11e1d3e6afd",
+      "current_sha256": "dd6f99c2ea71210ba8c651e435bf0c8b9d3f3fcbb460691a76705ab118c8932f",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_protocol/metric_definitions.md",
+      "remaining_vietnamese_glyphs": 11,
+      "changed": false,
+      "original_sha256": "91e0f804fb2ada4d77e3e3f363dcd578cc1bf4e7c1306fa3f0b72e410e433e1f",
+      "current_sha256": "91e0f804fb2ada4d77e3e3f363dcd578cc1bf4e7c1306fa3f0b72e410e433e1f",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_runtime_freeze.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "1d6bd543e6917da7d7b5a751a2f2ce80c0282d69414252507253696bedf8459c",
+      "current_sha256": "4ca32d5cf050129b89c4af7877d762d0ec3ffaa517cab1083afdd80201f5ff1b",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_runtime_gate_update.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "01fe2cc75e2bd728f1884a19fe7b8956e2bc37cee4d8d6171aaba6f9b2067b3e",
+      "current_sha256": "df36f9008c90a309b93b06ccfe818117a098c93a7f607ac045961b82e17ea20e",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_scheduled_stop_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "84dbc33a616e8b8174ff7d64d161fdc9d9bf1f65f2477326db185f60f92af4f8",
+      "current_sha256": "ab58c3c71c280351fd4b107944f653845cd2c44e33791d8879255f268a1ddefd",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_scope_inventory.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "7ce08cbc2dfa7072b666d8281b7c6e224140bdfec1625eab4ef503d4f5202dd4",
+      "current_sha256": "558c9131a99bbc9381fe6a4015544e5d131f1979dbadd2f4f100c80d101b1ead",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_sensor_timing_profile_2026-12-09.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "e626aa95a58e5e8707b4c709702d8f2dabc8e2a3235cc66e0b2d2b20c3c77447",
+      "current_sha256": "b5c25eef6e2a9639273fe6d47717591691c0b39ff2b49dcb343e9f42675b6b78",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stage_c_stop_trigger_ordering.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "f6486c5c9cceb6f0ad265fc9ec1765fac4325f6089ffceae57011aecb1fda9f7",
+      "current_sha256": "9fc8508bb772549a74060202f6bfe49b29404274e64ae78a28cba6e7eac16ee9",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/stop_latency_acceptance.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "7a49771aa7c108fd1539f0a235270d463d13b428f59f4a187fda25ec6d042d33",
+      "current_sha256": "c6d19a61e8e9a10df08ff7ff231f441539fcc10b18a65ce31afe25ad0204444b",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/subscription_diagnostic_plan.md",
+      "remaining_vietnamese_glyphs": 172,
+      "changed": false,
+      "original_sha256": "3757b28db9944115a9991810403f420a6ed9adc59e6ff27b32bd65d7863a7ae2",
+      "current_sha256": "3757b28db9944115a9991810403f420a6ed9adc59e6ff27b32bd65d7863a7ae2",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/supervisor_downstream_arm_race.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "9b1006bc6927df236305dfa116465ef442ff2a88b10a248f9407e8cb54c8ea02",
+      "current_sha256": "9ddefa9e1b2b623cad485ea71750660dceec7605538e645ab7e0a49ca406d651",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/supervisor_rearm_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "260db3f373e9ec20fc1fb28ef81993cd79e0735c45801f99b93cba90070fdca9",
+      "current_sha256": "3ef4bc4fa7e4778293fc2bed9079a61a4957662293f028d235c52dfd1be07b64",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/supervisor_shutdown_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "0ebd2ac049a2998e0aeefd82849dde102734055f1ebf1003bc50d3181fe96517",
+      "current_sha256": "bd8e4b5265abacf9f24f26b232ec7fce065844ffe506c8591b859432a765b262",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/sustained_sensor_health_verification.md",
+      "remaining_vietnamese_glyphs": 111,
+      "changed": false,
+      "original_sha256": "a83d067dd76b4c3f4aa7f0cc94812e56d63cd5046e02d9aae54d2fb40b0be6a0",
+      "current_sha256": "a83d067dd76b4c3f4aa7f0cc94812e56d63cd5046e02d9aae54d2fb40b0be6a0",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/terminal_command_window_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "b0eb7b2468a92f0fa16af7d955cf0b9d66fb21cf2498fc839f89a92c45c2d01c",
+      "current_sha256": "b61c6678c1147531bc797e81dd83c9e8c24da359eab39b17e9822c6ca536c882",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/trace_queue_contention_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "2a8ba0c676edc8c968028dae48933998a110b9cc5d9ad31a78817574c74ac100",
+      "current_sha256": "bd8a8375572320d2b4ac1764416a0e729ed34bd27e6b8d7c49e05f344ee9c8de",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/watchdog_lifecycle_analysis.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "a19e2ad5641d2b1268d68b435045f2fe823c520254e67782463e1418321faea4",
+      "current_sha256": "520df1872311cf7beecd49948be8d7888bb5579bd4b79ac6b8d19666c8277283",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/watchdog_refresh_verification.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "655737c788261cdc9b5f2a8e7cd7f74357ad39932c71f8aca2e887a380492ed0",
+      "current_sha256": "25630ee20b5a7ffb999188e00eaf8885c0d2df677e7b67b020dd5ccb133b2892",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "ai/docs/wsl_clock_rate_remediation.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "7a2fa9180f3193c85efed7df4b854245bee677f49de1626b53c56f357434d637",
+      "current_sha256": "3c0c4cf028274f9e2fb61c0e211d70c9898b0ba52ad02acddaa6daffb10d5a56",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    },
+    {
+      "path": "third_party/README.md",
+      "remaining_vietnamese_glyphs": 0,
+      "changed": true,
+      "original_sha256": "b0437a9104117eb93d025fe9adcbad20eff1806500cce0420d1646c6b023db61",
+      "current_sha256": "f7caa6be3e5132d6ca515f089bdcef3a1823bcdb791cc8673e6c50d8e048fbc0",
+      "numeric_tokens_removed": {},
+      "numeric_tokens_added": {},
+      "link_targets_removed": {},
+      "inline_literals_removed": {}
+    }
+  ],
+  "immutable_originals_changed": [],
+  "completed_by_glyph_scan": 104,
+  "total_current_documents": 118
+}

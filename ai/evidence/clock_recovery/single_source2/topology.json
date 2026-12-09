@@ -1,0 +1,380 @@
+[
+  {
+    "wall": 2563.176673287,
+    "clock_publishers": [],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([], [<gz.transport13._transport.MessagePublisher object at 0x743f54d7bab0>])",
+    "gz_root_clock": "([], [<gz.transport13._transport.MessagePublisher object at 0x743f54d7bab0>])"
+  },
+  {
+    "wall": 2564.977031565,
+    "clock_publishers": [],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([], [<gz.transport13._transport.MessagePublisher object at 0x743f54cba8b0>])",
+    "gz_root_clock": "([], [<gz.transport13._transport.MessagePublisher object at 0x743f54cba8b0>])"
+  },
+  {
+    "wall": 2565.481802695,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([], [<gz.transport13._transport.MessagePublisher object at 0x743f54d77cf0>])",
+    "gz_root_clock": "([], [<gz.transport13._transport.MessagePublisher object at 0x743f54d77cf0>])"
+  },
+  {
+    "wall": 2565.982798101,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([], [<gz.transport13._transport.MessagePublisher object at 0x743f54d76db0>, <gz.transport13._transport.MessagePublisher object at 0x743f54d76cb0>])",
+    "gz_root_clock": "([], [<gz.transport13._transport.MessagePublisher object at 0x743f54d76db0>])"
+  },
+  {
+    "wall": 2566.489899193,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f54d76cb0>], [<gz.transport13._transport.MessagePublisher object at 0x743f54d77330>, <gz.transport13._transport.MessagePublisher object at 0x743f54d76db0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f54d76cb0>], [<gz.transport13._transport.MessagePublisher object at 0x743f54d77330>])"
+  },
+  {
+    "wall": 2566.995882301,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504eee70>], [<gz.transport13._transport.MessagePublisher object at 0x743f504ed0f0>, <gz.transport13._transport.MessagePublisher object at 0x743f504ed6b0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504eee70>], [<gz.transport13._transport.MessagePublisher object at 0x743f504ed0f0>])"
+  },
+  {
+    "wall": 2567.500583242,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504d65f0>], [<gz.transport13._transport.MessagePublisher object at 0x743f504d7330>, <gz.transport13._transport.MessagePublisher object at 0x743f504d43b0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504d65f0>], [<gz.transport13._transport.MessagePublisher object at 0x743f504d7330>])"
+  },
+  {
+    "wall": 2568.006947705,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f505f0b30>], [<gz.transport13._transport.MessagePublisher object at 0x743f505f05f0>, <gz.transport13._transport.MessagePublisher object at 0x743f504d49f0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f505f0b30>], [<gz.transport13._transport.MessagePublisher object at 0x743f505f05f0>])"
+  },
+  {
+    "wall": 2568.508399153,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f505f14b0>], [<gz.transport13._transport.MessagePublisher object at 0x743f50560930>, <gz.transport13._transport.MessagePublisher object at 0x743f50560770>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f505f14b0>], [<gz.transport13._transport.MessagePublisher object at 0x743f50560930>])"
+  },
+  {
+    "wall": 2569.009925771,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f51345370>], [<gz.transport13._transport.MessagePublisher object at 0x743f5052f7f0>, <gz.transport13._transport.MessagePublisher object at 0x743f504ff7f0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f51345370>], [<gz.transport13._transport.MessagePublisher object at 0x743f5052f7f0>])"
+  },
+  {
+    "wall": 2569.510738568,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f5055ccf0>], [<gz.transport13._transport.MessagePublisher object at 0x743f505a3c30>, <gz.transport13._transport.MessagePublisher object at 0x743f505b7370>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f5055ccf0>], [<gz.transport13._transport.MessagePublisher object at 0x743f505a3c30>])"
+  },
+  {
+    "wall": 2570.014433342,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f51345370>], [<gz.transport13._transport.MessagePublisher object at 0x743f50d2aef0>, <gz.transport13._transport.MessagePublisher object at 0x743f505b51f0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f51345370>], [<gz.transport13._transport.MessagePublisher object at 0x743f50d2aef0>])"
+  },
+  {
+    "wall": 2570.515974604,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f504ff530>, <gz.transport13._transport.MessagePublisher object at 0x743f4811f4b0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f504ff530>])"
+  },
+  {
+    "wall": 2571.016627254,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f5068ac70>], [<gz.transport13._transport.MessagePublisher object at 0x743f48136430>, <gz.transport13._transport.MessagePublisher object at 0x743f504ed370>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f5068ac70>], [<gz.transport13._transport.MessagePublisher object at 0x743f48136430>])"
+  },
+  {
+    "wall": 2571.517928515,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f51345370>], [<gz.transport13._transport.MessagePublisher object at 0x743f4815a8f0>, <gz.transport13._transport.MessagePublisher object at 0x743f504ff470>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f51345370>], [<gz.transport13._transport.MessagePublisher object at 0x743f4815a8f0>])"
+  },
+  {
+    "wall": 2572.022902622,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f51345370>], [<gz.transport13._transport.MessagePublisher object at 0x743f504d5530>, <gz.transport13._transport.MessagePublisher object at 0x743f504d7df0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f51345370>], [<gz.transport13._transport.MessagePublisher object at 0x743f504d5530>])"
+  },
+  {
+    "wall": 2572.525216507,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f481374b0>], [<gz.transport13._transport.MessagePublisher object at 0x743f506897f0>, <gz.transport13._transport.MessagePublisher object at 0x743f481a6170>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f481374b0>], [<gz.transport13._transport.MessagePublisher object at 0x743f506897f0>])"
+  },
+  {
+    "wall": 2573.02731724,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f481975b0>, <gz.transport13._transport.MessagePublisher object at 0x743f50593bf0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f481975b0>])"
+  },
+  {
+    "wall": 2573.527657962,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f481eb970>, <gz.transport13._transport.MessagePublisher object at 0x743f5059f970>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f481eb970>])"
+  },
+  {
+    "wall": 2574.027751572,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f48023630>, <gz.transport13._transport.MessagePublisher object at 0x743f481f7330>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f48023630>])"
+  },
+  {
+    "wall": 2574.527869398,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f481128b0>, <gz.transport13._transport.MessagePublisher object at 0x743f481631b0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f481128b0>])"
+  },
+  {
+    "wall": 2575.028404833,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f50601fb0>, <gz.transport13._transport.MessagePublisher object at 0x743f48071cf0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f50601fb0>])"
+  },
+  {
+    "wall": 2575.530484243,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f48156a70>, <gz.transport13._transport.MessagePublisher object at 0x743f4809aef0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f48156a70>])"
+  },
+  {
+    "wall": 2576.030731975,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f4812bdf0>, <gz.transport13._transport.MessagePublisher object at 0x743f4809f670>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f4812bdf0>])"
+  },
+  {
+    "wall": 2576.531428381,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f4801aeb0>], [<gz.transport13._transport.MessagePublisher object at 0x743f480bf630>, <gz.transport13._transport.MessagePublisher object at 0x743f480cbc30>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f4801aeb0>], [<gz.transport13._transport.MessagePublisher object at 0x743f480bf630>])"
+  },
+  {
+    "wall": 2577.031660693,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f504fbf70>, <gz.transport13._transport.MessagePublisher object at 0x743f3c50bfb0>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f504fbf70>])"
+  },
+  {
+    "wall": 2577.531793344,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f480ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f4807d0b0>, <gz.transport13._transport.MessagePublisher object at 0x743f504ed730>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f480ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f4807d0b0>])"
+  },
+  {
+    "wall": 2578.032321419,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f480efa30>], [<gz.transport13._transport.MessagePublisher object at 0x743f55801030>, <gz.transport13._transport.MessagePublisher object at 0x743f505ce370>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f480efa30>], [<gz.transport13._transport.MessagePublisher object at 0x743f55801030>])"
+  },
+  {
+    "wall": 2578.536559938,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f3c53f1f0>], [<gz.transport13._transport.MessagePublisher object at 0x743f3c50fef0>, <gz.transport13._transport.MessagePublisher object at 0x743f4809d630>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f3c53f1f0>], [<gz.transport13._transport.MessagePublisher object at 0x743f3c50fef0>])"
+  },
+  {
+    "wall": 2579.037149265,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb467708ce190000000000001903"
+      }
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f3c50fc70>, <gz.transport13._transport.MessagePublisher object at 0x743f481b2470>])",
+    "gz_root_clock": "([<gz.transport13._transport.MessagePublisher object at 0x743f504ed370>], [<gz.transport13._transport.MessagePublisher object at 0x743f3c50fc70>])"
+  }
+]

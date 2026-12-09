@@ -1,0 +1,44 @@
+diff --git a/nav2_lifecycle_manager/include/nav2_lifecycle_manager/lifecycle_manager.hpp b/nav2_lifecycle_manager/include/nav2_lifecycle_manager/lifecycle_manager.hpp
+index 0728df7d071..63d08eff641 100644
+--- a/nav2_lifecycle_manager/include/nav2_lifecycle_manager/lifecycle_manager.hpp
++++ b/nav2_lifecycle_manager/include/nav2_lifecycle_manager/lifecycle_manager.hpp
+@@ -222,6 +222,9 @@ class LifecycleManager : public rclcpp::Node
+    */
+   void registerRclPreshutdownCallback();
+ 
++  // Handle for the rcl preshutdown callback, so it can be removed on destruction
++  std::unique_ptr<rclcpp::PreShutdownCallbackHandle> rcl_preshutdown_cb_handle_{nullptr};
++
+   /**
+    * @brief function to check if managed nodes are active
+    */
+diff --git a/nav2_lifecycle_manager/src/lifecycle_manager.cpp b/nav2_lifecycle_manager/src/lifecycle_manager.cpp
+index e37f53cf1c1..c5a3792acee 100644
+--- a/nav2_lifecycle_manager/src/lifecycle_manager.cpp
++++ b/nav2_lifecycle_manager/src/lifecycle_manager.cpp
+@@ -113,6 +113,12 @@ LifecycleManager::~LifecycleManager()
+ {
+   RCLCPP_INFO(get_logger(), "Destroying %s", get_name());
+   service_thread_.reset();
++
++  if (rcl_preshutdown_cb_handle_) {
++    rclcpp::Context::SharedPtr context = get_node_base_interface()->get_context();
++    context->remove_pre_shutdown_callback(*(rcl_preshutdown_cb_handle_.get()));
++    rcl_preshutdown_cb_handle_.reset();
++  }
+ }
+ 
+ void
+@@ -468,9 +474,9 @@ LifecycleManager::registerRclPreshutdownCallback()
+ {
+   rclcpp::Context::SharedPtr context = get_node_base_interface()->get_context();
+ 
+-  context->add_pre_shutdown_callback(
+-    std::bind(&LifecycleManager::onRclPreshutdown, this)
+-  );
++  rcl_preshutdown_cb_handle_ = std::make_unique<rclcpp::PreShutdownCallbackHandle>(
++    context->add_pre_shutdown_callback(
++      std::bind(&LifecycleManager::onRclPreshutdown, this)));
+ }
+ 
+ void

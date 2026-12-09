@@ -1,0 +1,184 @@
+{
+  "job": "job_a02",
+  "completed_at_utc": "2026-12-09T04:48:11.709749+00:00",
+  "status": "completed",
+  "completed_count": 8,
+  "completed_paths": [
+    "ai/docs/stage_c_runtime_gate_update.md",
+    "ai/docs/stage_c_nav2_composed_pilot.md",
+    "ai/docs/nav2_command_magnitude_analysis_2026-12-09.md",
+    "ai/docs/nav2_delivery_margin_verification_2026-12-09.md",
+    "ai/docs/learning_guide_vi.md",
+    "ai/docs/b1b_timeout_fault_verification.md",
+    "ai/docs/amcl_policy_adapter_verification.md",
+    "ai/docs/watchdog_refresh_verification.md"
+  ],
+  "files": [
+    {
+      "path": "ai/docs/stage_c_runtime_gate_update.md",
+      "original_sha256": "01fe2cc75e2bd728f1884a19fe7b8956e2bc37cee4d8d6171aaba6f9b2067b3e",
+      "current_sha256": "df36f9008c90a309b93b06ccfe818117a098c93a7f607ac045961b82e17ea20e",
+      "status": "completed",
+      "checks": {
+        "original_hash_matches_manifest": true,
+        "numeric_token_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "link_destinations_preserved": true,
+        "line_count_preserved": true,
+        "fence_delimiters_preserved": true,
+        "status_token_counts_preserved": true,
+        "fenced_blocks_unchanged": true
+      },
+      "remaining_vietnamese_specific_glyph_lines": [],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/stage_c_nav2_composed_pilot.md",
+      "original_sha256": "fc7694f653d90cf0d1fdc4698c1ee3ca249d29ee844ecba258e2c1f9f29be17c",
+      "current_sha256": "ef3750fe16b63ce68bebac2757e43bd1b392c6e5f9291fc14d3e018fc62082f7",
+      "status": "completed",
+      "checks": {
+        "original_hash_matches_manifest": true,
+        "numeric_token_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "link_destinations_preserved": true,
+        "line_count_preserved": true,
+        "fence_delimiters_preserved": true,
+        "status_token_counts_preserved": true,
+        "fenced_blocks_unchanged": true
+      },
+      "remaining_vietnamese_specific_glyph_lines": [],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/nav2_command_magnitude_analysis_2026-12-09.md",
+      "original_sha256": "f96e1eda6112d3e62b3479e1cc04637360356233156b4e188c0d122f3e218d25",
+      "current_sha256": "83e63899344d0aeafb690f6e509957abf9b62ca9c45fd0546e64e0d67805e8d2",
+      "status": "completed",
+      "checks": {
+        "original_hash_matches_manifest": true,
+        "numeric_token_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "link_destinations_preserved": true,
+        "line_count_preserved": true,
+        "fence_delimiters_preserved": true,
+        "status_token_counts_preserved": true,
+        "fenced_blocks_unchanged": true
+      },
+      "remaining_vietnamese_specific_glyph_lines": [],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/nav2_delivery_margin_verification_2026-12-09.md",
+      "original_sha256": "a0fd6fd48a0a4814a87379878dbda83b3d087cf56ddc1255e8ded3c26b0ccb57",
+      "current_sha256": "f7a07b8879bf5d6187c2b7132a0845d27c373c3f01db244d7a93d89def7c9b1c",
+      "status": "completed",
+      "checks": {
+        "original_hash_matches_manifest": true,
+        "numeric_token_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "link_destinations_preserved": true,
+        "line_count_preserved": true,
+        "fence_delimiters_preserved": true,
+        "status_token_counts_preserved": true,
+        "fenced_blocks_unchanged": true
+      },
+      "remaining_vietnamese_specific_glyph_lines": [],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/learning_guide_vi.md",
+      "original_sha256": "b08b4bf956d522b9493555e16ed7ef3e2f716ed7d189dde123555ea277dea132",
+      "current_sha256": "19c160777ae2da56991f28a642aded36fb17701aea0dc558b196feb178eb3f02",
+      "status": "completed",
+      "checks": {
+        "original_hash_matches_manifest": true,
+        "numeric_token_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "link_destinations_preserved": true,
+        "line_count_preserved": true,
+        "fence_delimiters_preserved": true,
+        "status_token_counts_preserved": true,
+        "fenced_blocks_unchanged": false
+      },
+      "remaining_vietnamese_specific_glyph_lines": [
+        {
+          "line": 1,
+          "text": "# Quick learning guide – Robot Aplus Week 9 (for Nguyễn Văn Viết)"
+        }
+      ],
+      "notes": [
+        "Preserved proper name Nguyễn Văn Viết in the title.",
+        "Translated Vietnamese prose in two Python code comments, the unlabelled reward formula labels, and the shell test-count comment; executable code, numbers and commands are preserved."
+      ],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/b1b_timeout_fault_verification.md",
+      "original_sha256": "d9c5f6a6909be91adf8e93535e766a1c1bbb289f6c951192063fca3e4477529c",
+      "current_sha256": "e6f8bec29ebb3f0d4bd19aed90fee7c554568b2f74cacc27191bf9a5b160dfd9",
+      "status": "completed",
+      "checks": {
+        "original_hash_matches_manifest": true,
+        "numeric_token_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "link_destinations_preserved": true,
+        "line_count_preserved": true,
+        "fence_delimiters_preserved": true,
+        "status_token_counts_preserved": true,
+        "fenced_blocks_unchanged": true
+      },
+      "remaining_vietnamese_specific_glyph_lines": [],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/amcl_policy_adapter_verification.md",
+      "original_sha256": "e8f52433b64b792e6846021578de18d18541e92cd1431f131da75201e1439e9a",
+      "current_sha256": "cb7f22d351f2f9309917e360e89620b663b09832fdd3abe420f7035c1ac873e7",
+      "status": "completed",
+      "checks": {
+        "original_hash_matches_manifest": true,
+        "numeric_token_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "link_destinations_preserved": true,
+        "line_count_preserved": true,
+        "fence_delimiters_preserved": true,
+        "status_token_counts_preserved": true,
+        "fenced_blocks_unchanged": true
+      },
+      "remaining_vietnamese_specific_glyph_lines": [],
+      "notes": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/watchdog_refresh_verification.md",
+      "original_sha256": "655737c788261cdc9b5f2a8e7cd7f74357ad39932c71f8aca2e887a380492ed0",
+      "current_sha256": "25630ee20b5a7ffb999188e00eaf8885c0d2df677e7b67b020dd5ccb133b2892",
+      "status": "completed",
+      "checks": {
+        "original_hash_matches_manifest": true,
+        "numeric_token_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "link_destinations_preserved": true,
+        "line_count_preserved": true,
+        "fence_delimiters_preserved": true,
+        "status_token_counts_preserved": true,
+        "fenced_blocks_unchanged": true
+      },
+      "remaining_vietnamese_specific_glyph_lines": [],
+      "notes": [],
+      "issues": []
+    }
+  ],
+  "verification": {
+    "git_diff_check": "PASS",
+    "scope": "Documentation translation only. No ROS, simulation, tests, commit or push performed.",
+    "raw_historical_data_modified": false
+  },
+  "issues": []
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "path": "ai/docs/stage_c_protocol/metric_definitions.md",
+    "kind": "current_document",
+    "bytes": 4423,
+    "words": 602,
+    "vietnamese_glyph_count": 11,
+    "original_sha256": "91e0f804fb2ada4d77e3e3f363dcd578cc1bf4e7c1306fa3f0b72e410e433e1f"
+  },
+  {
+    "path": "ai/docs/rearm_reverification.md",
+    "kind": "current_document",
+    "bytes": 4627,
+    "words": 573,
+    "vietnamese_glyph_count": 180,
+    "original_sha256": "e20e7698ac0eeb58ee63cfd00d9f7ee3aa84851b01904dca253c3fd83896dd54"
+  },
+  {
+    "path": "ai/docs/downstream_stop_verification.md",
+    "kind": "current_document",
+    "bytes": 3614,
+    "words": 552,
+    "vietnamese_glyph_count": 235,
+    "original_sha256": "b583da79db13ba4a60d6ee0967ec1febb1994ec71baca0cfdeade0cde45d1fdf"
+  },
+  {
+    "path": "ai/docs/safety_validation.md",
+    "kind": "current_document",
+    "bytes": 3280,
+    "words": 518,
+    "vietnamese_glyph_count": 256,
+    "original_sha256": "c20b7105ce8f4c8d67048404daade4c0f43ea8401f8364441683b8b76b261d0b"
+  },
+  {
+    "path": "ai/docs/sustained_sensor_health_verification.md",
+    "kind": "current_document",
+    "bytes": 3051,
+    "words": 444,
+    "vietnamese_glyph_count": 111,
+    "original_sha256": "a83d067dd76b4c3f4aa7f0cc94812e56d63cd5046e02d9aae54d2fb40b0be6a0"
+  },
+  {
+    "path": "ai/docs/pid_namespace_trace_verification.md",
+    "kind": "current_document",
+    "bytes": 3159,
+    "words": 438,
+    "vietnamese_glyph_count": 146,
+    "original_sha256": "dcbf1c8940f240fad93eaa4aaec69cdc95a5f9b57a9ad8a521ce192595d4d510"
+  },
+  {
+    "path": "ai/docs/subscription_diagnostic_plan.md",
+    "kind": "current_document",
+    "bytes": 3141,
+    "words": 427,
+    "vietnamese_glyph_count": 172,
+    "original_sha256": "3757b28db9944115a9991810403f420a6ed9adc59e6ff27b32bd65d7863a7ae2"
+  },
+  {
+    "path": "ai/docs/gazebo_integration_report.md",
+    "kind": "current_document",
+    "bytes": 2919,
+    "words": 417,
+    "vietnamese_glyph_count": 145,
+    "original_sha256": "1fb5b2c81ff706009b953e0f70ea963e897fc7b23ca3696c8978342f2065c579"
+  }
+]

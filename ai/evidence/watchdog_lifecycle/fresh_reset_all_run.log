@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/trace_clock_prearm.py", line 16, in <module>
+    from gz.msgs10.clock_pb2 import Clock as GazeboClock
+ModuleNotFoundError: No module named 'gz'

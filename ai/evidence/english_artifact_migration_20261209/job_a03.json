@@ -1,0 +1,66 @@
+[
+  {
+    "path": "ai/docs/supervisor_downstream_arm_race.md",
+    "kind": "current_document",
+    "bytes": 7312,
+    "words": 978,
+    "vietnamese_glyph_count": 335,
+    "original_sha256": "9b1006bc6927df236305dfa116465ef442ff2a88b10a248f9407e8cb54c8ea02"
+  },
+  {
+    "path": "ai/docs/prearm_reliability_decision.md",
+    "kind": "current_document",
+    "bytes": 6377,
+    "words": 903,
+    "vietnamese_glyph_count": 315,
+    "original_sha256": "c808f339d7bdc95991cffc556d492107b7ff6793cb9e6c9137a8f1555be559a8"
+  },
+  {
+    "path": "ai/docs/integration_readiness_report.md",
+    "kind": "current_document",
+    "bytes": 5820,
+    "words": 841,
+    "vietnamese_glyph_count": 271,
+    "original_sha256": "52913aa68a0b2a9cbd98abe8319362e62e527d6c966d5727e535218955b8f1d0"
+  },
+  {
+    "path": "ai/docs/native_publish_wait_diagnosis.md",
+    "kind": "current_document",
+    "bytes": 5369,
+    "words": 839,
+    "vietnamese_glyph_count": 379,
+    "original_sha256": "6ec5df175e9219a87a60813057988ea8430d4f97bd659dfe66be16a1c932580d"
+  },
+  {
+    "path": "ai/docs/owner_gate_integration_verification.md",
+    "kind": "current_document",
+    "bytes": 5810,
+    "words": 776,
+    "vietnamese_glyph_count": 278,
+    "original_sha256": "1c1afb323f0b211db51e4fc5a9780767ed66e55a211fa85a49d967ef30be1801"
+  },
+  {
+    "path": "ai/docs/navigation_policy_pilot_results.md",
+    "kind": "current_document",
+    "bytes": 4729,
+    "words": 722,
+    "vietnamese_glyph_count": 225,
+    "original_sha256": "346d288521446b0feea37fe65444a9fd6492007753f6992cdc6762625eb76208"
+  },
+  {
+    "path": "ai/docs/pause_resume_timing_report.md",
+    "kind": "current_document",
+    "bytes": 4624,
+    "words": 667,
+    "vietnamese_glyph_count": 258,
+    "original_sha256": "0ff1a486732faa10a6d467e03a61c86ba91e71d3c09224c724f4200271ccab31"
+  },
+  {
+    "path": "ai/docs/command_owner_identity_analysis.md",
+    "kind": "current_document",
+    "bytes": 4668,
+    "words": 643,
+    "vietnamese_glyph_count": 260,
+    "original_sha256": "fe5acd86c63355c9e18423d005e70437625e4dfe94322e3830b12a4282e6953d"
+  }
+]

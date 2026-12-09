@@ -1,0 +1,88 @@
+diff --git a/ros_gz_bridge/src/bridge_handle_ros_to_gz.cpp b/ros_gz_bridge/src/bridge_handle_ros_to_gz.cpp
+index 19606ce..0420fb9 100644
+--- a/ros_gz_bridge/src/bridge_handle_ros_to_gz.cpp
++++ b/ros_gz_bridge/src/bridge_handle_ros_to_gz.cpp
+@@ -15,11 +15,12 @@
+ #include "bridge_handle_ros_to_gz.hpp"
+ 
+ #include <gz/transport/TopicUtils.hh>
++#include "delivery_trace.hpp"
+ 
+ namespace ros_gz_bridge
+ {
+ 
+-BridgeHandleRosToGz::~BridgeHandleRosToGz() = default;
++BridgeHandleRosToGz::~BridgeHandleRosToGz() { if(config_.ros_topic_name=="/cmd_vel") delivery::mark(9); }
+ 
+ size_t BridgeHandleRosToGz::NumSubscriptions() const
+ {
+@@ -44,6 +45,7 @@ bool BridgeHandleRosToGz::HasPublisher() const
+ 
+ void BridgeHandleRosToGz::StartPublisher()
+ {
++  if(config_.ros_topic_name=="/cmd_vel") delivery::mark(1);
+   // Start Gazebo publisher
+   this->gz_publisher_ = this->factory_->create_gz_publisher(
+     this->gz_node_,
+@@ -65,6 +67,7 @@ void BridgeHandleRosToGz::StartSubscriber()
+     this->config_.ros_topic_name,
+     this->config_.SubscriberQoS(),
+     this->gz_publisher_);
++  if(config_.ros_topic_name=="/cmd_vel") delivery::mark(2);
+ }
+ 
+ void BridgeHandleRosToGz::StopSubscriber()
+diff --git a/ros_gz_bridge/src/factory.hpp b/ros_gz_bridge/src/factory.hpp
+index de81f2d..ac436bc 100644
+--- a/ros_gz_bridge/src/factory.hpp
++++ b/ros_gz_bridge/src/factory.hpp
+@@ -15,6 +15,7 @@
+ #ifndef FACTORY_HPP_
+ #define FACTORY_HPP_
+ 
++#include "delivery_trace.hpp"
+ #include <array>
+ #include <chrono>
+ #include <cstring>
+@@ -115,10 +116,12 @@ public:
+     auto ros_type = ros_type_name_;
+     auto gz_type = gz_type_name_;
+     std::function<void(std::shared_ptr<const ROS_T>, const rclcpp::MessageInfo &)> fn =
+-      [self_pub_gids, gz_pub, ros_type, gz_type, ros_node](
++      [self_pub_gids, gz_pub, ros_type, gz_type, ros_node, topic_name](
+       std::shared_ptr<const ROS_T> ros_msg,
+       const rclcpp::MessageInfo & msg_info) mutable
+       {
++        const bool trace = topic_name == "/cmd_vel";
++        if(trace) delivery::mark(3);
+         // Skip messages published by this bridge node to prevent loops.
+         const auto & sender_gid = msg_info.get_rmw_message_info().publisher_gid;
+         for (const auto & gid : *self_pub_gids) {
+@@ -126,7 +129,8 @@ public:
+             return;
+           }
+         }
+-        ros_callback(ros_msg, gz_pub, ros_type, gz_type, ros_node);
++        ros_callback(ros_msg, gz_pub, ros_type, gz_type, ros_node, trace);
++        if(trace) delivery::mark(8);
+       };
+ 
+     auto options = rclcpp::SubscriptionOptions();
+@@ -169,11 +173,15 @@ protected:
+     gz::transport::Node::Publisher & gz_pub,
+     const std::string & ros_type_name,
+     const std::string & gz_type_name,
+-    rclcpp::Node::SharedPtr ros_node)
++    rclcpp::Node::SharedPtr ros_node, bool trace)
+   {
+     GZ_T gz_msg;
++    if(trace) delivery::mark(4);
+     convert_ros_to_gz(*ros_msg, gz_msg);
+-    gz_pub.Publish(gz_msg);
++    if(trace) delivery::mark(5);
++    if(trace) delivery::mark(6);
++    bool ok=gz_pub.Publish(gz_msg);
++    if(trace) delivery::mark(ok ? 7 : 11);
+     RCLCPP_INFO_ONCE(
+       ros_node->get_logger(),
+       "Passing message from ROS %s to Gazebo %s (showing msg only once per type)",

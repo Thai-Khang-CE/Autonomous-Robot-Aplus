@@ -1,0 +1,32 @@
+[INFO] [1796118421.449918515] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796118421.528653311] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796118432.035424372] [command_safety_supervisor]: command_safety_reason=forwarded
+[INFO] [1796118432.634889786] [command_safety_supervisor]: command_safety_reason=stale_command
+[INFO] [1796118434.034587029] [command_safety_supervisor]: command_safety_reason=downstream_stop
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 134, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 124, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 748, in _wait_for_ready_callbacks
+    context_stack.enter_context(gc.handle)
+  File "/usr/lib/python3.12/contextlib.py", line 527, in enter_context
+    self._push_cm_exit(cm, _exit)
+  File "/usr/lib/python3.12/contextlib.py", line 546, in _push_cm_exit
+    self._push_exit_callback(_exit_wrapper, True)
+  File "/usr/lib/python3.12/contextlib.py", line 548, in _push_exit_callback
+    def _push_exit_callback(self, callback, is_sync=True):
+
+KeyboardInterrupt

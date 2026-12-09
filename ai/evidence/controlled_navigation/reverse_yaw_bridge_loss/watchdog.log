@@ -1,0 +1,778 @@
+data: "awaiting_command wheel_targets_zero=true sim=0.002000 wall=20431.087860 x=0.000000 y=0.000000 yaw=0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.003000 wall=20431.387048 x=0.000000 y=0.000000 yaw=0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.004000 wall=20431.454105 x=0.000000 y=0.000000 yaw=0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.025000 wall=20431.475077 x=0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.045000 wall=20431.495085 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.065000 wall=20431.515108 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.084000 wall=20431.535814 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.104000 wall=20431.556601 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.125000 wall=20431.577518 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.145000 wall=20431.597518 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.165000 wall=20431.617521 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.186000 wall=20431.638515 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.207000 wall=20431.659548 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.228000 wall=20431.680524 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.249000 wall=20431.701519 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.270000 wall=20431.722524 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.290000 wall=20431.742540 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.311000 wall=20431.763552 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.332000 wall=20431.784538 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.353000 wall=20431.805525 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.373000 wall=20431.825527 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.394000 wall=20431.846522 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.414000 wall=20431.866543 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.435000 wall=20431.887541 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.456000 wall=20431.908572 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.477000 wall=20431.929522 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.497000 wall=20431.949549 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.518000 wall=20431.970515 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.538000 wall=20431.990516 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.558000 wall=20432.010518 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.579000 wall=20432.031516 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.599000 wall=20432.051554 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.620000 wall=20432.072534 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.641000 wall=20432.093569 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.662000 wall=20432.114534 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.682000 wall=20432.134555 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.703000 wall=20432.155554 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.724000 wall=20432.176533 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.745000 wall=20432.197526 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.766000 wall=20432.218528 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.787000 wall=20432.239558 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.808000 wall=20432.260532 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.829000 wall=20432.281526 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.849000 wall=20432.302161 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.870000 wall=20432.322524 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.890000 wall=20432.342526 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.910000 wall=20432.362566 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "awaiting_command wheel_targets_zero=true sim=0.929000 wall=20432.383256 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=0.950000 wall=20432.404297 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=0.970000 wall=20432.424381 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=0.991000 wall=20432.445289 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.011000 wall=20432.465310 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.030000 wall=20432.485343 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.050000 wall=20432.505397 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.071000 wall=20432.526374 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.092000 wall=20432.547375 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.111000 wall=20432.567394 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.132000 wall=20432.588391 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.152000 wall=20432.608488 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.173000 wall=20432.629391 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.194000 wall=20432.650402 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.215000 wall=20432.671388 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.235000 wall=20432.691434 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.256000 wall=20432.712433 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.277000 wall=20432.733388 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.297000 wall=20432.753388 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.318000 wall=20432.774394 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.339000 wall=20432.795424 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.360000 wall=20432.816398 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.381000 wall=20432.837446 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.401000 wall=20432.857499 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.422000 wall=20432.878394 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.442000 wall=20432.898435 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.463000 wall=20432.919391 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.483000 wall=20432.939396 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.504000 wall=20432.960444 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.524000 wall=20432.981413 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.544000 wall=20433.001621 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.565000 wall=20433.022416 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.586000 wall=20433.043451 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.606000 wall=20433.063460 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.627000 wall=20433.084418 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.648000 wall=20433.105407 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.668000 wall=20433.125416 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.689000 wall=20433.146446 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.709000 wall=20433.166502 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.728000 wall=20433.186810 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.749000 wall=20433.207927 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.770000 wall=20433.228808 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.790000 wall=20433.248809 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.810000 wall=20433.268876 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.831000 wall=20433.289814 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.852000 wall=20433.310853 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.873000 wall=20433.331819 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.894000 wall=20433.352808 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.914000 wall=20433.372809 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.934000 wall=20433.392976 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.954000 wall=20433.413450 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.974000 wall=20433.433846 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=1.995000 wall=20433.454845 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.015000 wall=20433.474970 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.036000 wall=20433.495849 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.057000 wall=20433.516844 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.077000 wall=20433.537092 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.098000 wall=20433.557848 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.119000 wall=20433.578845 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.140000 wall=20433.599845 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.160000 wall=20433.619940 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.181000 wall=20433.640888 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.202000 wall=20433.661849 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.221000 wall=20433.682049 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.240000 wall=20433.702191 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.259000 wall=20433.722376 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.280000 wall=20433.743371 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.300000 wall=20433.763379 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.321000 wall=20433.784414 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.342000 wall=20433.805424 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.363000 wall=20433.826378 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.383000 wall=20433.846386 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.403000 wall=20433.866420 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.424000 wall=20433.887377 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.444000 wall=20433.907378 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.465000 wall=20433.928421 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.485000 wall=20433.948471 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.505000 wall=20433.968556 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.526000 wall=20433.989374 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.546000 wall=20434.009398 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.567000 wall=20434.030373 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.587000 wall=20434.050375 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.607000 wall=20434.070408 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.628000 wall=20434.091376 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.648000 wall=20434.111586 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.669000 wall=20434.132413 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.689000 wall=20434.152440 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.710000 wall=20434.173358 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.730000 wall=20434.193367 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.750000 wall=20434.213378 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.771000 wall=20434.234369 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.791000 wall=20434.254439 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.812000 wall=20434.275421 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.833000 wall=20434.296446 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.854000 wall=20434.317370 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.875000 wall=20434.338373 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.895000 wall=20434.358377 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.916000 wall=20434.379367 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.936000 wall=20434.399425 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.957000 wall=20434.420373 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.977000 wall=20434.440423 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=2.998000 wall=20434.461376 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.018000 wall=20434.481382 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.038000 wall=20434.501411 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.057000 wall=20434.521854 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.078000 wall=20434.542809 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.098000 wall=20434.562843 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.118000 wall=20434.583266 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.138000 wall=20434.603740 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.159000 wall=20434.623840 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.179000 wall=20434.643877 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.200000 wall=20434.664858 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.217000 wall=20434.685327 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.234000 wall=20434.705361 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.255000 wall=20434.726410 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.276000 wall=20434.747513 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.297000 wall=20434.768360 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.318000 wall=20434.789355 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.339000 wall=20434.810360 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.359000 wall=20434.830400 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.380000 wall=20434.851341 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.400000 wall=20434.871409 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.421000 wall=20434.892402 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.442000 wall=20434.913359 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.463000 wall=20434.934354 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.484000 wall=20434.955404 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.505000 wall=20434.976506 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.526000 wall=20434.997353 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.546000 wall=20435.017366 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.567000 wall=20435.038353 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.588000 wall=20435.059360 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.607000 wall=20435.079575 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.627000 wall=20435.099583 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.648000 wall=20435.120522 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.668000 wall=20435.140523 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.688000 wall=20435.160524 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.708000 wall=20435.180527 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.729000 wall=20435.201562 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.750000 wall=20435.222527 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.771000 wall=20435.243534 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.791000 wall=20435.263564 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.811000 wall=20435.283724 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.832000 wall=20435.304712 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.853000 wall=20435.325527 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.874000 wall=20435.346527 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.895000 wall=20435.367521 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.915000 wall=20435.387536 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.936000 wall=20435.408531 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.956000 wall=20435.428560 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.977000 wall=20435.449521 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=3.997000 wall=20435.469524 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.018000 wall=20435.490522 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.038000 wall=20435.510565 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.058000 wall=20435.530615 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.079000 wall=20435.551531 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.100000 wall=20435.572527 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.121000 wall=20435.593543 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.141000 wall=20435.613703 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.162000 wall=20435.634566 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.182000 wall=20435.654663 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.202000 wall=20435.674809 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.221000 wall=20435.694866 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.241000 wall=20435.714920 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.262000 wall=20435.735893 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.283000 wall=20435.756899 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.303000 wall=20435.777783 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.323000 wall=20435.798084 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.343000 wall=20435.818835 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.363000 wall=20435.839886 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.380000 wall=20435.860105 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.395000 wall=20435.880216 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.411000 wall=20435.903633 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.427000 wall=20435.924413 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.446000 wall=20435.947260 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.466000 wall=20435.968122 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.482000 wall=20435.989208 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.500000 wall=20436.009842 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.513000 wall=20436.030019 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.528000 wall=20436.050486 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.546000 wall=20436.070994 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.563000 wall=20436.091275 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.582000 wall=20436.111946 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.601000 wall=20436.132056 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.617000 wall=20436.152315 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.638000 wall=20436.173513 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.659000 wall=20436.193995 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.677000 wall=20436.214751 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.697000 wall=20436.235433 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.714000 wall=20436.256372 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.733000 wall=20436.276866 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.751000 wall=20436.297413 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.771000 wall=20436.317977 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.788000 wall=20436.338850 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.804000 wall=20436.359898 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.822000 wall=20436.381245 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.840000 wall=20436.401739 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.858000 wall=20436.422744 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.876000 wall=20436.442942 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.893000 wall=20436.463223 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.908000 wall=20436.483378 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.924000 wall=20436.503877 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.941000 wall=20436.524246 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.957000 wall=20436.544536 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.973000 wall=20436.565668 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=4.988000 wall=20436.585899 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.005000 wall=20436.606385 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.020000 wall=20436.626800 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.039000 wall=20436.647159 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.058000 wall=20436.668071 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.074000 wall=20436.688720 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.091000 wall=20436.709007 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.106000 wall=20436.729947 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.120000 wall=20436.750713 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.136000 wall=20436.771506 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.153000 wall=20436.793248 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.170000 wall=20436.814788 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.183000 wall=20436.836857 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.197000 wall=20436.858350 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.209000 wall=20436.879238 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.225000 wall=20436.900881 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.241000 wall=20436.921896 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.253000 wall=20436.942763 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.269000 wall=20436.963277 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.287000 wall=20436.983781 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.306000 wall=20437.003815 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.323000 wall=20437.024284 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.342000 wall=20437.045374 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.360000 wall=20437.065803 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.362000 wall=20437.168179 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.363000 wall=20437.270276 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.382000 wall=20437.290795 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.403000 wall=20437.311796 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.423000 wall=20437.331815 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.443000 wall=20437.351846 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.464000 wall=20437.372792 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.484000 wall=20437.393181 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.505000 wall=20437.413844 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.526000 wall=20437.434793 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.546000 wall=20437.454796 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "zero_only wheel_targets_zero=true sim=5.566000 wall=20437.475136 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "leased wheel_targets_zero=true sim=5.583000 wall=20437.495726 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "leased wheel_targets_zero=true sim=5.603000 wall=20437.517007 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "leased wheel_targets_zero=true sim=5.615000 wall=20437.537239 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "leased wheel_targets_zero=true sim=5.632000 wall=20437.557349 x=-0.000000 y=-0.000000 yaw=-0.000000"
+
+data: "leased wheel_targets_zero=false sim=5.647000 wall=20437.577423 x=-0.000000 y=-0.000000 yaw=-0.000068"
+
+data: "leased wheel_targets_zero=false sim=5.661000 wall=20437.597606 x=-0.000000 y=-0.000000 yaw=-0.000262"
+
+data: "leased wheel_targets_zero=false sim=5.677000 wall=20437.618192 x=-0.000000 y=0.000000 yaw=-0.000638"
+
+data: "leased wheel_targets_zero=false sim=5.696000 wall=20437.639059 x=-0.000000 y=0.000000 yaw=-0.001299"
+
+data: "leased wheel_targets_zero=false sim=5.711000 wall=20437.659900 x=-0.000000 y=0.000000 yaw=-0.001985"
+
+data: "leased wheel_targets_zero=false sim=5.728000 wall=20437.680109 x=-0.000000 y=0.000000 yaw=-0.002891"
+
+data: "leased wheel_targets_zero=false sim=5.745000 wall=20437.700795 x=-0.000000 y=0.000000 yaw=-0.003803"
+
+data: "leased wheel_targets_zero=false sim=5.762000 wall=20437.720828 x=-0.000000 y=0.000000 yaw=-0.004716"
+
+data: "leased wheel_targets_zero=false sim=5.781000 wall=20437.740860 x=-0.000000 y=0.000000 yaw=-0.005737"
+
+data: "leased wheel_targets_zero=false sim=5.799000 wall=20437.761182 x=-0.000000 y=0.000000 yaw=-0.006703"
+
+data: "leased wheel_targets_zero=false sim=5.813000 wall=20437.781992 x=-0.000000 y=0.000000 yaw=-0.007455"
+
+data: "leased wheel_targets_zero=false sim=5.828000 wall=20437.803322 x=-0.000000 y=0.000000 yaw=-0.008260"
+
+data: "leased wheel_targets_zero=false sim=5.847000 wall=20437.824204 x=-0.000000 y=0.000000 yaw=-0.009281"
+
+data: "leased wheel_targets_zero=false sim=5.868000 wall=20437.845178 x=-0.000000 y=0.000000 yaw=-0.010408"
+
+data: "leased wheel_targets_zero=false sim=5.889000 wall=20437.866175 x=-0.000000 y=0.000000 yaw=-0.011536"
+
+data: "leased wheel_targets_zero=false sim=5.909000 wall=20437.886639 x=-0.000000 y=0.000000 yaw=-0.012610"
+
+data: "leased wheel_targets_zero=false sim=5.930000 wall=20437.907186 x=-0.000000 y=0.000000 yaw=-0.013738"
+
+data: "leased wheel_targets_zero=false sim=5.951000 wall=20437.928175 x=-0.000000 y=0.000000 yaw=-0.014865"
+
+data: "leased wheel_targets_zero=false sim=5.971000 wall=20437.948191 x=-0.000000 y=0.000000 yaw=-0.015939"
+
+data: "leased wheel_targets_zero=false sim=5.992000 wall=20437.969175 x=-0.000000 y=0.000000 yaw=-0.017067"
+
+data: "leased wheel_targets_zero=false sim=6.012000 wall=20437.989177 x=-0.000000 y=0.000000 yaw=-0.018141"
+
+data: "leased wheel_targets_zero=false sim=6.030000 wall=20438.009278 x=-0.000000 y=0.000000 yaw=-0.019108"
+
+data: "leased wheel_targets_zero=false sim=6.051000 wall=20438.030168 x=-0.000000 y=0.000000 yaw=-0.020235"
+
+data: "leased wheel_targets_zero=false sim=6.072000 wall=20438.051157 x=-0.000000 y=0.000000 yaw=-0.021363"
+
+data: "leased wheel_targets_zero=false sim=6.093000 wall=20438.072232 x=-0.000000 y=0.000000 yaw=-0.022491"
+
+data: "leased wheel_targets_zero=false sim=6.114000 wall=20438.093164 x=-0.000000 y=0.000000 yaw=-0.023618"
+
+data: "expired wheel_targets_zero=true sim=6.134000 wall=20438.113174 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.155000 wall=20438.134166 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.176000 wall=20438.155159 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.196000 wall=20438.175170 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.215000 wall=20438.195450 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.234000 wall=20438.215553 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.254000 wall=20438.235555 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.274000 wall=20438.255561 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.294000 wall=20438.275577 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.315000 wall=20438.296559 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.336000 wall=20438.317556 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.357000 wall=20438.338557 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.377000 wall=20438.358566 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.398000 wall=20438.379556 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.418000 wall=20438.399566 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.439000 wall=20438.420557 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.460000 wall=20438.441555 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.480000 wall=20438.461557 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.500000 wall=20438.481558 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.520000 wall=20438.501589 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.541000 wall=20438.522569 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.562000 wall=20438.543557 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.582000 wall=20438.563558 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.602000 wall=20438.583558 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.622000 wall=20438.603565 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.643000 wall=20438.624561 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.663000 wall=20438.644568 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.684000 wall=20438.665553 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.704000 wall=20438.685557 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.724000 wall=20438.705562 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.745000 wall=20438.726553 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.765000 wall=20438.746555 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.785000 wall=20438.766560 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.806000 wall=20438.787570 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.827000 wall=20438.808557 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.847000 wall=20438.828558 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.868000 wall=20438.849556 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.889000 wall=20438.870551 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.909000 wall=20438.890559 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.930000 wall=20438.911551 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.950000 wall=20438.931551 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.970000 wall=20438.951556 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=6.991000 wall=20438.972555 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.011000 wall=20438.992826 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.032000 wall=20439.013553 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.052000 wall=20439.033554 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.072000 wall=20439.053556 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.093000 wall=20439.074556 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.114000 wall=20439.095553 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.134000 wall=20439.115556 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.154000 wall=20439.135557 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.175000 wall=20439.156564 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.196000 wall=20439.177560 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.217000 wall=20439.198551 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.237000 wall=20439.218554 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.258000 wall=20439.239551 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.278000 wall=20439.259552 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.298000 wall=20439.279558 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.319000 wall=20439.300553 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "expired wheel_targets_zero=true sim=7.340000 wall=20439.321554 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.347000 wall=20439.428296 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.368000 wall=20439.448934 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.388000 wall=20439.468936 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.409000 wall=20439.489921 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.429000 wall=20439.509923 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.450000 wall=20439.530919 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.470000 wall=20439.550925 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.491000 wall=20439.571919 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.511000 wall=20439.591925 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.532000 wall=20439.612919 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.552000 wall=20439.632941 x=-0.000000 y=0.000000 yaw=-0.024102"
+
+data: "emergency_stop wheel_targets_zero=true sim=7.573000 wall=20439.653920 x=-0.000000 y=0.000000 yaw=-0.024102"
+
