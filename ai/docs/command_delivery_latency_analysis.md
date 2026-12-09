@@ -98,4 +98,4 @@ Supervisor SIGINT cleanup integration: exit 0, Python trace complete with 1937 r
 
 ## Gate 1 verification update
 
-See [the lease-expiration timeline and observer result](b1b_gate_resolution_2026-12-06.md). Run 06 showed a blocked publish and interrupted bridge callbacks on the same clock. The specific cause of the 304,510 ms event remains UNRESOLVED.
+See [the lease-expiration timeline and observer result](policy_integration_resolution_2026-12-06.md). Run 06 showed a blocked publish and interrupted bridge callbacks on the same clock. The specific cause of the 304,510 ms event remains UNRESOLVED.

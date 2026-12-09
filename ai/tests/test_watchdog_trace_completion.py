@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-path = Path(__file__).resolve().parents[1] / "scripts/stage_c_failure_evidence.py"
+path = Path(__file__).resolve().parents[1] / "scripts/navigation_failure_evidence.py"
 spec = importlib.util.spec_from_file_location("watchdog_completion_evidence", path)
 helper = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(helper)

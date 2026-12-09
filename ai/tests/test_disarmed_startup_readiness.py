@@ -1,6 +1,6 @@
 from dataclasses import replace
 import pytest
-from robot_aplus_rl.stage_c_readiness import WatchdogStatus, can_wait_for_disarmed_startup_refresh
+from robot_aplus_rl.navigation_readiness import WatchdogStatus, can_wait_for_disarmed_startup_refresh
 
 
 def status():return WatchdogStatus("awaiting_command",10.,1.,"boot",0,42,True)
@@ -16,7 +16,7 @@ def fields():
 @pytest.mark.parametrize("failures", [["scan_stale"],["clock_stale","odom_stale","tf_stale","watchdog_stale",
                          "tf_invalid_or_unsynchronized","watchdog_not_fresh_or_safe"]])
 def test_startup_wait_does_not_authorize_old_data_or_relax_runtime_freshness(failures):
-    from robot_aplus_rl.stage_c_readiness import watchdog_status_is_ready
+    from robot_aplus_rl.navigation_readiness import watchdog_status_is_ready
     assert can_wait_for_disarmed_startup_refresh(failures,**fields())
     assert not watchdog_status_is_ready(status(),now_wall_s=10.5,expected_boot_id="boot",
             expected_epoch=0,epoch_started_wall_s=9.,max_age_s=.3)

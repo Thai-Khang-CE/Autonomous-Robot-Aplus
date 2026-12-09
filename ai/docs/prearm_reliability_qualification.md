@@ -1,6 +1,6 @@
 # Startup and Pre-arm Qualification Results
 
-**Current decision 2026-12-08:** the integration/startup blocker has been cleared according to 22 evidence-backed checks; 10/10 zero-only, bounded PPO/SAC/fault, supervisor/bridge SIGSTOP and SIGKILL checks passed within their stated scope. [Current gate status and raw evidence](b1b_gate_status.md). Full goal navigation/Stage C is incomplete; the states and failures below are historical and have not been relabeled.
+**Current decision 2026-12-08:** the integration/startup blocker has been cleared according to 22 evidence-backed checks; 10/10 zero-only, bounded PPO/SAC/fault, supervisor/bridge SIGSTOP and SIGKILL checks passed within their stated scope. [Current gate status and raw evidence](policy_integration_gate_status.md). Full goal navigation/Stage C is incomplete; the states and failures below are historical and have not been relabeled.
 
 
 ## Latest update — WSL clock and corrected qualification, 2026-12-08
@@ -221,7 +221,7 @@ Evidence: `ai/evidence/actual_disarmed_native/strict_10_run_audit.json` and `run
 
 ## Gate 1 verification update
 
-[Gate 1 decision report](b1b_gate_resolution_2026-12-06.md) records two new disarmed sessions, including one 35-second window. These sessions verify the observer and zero-only commands. The cause of the lease expirations remains unresolved, so these sessions are not counted as post-fix qualification.
+[Gate 1 decision report](policy_integration_resolution_2026-12-06.md) records two new disarmed sessions, including one 35-second window. These sessions verify the observer and zero-only commands. The cause of the lease expirations remains unresolved, so these sessions are not counted as post-fix qualification.
 
 
 ## Results after Fast DDS and teardown remediation

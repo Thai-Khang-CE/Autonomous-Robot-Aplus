@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from verify_stage_c_navigation_prearm import run
+from verify_navigation_safety import run
 
 
 @pytest.mark.parametrize("overrides", [

@@ -14,7 +14,8 @@ BUILT_IN_WORLD_NAMES = frozenset(
     {'baseline', 'aplus_indoor_world', 'motion_safety_fixture'}
 )
 GENERATED_WORLD_ROOTS = frozenset(
-    {'stage_c_generated', 'stage_c_generated_unique_v3'}
+    {'navigation_scenarios', 'navigation_scenarios_unique_v3',
+     'stage_c_generated', 'stage_c_generated_unique_v3'}
 )
 
 
@@ -123,7 +124,7 @@ def start(context):
     plugin_path = str(Path(get_package_share_directory(
         'robot_aplus_simulation')).parents[1] / 'lib')
     env = dict(os.environ)
-    env['GZ_SIM_SYSTEM_PLUGIN_PATH'] = plugin_path + \
+    env['GZ_SIM_SYSTEM_PLUGIN_PATH'] = plugin_path +\
         os.pathsep + env.get('GZ_SIM_SYSTEM_PLUGIN_PATH', '')
     actions = [
         ExecuteProcess(cmd=args, output='screen', additional_env=env),

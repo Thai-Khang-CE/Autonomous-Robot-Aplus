@@ -38,7 +38,7 @@ def test_qualification_rejects_unsupported_window(duration):
 def test_runner_rejects_before_ros_start(tmp_path,changes):
     pytest.importorskip("rclpy")
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-    from verify_stage_c_navigation_prearm import run
+    from verify_navigation_safety import run
     class UntouchedOutput:
         def resolve(self):
             raise AssertionError("output must remain untouched")

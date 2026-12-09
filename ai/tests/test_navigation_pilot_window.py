@@ -33,7 +33,7 @@ def test_pilot_requires_qualified_caps_and_one_explicit_method(change):
 def test_runner_rejects_invalid_pilot_without_ros_start(tmp_path,changes):
     pytest.importorskip("rclpy")
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-    from verify_stage_c_navigation_prearm import run
+    from verify_navigation_safety import run
     class Untouched:
         def resolve(self):raise AssertionError("output boundary reached")
     opts=dict(algorithm="sac",navigation_pilot_window_s=5.,navigation_episode=True,

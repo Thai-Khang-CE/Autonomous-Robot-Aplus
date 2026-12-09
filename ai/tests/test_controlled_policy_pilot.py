@@ -75,7 +75,7 @@ def test_pilot_stays_inside_existing_controller_deadline_and_spatial_bounds():
 def runner():
     pytest.importorskip("rclpy")
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-    from verify_stage_c_navigation_prearm import run
+    from verify_navigation_safety import run
     return run
 
 

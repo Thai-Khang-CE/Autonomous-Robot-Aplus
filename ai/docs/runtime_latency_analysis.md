@@ -1,6 +1,6 @@
 # Runtime Latency Before Pre-arm
 
-**Current decision 2026-12-08:** The integration/startup blocker has been cleared based on 22 evidence-backed checks: 10/10 zero-only, bounded PPO/SAC motion and fault tests, and supervisor/bridge SIGSTOP and SIGKILL cases passed within their intended scope. [Current gate status and raw evidence](b1b_gate_status.md). Full goal navigation/Stage C is not complete; the states and failures below are historical and are not relabeled.
+**Current decision 2026-12-08:** The integration/startup blocker has been cleared based on 22 evidence-backed checks: 10/10 zero-only, bounded PPO/SAC motion and fault tests, and supervisor/bridge SIGSTOP and SIGKILL cases passed within their intended scope. [Current gate status and raw evidence](policy_integration_gate_status.md). Full goal navigation/Stage C is not complete; the states and failures below are historical and are not relabeled.
 
 
 ## Latest update — WSL clock and qualification correction, 2026-12-08
@@ -163,4 +163,4 @@ Evidence: `ai/evidence/actual_disarmed_native/strict_10_run_audit.json` and `run
 
 ## Gate 1 verification update
 
-A disarmed diagnostic session and stack-capture validation are added in the [Gate 1 report](b1b_gate_resolution_2026-12-06.md). Run 06 showed a futex wait inside publish and watchdog lease expiry during the same interval. The native root cause remains unknown. Two new tests did not trigger stack capture.
+A disarmed diagnostic session and stack-capture validation are added in the [Gate 1 report](policy_integration_resolution_2026-12-06.md). Run 06 showed a futex wait inside publish and watchdog lease expiry during the same interval. The native root cause remains unknown. Two new tests did not trigger stack capture.

@@ -5,7 +5,7 @@ import json
 import pytest
 
 from robot_aplus_rl.nav2_runtime_dependencies import (
-    Nav2RuntimeError, verify_nav2_lifecycle_runtime, verify_stage_c_nav2_runtime,
+    Nav2RuntimeError, verify_nav2_lifecycle_runtime, verify_navigation_runtime_dependencies,
 )
 
 def _probe(monkeypatch, tmp_path, *, mapped=None, returncode=0):
@@ -49,4 +49,4 @@ def test_invalid_requirement_hash_is_rejected_before_probe(value):
 
 def test_missing_requirements_fail_closed(tmp_path):
     with pytest.raises(Nav2RuntimeError, match="invalid Nav2 runtime requirements"):
-        verify_stage_c_nav2_runtime(tmp_path/"missing.yaml")
+        verify_navigation_runtime_dependencies(tmp_path/"missing.yaml")

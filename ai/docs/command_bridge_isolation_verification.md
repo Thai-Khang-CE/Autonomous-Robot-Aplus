@@ -45,7 +45,7 @@ The second zero-only run after the harness fix had watchdog age **302,002 ms**, 
 
 The `_tick()` path records timer-end before the first synchronous logger call. The first INFO log about the reason appeared near timer 2. Jazzy rclpy collects frame information, resolves paths, and calls native handlers synchronously. This failed run does not contain per-operation timing. Logger initialization was moved before publisher/timer creation to take first-use cost outside the lease window. After a correlated stop request, the supervisor clears candidates, applies the latch, and publishes zero before writing two log messages. Detection and publication timestamps are captured before logging.
 
-**Final result: PASS** for 10 strict preflights, two unarmed worker-startup runs, and five motion or fault-recovery tests. Logger initialization took 25,476–52,148 ms and always completed before the first publish. See [B1b closure report](b1b_completion_review.md#kết-quả-mới-nhất-và-quyết-định-đóng-b1b).
+**Final result: PASS** for 10 strict preflights, two unarmed worker-startup runs, and five motion or fault-recovery tests. Logger initialization took 25,476–52,148 ms and always completed before the first publish. See [B1b closure report](policy_integration_completion_review.md#kết-quả-mới-nhất-và-quyết-định-đóng-b1b).
 
 
 ## Additional offline audit: 315,653 ms callback gap

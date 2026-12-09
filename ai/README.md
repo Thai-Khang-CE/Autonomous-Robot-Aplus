@@ -98,4 +98,6 @@ See `docs/experiments.md` for the protocol, the measured results and their inter
 
 ## Week 10
 
-For the frozen tuning protocol and reproduction commands, see [Week 10 hyperparameter optimization](docs/WEEK10_REPRODUCIBILITY.md). The [handoff audit](docs/WEEK9_HANDOFF_AUDIT.md) records the historical checkpoint and baseline checks.
+For the frozen tuning protocol and reproduction commands, see [Week 10 hyperparameter optimization](docs/experiment_reproducibility.md). The [handoff audit](docs/historical_experiment_handoff_audit.md) records the historical checkpoint and baseline checks.
+
+See the [functional naming guide](docs/functional_naming.md) for current module, command, configuration and documentation names and their legacy aliases.

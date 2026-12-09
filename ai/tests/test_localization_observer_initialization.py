@@ -3,7 +3,7 @@ import sys
 import pytest
 rclpy=pytest.importorskip("rclpy")
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from verify_stage_c_navigation_prearm import ReadinessObserver
+from verify_navigation_safety import ReadinessObserver
 
 
 def test_actual_zero_only_observer_accepts_localization_goal_without_simulation():

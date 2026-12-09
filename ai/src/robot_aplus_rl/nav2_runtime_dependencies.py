@@ -56,7 +56,7 @@ os._exit(0)
     return {"result": "PASS", "package_prefix": data["prefix"], "mapped_library": str(mapped),
             "sha256": actual, "verification": "isolated_child_actual_loader_mapping"}
 
-def verify_stage_c_nav2_runtime(requirements_path: Path) -> dict:
+def verify_navigation_runtime_dependencies(requirements_path: Path) -> dict:
     """Use the qualification receipt pinned by the Stage C runtime requirements."""
     import yaml
     try:
@@ -70,3 +70,7 @@ def verify_stage_c_nav2_runtime(requirements_path: Path) -> dict:
     result = verify_nav2_lifecycle_runtime(expected)
     result["qualification_evidence"] = receipt
     return result
+
+
+# Legacy public alias retained for recorded verification scripts.
+verify_stage_c_nav2_runtime = verify_navigation_runtime_dependencies

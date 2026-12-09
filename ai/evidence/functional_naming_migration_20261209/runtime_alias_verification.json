@@ -1,0 +1,169 @@
+{
+  "result": "PASS",
+  "module_aliases": [
+    {
+      "old": "stage_c_benchmark_plan",
+      "new": "navigation_benchmark_plan",
+      "same_module_object": true
+    },
+    {
+      "old": "stage_c_benchmark_ledger",
+      "new": "navigation_benchmark_ledger",
+      "same_module_object": true
+    },
+    {
+      "old": "stage_c_episode",
+      "new": "navigation_episode",
+      "same_module_object": true
+    },
+    {
+      "old": "stage_c_localization_contract",
+      "new": "localization_feedback_contract",
+      "same_module_object": true
+    },
+    {
+      "old": "stage_c_localization_refresh",
+      "new": "localization_feedback_refresh",
+      "same_module_object": true
+    },
+    {
+      "old": "stage_c_readiness",
+      "new": "navigation_readiness",
+      "same_module_object": true
+    },
+    {
+      "old": "stage_c_result_ingestion",
+      "new": "benchmark_result_ingestion",
+      "same_module_object": true
+    },
+    {
+      "old": "stage_c_source_identity",
+      "new": "runtime_source_identity",
+      "same_module_object": true
+    },
+    {
+      "old": "audit_week9",
+      "new": "audit_historical_experiments",
+      "same_module_object": true
+    },
+    {
+      "old": "week10",
+      "new": "experiment_protocol",
+      "same_module_object": true
+    },
+    {
+      "old": "evaluate_week10",
+      "new": "evaluate_frozen_policies",
+      "same_module_object": true
+    },
+    {
+      "old": "plot_week10",
+      "new": "plot_experiment_results",
+      "same_module_object": true
+    },
+    {
+      "old": "report_week10_tables",
+      "new": "generate_experiment_tables",
+      "same_module_object": true
+    },
+    {
+      "old": "verify_week10",
+      "new": "verify_experiment_evidence",
+      "same_module_object": true
+    },
+    {
+      "old": "ingest_stage_c_results",
+      "new": "ingest_navigation_results",
+      "same_module_object": true
+    },
+    {
+      "old": "generate_stage_c_nav2_params",
+      "new": "generate_nav2_parameters",
+      "same_module_object": true
+    },
+    {
+      "old": "verify_stage_c_navigation_prearm",
+      "new": "verify_navigation_safety",
+      "same_module_object": true
+    },
+    {
+      "old": "verify_stage_c_world_readiness",
+      "new": "verify_simulation_readiness",
+      "same_module_object": true
+    },
+    {
+      "old": "stage_c_failure_evidence",
+      "new": "navigation_failure_evidence",
+      "same_module_object": true
+    },
+    {
+      "old": "prepare_stage_c_benchmark",
+      "new": "prepare_navigation_benchmark",
+      "same_module_object": true
+    },
+    {
+      "old": "run_stage_c_benchmark",
+      "new": "run_navigation_benchmark",
+      "same_module_object": true
+    },
+    {
+      "old": "generate_stage_c_scenarios",
+      "new": "generate_navigation_scenarios",
+      "same_module_object": true
+    }
+  ],
+  "public_function_aliases": [
+    "verify_stage_c_nav2_runtime",
+    "prepare_stage_c_benchmark_plan",
+    "ingest_stage_c_runs",
+    "capture_stage_c_source_identity"
+  ],
+  "canonical_cli_help": [
+    {
+      "command": "prepare_navigation_benchmark",
+      "exit_code": 0
+    },
+    {
+      "command": "run_navigation_benchmark",
+      "exit_code": 0
+    },
+    {
+      "command": "verify_navigation_safety",
+      "exit_code": 0
+    },
+    {
+      "command": "ingest_navigation_results",
+      "exit_code": 0
+    },
+    {
+      "command": "generate_navigation_scenarios",
+      "exit_code": 0
+    },
+    {
+      "command": "verify_simulation_readiness",
+      "exit_code": 0
+    }
+  ],
+  "installed_share": "/home/nvviet05/robot_aplus_ws/verification_artifacts/functional_naming_verification_20261209/install/robot_aplus_simulation/share/robot_aplus_simulation",
+  "installed_world_aliases": [
+    {
+      "legacy": "/home/nvviet05/robot_aplus_ws/verification_artifacts/functional_naming_verification_20261209/install/robot_aplus_simulation/share/robot_aplus_simulation/worlds/stage_c_generated",
+      "canonical": "/home/nvviet05/robot_aplus_ws/verification_artifacts/functional_naming_verification_20261209/install/robot_aplus_simulation/share/robot_aplus_simulation/worlds/navigation_scenarios",
+      "same_target": true
+    },
+    {
+      "legacy": "/home/nvviet05/robot_aplus_ws/verification_artifacts/functional_naming_verification_20261209/install/robot_aplus_simulation/share/robot_aplus_simulation/worlds/stage_c_generated_unique_v2",
+      "canonical": "/home/nvviet05/robot_aplus_ws/verification_artifacts/functional_naming_verification_20261209/install/robot_aplus_simulation/share/robot_aplus_simulation/worlds/navigation_scenarios_unique_v2",
+      "same_target": true
+    },
+    {
+      "legacy": "/home/nvviet05/robot_aplus_ws/verification_artifacts/functional_naming_verification_20261209/install/robot_aplus_simulation/share/robot_aplus_simulation/worlds/stage_c_generated_unique_v3",
+      "canonical": "/home/nvviet05/robot_aplus_ws/verification_artifacts/functional_naming_verification_20261209/install/robot_aplus_simulation/share/robot_aplus_simulation/worlds/navigation_scenarios_unique_v3",
+      "same_target": true
+    }
+  ],
+  "clock": "CLOCK_MONOTONIC",
+  "monotonic_ns": 98966846155592,
+  "scope": "Import/command-help and installed-path verification only; no ROS nodes, Gazebo simulation, arm or command publication",
+  "limitations": "Frozen manifest/schema/event/topic spellings deliberately retained. Historical dynamic import tricks are not used as an active API."
+}

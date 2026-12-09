@@ -3,8 +3,8 @@ import sys
 import pytest
 pytest.importorskip("rclpy")
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-import verify_stage_c_navigation_prearm as runner
-from robot_aplus_rl.stage_c_readiness import WatchdogStatus
+import verify_navigation_safety as runner
+from robot_aplus_rl.navigation_readiness import WatchdogStatus
 
 
 def observer():

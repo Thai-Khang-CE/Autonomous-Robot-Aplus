@@ -1,6 +1,6 @@
 # B45–B50: Stage B1b acceptance decision
 
-**Current decision as of 2026-12-08:** the integration/startup blocker has been cleared through 22 evidence-backed checks; 10/10 zero-only runs, bounded PPO/SAC/fault checks, and supervisor/bridge SIGSTOP and SIGKILL checks all passed within their stated scope. [Current gate status and raw evidence](b1b_gate_status.md). Full goal navigation/Stage C is not complete; the statuses and failures below are historical and have not been relabeled.
+**Current decision as of 2026-12-08:** the integration/startup blocker has been cleared through 22 evidence-backed checks; 10/10 zero-only runs, bounded PPO/SAC/fault checks, and supervisor/bridge SIGSTOP and SIGKILL checks all passed within their stated scope. [Current gate status and raw evidence](policy_integration_gate_status.md). Full goal navigation/Stage C is not complete; the statuses and failures below are historical and have not been relabeled.
 
 **Decision: DO NOT ACCEPT B1b completion in this round.** SAC 0.8 s did not pass the fresh-data pre-arm gate; longer PPO/SAC and moving-fault tests are therefore NOT RUN. The original 0.85 s stop limit is neither changed nor relaxed.
 
@@ -23,7 +23,7 @@ An independent batch after parser/domain correction achieved **10/10 zero-only P
 
 ## Gate 1 verification update
 
-[Gate 1 decision](b1b_gate_resolution_2026-12-06.md) records short-motion results within the stop threshold and why Gate 1 remains BLOCKED.
+[Gate 1 decision](policy_integration_resolution_2026-12-06.md) records short-motion results within the stop threshold and why Gate 1 remains BLOCKED.
 
 ## Motion update on the loopback configuration
 
