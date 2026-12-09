@@ -28,6 +28,13 @@ class SafetyFeedback:
     has_clock_rewound: bool = False
     clock_epoch: int = 0
     clock_publisher_count: int | None = None
+    epoch_started_at: float = 0.0
+    ros_clock_publisher_count: int | None = None
+    gazebo_clock_publisher_count: int | None = None
+    is_localization_required: bool = False
+    has_valid_localization: bool = True
+    localization_reason: str | None = None
+    sim_time_ns: int | None = None
 
 
 class StopReason(StrEnum):
@@ -39,6 +46,7 @@ class StopReason(StrEnum):
     CLOCK_FAULT = "clock_fault"
     TIMER_OVERRUN = "timer_overrun"
     MISSING_TF = "missing_tf"
+    LOCALIZATION_FAULT = "localization_fault"
     MISSING_FEEDBACK = "missing_feedback"
     STALE_FEEDBACK = "stale_feedback"
     INVALID_OBSERVATION = "invalid_observation"
@@ -83,7 +91,11 @@ class CommandSafetySupervisor:
         self._last_command_at: float | None = None
         self._requires_new_command_after: float | None = None
 
-    def arm(self, now: float, feedback: SafetyFeedback | None = None) -> bool:
+    @property
+    def has_arm_authorization(self) -> bool:
+        return self._armed_at is not None and not self._is_emergency_stopped
+
+    def can_arm(self, now: float, feedback: SafetyFeedback | None = None) -> bool:
         if (
             self._is_emergency_stopped or self._armed_at is not None
             or not math.isfinite(now) or now < 0.0
@@ -100,10 +112,28 @@ class CommandSafetySupervisor:
                 or not _is_fresh(now, feedback.clock_advanced_at, self._limits.max_sample_age)
             ):
                 return False
-            self._last_sensor_times = None
-            if self._feedback_fault(now, feedback) is not None:
-                self._last_sensor_times = None
+            if self._feedback_fault(now, feedback, track_sensor_times=False) is not None:
                 return False
+        return True
+
+    def can_schedule_terminal_stop(self, now: float, feedback: SafetyFeedback) -> bool:
+        """Read-only validation for reducing an active session's command window."""
+        return bool(
+            self.has_arm_authorization and math.isfinite(now)
+            and not feedback.has_clock_rewound
+            and feedback.clock_epoch == self._armed_clock_epoch
+            and feedback.clock_publisher_count == 1
+            and feedback.sim_time is not None and math.isfinite(feedback.sim_time)
+            and feedback.sim_time >= 0.0
+            and (self._last_sim_time is None or feedback.sim_time >= self._last_sim_time)
+            and feedback.clock_advanced_at is not None
+            and _is_fresh(now, feedback.clock_advanced_at, self._limits.max_sample_age)
+            and self._feedback_fault(now, feedback, track_sensor_times=False) is None
+        )
+
+    def arm(self, now: float, feedback: SafetyFeedback | None = None) -> bool:
+        if not self.can_arm(now, feedback):
+            return False
         self._last_sensor_times = None
         self._last_sim_time = feedback.sim_time if feedback is not None else None
         self._armed_clock_epoch = feedback.clock_epoch if feedback is not None else None
@@ -157,6 +187,8 @@ class CommandSafetySupervisor:
 
         reason = self._feedback_fault(now, feedback)
         if reason is not None:
+            if reason == StopReason.LOCALIZATION_FAULT:
+                return self._disarm(reason)
             return self._stop(reason)
         if command is None:
             return self._stop(StopReason.MISSING_COMMAND)
@@ -184,8 +216,11 @@ class CommandSafetySupervisor:
         )
         return SafetyDecision(StopReason.FORWARDED, self._previous)
 
-    def _feedback_fault(self, now: float, feedback: SafetyFeedback) -> StopReason | None:
+    def _feedback_fault(self, now: float, feedback: SafetyFeedback, *,
+                        track_sensor_times: bool = True) -> StopReason | None:
         inputs = feedback.inputs
+        if feedback.is_localization_required and not feedback.has_valid_localization:
+            return StopReason.LOCALIZATION_FAULT
         if not feedback.has_tf:
             return StopReason.MISSING_TF
         if inputs is None:
@@ -204,12 +239,13 @@ class CommandSafetySupervisor:
         ):
             return StopReason.STALE_FEEDBACK
         sensor_times = inputs.scan_stamp.sim_time, inputs.pose_stamp.sim_time
-        if self._last_sensor_times is not None and any(
+        if track_sensor_times and self._last_sensor_times is not None and any(
             current < previous
             for current, previous in zip(sensor_times, self._last_sensor_times, strict=True)
         ):
             return StopReason.STALE_FEEDBACK
-        self._last_sensor_times = sensor_times
+        if track_sensor_times:
+            self._last_sensor_times = sensor_times
         try:
             sample = self._scan.build(inputs.scan, inputs.pose, inputs.goal)
         except (TypeError, ValueError, OverflowError):
@@ -230,7 +266,14 @@ class CommandSafetySupervisor:
         return self._stop(reason)
 
     def _stop(self, reason: StopReason) -> SafetyDecision:
+        was_moving = self._previous != Velocity()
         self._previous = Velocity()
-        if self._armed_at is not None and reason is not StopReason.FORWARDED:
+        # Waiting for a new command must not move the recovery boundary on every
+        # 20 Hz tick: inference runs at 5 Hz and may finish after several ticks.
+        # Arm and actual feedback/validation faults still invalidate older work.
+        if (self._armed_at is not None and reason is not StopReason.FORWARDED
+                and (was_moving or reason not in (
+                    StopReason.MISSING_COMMAND, StopReason.STALE_COMMAND,
+                ))):
             self._requires_new_command_after = self._last_tick
         return SafetyDecision(reason)

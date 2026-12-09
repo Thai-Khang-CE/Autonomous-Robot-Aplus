@@ -1,0 +1,22 @@
+diagnostic_monitor:
+  ros__parameters:
+    use_sim_time: true
+    enable_stamped_cmd_vel: true
+    cmd_vel_in_topic: /diagnostic/monitor_input
+    cmd_vel_out_topic: /diagnostic/monitor_output
+    base_frame_id: base_footprint
+    odom_frame_id: base_footprint
+    base_shift_correction: false
+    polygons: [StopCircle]
+    StopCircle:
+      type: circle
+      radius: 0.3
+      action_type: stop
+      min_points: 1
+      visualize: false
+    observation_sources: [scan]
+    scan:
+      type: scan
+      topic: /diagnostic/scan
+      enabled: true
+    stop_pub_timeout: 2.0

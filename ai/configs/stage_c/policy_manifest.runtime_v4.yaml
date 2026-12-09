@@ -1,0 +1,40 @@
+status: frozen_existing_checkpoints_no_retraining
+inference_mode: deterministic CPU
+observation_contract:
+  dimension: 11
+  dtype: float32
+  ranges: 8 minimum-sector ranges normalized by 3.5 m
+  goal_distance: clipped by 6*sqrt(2) m training world diagonal
+  goal_bearing: sin then cos, body-relative
+  state_source: wheel odometry; Gazebo ground truth used for evaluation only
+  training_robot_radius_m: 0.18
+  actual_conservative_geometry_radius_m: 0.209
+  goal_tolerance_m: 0.25
+action_contract:
+  training_linear_max_mps: 0.35
+  training_angular_max_radps: 1.5
+  decode: v=(u_v+1)/2*0.35; w=u_w*1.5; clip to deployment caps then slew-limit
+  deployment_linear_max_mps: 0.07
+  deployment_angular_max_radps: 0.15
+  qualification_evidence: ai/evidence/controlled_motion_envelope_20261208/qualification_summary.json
+  relative_v_cap_fraction: 0.20000000000000004
+  relative_w_cap_fraction: 0.09999999999999999
+  important_limitation: clipping is not a uniform time rescaling; saturation may alter
+    trajectory curvature and policy effectiveness
+timing:
+  actual_worker_timer_wall_s: 0.2
+  supervisor_timer_wall_s: 0.05
+  lidar_rate_sim_hz: 30
+  previous_protocol_policy_period_s: 0.05
+  protocol_period_metadata_correction_required: true
+checkpoints:
+- algorithm: ppo
+  path: /mnt/c/Users/Viet.Nguyen.Van/projects/robot-aplus-week9-rl/results/ppo/extended_seed0/final_model.zip
+  sha256: 0c4f66119aa1ad32b08a89e192f206de455d395fc8a3a02cf201c4cb0ba420b5
+  training_seed: 0
+  historical_artifact_preserved: true
+- algorithm: sac
+  path: /mnt/c/Users/Viet.Nguyen.Van/projects/robot-aplus-week9-rl/results/sac/extended_seed0/final_model.zip
+  sha256: 9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54
+  training_seed: 0
+  historical_artifact_preserved: true

@@ -1,0 +1,74 @@
+diff --git a/ai/scripts/verify_gazebo_command_path.py b/ai/scripts/verify_gazebo_command_path.py
+index 6b92ba9..3facae9 100644
+--- a/ai/scripts/verify_gazebo_command_path.py
++++ b/ai/scripts/verify_gazebo_command_path.py
+@@ -32,24 +32,65 @@ def command(*args):
+     return result.stdout
+ 
+ 
++def _lifecycle(child, event, **fields):
++    path = getattr(child, "_lifecycle_path", None)
++    if path is None:
++        return
++    record = {"event": event, "pid": child.pid, "pgid": child.pid,
++              "monotonic_ns": monotonic_ns(), **fields}
++    with path.open("a", encoding="utf-8") as file:
++        file.write(json.dumps(record) + "\n")
++        file.flush()
++        os.fsync(file.fileno())
++
++
++def _group_members(pgid):
++    members = []
++    for path in Path("/proc").iterdir():
++        if not path.name.isdigit():
++            continue
++        try:
++            values = (path / "stat").read_text().rsplit(")", 1)[1].split()
++            if int(values[2]) == pgid:
++                members.append({"pid": int(path.name), "state": values[0],
++                                "start_ticks": values[19]})
++        except (OSError, ValueError, IndexError):
++            continue
++    return members
++
++
+ def process(stack, path, *args):
+     log = stack.enter_context(path.open("w", encoding="utf-8"))
+     child = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
++    child._lifecycle_path = path.with_suffix(path.suffix + ".lifecycle.jsonl")
++    _lifecycle(child, "started", command=list(args),
++               boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
++               members=_group_members(child.pid))
+     stack.callback(stop, child)
+     return child
+ 
+ 
+ def stop(child):
+-    # Signal only the process group created for this probe.
++    # Signal only the process group created for this probe. Persist the wait outcome.
++    _lifecycle(child, "stop_requested", returncode=child.poll(),
++               members=_group_members(child.pid))
+     try:
+         os.killpg(child.pid, signal.SIGINT)
++        _lifecycle(child, "signal_sent", signal="SIGINT")
+     except ProcessLookupError:
+-        return
++        _lifecycle(child, "group_already_gone", returncode=child.poll())
+     try:
+-        child.wait(timeout=7)
++        code = child.wait(timeout=7)
++        _lifecycle(child, "wait_returned", returncode=code)
+     except subprocess.TimeoutExpired:
++        _lifecycle(child, "wait_timeout", timeout_s=7,
++                   members=_group_members(child.pid))
+         os.killpg(child.pid, signal.SIGKILL)
+-        child.wait(timeout=3)
++        _lifecycle(child, "signal_sent", signal="SIGKILL")
++        code = child.wait(timeout=3)
++        _lifecycle(child, "wait_returned", returncode=code)
++    _lifecycle(child, "cleanup_complete", returncode=child.returncode,
++               members=_group_members(child.pid))
+ 
+ 
+ def service(name, req_type, resp_type, data, expected):

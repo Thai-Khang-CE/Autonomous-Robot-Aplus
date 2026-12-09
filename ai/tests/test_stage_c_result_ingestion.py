@@ -1,0 +1,641 @@
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+
+from robot_aplus_rl.stage_c_result_ingestion import (
+    IngestionError,
+    _validate_grouped_timeline,
+    ingest_stage_c_runs,
+    write_ingestion_outputs,
+)
+
+
+BOOT = "synthetic-boot-01"
+SUPERVISOR_PID = 101
+WATCHDOG_PID = 202
+SUPERVISOR_GID = "supervisor-gid-01"
+
+
+def _write_json(path: Path, value: object) -> None:
+    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+
+
+def _write_jsonl(path: Path, rows: list[dict[str, object]]) -> None:
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+
+def _write_csv(path: Path, headers: list[str], rows: list[list[object]]) -> None:
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(headers)
+        writer.writerows(rows)
+
+
+def _configuration(root: Path) -> dict[str, object]:
+    config = root / "ai" / "configs" / "stage_c"
+    config.mkdir(parents=True)
+    world = root / "src" / "robot_aplus_simulation" / "worlds" / "test_world.sdf"
+    world.parent.mkdir(parents=True)
+    world.write_text("<sdf version='1.9'><world name='test'/></sdf>\n", encoding="utf-8")
+    world_sha = hashlib.sha256(world.read_bytes()).hexdigest()
+    scenario = {
+        "scenario_id": "open-validation-00-00",
+        "layout_id": "open-validation-00",
+        "category": "open",
+        "split": "validation",
+        "world_sha256": world_sha,
+        "world_file": "worlds/test_world.sdf",
+        "scenario_seed": 10,
+        "start_pose": {"x": 0.0, "y": 0.0, "yaw": 0.0},
+        "goal_pose": {"x": 1.0, "y": 0.0},
+        "feasible_reference_path_m": 1.0,
+        "goal_tolerance_m": 0.25,
+        "timeout_sim_s": 5.0,
+    }
+    manifest_path = config / "scenario_manifest.runtime_v4.yaml"
+    protocol_path = config / "experiment_protocol.yaml"
+    runtime_contract_path = config / "runtime_contract.v4.yaml"
+    policy_path = config / "policy_manifest.runtime_v4.yaml"
+    manifest_path.write_text(yaml.safe_dump({
+        "protocol": "ai/configs/stage_c/experiment_protocol.yaml",
+        "runtime_contract": "ai/configs/stage_c/runtime_contract.v4.yaml",
+        "scenarios": [scenario],
+    }, sort_keys=False),
+                             encoding="utf-8")
+    manifest_sha = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+
+    checkpoint = root / "checkpoints" / "ppo.zip"
+    checkpoint.parent.mkdir(parents=True)
+    checkpoint.write_bytes(b"synthetic frozen checkpoint")
+    checkpoint_sha = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    policy_path.write_text(yaml.safe_dump({
+        "action_contract": {
+            "deployment_linear_max_mps": 0.02,
+            "deployment_angular_max_radps": 0.04,
+        },
+        "timing": {"lidar_rate_sim_hz": 30},
+        "checkpoints": [{
+            "algorithm": "ppo", "path": str(checkpoint), "sha256": checkpoint_sha,
+        }],
+    }, sort_keys=False), encoding="utf-8")
+    protocol_path.write_text(yaml.safe_dump({
+        "protocol_version": "synthetic-draft",
+        "official_capstone_acceptance_specification": "unverified",
+        "benchmark": {
+            "scenario_manifest": "ai/configs/stage_c/scenario_manifest.runtime_v4.yaml",
+            "scenario_manifest_sha256": manifest_sha,
+            "held_out_test_scenario_list_sha256": hashlib.sha256(b"[]").hexdigest(),
+            "policy_manifest": "ai/configs/stage_c/policy_manifest.runtime_v4.yaml",
+            "runtime_contract": "ai/configs/stage_c/runtime_contract.v4.yaml",
+            "common_evaluation_caps": {"linear_mps": 0.02, "angular_radps": 0.04},
+        },
+        "simulation_sensor_timing": {
+            "qualification_lidar_update_rate_hz": 30,
+            "qualification_rate_relative_tolerance": 0.1,
+            "maximum_sensor_age_wall_s": 0.3,
+        },
+        "episode": {
+            "goal_hold_duration_sim_s": 1.0,
+            "stopped_linear_velocity_threshold_mps": 0.003,
+            "stopped_angular_velocity_threshold_radps": 0.005,
+        },
+    }, sort_keys=False), encoding="utf-8")
+    contract_path = config / "runtime_contract.v4.yaml"
+    contract_path.write_text(yaml.safe_dump({
+        "action": {"currently_qualified_policy_caps": {
+            "linear_mps": 0.02, "angular_radps": 0.04,
+        }},
+        "sensors": {"rate_sim_hz": 30, "laser_samples": 360},
+        "safety": {"watchdog_wall_s": 0.3, "stop_acceptance_wall_s": 0.85},
+    }, sort_keys=False), encoding="utf-8")
+    library = root / "libcommand_watchdog.so"
+    library.write_bytes(b"synthetic mapped watchdog library")
+    return {
+        "root": root,
+        "manifest": manifest_path,
+        "policy_manifest": policy_path,
+        "protocol": protocol_path,
+        "runtime_contract": contract_path,
+        "world_sha": world_sha,
+        "manifest_sha": manifest_sha,
+        "checkpoint": checkpoint,
+        "checkpoint_sha": checkpoint_sha,
+        "library": library,
+        "library_sha": hashlib.sha256(library.read_bytes()).hexdigest(),
+    }
+
+
+def _make_run(root: Path, config: dict[str, object], name: str = "run",
+              outcome: str = "success") -> Path:
+    run = root / "evidence" / name
+    run.mkdir(parents=True)
+    scenario_id = "open-validation-00-00"
+    if outcome == "success":
+        elapsed, start_sim, path_length, goal_distance, hold = 2.0, 1.0, 0.3, 0.2, 1.0
+        terminal_event, terminal_sim, terminal_episode = "estop_request", 3.0, "success"
+        time_to_goal = 2.0
+    elif outcome == "collision":
+        elapsed, start_sim, path_length, goal_distance, hold = 1.0, 1.0, 0.2, 0.8, 0.0
+        terminal_event, terminal_sim, terminal_episode = "estop_request", 2.0, "collision"
+        time_to_goal = None
+    elif outcome == "timeout":
+        elapsed, start_sim, path_length, goal_distance, hold = 5.0, 1.0, 0.4, 1.2, 0.0
+        terminal_event, terminal_sim, terminal_episode = "episode_timeout", 6.0, "timeout"
+        time_to_goal = None
+    elif outcome == "safety_abort":
+        elapsed, start_sim, path_length, goal_distance, hold = 2.0, 1.0, 0.25, 0.75, 0.0
+        terminal_event, terminal_sim, terminal_episode = "estop_request", 3.0, "safety_abort"
+        time_to_goal = None
+    else:
+        raise ValueError(outcome)
+
+    result = {
+        "result": "PASS",
+        "scenario_id": scenario_id,
+        "boot_id": BOOT,
+        "qualification_scan_hz": 30,
+        "navigation_method": "PPO",
+        "manifest_sha256": config["manifest_sha"],
+        "world_sha256": config["world_sha"],
+        "policy": {
+            "algorithm": "ppo",
+            "checkpoint": str(config["checkpoint"]),
+            "checkpoint_sha256": config["checkpoint_sha"],
+            "qualification_caps": {"linear_mps": 0.02, "angular_radps": 0.04},
+            "worker_identity": {"pid": 303, "boot": BOOT},
+        },
+        "arm": {"supervisor_accepted": True, "gazebo_accepted": True, "epoch": 0},
+        "supervisor_owner": {
+            "pid": SUPERVISOR_PID, "start_ticks": "start-101", "boot": BOOT,
+            "gid": SUPERVISOR_GID,
+        },
+        "ros_final_publishers": [{
+            "node": "command_safety_supervisor", "type": "geometry_msgs/msg/Twist",
+            "gid": SUPERVISOR_GID,
+        }],
+        "ros_final_bridge_subscribers": [{
+            "node": "qualification_command_bridge", "type": "geometry_msgs/msg/Twist",
+            "gid": "bridge-gid-01",
+        }],
+        "watchdog_trace_completion": {
+            "verified": True, "forced_teardown": False,
+            "process_id": WATCHDOG_PID, "boot_id": BOOT,
+        },
+        "stop_metrics": {
+            "stop_gazebo_wall_s": 0.1, "stop_odom_wall_s": 0.12,
+            "final_odom_mps": 0.0, "final_odom_radps": 0.0,
+        },
+        "nonzero_final_commands_after_terminal": 0,
+        "start_pose_world": {"x": 0.0, "y": 0.0, "yaw": 0.0},
+        "goal_pose_world": {"x": 1.0, "y": 0.0},
+        "goal_reached": outcome == "success",
+        "goal_completion_status": "success" if outcome == "success" else "not_reached",
+        "episode": {
+            "outcome": outcome,
+            "start_sim_time_s": start_sim,
+            "elapsed_sim_s": elapsed,
+            "path_length_m": path_length,
+            "goal_distance_m": goal_distance,
+            "goal_hold_sim_s": hold,
+            "goal_tolerance_m": 0.25,
+            "timeout_sim_s": 5.0,
+            "time_to_goal_sim_s": time_to_goal,
+        },
+    }
+    source_identity = {
+        "clock": "CLOCK_MONOTONIC", "boot_id": BOOT,
+        "captured_monotonic_ns": 10_000_000_000,
+        "capture_phase": "before_simulator_launch",
+        "git_head": "8d421dd0944b6ee0d47b216ff4b2f2617ccaa158",
+        "source_paths": ["ai/configs", "ai/src", "ai/scripts", "src"],
+        "source_file_count": 1,
+        "source_files": [{"path": "ai/src/test_runtime.py", "sha256": "a" * 64}],
+        "working_tree_source_sha256": "b" * 64, "dirty_patch_sha256": "c" * 64,
+        "source_status_sha256": "d" * 64, "tracked_patch_sha256": "e" * 64,
+        "source_tree_dirty": True,
+    }
+    result["source_identity"] = source_identity
+    _write_json(run / "source_identity.json", source_identity)
+    _write_json(run / "result.json", result)
+    _write_json(run / "supervisor_identity.json", {
+        "pid": SUPERVISOR_PID, "start_ticks": "start-101", "boot": BOOT,
+        "gid": SUPERVISOR_GID,
+    })
+    _write_json(run / "loaded_plugin_identity.json", {
+        "process_identity": {"pid": WATCHDOG_PID},
+        "mapped_library_path": str(config["library"]),
+        "mapped_library_sha256": config["library_sha"],
+    })
+    watchdog = [
+        {"event": "configure", "sequence": 1, "clock": "CLOCK_MONOTONIC",
+         "boot_id": BOOT, "pid": WATCHDOG_PID, "epoch": 0, "monotonic_ns": 10_000_000_000,
+         "sim_ns": 0, "state": "awaiting_command", "command_age_ms": -1},
+        {"event": "armed", "sequence": 2, "clock": "CLOCK_MONOTONIC",
+         "boot_id": BOOT, "pid": WATCHDOG_PID, "epoch": 0, "monotonic_ns": 11_000_000_000,
+         "sim_ns": round(start_sim * 1e9), "state": "armed", "command_age_ms": -1},
+        {"event": "command_receive", "sequence": 3, "clock": "CLOCK_MONOTONIC",
+         "boot_id": BOOT, "pid": WATCHDOG_PID, "epoch": 0, "monotonic_ns": 12_000_000_000,
+         "sim_ns": round((start_sim + 0.5) * 1e9), "state": "active", "command_age_ms": 50},
+        {"event": terminal_event, "sequence": 4, "clock": "CLOCK_MONOTONIC",
+         "boot_id": BOOT, "pid": WATCHDOG_PID, "epoch": 0,
+         "monotonic_ns": 13_000_000_000, "sim_ns": round(terminal_sim * 1e9),
+         "state": "episode_timeout" if outcome == "timeout" else "emergency_stop",
+         "command_age_ms": -1},
+    ]
+    _write_jsonl(run / "watchdog.jsonl", watchdog)
+    _write_json(run / "watchdog.jsonl.summary.json", {
+        "pid": WATCHDOG_PID, "boot_id": BOOT, "written_through_sequence": 4,
+        "dropped": 0, "writer_joined": True,
+    })
+    supervisor = [
+        {"event": "runtime_source_provenance", "pid": SUPERVISOR_PID, "boot_id": BOOT,
+         "supervisor_source_sha256": "a" * 64, "monotonic_ns": 11_100_000_000},
+        {"event": "arm_transition", "pid": SUPERVISOR_PID, "boot_id": BOOT,
+         "epoch": 0, "accepted": True, "monotonic_ns": 11_200_000_000},
+        {"event": "supervisor_decision", "pid": SUPERVISOR_PID, "boot_id": BOOT,
+         "reason": "safe", "monotonic_ns": 12_000_000_000},
+        {"event": "downstream_status", "pid": WATCHDOG_PID, "boot_id": BOOT,
+         "state": "active", "monotonic_ns": 12_100_000_000},
+    ]
+    _write_jsonl(run / "supervisor.jsonl", supervisor)
+    _write_json(run / "supervisor.jsonl.summary.json", {
+        "pid": SUPERVISOR_PID, "boot_id": BOOT, "written": len(supervisor),
+        "dropped": 0, "completed": True, "error": None,
+    })
+    _write_json(run / "simulation.cleanup.json", {"remaining_live_members": []})
+
+    _write_jsonl(run / "worker.jsonl", [{
+        "event": "policy_candidate", "pid": 303, "boot_id": BOOT,
+        "monotonic_ns": 11_300_000_000,
+    }])
+    _write_json(run / "worker.jsonl.summary.json", {
+        "pid": 303, "boot_id": BOOT, "written": 1, "dropped": 0,
+        "completed": True, "error": None,
+    })
+    _write_csv(run / "policy_candidates.csv", [
+        "receipt_wall", "created_monotonic_s", "linear_x", "angular_z",
+        "created_monotonic_ns",
+    ], [[12.0, 11.3, 0.02, 0.0, 11_300_000_000]])
+    _write_csv(run / "episode_trajectory.csv", [
+        "receipt_monotonic_s", "simulation_time_s", "gt_x_m", "gt_y_m", "gt_yaw_rad",
+        "odom_linear_mps", "odom_angular_radps", "goal_distance_m", "goal_hold_sim_s",
+        "path_length_m", "outcome",
+    ], [
+        [12.0, start_sim, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, "running"],
+        [13.0, start_sim + elapsed, 0.8, 0.0, 0.0, 0.0, 0.0, goal_distance, hold,
+         path_length, terminal_episode],
+    ])
+    _write_csv(run / "final_commands.csv", ["receipt_wall", "linear_x", "angular_z"], [
+        [12.5, 0.02, 0.0], [13.1, 0.0, 0.0],
+    ])
+    _write_csv(run / "gazebo_trajectory.csv", [
+        "receipt_wall", "source_wall", "sim_time_s", "epoch", "state",
+        "wheel_targets_zero", "x", "y", "yaw",
+    ], [
+        [12.0, 12.0, start_sim, 0, "armed", "False", 0.0, 0.0, 0.0],
+        [13.1, 13.1, start_sim + elapsed, 0, "emergency_stop", "True", 0.8, 0.0, 0.0],
+    ])
+    _write_csv(run / "odometry_samples.csv", [
+        "receipt_wall", "odometry_sim_time_s", "x", "y", "yaw", "linear_mps", "angular_radps",
+    ], [[12.0, start_sim, 0.0, 0.0, 0.0, 0.0, 0.0],
+        [13.1, start_sim + elapsed, 0.8, 0.0, 0.0, 0.0, 0.0]])
+    scan_count = round(elapsed * 30)
+    _write_csv(run / "scan_samples.csv", ["receipt_wall", "scan_sim_time_s", "ray_count"],
+               [[12.0 + i * 0.9 / scan_count, start_sim + i / 30.0, 360]
+                for i in range(scan_count + 1)])
+    _write_csv(run / "clock_samples.csv", ["receipt_wall", "simulation_time_s"],
+               [[12.0, start_sim], [12.9, start_sim + elapsed - 0.1]])
+    _write_csv(run / "tf_samples.csv", ["receipt_wall", "tf_sim_time_s"],
+               [[12.0, start_sim], [13.1, start_sim + elapsed]])
+    _write_csv(run / "tf_pair_samples.csv", [
+        "receipt_wall", "parent_frame", "child_frame", "transform_sim_time_s",
+        "clock_sim_time_s", "clock_minus_transform_s",
+    ], [[12.0, "odom", "base_footprint", start_sim, start_sim, 0.0],
+        [13.1, "odom", "base_footprint", start_sim + elapsed,
+         start_sim + elapsed, 0.0]])
+    _write_csv(run / "readiness_timeline.csv", [
+        "monotonic_wall_s", "phase", "clock_sim_s", "scan_sim_s", "odom_sim_s",
+        "latest_tf_stamp_diagnostic_s", "watchdog_source_wall_s", "watchdog_sim_s",
+        "watchdog_source_age_ms", "clock_minus_watchdog_sim_s", "failures",
+    ], [[11.2, "armed", start_sim, start_sim, start_sim, start_sim, 11.2,
+         start_sim, 0.0, 0.0, ""]])
+    _write_csv(run / "watchdog_status.csv", ["receipt_wall", "status"], [
+        [12.0, f"active wheel_targets_zero=false boot={BOOT} epoch=0 pid={WATCHDOG_PID}"],
+        [13.1, f"emergency_stop wheel_targets_zero=true sim={start_sim + elapsed} "
+         f"boot={BOOT} epoch=0 pid={WATCHDOG_PID}"],
+    ])
+    contacts = [[12.4, "/contact/wall", 0, "robot_aplus::base", "wall::body",
+                 "True"]] if outcome == "collision" else []
+    _write_csv(run / "contact_events.csv", [
+        "receipt_monotonic_s", "topic", "pair_index", "collision_a", "collision_b",
+        "unexpected_robot_contact",
+    ], contacts)
+    return run
+
+
+def _ingest(root: Path, config: dict[str, object], runs: list[Path]):
+    return ingest_stage_c_runs(
+        runs,
+        workspace_root=root,
+        scenario_manifest=config["manifest"],
+        policy_manifest=config["policy_manifest"],
+        protocol=config["protocol"],
+        runtime_contract=config["runtime_contract"],
+        expected_split="validation",
+    )
+
+
+@pytest.mark.parametrize("outcome", ["success", "collision", "timeout", "safety_abort"])
+def test_completed_episode_outcomes_are_validated_and_aggregated(tmp_path: Path, outcome: str):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config, outcome=outcome)
+
+    result = _ingest(tmp_path, config, [run])
+
+    assert result["contract_status"] == "working_protocol_unratified"
+    assert result["episode_rows"][0]["outcome"] == outcome
+    assert result["episode_rows"][0]["world_sha256"] == config["world_sha"]
+    assert result["aggregates"]["attempted_episode_count"] == 1
+
+
+def test_output_is_written_outside_input_and_contains_per_episode_and_aggregate_files(
+    tmp_path: Path,
+):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    result = _ingest(tmp_path, config, [run])
+    output = tmp_path / "metrics_output"
+
+    write_ingestion_outputs(result, output, [run])
+
+    assert (output / "episode_metrics.csv").is_file()
+    assert (output / "aggregate_metrics.json").is_file()
+    assert (output / "validation_receipt.json").is_file()
+    with (output / "episode_metrics.csv").open(newline="") as stream:
+        assert len(list(csv.DictReader(stream))) == 1
+    assert (run / "result.json").is_file()
+
+
+def test_explicit_infrastructure_failure_is_counted_separately(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = tmp_path / "evidence" / "infra"
+    run.mkdir(parents=True)
+    failure = {
+        "event_id": "infra-01", "boot_id": BOOT,
+        "reason": "simulator exited before episode start",
+    }
+    source_identity = {
+        "clock": "CLOCK_MONOTONIC", "boot_id": BOOT,
+        "captured_monotonic_ns": 10_000_000_000,
+        "capture_phase": "before_simulator_launch",
+        "git_head": "8d421dd0944b6ee0d47b216ff4b2f2617ccaa158",
+        "source_paths": ["ai/configs", "ai/src", "ai/scripts", "src"],
+        "source_file_count": 1,
+        "source_files": [{"path": "ai/src/test_runtime.py", "sha256": "a" * 64}],
+        "working_tree_source_sha256": "b" * 64, "dirty_patch_sha256": "c" * 64,
+        "source_status_sha256": "d" * 64, "tracked_patch_sha256": "e" * 64,
+        "source_tree_dirty": True,
+    }
+    result = {
+        "result": "FAIL", "attempt_classification": "infrastructure_failure",
+        "scenario_id": "open-validation-00-00", "boot_id": BOOT,
+        "source_identity": source_identity,
+        "navigation_method": "PPO", "manifest_sha256": config["manifest_sha"],
+        "world_sha256": config["world_sha"], "policy": {
+            "algorithm": "ppo", "checkpoint": str(config["checkpoint"]),
+            "checkpoint_sha256": config["checkpoint_sha"],
+            "qualification_caps": {"linear_mps": 0.02, "angular_radps": 0.04},
+        },
+        "failure_event": failure,
+    }
+    _write_json(run / "source_identity.json", source_identity)
+    _write_json(run / "result.json", result)
+    _write_json(run / "failure_event.json", failure)
+    (run / "launch.log").write_text("Gazebo failed before world startup\n", encoding="utf-8")
+
+    ingested = _ingest(tmp_path, config, [run])
+
+    stats = ingested["aggregates"]["aggregates"][0]
+    assert stats["attempted_episode_count"] == 1
+    assert stats["valid_episode_count"] == 0
+    assert stats["infrastructure_failure_count"] == 1
+
+
+def test_missing_raw_evidence_is_rejected(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    (run / "scan_samples.csv").unlink()
+
+    with pytest.raises(IngestionError, match="scan_samples.csv"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_cross_boot_trace_is_rejected_as_stale(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    watchdog_path = run / "watchdog.jsonl"
+    rows = [json.loads(line) for line in watchdog_path.read_text().splitlines()]
+    rows[-1]["boot_id"] = "different-boot"
+    _write_jsonl(watchdog_path, rows)
+
+    with pytest.raises(IngestionError, match="different boot or clock domain"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_cross_boot_worker_trace_is_rejected_as_stale(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    worker_path = run / "worker.jsonl"
+    rows = [json.loads(line) for line in worker_path.read_text().splitlines()]
+    rows[0]["boot_id"] = "different-boot"
+    _write_jsonl(worker_path, rows)
+
+    with pytest.raises(IngestionError, match="worker trace contains stale"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_final_command_outside_frozen_action_limit_is_rejected(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    _write_csv(run / "final_commands.csv", ["receipt_wall", "linear_x", "angular_z"], [
+        [12.5, 0.03, 0.0], [13.1, 0.0, 0.0],
+    ])
+
+    with pytest.raises(IngestionError, match="final linear command exceeds"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_duplicate_policy_scenario_identity_is_rejected(tmp_path: Path):
+    config = _configuration(tmp_path)
+    first = _make_run(tmp_path, config, name="run-a")
+    second = _make_run(tmp_path, config, name="run-b")
+
+    with pytest.raises(IngestionError, match="duplicate episode"):
+        _ingest(tmp_path, config, [first, second])
+
+
+def test_inconsistent_frozen_action_caps_block_ingestion(tmp_path: Path):
+    config = _configuration(tmp_path)
+    protocol_path = config["protocol"]
+    protocol = yaml.safe_load(protocol_path.read_text())
+    protocol["benchmark"]["common_evaluation_caps"]["linear_mps"] = 0.07
+    protocol_path.write_text(yaml.safe_dump(protocol), encoding="utf-8")
+    run = _make_run(tmp_path, config)
+
+    with pytest.raises(IngestionError, match="action-cap mismatch"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_unknown_goal_outcome_cannot_be_inferred_from_robot_movement(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    result = json.loads((run / "result.json").read_text())
+    result.pop("episode")
+    result["goal_reached"] = True
+    _write_json(run / "result.json", result)
+
+    with pytest.raises(IngestionError, match="missing episode metrics"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_scan_rate_mismatch_is_rejected(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    result = json.loads((run / "result.json").read_text())
+    result["qualification_scan_hz"] = 20
+    _write_json(run / "result.json", result)
+    with pytest.raises(IngestionError, match="LiDAR rate"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_scan_ray_count_mismatch_is_rejected(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    scan_path = run / "scan_samples.csv"
+    with scan_path.open(newline="") as stream:
+        rows = list(csv.reader(stream))
+    rows[-1][-1] = "359"
+    with scan_path.open("w", newline="") as stream:
+        csv.writer(stream).writerows(rows)
+    with pytest.raises(IngestionError, match="ray count"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_result_and_terminal_trajectory_goal_metrics_must_agree(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config, outcome="success")
+    trajectory_path = run / "episode_trajectory.csv"
+    with trajectory_path.open(newline="") as stream:
+        rows = list(csv.reader(stream))
+    rows[-1][7] = "0.1"
+    with trajectory_path.open("w", newline="") as stream:
+        csv.writer(stream).writerows(rows)
+    with pytest.raises(IngestionError, match="goal distance disagrees"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_policy_localization_provenance_is_required_when_protocol_requires_it(
+    tmp_path: Path,
+):
+    config = _configuration(tmp_path)
+    protocol = yaml.safe_load(config["protocol"].read_text())
+    protocol["localization"] = {"policy_requires_amcl_goal_assistance": True}
+    config["protocol"].write_text(yaml.safe_dump(protocol), encoding="utf-8")
+    run = _make_run(tmp_path, config)
+    with pytest.raises(IngestionError, match="AMCL goal transform provenance"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_source_identity_sidecar_must_match_result(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    (run / "source_identity.json").unlink()
+    with pytest.raises(IngestionError, match="source_identity.json"):
+        _ingest(tmp_path, config, [run])
+
+
+def test_held_out_ingestion_requires_immutable_benchmark_plan(tmp_path: Path):
+    with pytest.raises(IngestionError, match="requires the immutable benchmark plan"):
+        ingest_stage_c_runs(
+            [tmp_path / "not_read_before_plan_gate"],
+            workspace_root=tmp_path,
+            scenario_manifest=tmp_path / "missing_manifest.yaml",
+            policy_manifest=tmp_path / "missing_policy.yaml",
+            protocol=tmp_path / "missing_protocol.yaml",
+            runtime_contract=tmp_path / "missing_contract.yaml",
+            expected_split="held_out_test",
+        )
+
+
+def test_layout_asset_metadata_supplies_map_image_identity_to_scenario():
+    from robot_aplus_rl.stage_c_result_ingestion import _scenario_with_layout_asset_metadata
+    scenario={
+        "scenario_id":"open-held_out_test-00-00","layout_id":"layout-a",
+        "split":"held_out_test","category":"open","world_file":"worlds/a.sdf",
+        "world_sha256":"a"*64,"map_yaml":"worlds/a.yaml","map_yaml_sha256":"b"*64,
+    }
+    layout={
+        **scenario,"map_image":"worlds/a.pgm","map_image_sha256":"c"*64,
+    }
+    enriched=_scenario_with_layout_asset_metadata(scenario,{"layout-a":layout})
+    assert enriched["map_image"]=="worlds/a.pgm"
+    assert enriched["map_image_sha256"]=="c"*64
+
+
+def test_layout_asset_metadata_rejects_scenario_layout_mismatch():
+    from robot_aplus_rl.stage_c_result_ingestion import _scenario_with_layout_asset_metadata
+    scenario={"scenario_id":"bad","layout_id":"layout-a","world_sha256":"a"*64}
+    layout={"layout_id":"layout-a","world_sha256":"b"*64,"map_image":"a.pgm","map_image_sha256":"c"*64}
+    with pytest.raises(IngestionError,match="scenario/layout world_sha256"):
+        _scenario_with_layout_asset_metadata(scenario,{"layout-a":layout})
+
+
+def test_combined_supervisor_trace_accepts_only_verified_downstream_pid(tmp_path: Path):
+    config=_configuration(tmp_path)
+    run=_make_run(tmp_path,config,"remote-status","success")
+    result=ingest_stage_c_runs(
+        [run],workspace_root=config["root"],scenario_manifest=config["manifest"],
+        policy_manifest=config["policy_manifest"],protocol=config["protocol"],
+        runtime_contract=config["runtime_contract"],expected_split="validation",
+    )
+    assert result["episode_rows"][0]["outcome"]=="success"
+    trace=run/"supervisor.jsonl"
+    rows=[json.loads(line) for line in trace.read_text().splitlines()]
+    rows[-1]["pid"]=999
+    _write_jsonl(trace,rows)
+    with pytest.raises(IngestionError,match="supervisor trace process provenance"):
+        ingest_stage_c_runs(
+            [run],workspace_root=config["root"],scenario_manifest=config["manifest"],
+            policy_manifest=config["policy_manifest"],protocol=config["protocol"],
+            runtime_contract=config["runtime_contract"],expected_split="validation",
+        )
+
+
+def test_tf_source_timestamps_are_checked_per_frame_pair():
+    rows = [
+        {"parent_frame": "map", "child_frame": "odom", "stamp": "3.7"},
+        {"parent_frame": "odom", "child_frame": "base_link", "stamp": "2.72"},
+        {"parent_frame": "map", "child_frame": "odom", "stamp": "3.734"},
+        {"parent_frame": "odom", "child_frame": "base_link", "stamp": "2.75"},
+    ]
+    _validate_grouped_timeline(
+        rows, "stamp", "paired TF", ("parent_frame", "child_frame")
+    )
+
+
+def test_tf_source_timestamp_rewind_within_frame_pair_is_rejected():
+    rows = [
+        {"parent_frame": "odom", "child_frame": "base_link", "stamp": "2.75"},
+        {"parent_frame": "map", "child_frame": "odom", "stamp": "3.734"},
+        {"parent_frame": "odom", "child_frame": "base_link", "stamp": "2.72"},
+    ]
+    with pytest.raises(IngestionError, match="odom/base_link"):
+        _validate_grouped_timeline(
+            rows, "stamp", "paired TF", ("parent_frame", "child_frame")
+        )

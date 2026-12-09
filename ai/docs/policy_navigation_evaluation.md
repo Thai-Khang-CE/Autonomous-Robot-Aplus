@@ -1,5 +1,8 @@
 # B45–B47: đánh giá chính sách trong fixture Gazebo
 
+**Quyết định hiện hành2026-12-08:** blocker tích hợp/startup đã được gỡ theo22 kiểm tra có chứng cứ;10/10 zero-only, bounded PPO/SAC/fault, supervisor/bridge SIGSTOP và SIGKILL đều đạt đúng phạm vi. [Trang trạng thái cổng hiện hành và raw evidence](b1b_gate_status.md). Full goal navigation/Stage C chưa hoàn tất; các trạng thái và failures dưới đây là lịch sử, không relabel.
+
+
 ## Kiểm tra trước lượt SAC
 
 Tại đầu lượt này nhánh `feat/gazebo-policy-adapter` ở commit `e08c15715514c1af6f89e752ba25a7d78a96081a`, working tree sạch. Mã và [bằng chứng B38–B44](../evidence/stop_latency/) xác nhận event ID xuyên đường ROS/Gazebo, stop theo pose 0,023823 s và odometry 0,050869 s cho PPO 0,8 s. Hằng số `STOP_TIME=0.85` trong `qualify_gazebo_stop.py` không đổi. Ngưỡng vận tốc dừng là 0,003 m/s, 0,005 rad/s trong cửa sổ 0,20 s simulation time. Checkpoint SAC được chỉ định với SHA-256 `9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54`; harness xác minh hash trước khi dựng ROS/Gazebo.

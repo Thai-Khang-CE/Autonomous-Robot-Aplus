@@ -61,6 +61,20 @@ def test_status_parser_accepts_correlated_event_and_historical_format(tmp_path):
     assert rows[1][1] == 42.02
 
 
+def test_status_parser_accepts_current_watchdog_epoch_metadata(tmp_path):
+    from qualify_gazebo_stop import ground_truth
+    path = tmp_path / "watchdog_current_format.log"
+    path.write_text(
+        'data: "zero_only wheel_targets_zero=true sim=2.000000 wall=109.500000 '
+        'boot=12345678-1234-5678-1234-567812345678 epoch=3 pid=4242 '
+        'x=0.000000 y=0.000000 yaw=0.000000 stop_event=none stop_received_wall=0.000000"\n'
+    )
+    rows = ground_truth(path)
+    assert len(rows) == 1
+    assert rows[0][4:6] == ("zero_only", True)
+    assert rows[0][0:2] == (2.0, 109.5)
+
+
 def test_immediate_stop_dispatches_both_independent_paths():
     from unittest.mock import Mock
     from verify_policy_navigation import STOP_EVENT, dispatch_immediate_stop

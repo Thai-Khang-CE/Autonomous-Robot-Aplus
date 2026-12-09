@@ -1,0 +1,121 @@
+"""Launch a minimal Nav2 stack whose only actuator route is the safety candidate topic."""
+
+import os
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription
+from launch.conditions import IfCondition, UnlessCondition
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import LoadComposableNodes, Node, SetParameter
+from launch_ros.descriptions import ComposableNode, ParameterFile
+from nav2_common.launch import RewrittenYaml
+
+
+def generate_launch_description():
+    bringup_dir = get_package_share_directory("nav2_bringup")
+    use_sim_time = LaunchConfiguration("use_sim_time")
+    map_yaml = LaunchConfiguration("map")
+    params_file = LaunchConfiguration("params_file")
+    autostart = LaunchConfiguration("autostart")
+    use_composition = LaunchConfiguration("use_composition")
+    container_name = "stage_c_nav2_container"
+    remappings = [("/tf", "tf"), ("/tf_static", "tf_static")]
+    configured_params = ParameterFile(
+        RewrittenYaml(
+            source_file=params_file,
+            root_key="",
+            param_rewrites={"autostart": autostart},
+            convert_types=True,
+        ),
+        allow_substs=True,
+    )
+    localization = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(bringup_dir, "launch", "localization_launch.py")
+        ),
+        launch_arguments={
+            "map": map_yaml,
+            "use_sim_time": use_sim_time,
+            "params_file": params_file,
+            "autostart": autostart,
+            "use_composition": use_composition,
+            "container_name": container_name,
+        }.items(),
+    )
+    # Keep the identical plugins, node names and candidate route in both layouts.
+    servers = (
+        ("nav2_controller", "controller_server", "nav2_controller::ControllerServer", True),
+        ("nav2_smoother", "smoother_server", "nav2_smoother::SmootherServer", False),
+        ("nav2_planner", "planner_server", "nav2_planner::PlannerServer", False),
+        ("nav2_behaviors", "behavior_server", "behavior_server::BehaviorServer", True),
+        ("nav2_velocity_smoother", "velocity_smoother", "nav2_velocity_smoother::VelocitySmoother", True),
+        ("nav2_collision_monitor", "collision_monitor", "nav2_collision_monitor::CollisionMonitor", False),
+        ("nav2_bt_navigator", "bt_navigator", "nav2_bt_navigator::BtNavigator", False),
+    )
+    lifecycle_parameters = {
+        "autostart": autostart,
+        "node_names": [name for _, name, _, _ in servers],
+    }
+
+    def server_remappings(has_velocity_remapping):
+        return remappings + ([("cmd_vel", "cmd_vel_nav")] if has_velocity_remapping else [])
+
+    navigation = GroupAction(
+        condition=UnlessCondition(use_composition),
+        actions=[
+            SetParameter("use_sim_time", use_sim_time),
+            *[
+                Node(package=package, executable=name, name=name, output="screen",
+                     parameters=[configured_params], remappings=server_remappings(has_velocity_remapping))
+                for package, name, _, has_velocity_remapping in servers
+            ],
+            Node(
+                package="nav2_lifecycle_manager", executable="lifecycle_manager",
+                name="lifecycle_manager_navigation", output="screen",
+                parameters=[configured_params, lifecycle_parameters],
+            ),
+        ],
+    )
+    composed_navigation = GroupAction(
+        condition=IfCondition(use_composition),
+        actions=[
+            SetParameter("use_sim_time", use_sim_time),
+            LoadComposableNodes(
+                target_container=container_name,
+                composable_node_descriptions=[
+                    *[
+                        ComposableNode(
+                            package=package, plugin=plugin, name=name,
+                            parameters=[configured_params],
+                            remappings=server_remappings(has_velocity_remapping),
+                        )
+                        for package, name, plugin, has_velocity_remapping in servers
+                    ],
+                    ComposableNode(
+                        package="nav2_lifecycle_manager",
+                        plugin="nav2_lifecycle_manager::LifecycleManager",
+                        name="lifecycle_manager_navigation",
+                        parameters=[configured_params, lifecycle_parameters],
+                    ),
+                ],
+            ),
+        ],
+    )
+    return LaunchDescription([
+        DeclareLaunchArgument("use_sim_time", default_value="true"),
+        DeclareLaunchArgument("map", description="Scenario occupancy map YAML"),
+        DeclareLaunchArgument("params_file", description="Bounded Stage C Nav2 parameters"),
+        DeclareLaunchArgument("autostart", default_value="true"),
+        DeclareLaunchArgument("use_composition", default_value="False", choices=["True", "False"]),
+        Node(
+            condition=IfCondition(use_composition),
+            package="rclcpp_components", executable="component_container_isolated",
+            name=container_name, output="screen",
+            additional_env={"LD_PRELOAD": "/opt/ros/jazzy/lib/libnav2_spin_behavior.so:/opt/ros/jazzy/lib/libnav2_back_up_behavior.so:/opt/ros/jazzy/lib/libnav2_drive_on_heading_behavior.so:/opt/ros/jazzy/lib/libnav2_assisted_teleop_behavior.so:/opt/ros/jazzy/lib/libnav2_wait_behavior.so"},
+        ),
+        localization,
+        navigation,
+        composed_navigation,
+    ])

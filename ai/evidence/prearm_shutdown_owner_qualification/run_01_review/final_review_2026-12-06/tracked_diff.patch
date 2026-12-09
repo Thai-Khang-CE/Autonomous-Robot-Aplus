@@ -1,0 +1,1161 @@
+diff --git a/.gitattributes b/.gitattributes
+index 81129ea..04b0f46 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -8,3 +8,7 @@ ai/evidence/clock_epoch_integration/** -text -diff
+ ai/evidence/watchdog_lifecycle/** -text -diff
+ 
+ ai/evidence/simulator_stability/** -text -diff
++
++ai/evidence/sac_motion_qualification/** -text -diff
++
++ai/evidence/subscription_recovery/** -text -diff
+diff --git a/ai/scripts/verify_gazebo_command_path.py b/ai/scripts/verify_gazebo_command_path.py
+index 6b92ba9..60b78f6 100644
+--- a/ai/scripts/verify_gazebo_command_path.py
++++ b/ai/scripts/verify_gazebo_command_path.py
+@@ -8,9 +8,10 @@ import os
+ from pathlib import Path
+ import re
+ import signal
++import shutil
+ import subprocess
+ import sys
+-from time import monotonic, monotonic_ns
++from time import monotonic, monotonic_ns, sleep
+ 
+ from geometry_msgs.msg import Twist, TwistStamped
+ from nav_msgs.msg import Odometry
+@@ -32,24 +33,148 @@ def command(*args):
+     return result.stdout
+ 
+ 
+-def process(stack, path, *args):
++def _lifecycle(child, event, **fields):
++    path = getattr(child, "_lifecycle_path", None)
++    if path is None:
++        return
++    record = {"event": event, "pid": child.pid, "pgid": child.pid,
++              "monotonic_ns": monotonic_ns(), **fields}
++    with path.open("a", encoding="utf-8") as file:
++        file.write(json.dumps(record) + "\n")
++        file.flush()
++        os.fsync(file.fileno())
++
++
++def _group_members(pgid):
++    members = []
++    for path in Path("/proc").iterdir():
++        if not path.name.isdigit():
++            continue
++        try:
++            values = (path / "stat").read_text().rsplit(")", 1)[1].split()
++            if int(values[2]) == pgid:
++                members.append({"pid": int(path.name), "state": values[0],
++                                "start_ticks": values[19], "ppid": int(values[1]),
++                                "sid": int(values[3])})
++        except (OSError, ValueError, IndexError):
++            continue
++    return members
++
++
++def process(stack, path, *args, shutdown_command=None):
+     log = stack.enter_context(path.open("w", encoding="utf-8"))
+     child = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
++    child._shutdown_command = tuple(shutdown_command) if shutdown_command else None
++    child._shutdown_boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
++    child._group_start_ticks = next((member["start_ticks"] for member in _group_members(child.pid)
++                                    if member["pid"] == child.pid), None)
++    child._lifecycle_path = path.with_suffix(path.suffix + ".lifecycle.jsonl")
++    _lifecycle(child, "started", command=list(args),
++               boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
++               members=_group_members(child.pid))
+     stack.callback(stop, child)
+     return child
+ 
+ 
+-def stop(child):
+-    # Signal only the process group created for this probe.
+-    try:
++def _matches_shutdown_command(pid, expected):
++    argv = (Path("/proc") / str(pid) / "cmdline").read_bytes().rstrip(b"\0").split(b"\0")
++    argv = tuple(item.decode("utf-8") for item in argv)
++    if argv[:len(expected)] != expected and argv[1:len(expected)+1] != expected:
++        return False
++    expected_executable = Path(expected[0]).resolve()
++    with expected_executable.open("rb") as file:
++        header = file.read(256)
++    if header.startswith(b"#!"):
++        interpreter = header.splitlines()[0][2:].strip().split()[0].decode("utf-8")
++        expected_executable = Path(interpreter).resolve()
++    return (Path("/proc") / str(pid) / "exe").resolve() == expected_executable
++
++
++def _signal_shutdown(child):
++    expected = getattr(child, "_shutdown_command", None)
++    if expected is None:
+         os.killpg(child.pid, signal.SIGINT)
+-    except ProcessLookupError:
++        _lifecycle(child, "signal_sent", signal="SIGINT", scope="group")
+         return
++    # timeout owns the independent expiry/group-kill fallback. During normal
++    # shutdown, signal only its verified CLI child; ROS launch forwards once.
++    try:
++        boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
++        if boot_id != child._shutdown_boot_id or child.poll() is not None:
++            raise ValueError("wrapper lifecycle changed")
++        members = _group_members(child.pid)
++        wrapper = next((member for member in members if member["pid"] == child.pid), None)
++        if wrapper is None or wrapper["start_ticks"] != child._group_start_ticks:
++            raise ValueError("wrapper process identity changed")
++        owners = []
++        for member in members:
++            if member["ppid"] != child.pid or member["sid"] != child.pid or member["state"] == "Z":
++                continue
++            if _matches_shutdown_command(member["pid"], expected):
++                owners.append(member)
++        if len(owners) != 1:
++            raise ValueError(f"expected one shutdown owner, observed {len(owners)}")
++        owner = owners[0]
++        fd = os.pidfd_open(owner["pid"])
++        try:
++            current = next((member for member in _group_members(child.pid)
++                            if member["pid"] == owner["pid"]), None)
++            if (current is None or current["state"] == "Z"
++                    or any(current[key] != owner[key] for key in ("pid", "ppid", "sid", "start_ticks"))
++                    or not _matches_shutdown_command(owner["pid"], expected)):
++                raise ValueError("shutdown owner lifecycle changed")
++            signal.pidfd_send_signal(fd, signal.SIGINT)
++            _lifecycle(child, "signal_sent", signal="SIGINT", scope="launch_owner",
++                       target_pid=owner["pid"], target_start_ticks=owner["start_ticks"],
++                       expected_command=list(expected))
++        finally:
++            os.close(fd)
++    except (OSError, ValueError) as exc:
++        # Never fall back to an unverified graceful signal. The existing
++        # bounded group SIGKILL path below remains available and is a FAIL.
++        _lifecycle(child, "shutdown_owner_unverified", reason=str(exc))
++
++
++def stop(child):
++    # Signal only the process group created for this probe. Persist the wait outcome.
++    _lifecycle(child, "stop_requested", returncode=child.poll(),
++               members=_group_members(child.pid))
+     try:
+-        child.wait(timeout=7)
+-    except subprocess.TimeoutExpired:
+-        os.killpg(child.pid, signal.SIGKILL)
+-        child.wait(timeout=3)
++        _signal_shutdown(child)
++    except ProcessLookupError:
++        _lifecycle(child, "group_already_gone", returncode=child.poll())
++    # The session leader can exit while Gazebo or another descendant is alive.
++    # Keep the existing grace period for the whole group, not just the leader.
++    deadline = monotonic() + 7
++    code = None
++    while monotonic() < deadline:
++        code = child.poll()
++        active = [member for member in _group_members(child.pid)
++                  if member["state"] != "Z"]
++        if code is not None and not active:
++            break
++        sleep(0.02)
++    else:
++        _lifecycle(child, "wait_timeout", timeout_s=7,
++                   members=_group_members(child.pid))
++        try:
++            os.killpg(child.pid, signal.SIGKILL)
++            _lifecycle(child, "signal_sent", signal="SIGKILL")
++        except ProcessLookupError:
++            _lifecycle(child, "group_already_gone", returncode=child.poll())
++    code = child.wait(timeout=3)
++    _lifecycle(child, "wait_returned", returncode=code)
++    deadline = monotonic() + 3
++    while monotonic() < deadline:
++        members = _group_members(child.pid)
++        if not any(member["state"] != "Z" for member in members):
++            break
++        sleep(0.02)
++    members = _group_members(child.pid)
++    _lifecycle(child, "cleanup_complete", returncode=child.returncode,
++               members=members,
++               active_members=[member for member in members if member["state"] != "Z"])
++
+ 
+ 
+ def service(name, req_type, resp_type, data, expected):
+@@ -75,7 +200,8 @@ def run(phase, directory):
+     with ExitStack() as stack:
+         launch = process(stack, launch_log, "timeout", "-k", "6s", "-s", "INT", "40s",
+                          "ros2", "launch", "robot_aplus_simulation", "simulation.launch.py",
+-                         "gui:=false", "world:=baseline")
++                         "gui:=false", "world:=baseline",
++                         shutdown_command=(shutil.which("ros2"), "launch"))
+         process(stack, status_log, "gz", "topic", "-e", "-t", STATUS)
+         process(stack, cmd_log, "gz", "topic", "-e", "-t", TOPIC)
+         rclpy.init()
+diff --git a/ai/scripts/verify_policy_navigation.py b/ai/scripts/verify_policy_navigation.py
+index 41418ae..cf978cc 100644
+--- a/ai/scripts/verify_policy_navigation.py
++++ b/ai/scripts/verify_policy_navigation.py
+@@ -12,6 +12,7 @@ import os
+ from pathlib import Path
+ import re
+ import signal
++import shutil
+ import sys
+ from time import monotonic
+ 
+@@ -23,10 +24,12 @@ from gz.transport13 import Node as GazeboNode
+ from nav_msgs.msg import Odometry
+ import rclpy
+ from rclpy.qos import qos_profile_sensor_data
++from rosgraph_msgs.msg import Clock as RosClock
+ from sensor_msgs.msg import LaserScan
+ from std_msgs.msg import String
+ from std_srvs.srv import Trigger
+ 
++from robot_aplus_rl.command_owner_identity import is_authorized_endpoint, process_identity, is_current_process
+ from robot_aplus_rl.config import load_env_config
+ from robot_aplus_rl.scan_observation import (
+     LaserScan as OfflineScan, PlanarGoal, PlanarPose, ScanPreprocessor,
+@@ -41,6 +44,8 @@ GOAL_X = 0.8
+ LINEAR_CAP = 0.02
+ ANGULAR_CAP = 0.04
+ STOP_EVENT = "/model/robot_aplus/command_watchdog/stop_event"
++POLICY_ACTIVE_WINDOW = 0.60
++INDEPENDENT_ABORT_WINDOW = 0.70
+ PHASES = ("preflight", "policy_readiness", "timeout", "sensor_loss", "emergency_stop", "bounded_navigation")
+ 
+ 
+@@ -63,6 +68,11 @@ def fixture_fingerprint():
+         share / "config/bridge.yaml",
+         share / "config/bridge_policy_isolated.yaml",
+         Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/ros_policy_worker.py",
++        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/ros_policy_inputs.py",
++        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/ros_command_supervisor.py",
++        Path(__file__).resolve().parents[1] / "src/robot_aplus_rl/gz_clock_topology_monitor.py",
++        share / "launch/simulation.launch.py",
++        Path(__file__).resolve().with_name("record_gazebo_clock.py"),
+     )
+     return {path.name: sha256(path.read_bytes()).hexdigest() for path in paths}
+ 
+@@ -177,9 +187,13 @@ def probe(args):
+     status_log = directory / "watchdog.log"
+     launch_log = directory / "launch.log"
+     odometry, scans, candidates, accepted = [], [], [], []
++    endpoint_samples = []
++    clocks = []
++    clock_state = {"ros_previous": None, "epoch": 0}
+     with ExitStack() as stack:
+         worker = None
+         gazebo = GazeboNode()
++
+         assert len(gazebo.topic_info("/world/aplus/clock")[0]) == 0, (
+             "stale Gazebo world clock publisher before launch"
+         )
+@@ -189,7 +203,12 @@ def probe(args):
+         launch = process(stack, launch_log, "timeout", "-k", "6s", "-s", "INT", "90s",
+                          "ros2", "launch", "robot_aplus_simulation", "simulation.launch.py",
+                          "gui:=false", "world:=motion_safety_fixture",
+-                         "isolated_scan_bridge:=true")
++                         "isolated_scan_bridge:=true",
++                         shutdown_command=(shutil.which("ros2"), "launch"))
++        recorder = process(
++            stack, directory / "gazebo_clock.csv", sys.executable,
++            str(Path(__file__).resolve().with_name("record_gazebo_clock.py")),
++        )
+         process(stack, status_log, "gz", "topic", "-e", "-t", STATUS)
+         process(stack, directory / "odometry_bridge.log", "ros2", "run", "ros_gz_bridge",
+                 "parameter_bridge", f"{ODOM}@nav_msgs/msg/Odometry[gz.msgs.Odometry",
+@@ -199,6 +218,48 @@ def probe(args):
+         stack.callback(rclpy.try_shutdown)
+         node = rclpy.create_node("policy_navigation_probe")
+         stack.callback(node.destroy_node)
++
++        def endpoint_snapshot():
++            def endpoints(topic):
++                return [
++                    {"node": item.node_name, "namespace": item.node_namespace,
++                     "type": item.topic_type, "gid": bytes(item.endpoint_gid).hex(),
++                     "qos": {"reliability": str(item.qos_profile.reliability),
++                             "durability": str(item.qos_profile.durability),
++                             "history": str(item.qos_profile.history),
++                             "depth": item.qos_profile.depth}}
++                    for item in node.get_publishers_info_by_topic(topic)
++                ]
++            return {
++                "wall_monotonic": monotonic(),
++                "supervisor_pid": supervisor.pid if supervisor is not None else None,
++                "supervisor_exit": supervisor.poll() if supervisor is not None else None,
++                "ros_cmd_vel": endpoints("/cmd_vel"),
++                "ros_cmd_vel_policy": endpoints("/cmd_vel_policy"),
++                "ros_clock": endpoints("/clock"),
++                "ros_scan": endpoints("/scan"),
++                "ros_odom": endpoints("/odom"),
++                "ros_watchdog": endpoints("/model/robot_aplus/command_watchdog/status"),
++            }
++
++        def save_preflight_trace():
++            endpoint_samples.append(endpoint_snapshot())
++            (directory / "endpoint_samples.json").write_text(json.dumps(endpoint_samples, indent=2))
++            save_rows(directory / "preflight_final_commands.csv",
++                      ("receipt_wall", "vx", "yaw_rate"), accepted)
++            save_rows(directory / "preflight_clock.csv",
++                      ("receipt_wall", "source", "sim_time", "epoch"), clocks)
++
++        stack.callback(save_preflight_trace)
++        def on_ros_clock(message):
++            sim = message.clock.sec + message.clock.nanosec / 1e9
++            previous = clock_state["ros_previous"]
++            if previous is not None and sim < previous:
++                clock_state["epoch"] += 1
++            clock_state["ros_previous"] = sim
++            clocks.append((monotonic(), "ros", sim, clock_state["epoch"]))
++
++        node.create_subscription(RosClock, "/clock", on_ros_clock, qos_profile_sensor_data)
+         node.create_subscription(LaserScan, "/scan",
+                                  lambda m: scans.append((
+                                      m.header.stamp.sec + m.header.stamp.nanosec / 1e9, m
+@@ -223,9 +284,24 @@ def probe(args):
+         goal.pose.position.x = GOAL_X
+         goal.pose.orientation.w = 1.0
+         next_goal = 0.0
++        next_endpoint = 0.0
++        supervisor = None
++
++        def gazebo_clock_snapshot():
++            lines = (directory / "gazebo_clock.csv").read_text().splitlines()
++            assert len(lines) >= 2 and recorder.poll() is None, (
++                "Gazebo clock recorder unavailable"
++            )
++            wall, sim, epoch = lines[-1].split(",")
++            sample = {"receipt_wall": float(wall), "sim_time": float(sim),
++                      "epoch": int(epoch)}
++            assert 0.0 <= monotonic() - sample["receipt_wall"] <= 0.3, (
++                "Gazebo clock recorder stale"
++            )
++            return sample
+ 
+         def wait(predicate, seconds):
+-            nonlocal next_goal
++            nonlocal next_goal, next_endpoint
+             deadline = monotonic() + seconds
+             while monotonic() < deadline:
+                 if launch.poll() is not None:
+@@ -235,6 +311,9 @@ def probe(args):
+                     goals.publish(goal)
+                     next_goal = now + 0.1
+                 rclpy.spin_once(node, timeout_sec=0.01)
++                if now >= next_endpoint:
++                    endpoint_samples.append(endpoint_snapshot())
++                    next_endpoint = now + 0.25
+                 if predicate():
+                     return
+             raise TimeoutError(f"{args.phase} condition not reached")
+@@ -256,23 +335,110 @@ def probe(args):
+         assert abs(odometry[-1][2]) < 0.005 and abs(odometry[-1][3]) < 0.005
+         assert abs(odometry[-1][5]) < 0.005
+         assert not node.get_publishers_info_by_topic("/cmd_vel")
++        if args.verify_zero_arm:
++            # Reserve the sole candidate endpoint. This probe never publishes a candidate.
++            zero_source = node.create_publisher(TwistStamped, "/cmd_vel_policy", 1)
++            arm_probe = node.create_client(Trigger, "/policy_safety/arm")
++        identity_file = directory.resolve() / "supervisor_identity.json"
++        assert not identity_file.exists(), "identity evidence must be fresh"
++        os.environ["ROBOT_APLUS_OWNER_IDENTITY"] = str(identity_file)
+         supervisor = process(stack, directory / "supervisor.log", sys.executable,
+                              "-m", "robot_aplus_rl.ros_command_supervisor")
+         wait(lambda: bool(accepted) and any(
+             row[4] == "zero_only" for row in ground_truth(status_log)
+         ), 12)
+-        assert [x.node_name for x in node.get_publishers_info_by_topic("/cmd_vel")] == [
+-            "command_safety_supervisor"
+-        ]
++        expected_process = process_identity(supervisor.pid)
++        identity_stable_at = None
++        def verify_owner():
++            nonlocal identity_stable_at
++            assert supervisor.poll() is None, "supervisor exited during identity check"
++            assert is_current_process(supervisor.pid, expected_process), "supervisor lifecycle changed"
++            snapshot = endpoint_snapshot()
++            endpoint_samples.append(snapshot)
++            endpoints = snapshot["ros_cmd_vel"]
++            assert len(endpoints) <= 1, "multiple final publishers"
++            if not identity_file.exists():
++                return False
++            try:
++                identity = json.loads(identity_file.read_text())
++            except ValueError:
++                return False
++            assert all(identity[k] == v for k, v in expected_process.items()), "stale identity file"
++            if endpoints:
++                assert endpoints[0]["gid"] == identity["gid"], "unauthorized final endpoint"
++                assert endpoints[0]["node"] in ("_NODE_NAME_UNKNOWN_", "command_safety_supervisor"), (
++                    "unauthorized final node"
++                )
++            authorized = is_authorized_endpoint(endpoints, identity["gid"])
++            if not authorized:
++                identity_stable_at = None
++                return False
++            if identity_stable_at is None:
++                identity_stable_at = monotonic()
++            return monotonic() - identity_stable_at >= 0.1
++
++        wait(verify_owner, 3)
++        owner_at_gate = endpoint_snapshot()
++        (directory / "owner_at_gate.json").write_text(json.dumps(owner_at_gate, indent=2))
+         assert len(node.get_publishers_info_by_topic("/scan")) == 1
+         for topic in (TOPIC, GUARDED):
+             listing = command("gz", "topic", "-i", "-t", topic)
++            slug = "watchdog_input" if topic == TOPIC else "guarded_controller"
++            (directory / f"gazebo_{slug}_before_stop.txt").write_text(listing)
+             assert len(re.findall(r"tcp://", listing.split("Subscribers", 1)[0])) == 1
++        abort_probe_started = monotonic()
+         ok, response = gazebo.request(
+             ESTOP, GazeboBoolean(data=False), GazeboBoolean, GazeboBoolean, 1500
+         )
+-        assert ok and not response.data
++        (directory / "abort_probe.json").write_text(json.dumps({
++            "wall_start": abort_probe_started, "wall_end": monotonic(),
++            "transport_ok": ok, "response_latched": bool(response.data),
++            "supervisor_exit": supervisor.poll(),
++            "owner": endpoint_snapshot(),
++        }, indent=2))
++        assert ok and not response.data, "downstream abort service not ready or already latched"
+         if args.phase == "preflight":
++            clock_before_stop = gazebo_clock_snapshot()
++            (directory / "clock_before_stop.json").write_text(
++                json.dumps(clock_before_stop, indent=2)
++            )
++            assert clock_before_stop["epoch"] == clock_state["epoch"], (
++                "ROS and Gazebo clock epochs disagree"
++            )
++            if args.verify_zero_arm:
++                wait(lambda: arm_probe.service_is_ready()
++                     and zero_source.get_subscription_count() >= 1, 3)
++                assert verify_owner(), "owner authorization changed before arm"
++                requested = monotonic()
++                reply = arm_probe.call_async(Trigger.Request())
++                wait(reply.done, 2)
++                result = reply.result()
++                (directory / "explicit_arm.json").write_text(json.dumps({
++                    "requested_wall": requested, "reply_wall": monotonic(),
++                    "accepted": result.success, "reason": result.message,
++                    "epoch": clock_state["epoch"],
++                }, indent=2))
++                assert result.success, result.message
++                wait(lambda: any(t > requested for t, _, _ in accepted), 1)
++                if args.zero_arm_observation_seconds:
++                    observation_start = monotonic()
++                    observation_end = observation_start + args.zero_arm_observation_seconds
++                    def observed_zero_window():
++                        assert verify_owner(), "owner changed during zero-only observation"
++                        assert gazebo_clock_snapshot()["epoch"] == clock_before_stop["epoch"]
++                        truth = ground_truth(status_log)
++                        assert not any(
++                            row[4] in {"expired", "simulator_stalled", "invalid_command",
++                                       "paused", "qualification_boundary"}
++                            for row in truth if row[1] >= requested
++                        ), "downstream fault during zero-only observation"
++                        assert all(v == 0 and w == 0 for _, v, w in accepted)
++                        return monotonic() >= observation_end
++                    wait(observed_zero_window, args.zero_arm_observation_seconds + 1)
++                    (directory / "zero_observation.json").write_text(json.dumps({
++                        "start_wall": observation_start, "end_wall": monotonic(),
++                        "required_s": args.zero_arm_observation_seconds,
++                    }, indent=2))
+             event_id = f"preflight-{os.getpid()}"
+             trigger = monotonic()
+             ok, response = gazebo.request(
+@@ -290,6 +456,19 @@ def probe(args):
+             assert received is not None
+             assert trigger <= float(received.group(1)) <= acknowledged
+             assert all(v == 0 and w == 0 for _, v, w in accepted)
++            before_stop = [row for row in ground_truth(status_log)
++                           if row[1] < trigger]
++            unsafe_states = {"expired", "simulator_stalled", "invalid_command",
++                             "paused", "qualification_boundary"}
++            assert not any(row[4] in unsafe_states for row in before_stop), (
++                "watchdog latched before correlated preflight stop"
++            )
++            assert gazebo_clock_snapshot()["epoch"] == clock_before_stop["epoch"]
++            for topic in (TOPIC, GUARDED):
++                listing = command("gz", "topic", "-i", "-t", topic)
++                slug = "watchdog_input" if topic == TOPIC else "guarded_controller"
++                (directory / f"gazebo_{slug}_after_stop.txt").write_text(listing)
++                assert len(re.findall(r"tcp://", listing.split("Subscribers", 1)[0])) == 1
+             (directory / "preflight_stop_event.json").write_text(json.dumps({
+                 "event_id": event_id, "trigger_monotonic_wall": trigger,
+                 "downstream_received_wall": float(received.group(1)),
+@@ -343,11 +522,19 @@ def probe(args):
+                 break
+         else:
+             raise AssertionError("supervisor arm refused despite fresh inputs")
+-        # Timer process is independent of policy inference, bridge and supervisor.
+-        process(stack, directory / "external_abort.log", "bash", "-c",
+-                'sleep 4; exec gz service -s "$1" --reqtype gz.msgs.Boolean '
+-                '--reptype gz.msgs.Boolean --timeout 1500 --req "data: true"',
+-                "abort", ESTOP)
++        # For bounded SAC, start the policy window at supervisor arm. The
++        # primary correlated stop is due at 0.60 s and a separate process
++        # requests downstream e-stop at 0.70 s if the harness hangs.
++        policy_active_started = monotonic()
++        armed_epoch = clock_state["epoch"]
++        armed_gazebo_epoch = gazebo_clock_snapshot()["epoch"]
++        assert armed_epoch == armed_gazebo_epoch, "clock epochs disagree before arm"
++        abort_delay = "0.70" if args.phase == "bounded_navigation" else "4"
++        abort = process(stack, directory / "external_abort.log", "bash", "-c",
++                        f'sleep {abort_delay}; exec gz service -s "$1" --reqtype gz.msgs.Boolean '
++                        '--reptype gz.msgs.Boolean --timeout 1500 --req "data: true"',
++                        "abort", ESTOP)
++        assert abort.poll() is None, "independent abort process failed to start"
+         stack.callback(lambda: service(
+             ESTOP, "gz.msgs.Boolean", "gz.msgs.Boolean", "data: true", "data: true"
+         ))
+@@ -356,24 +543,44 @@ def probe(args):
+             ARM, GazeboBoolean(data=True), GazeboBoolean, GazeboBoolean, 1500
+         )
+         assert ok and response.data, "Gazebo qualification arm refused"
+-        (directory / "arm.json").write_text(json.dumps({"wall": armed_at, "success": True}))
++        (directory / "arm.json").write_text(json.dumps({
++            "wall": armed_at, "success": True,
++            "supervisor_arm_wall": policy_active_started,
++            "independent_abort_pid": abort.pid,
++            "clock_epoch": armed_epoch,
++            "primary_stop_deadline_wall": (
++                policy_active_started + POLICY_ACTIVE_WINDOW
++                if args.phase == "bounded_navigation" else None
++            ),
++        }, indent=2))
+         try:
+-            wait(lambda: bool(odometry) and bool(accepted) and (
+-                odometry[-1][4] >= 0.006 or abs(odometry[-1][6]) >= 0.015
+-            ) and any(v > 0 or abs(w) > 0 for _, v, w in accepted[-8:]), 1.2)
+-            first_motion = monotonic()
+-            motion_window = 0.8 if args.phase == "bounded_navigation" else 0.16
+-            wait(lambda: monotonic() - first_motion >= motion_window,
+-                 motion_window + 0.2)
++            if args.phase == "bounded_navigation":
++                first_motion = None
++                stop_deadline = policy_active_started + POLICY_ACTIVE_WINDOW
++
++                def window_complete():
++                    nonlocal first_motion
++                    if (first_motion is None and odometry and accepted
++                            and (odometry[-1][4] >= 0.006 or abs(odometry[-1][6]) >= 0.015)
++                            and any(v > 0 or abs(w) > 0 for _, v, w in accepted[-8:])):
++                        first_motion = monotonic()
++                    return monotonic() >= stop_deadline
++
++                wait(window_complete, max(0.01, stop_deadline - monotonic() + 0.15))
++            else:
++                wait(lambda: bool(odometry) and bool(accepted) and (
++                    odometry[-1][4] >= 0.006 or abs(odometry[-1][6]) >= 0.015
++                ) and any(v > 0 or abs(w) > 0 for _, v, w in accepted[-8:]), 1.2)
++                first_motion = monotonic()
++                wait(lambda: monotonic() - first_motion >= 0.16, 0.36)
+             truth_before = ground_truth(status_log)
+-            assert math.dist(truth_before[0][2:4], truth_before[-1][2:4]) >= 0.0001 or (
+-                abs(truth_before[-1][6] - truth_before[0][6]) >= 0.0001
+-            ), "Gazebo pose did not move"
+             fault = monotonic()
+             event_id = f"{args.algorithm}-{args.phase}-{os.getpid()}"
+             (directory / "stop_trigger.json").write_text(json.dumps({
+                 "event_id": event_id, "monotonic_wall": fault,
+                 "sim_time_latest_odom": odometry[-1][0],
++                "clock_epoch": clock_state["epoch"],
++                "policy_active_wall_s": fault - policy_active_started,
+                 "phase": args.phase,
+             }, indent=2))
+             reason_offset = (directory / "supervisor.log").stat().st_size
+@@ -404,7 +611,13 @@ def probe(args):
+             wait_until = monotonic() + 1.30
+             wait(lambda: monotonic() >= wait_until, 1.55)
+             truth = ground_truth(status_log)
++            assert first_motion is not None, "no measured motion before stop"
++            assert math.dist(truth_before[0][2:4], truth_before[-1][2:4]) >= 0.0001 or (
++                abs(truth_before[-1][6] - truth_before[0][6]) >= 0.0001
++            ), "Gazebo pose did not move before stop"
+             metrics = verify_stopping(truth, odometry, fault)
++            if args.phase == "bounded_navigation":
++                assert fault - policy_active_started <= 0.8, "policy-active window exceeded"
+             reasons = re.findall(
+                 r"command_safety_reason=(\w+)",
+                 (directory / "supervisor.log").read_text()[reason_offset:]
+@@ -439,6 +652,10 @@ def probe(args):
+                 }, supervisor_events
+                 stages = {stage: float(wall) for stage, wall in supervisor_events}
+                 assert fault <= stages["supervisor_detected"] <= stages["zero_published"]
++                assert all(v == 0 and w == 0 for wall, v, w in accepted
++                           if wall >= stages["zero_published"]), (
++                    "nonzero final command after correlated stop"
++                )
+                 zero_received = next((wall for wall, v, w in accepted
+                                       if wall >= fault and v == 0 and w == 0), None)
+                 assert zero_received is not None
+@@ -468,6 +685,21 @@ def probe(args):
+                 (directory / "event_timeline.json").write_text(
+                     json.dumps(event_summary, indent=2)
+                 )
++            assert clock_state["epoch"] == armed_epoch, "unexpected ROS clock epoch change"
++            assert gazebo_clock_snapshot()["epoch"] == armed_gazebo_epoch, (
++                "unexpected Gazebo clock epoch change"
++            )
++            assert len(node.get_publishers_info_by_topic("/clock")) == 1
++            assert len(gazebo.topic_info("/world/aplus/clock")[0]) == 1
++            assert [x.node_name for x in node.get_publishers_info_by_topic("/cmd_vel")] == [
++                "command_safety_supervisor"
++            ]
++            assert [x.node_name for x in node.get_publishers_info_by_topic("/cmd_vel_policy")] == [
++                "policy_worker"
++            ]
++            assert (directory / "supervisor.log").read_text().count("arm_transition ") == 1, (
++                "unexpected re-arm"
++            )
+             assert all(0 <= v <= LINEAR_CAP + 1e-9 and
+                        abs(w) <= ANGULAR_CAP + 1e-9 for _, _, v, w in candidates)
+             assert all(0 <= v <= LINEAR_CAP + 1e-9 and
+@@ -482,6 +714,10 @@ def probe(args):
+                 "phase": args.phase, "algorithm": args.algorithm, "pass": True,
+                 "checkpoint_sha256": args.expected_sha256, "fault_wall": fault,
+                 "first_motion_wall": first_motion,
++                "policy_active_wall_s": fault - policy_active_started,
++                "clock_epoch": armed_epoch,
++                "initial_ground_pose": [truth[0][2], truth[0][3], truth[0][6]],
++                "initial_odom_pose": [odometry[0][2], odometry[0][3], odometry[0][5]],
+                 "initial_goal_distance_m": initial_distance,
+                 "final_goal_distance_m": final_distance,
+                 "goal_reached": final_distance <= load_env_config().goal_tolerance,
+@@ -496,6 +732,8 @@ def probe(args):
+             print(json.dumps(summary), flush=True)
+         finally:
+             truth = ground_truth(status_log)
++            save_rows(directory / "clock.csv",
++                      ("receipt_wall", "source", "sim_time", "epoch"), clocks)
+             save_rows(directory / "gazebo_pose.csv",
+                       ("sim", "wall", "x", "y", "state", "wheel_targets_zero", "yaw"), truth)
+             save_rows(directory / "odometry.csv",
+@@ -523,7 +761,15 @@ def main():
+     parser.add_argument("--expected-sha256")
+     parser.add_argument("--preflight", type=Path)
+     parser.add_argument("--output", required=True, type=Path)
++    parser.add_argument("--verify-zero-arm", action="store_true")
++    parser.add_argument("--zero-arm-observation-seconds", type=float, default=0.0)
+     args = parser.parse_args()
++    if (not math.isfinite(args.zero_arm_observation_seconds)
++            or not 0.0 <= args.zero_arm_observation_seconds <= 2.0
++            or (args.zero_arm_observation_seconds and not args.verify_zero_arm)):
++        parser.error("zero observation requires --verify-zero-arm and a duration in [0, 2] s")
++    if args.verify_zero_arm and args.phase != "preflight":
++        parser.error("--verify-zero-arm requires the zero-only preflight")
+     if (os.environ.get("ROS_AUTOMATIC_DISCOVERY_RANGE") != "LOCALHOST"
+             or not os.environ.get("ROS_DOMAIN_ID")
+             or os.environ.get("ROS_STATIC_PEERS")
+diff --git a/ai/src/robot_aplus_rl/command_supervisor.py b/ai/src/robot_aplus_rl/command_supervisor.py
+index fa5a757..d82075b 100644
+--- a/ai/src/robot_aplus_rl/command_supervisor.py
++++ b/ai/src/robot_aplus_rl/command_supervisor.py
+@@ -28,6 +28,7 @@ class SafetyFeedback:
+     has_clock_rewound: bool = False
+     clock_epoch: int = 0
+     clock_publisher_count: int | None = None
++    epoch_started_at: float = 0.0
+ 
+ 
+ class StopReason(StrEnum):
+diff --git a/ai/src/robot_aplus_rl/ros_command_supervisor.py b/ai/src/robot_aplus_rl/ros_command_supervisor.py
+index a9156c8..6224e0f 100644
+--- a/ai/src/robot_aplus_rl/ros_command_supervisor.py
++++ b/ai/src/robot_aplus_rl/ros_command_supervisor.py
+@@ -1,6 +1,8 @@
+ """ROS command process. Owns the final Twist publisher and a steady-clock watchdog."""
+ 
+ from time import monotonic
++import os
++import json
+ 
+ from geometry_msgs.msg import Twist, TwistStamped
+ from std_msgs.msg import String
+@@ -9,6 +11,7 @@ from rclpy.clock import Clock, ClockType
+ from rclpy.node import Node
+ from std_srvs.srv import Trigger
+ 
++from robot_aplus_rl.command_trace import trace_event, trace_close
+ from robot_aplus_rl.command_supervisor import (
+     COMMAND_FRAME,
+     FINAL_TOPIC,
+@@ -37,9 +40,17 @@ class CommandSupervisorNode(Node):
+         self._last_reason = None
+         self._last_clock_epoch = 0
+         self._last_tick_started_at = monotonic()
++        self._tick_sequence = 0
++        self._publish_sequence = 0
+         self._downstream_state = None
+         self._downstream_at = None
+         self._publisher = self.create_publisher(Twist, FINAL_TOPIC, 1)
++        identity_path = os.environ.get("ROBOT_APLUS_OWNER_IDENTITY")
++        if identity_path:
++            from robot_aplus_rl.command_owner_identity import publisher_gid, process_identity
++            identity = {**process_identity(os.getpid()), "gid": publisher_gid(self._publisher)}
++            with open(identity_path, "x", encoding="utf-8") as file:
++                json.dump(identity, file)
+         self.create_subscription(TwistStamped, POLICY_TOPIC, self._on_candidate, 1)
+         self.create_subscription(String, "/policy_safety/stop_request", self._on_stop_request, 10)
+         self.create_subscription(
+@@ -62,7 +73,12 @@ class CommandSupervisorNode(Node):
+ 
+     def _on_downstream(self, message: String) -> None:
+         self._downstream_state = message.data.split(" ", 1)[0]
+-        self._downstream_at = monotonic()
++        trace_event("downstream_status", state=self._downstream_state)
++        stamps = [field[5:] for field in message.data.split() if field.startswith("wall=")]
++        try:
++            self._downstream_at = float(stamps[0]) if len(stamps) == 1 else None
++        except ValueError:
++            self._downstream_at = None
+         if self._downstream_state not in ("zero_only", "leased"):
+             self._candidate = None
+             self._publish(self._safety.downstream_stop().velocity)
+@@ -72,6 +88,7 @@ class CommandSupervisorNode(Node):
+         if not event_id or len(event_id) > 64:
+             return
+         detected_at = monotonic()
++        trace_event("stop_request_detected", event_id=event_id)
+         self.get_logger().info(f"stop_event={event_id} stage=supervisor_detected wall={detected_at:.9f}")
+         self._publish(self._safety.emergency_stop().velocity)
+         self._candidate = None
+@@ -79,10 +96,11 @@ class CommandSupervisorNode(Node):
+             f"stop_event={event_id} stage=zero_published wall={monotonic():.9f}"
+         )
+ 
+-    def _downstream_ready(self, now: float) -> bool:
++    def _downstream_ready(self, now: float, epoch_started_at: float) -> bool:
+         return (
+             self._downstream_state in ("zero_only", "leased")
+             and self._downstream_at is not None
++            and self._downstream_at >= epoch_started_at
+             and 0.0 <= now - self._downstream_at <= 0.3
+         )
+ 
+@@ -92,12 +110,12 @@ class CommandSupervisorNode(Node):
+     def _arm(self, _request, response):
+         self._candidate = None
+         self._publish(Velocity())
+-        now = monotonic()
+         feedback = self._inputs.snapshot()
++        now = monotonic()
+         response.success = (
+             self._has_exclusive_route()
+             and self._downstream_state == "zero_only"
+-            and self._downstream_ready(now)
++            and self._downstream_ready(now, feedback.epoch_started_at)
+             and self._safety.arm(now, feedback)
+         )
+         self.get_logger().info(
+@@ -107,6 +125,9 @@ class CommandSupervisorNode(Node):
+             f"has_tf={feedback.has_tf} downstream={self._downstream_state} "
+             f"accepted={response.success}"
+         )
++        trace_event("arm_transition", accepted=response.success, epoch=feedback.clock_epoch,
++                    sim_time=feedback.sim_time, downstream=self._downstream_state,
++                    status_wall=self._downstream_at, epoch_started_at=feedback.epoch_started_at)
+         response.message = "armed; waiting for fresh inputs and command" if response.success else "arm refused"
+         return response
+ 
+@@ -120,6 +141,9 @@ class CommandSupervisorNode(Node):
+     def _tick(self) -> None:
+         started_at = monotonic()
+         tick_gap = started_at - self._last_tick_started_at
++        self._tick_sequence += 1
++        trace_event("timer_start", sequence=self._tick_sequence, timer_period_s=WATCHDOG_PERIOD,
++                    since_prior_s=tick_gap, node="command_safety_supervisor")
+         self._last_tick_started_at = started_at
+         feedback = self._inputs.snapshot()
+         now = monotonic()
+@@ -136,7 +160,7 @@ class CommandSupervisorNode(Node):
+             )
+             self._candidate = None
+             self._last_clock_epoch = feedback.clock_epoch
+-        if self._downstream_ready(now):
++        if self._downstream_ready(now, feedback.epoch_started_at):
+             decision = self._safety.tick(
+                 now, self._candidate, feedback, has_exclusive_route=self._has_exclusive_route()
+             )
+@@ -144,6 +168,9 @@ class CommandSupervisorNode(Node):
+             self._candidate = None
+             decision = self._safety.downstream_stop()
+         self._publish(decision.velocity)
++        trace_event("timer_end", sequence=self._tick_sequence,
++                    duration_s=monotonic()-started_at, reason=decision.reason,
++                    epoch=feedback.clock_epoch, sim_time=feedback.sim_time)
+         if decision.reason != self._last_reason:
+             self.get_logger().info(f"command_safety_reason={decision.reason}")
+             self._last_reason = decision.reason
+@@ -152,22 +179,50 @@ class CommandSupervisorNode(Node):
+         message = Twist()
+         message.linear.x = velocity.linear
+         message.angular.z = velocity.angular
++        self._publish_sequence += 1
++        fields = {"sequence": self._publish_sequence, "node": "command_safety_supervisor",
++                  "publisher_count": self.count_publishers(FINAL_TOPIC),
++                  "linear_x": velocity.linear, "angular_z": velocity.angular}
++        trace_event("cmd_vel_publish_call", **fields)
+         self._publisher.publish(message)
++        trace_event("cmd_vel_publish_return", **fields)
+ 
+ 
+ def main() -> None:
+     rclpy.init()
++    node = None
++    is_interrupted = False
+     try:
+         node = CommandSupervisorNode()
+         try:
+             rclpy.spin(node)
+-        finally:
+-            if rclpy.ok():
+-                node._publish(Velocity())
+-            node._inputs.close()
+-            node.destroy_node()
++        except KeyboardInterrupt:
++            is_interrupted = True
+     finally:
+-        rclpy.try_shutdown()
++        try:
++            if node is not None:
++                try:
++                    node._candidate = None
++                    node._safety.emergency_stop()
++                    # SIGINT may close the ROS context asynchronously. Controlled
++                    # motion stops use the correlated stop API before teardown;
++                    # process loss retains the independent downstream watchdog.
++                    if not is_interrupted and rclpy.ok():
++                        node._publish(Velocity())
++                finally:
++                    try:
++                        node._inputs.close()
++                    finally:
++                        node.destroy_node()
++        finally:
++            try:
++                trace_event("supervisor_shutdown", is_interrupted=is_interrupted,
++                            has_node=node is not None)
++            finally:
++                try:
++                    trace_close()
++                finally:
++                    rclpy.try_shutdown()
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/ai/src/robot_aplus_rl/ros_policy_inputs.py b/ai/src/robot_aplus_rl/ros_policy_inputs.py
+index 7114f92..7dab691 100644
+--- a/ai/src/robot_aplus_rl/ros_policy_inputs.py
++++ b/ai/src/robot_aplus_rl/ros_policy_inputs.py
+@@ -60,6 +60,7 @@ class RosPolicyInputs:
+         self._clock_advanced_at = None
+         self._clock_recovery_pending = True
+         self._stable_clock_ticks = 0
++        self._epoch_started_at = monotonic()
+         self._clock_epoch = 0
+         self._reset_status_seen = False
+         self._tf = Buffer()
+@@ -151,6 +152,7 @@ class RosPolicyInputs:
+         self._goal = message
+ 
+     def _invalidate_epoch(self) -> None:
++        self._epoch_started_at = monotonic()
+         self._clock_epoch += 1
+         self._clock_recovery_pending = True
+         self._stable_clock_ticks = 0
+@@ -221,7 +223,7 @@ class RosPolicyInputs:
+             inputs, self._sim_time, self._clock_advanced_at, has_tf,
+             self._clock_recovery_pending or self._reset_status_seen or not has_fresh_gazebo_clock,
+             self._clock_epoch,
+-            clock_publishers,
++            clock_publishers, self._epoch_started_at,
+         )
+ 
+     def _sample(self) -> tuple[OfflineInputs | None, bool]:
+diff --git a/ai/tests/test_ros_command_routes.py b/ai/tests/test_ros_command_routes.py
+index 91290bd..bd9040e 100644
+--- a/ai/tests/test_ros_command_routes.py
++++ b/ai/tests/test_ros_command_routes.py
+@@ -68,7 +68,7 @@ def test_routes_and_estop_with_fake_transport(fake_ros, monkeypatch):
+ 
+     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
+     fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
+-    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
++    supervisor._on_downstream(String(data=f"zero_only wheel_targets_zero=true wall={ros_command_supervisor.monotonic()}"))
+     assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+     monkeypatch.setattr(ros_policy_worker, "monotonic_ns", lambda: 10_000_000_000)
+     worker._tick()
+@@ -81,7 +81,7 @@ def test_routes_and_estop_with_fake_transport(fake_ros, monkeypatch):
+     assert candidate.twist.linear.x > 0
+     supervisor._on_candidate(candidate)
+     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.22)
+-    supervisor._on_downstream(String(data="leased wheel_targets_zero=false"))
++    supervisor._on_downstream(String(data=f"leased wheel_targets_zero=false wall={ros_command_supervisor.monotonic()}"))
+     supervisor._tick()
+     assert final_sink.publish.call_args.args[0].linear.x > 0
+     assert supervisor._emergency_stop(Trigger.Request(), Trigger.Response()).success
+@@ -187,14 +187,14 @@ def test_downstream_fault_latches_supervisor_until_fresh_rearm(fake_ros, monkeyp
+     supervisor = ros_command_supervisor.CommandSupervisorNode()
+     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
+     fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
+-    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
++    supervisor._on_downstream(String(data=f"zero_only wheel_targets_zero=true wall={ros_command_supervisor.monotonic()}"))
+     assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.1)
+     supervisor._on_downstream(String(data=f"{state} wheel_targets_zero=true"))
+     assert supervisor._candidate is None
+     assert not supervisor._arm(Trigger.Request(), Trigger.Response()).success
+     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.2)
+-    supervisor._on_downstream(String(data="leased wheel_targets_zero=false"))
++    supervisor._on_downstream(String(data=f"leased wheel_targets_zero=false wall={ros_command_supervisor.monotonic()}"))
+     candidate = TwistStamped()
+     candidate.header.frame_id = COMMAND_FRAME
+     candidate.header.stamp.sec = 10
+@@ -212,13 +212,13 @@ def test_missing_downstream_status_blocks_arm_and_disarms_active_session(fake_ro
+     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
+     fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
+     assert not supervisor._arm(Trigger.Request(), Trigger.Response()).success
+-    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
++    supervisor._on_downstream(String(data=f"zero_only wheel_targets_zero=true wall={ros_command_supervisor.monotonic()}"))
+     assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.4)
+     fake_ros.feedback.snapshot.return_value = make_feedback(10.4, 1.4)
+     supervisor._tick()
+     assert fake_ros.publishers["command_safety_supervisor"][2].publish.call_args.args[0] == Twist()
+-    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
++    supervisor._on_downstream(String(data=f"zero_only wheel_targets_zero=true wall={ros_command_supervisor.monotonic()}"))
+     assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+ 
+ 
+@@ -325,7 +325,7 @@ def test_supervisor_discards_candidate_and_arm_on_epoch_change(fake_ros, monkeyp
+     supervisor = ros_command_supervisor.CommandSupervisorNode()
+     monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
+     fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
+-    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true"))
++    supervisor._on_downstream(String(data=f"zero_only wheel_targets_zero=true wall={ros_command_supervisor.monotonic()}"))
+     assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+     candidate = TwistStamped()
+     candidate.header.frame_id = COMMAND_FRAME
+@@ -342,3 +342,24 @@ def test_supervisor_discards_candidate_and_arm_on_epoch_change(fake_ros, monkeyp
+     assert supervisor._candidate is None
+     assert supervisor._safety._armed_at is None
+     assert fake_ros.publishers["command_safety_supervisor"][2].publish.call_args.args[0] == Twist()
++
++
++def test_delayed_ready_status_cannot_authorize_arm(fake_ros, monkeypatch):
++    supervisor = ros_command_supervisor.CommandSupervisorNode()
++    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
++    fake_ros.feedback.snapshot.return_value = make_feedback(10.0, 1.0)
++    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true wall=9.600000"))
++    assert not supervisor._arm(Trigger.Request(), Trigger.Response()).success
++
++
++@pytest.mark.parametrize("stamp", ["wall=9.95", "wall=10.01", "wall=nan", "", "wall=10 wall=10"])
++def test_ready_status_requires_epoch_and_valid_source_time(fake_ros, monkeypatch, stamp):
++    supervisor = ros_command_supervisor.CommandSupervisorNode()
++    monkeypatch.setattr(ros_command_supervisor, "monotonic", lambda: 10.0)
++    fake_ros.feedback.snapshot.return_value = replace(
++        make_feedback(10.0, 1.0), clock_epoch=1, epoch_started_at=9.98
++    )
++    supervisor._on_downstream(String(data=f"zero_only wheel_targets_zero=true {stamp}"))
++    assert not supervisor._arm(Trigger.Request(), Trigger.Response()).success
++    supervisor._on_downstream(String(data="zero_only wheel_targets_zero=true wall=9.99"))
++    assert supervisor._arm(Trigger.Request(), Trigger.Response()).success
+diff --git a/src/robot_aplus_simulation/src/command_watchdog.cpp b/src/robot_aplus_simulation/src/command_watchdog.cpp
+index c64e44e..3b1b0f0 100644
+--- a/src/robot_aplus_simulation/src/command_watchdog.cpp
++++ b/src/robot_aplus_simulation/src/command_watchdog.cpp
+@@ -1,10 +1,18 @@
+ // Simulator-side command lease and independent emergency stop.
++#include <atomic>
+ #include <chrono>
++#include <condition_variable>
++#include <cstdint>
++#include <cstdlib>
++#include <deque>
++#include <fstream>
+ #include <cmath>
+ #include <iostream>
+ #include <memory>
++#include <sstream>
+ #include <mutex>
+ #include <string>
++#include <thread>
+ #include <unistd.h>
+ 
+ #include <gz/msgs/boolean.pb.h>
+@@ -29,7 +37,8 @@ class CommandWatchdog final : public gz::sim::System,
+ public:
+   ~CommandWatchdog() override
+   {
+-    std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid()
++    StopTrace();
++std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid()
+               << " entity=" << model_ << " wall="
+               << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count()
+               << std::endl;
+@@ -46,6 +55,8 @@ public:
+     right_ = model.JointByName(ecm, "right_wheel_joint");
+     const std::string prefix = "/model/" + model.Name(ecm);
+     model_ = entity;
++    StartTrace();
++    Trace("configure", "configured_pending", 0);
+     qualification_ = sdf->Get<bool>("motion_qualification", false).first;
+     drive_ = node_.Advertise<gz::msgs::Twist>(prefix + "/guarded_cmd_vel");
+     status_ = node_.Advertise<gz::msgs::StringMsg>(prefix + "/command_watchdog/status");
+@@ -72,6 +83,9 @@ public:
+               << " entity=" << model_ << " sim_ns=" << info.simTime.count() << " wall="
+               << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count()
+               << std::endl;
++    ++epoch_;
++    sim_ns_.store(info.simTime.count());
++    Trace("reset", "reset", info.simTime.count());
+     latched_ = "reset";
+     ZeroWheelTargets(ecm);
+   }
+@@ -101,6 +115,8 @@ public:
+                 << std::chrono::duration<double, std::milli>(now - received_).count()
+                 << " sim_ns=" << info.simTime.count()
+                 << " paused=" << info.paused << std::endl;
++      Trace("watchdog_expired", "expired", info.simTime.count(),
++            std::chrono::duration<double, std::milli>(now - received_).count());
+       latched_ = "expired";
+     }
+ 
+@@ -157,7 +173,12 @@ private:
+     std::lock_guard<std::mutex> lock(mutex_);
+     if (!latched_.empty()) return;
+     const auto now = Clock::now();
++    const double previousAge = has_command_ ?
++        std::chrono::duration<double, std::milli>(now - received_).count() : -1.0;
++    Trace("command_receive", latched_.empty() ? "active" : latched_, sim_ns_.load(), previousAge);
+     if (has_command_ && now - received_ > timeout_) {
++      Trace("watchdog_expired", "expired", sim_ns_.load(),
++            std::chrono::duration<double, std::milli>(now - received_).count());
+       latched_ = "expired";
+       return;
+     }
+@@ -174,6 +195,7 @@ private:
+     command_ = message;
+     received_ = now;
+     has_command_ = true;
++    Trace("lease_refresh", "active", sim_ns_.load(), 0.0);
+   }
+ 
+   bool OnArm(const gz::msgs::Boolean& request, gz::msgs::Boolean& response)
+@@ -183,6 +205,7 @@ private:
+         IsZero(command_) && !armed_ && latched_.empty() && Clock::now() - received_ <= timeout_) {
+       armed_at_ = Clock::now();
+       armed_ = true;
++      Trace("armed", "armed", sim_ns_.load());
+       response.set_data(true);
+     }
+     return true;
+@@ -191,7 +214,10 @@ private:
+   bool OnEmergencyStop(const gz::msgs::Boolean& request, gz::msgs::Boolean& response)
+   {
+     std::lock_guard<std::mutex> lock(mutex_);
+-    if (request.data()) latched_ = "emergency_stop";
++    if (request.data()) {
++      Trace("estop_request", "emergency_stop", sim_ns_.load());
++      latched_ = "emergency_stop";
++    }
+     response.set_data(latched_ == "emergency_stop");
+     return true;
+   }
+@@ -204,12 +230,71 @@ private:
+       return true;
+     }
+     stop_event_ = request.data();
++    Trace("stop_request_received", request.data(), sim_ns_.load(),
++          has_command_ ? std::chrono::duration<double, std::milli>(Clock::now() - received_).count() : -1.0);
+     stop_received_wall_ = std::chrono::duration<double>(Clock::now().time_since_epoch()).count();
+     latched_ = "emergency_stop";
+     response.set_data(stop_event_);
+     return true;
+   }
+ 
++  void StartTrace()
++  {
++    const char* path = std::getenv("ROBOT_APLUS_GZ_TRACE_PATH");
++    if (!path || !*path) return;
++    trace_path_ = path;
++    std::ifstream boot("/proc/sys/kernel/random/boot_id");
++    std::getline(boot, boot_id_);
++    trace_thread_ = std::thread([this]() {
++      std::ofstream out(trace_path_, std::ios::app);
++      std::unique_lock<std::mutex> lock(trace_mutex_);
++      while (true) {
++        trace_cv_.wait(lock, [this]() { return trace_stopping_ || !trace_queue_.empty(); });
++        std::deque<std::string> batch;
++        batch.swap(trace_queue_);
++        const bool stopping = trace_stopping_;
++        lock.unlock();
++        for (const auto &row : batch) out << row << '\n';
++        if (!batch.empty()) out.flush();
++        lock.lock();
++        if (stopping) break;
++      }
++    });
++  }
++  void StopTrace()
++  {
++    if (!trace_thread_.joinable()) return;
++    { std::lock_guard<std::mutex> lock(trace_mutex_); trace_stopping_ = true; }
++    trace_cv_.notify_one();
++    trace_thread_.join();
++    std::ofstream summary(trace_path_ + ".summary.json");
++    summary << "{\"pid\":" << getpid() << ",\"boot_id\":\"" << boot_id_
++            << "\",\"written_through_sequence\":" << trace_sequence_.load()
++            << ",\"dropped\":" << trace_dropped_.load()
++            << ",\"writer_joined\":true}" << std::endl;
++    summary.close();
++    std::cerr << "watchdog_trace_summary pid=" << getpid()
++              << " dropped=" << trace_dropped_.load() << std::endl;
++  }
++
++  void Trace(const char* event, const std::string& state, int64_t simNs, double ageMs = -1.0)
++  {
++    if (trace_path_.empty()) return;
++    const auto now = Clock::now();
++    const auto wallNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        now.time_since_epoch()).count();
++    const auto seq = ++trace_sequence_;
++    std::ostringstream row;
++    row << "{\"event\":\"" << event << "\",\"sequence\":" << seq
++        << ",\"clock\":\"CLOCK_MONOTONIC\",\"monotonic_ns\":" << wallNs
++        << ",\"boot_id\":\"" << boot_id_ << "\",\"pid\":" << getpid()
++        << ",\"epoch\":" << epoch_.load() << ",\"sim_ns\":" << simNs
++        << ",\"state\":\"" << state << "\",\"command_age_ms\":" << ageMs << "}";
++    std::lock_guard<std::mutex> lock(trace_mutex_);
++    if (trace_queue_.size() >= 4096) { ++trace_dropped_; return; }
++    trace_queue_.push_back(row.str());
++    trace_cv_.notify_one();
++  }
+   void ZeroWheelTargets(gz::sim::EntityComponentManager& ecm) const
+   {
+     for (const auto joint : {left_, right_}) {
+@@ -224,6 +309,17 @@ private:
+     return command && command->Data().size() == 1 && command->Data().front() == 0.0;
+   }
+ 
++  std::string trace_path_;
++  std::string boot_id_;
++  std::atomic<uint64_t> trace_sequence_{0};
++  std::atomic<uint64_t> trace_dropped_{0};
++  std::atomic<int64_t> sim_ns_{0};
++  std::atomic<uint64_t> epoch_{0};
++  std::mutex trace_mutex_;
++  std::condition_variable trace_cv_;
++  std::deque<std::string> trace_queue_;
++  bool trace_stopping_{false};
++  std::thread trace_thread_;
+   gz::sim::Entity model_{gz::sim::kNullEntity};
+   gz::sim::Entity left_{gz::sim::kNullEntity};
+   gz::sim::Entity right_{gz::sim::kNullEntity};

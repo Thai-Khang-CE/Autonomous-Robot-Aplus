@@ -1,0 +1,128 @@
+protocol_status: user_authorized_working_protocol
+protocol_version: 1.0.0-draft.3
+stage_alias: Stage C-SIM
+scope: Gazebo navigation benchmark and optimization
+decision_date: '2026-12-07'
+official_capstone_acceptance_specification: unverified
+motion_authorization:
+  granted_by_user: true
+  scope: Gazebo simulation only, after each applicable safety gate passes
+  physical_hardware: false
+  training: use existing checkpoints first; any new training uses separate output
+    paths
+  push_merge_main_or_overleaf: prohibited
+benchmark:
+  held_out_test:
+    total_scenarios: 300
+    categories:
+      open: 100
+      indoor: 100
+      narrow: 100
+    same_scenario_ids_for_all_methods: true
+    unique_world_layouts_by_category:
+      open: 10
+      indoor: 10
+      narrow: 10
+    scenarios_per_world_layout: 10
+    bootstrap_cluster_unit: world_sha256
+    tuning_runs_before_freeze: 0
+    motion_runs_before_freeze: 0
+  scenario_manifest: ai/configs/stage_c/scenario_manifest.unique_v3.yaml
+  scenario_manifest_sha256: 5011dbfc3057899088b3475b3d2b5487b613b5a54b15b4daaa8dc6ef28e625e6
+  held_out_test_scenario_list_sha256: 2874ce36a8935ef4697a76bc8bb4c1ad0e40e6ae9fe2a21662f7183687e6cec6
+  validation:
+    total_scenarios: 90
+    categories:
+      open: 30
+      indoor: 30
+      narrow: 30
+    tuning_only: true
+    included_in_final_test_metrics: false
+  pilot:
+    included_in_validation_or_test_metrics: false
+  methods:
+  - Nav2
+  - PPO
+  - SAC
+  one_active_method_per_episode: true
+  shared_safety_supervisor_required: true
+  scenario_list_hash_algorithm: SHA-256 of canonical UTF-8 JSON for held-out scenario
+    records in manifest order, with sort_keys=true and separators=(',', ':')
+  supersedes_scenario_manifest: ai/configs/stage_c/scenario_manifest.unique_v2.yaml
+  world_file_reference_format: 'package-share relative: worlds/<generated_world_directory>/<world_file>'
+model_evaluation:
+  primary_scope: frozen_checkpoint_artifact_comparison
+  existing_checkpoint_runs_per_method: 1
+  policy_inference_mode: deterministic
+  record_checkpoint_sha256: true
+  algorithm_level_claims:
+    requires_independent_training_seeds: 5
+    seeds_per_algorithm: 5
+    evaluate_each_checkpoint_on_all_held_out_scenarios: true
+    status: optional_follow_up_not_required_for_existing_checkpoint_results
+simulation_sensor_timing:
+  qualification_lidar_update_rate_hz: 20
+  policy_inference_period_s: 0.05
+  maximum_sensor_age_wall_s: 0.3
+  measured_20_hz_source_scan_gaps_wall_s:
+    median: 0.271
+    maximum: 0.393
+  40_hz_candidate_status: rejected
+  40_hz_candidate_failure: simulator_stalled before arming
+  evidence:
+    20_hz: ai/evidence/stage_c_d3d12_zero_sensor_trace_20261207_01
+    40_hz: ai/evidence/stage_c_d3d12_zero_lidar40_20261207_01
+episode:
+  task_type: point_goal
+  goal_tolerance_m: 0.25
+  goal_frame: world
+  goal_yaw_required: false
+  record_final_yaw: true
+  goal_hold_duration_sim_s: 1.0
+  stopped_linear_velocity_threshold_mps: 0.003
+  stopped_angular_velocity_threshold_radps: 0.005
+  timeout_sim_s: 120.0
+  pose_source_for_goal_and_path: Gazebo ground-truth pose
+  velocity_source_for_goal_hold: odometry
+  collision_definition: unexpected Gazebo physics contact between robot collision
+    geometry and an obstacle or world boundary; exclude normal wheel/support contact
+    with ground
+  record_all_contact_events: true
+  infrastructure_failures:
+    included_in_attempted_count: true
+    included_in_navigation_outcome_denominator: false
+    must_be_reported_separately: true
+acceptance_reporting:
+  proposed_overall_success_rate_target: 0.8
+  target_interpretation: observed point estimate; always report 95 percent confidence
+    interval
+  require_lower_confidence_bound_at_least_target: false
+  report_per_category_rates_and_intervals: true
+  binary_rate_interval: Wilson 95 percent
+  paired_method_comparison: paired, category-stratified cluster bootstrap over world_sha256
+  never_claim_success_from_motion_alone: true
+  never_claim_official_benchmark_success: true
+  paired_bootstrap_resamples: 10000
+  paired_bootstrap_seed: record per analysis run
+  infrastructure_pair_policy: exclude pairs with either infrastructure failure from
+    navigation comparison; report excluded count and disagreements
+safety:
+  maximum_simulator_stall_wall_s: 0.3
+  emergency_stop_acceptance_wall_s: 0.85
+  diff_drive_max_linear_velocity_mps: 0.25
+  diff_drive_max_angular_velocity_radps: 0.7
+  diff_drive_max_linear_acceleration_mps2: 0.12
+  diff_drive_max_angular_acceleration_radps2: 0.6
+  require_fresh_clock_epoch_scan_odom_tf_and_watchdog: true
+  explicit_arm_required_for_each_episode: true
+  automatic_rearm_prohibited: true
+  stop_on_first_mandatory_safety_failure: true
+  require_external_abort_latch_check_before_motion: true
+reproducibility:
+  preserve_every_attempted_episode: true
+  record_git_sha_and_dirty_patch_hash: true
+  record_ros_gazebo_rmw_world_robot_and_config_hashes: true
+  record_scenario_and_evaluation_seeds: true
+  record_candidate_and_applied_commands: true
+  record_sensor_age_safety_events_and_stop_latency: true
+  preserve_failed_and_infrastructure_runs: true

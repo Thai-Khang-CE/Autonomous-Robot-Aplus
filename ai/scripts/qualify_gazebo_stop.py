@@ -55,7 +55,8 @@ PHASES = ("empty_scan", "preflight", "candidate_timeout", "supervisor_loss",
           "arc_candidate_timeout", "arc_supervisor_loss",
           "arc_bridge_loss", "arc_emergency_stop")
 PATTERN = re.compile(
-    r'data: "(\S+) wheel_targets_zero=(\S+) sim=([\d.]+) wall=([\d.]+) '
+    r'data: "(\S+) wheel_targets_zero=(\S+) sim=([\d.]+) wall=([\d.]+)'
+    r'(?: boot=\S+ epoch=\d+ pid=\d+)? '
     r'x=([-\d.]+) y=([-\d.]+) yaw=([-\d.]+)'
     r'(?: stop_event=\S+ stop_received_wall=[\d.]+)?"'
 )

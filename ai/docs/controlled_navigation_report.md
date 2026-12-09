@@ -17,3 +17,13 @@ Commands: two ROS packages were built in an isolated colcon overlay; \`PYTEST_DI
 Remaining risks: the longer run hit the two-second downstream arm boundary before the emergency-stop service was observed, and the trigger wall timestamp was not saved on failure. Cold checkpoint loading and ROS timing caused no-motion setup failures on several earlier attempts. A direct collision contact signal, completed goals, obstacle navigation, larger speed envelope and repeatability across hosts are NOT RUN. The 11D scan adapter is a bounded approximation of the numerical 2D sensor; action clipping to 0.02/0.04 changes the trained action scale. This stage supplies no estimate of policy success rate.
 
 No physical hardware, training, checkpoint modification, Overleaf edit, push, merge or \`main\` change occurred. Changes remain local on \`feat/gazebo-policy-adapter\`; no new commit was requested. Further live motion requires a separate safety remediation and successful rerun of the original criterion.
+
+
+## Cập nhật cuối B1b — 2026-12-06
+
+Zero-only startup/prearm mới đạt 10/10 PASS; fresh arc emergency-stop đạt 0.0117 s Gazebo, 0.0343 s odometry. SAC checkpoint run đã được phép sau các gate này, nhưng kết quả **FAIL**: policy phát candidate nonzero, supervisor không phát final command nonzero, robot không di chuyển, và `rclpy._take_subscription RuntimeError` xảy ra ở supervisor và worker. Có correlated stop/wheel targets zero. Không chạy PPO hoặc navigation mở rộng sau failure. Stage B1b overall chưa hoàn thành, Gate policy motion BLOCKED. Historical failures chưa giải thích. Stage C chưa có định nghĩa trong source checklist/handoff hiện có.
+
+
+## Cập nhật chuyển động trên cấu hình loopback
+
+[Chuỗi kiểm định B1b mới](loopback_motion_acceptance.md) đã đạt preflight, moving-stop, SAC và PPO ngắn trên cấu hình loopback. SAC và PPO tiến về đích nhưng chưa tới đích.

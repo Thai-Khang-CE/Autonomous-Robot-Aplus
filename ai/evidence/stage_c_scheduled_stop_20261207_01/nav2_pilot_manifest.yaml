@@ -1,0 +1,23 @@
+scenarios:
+- scenario_id: open-stop-qualified-pilot
+  layout_id: open-validation-00
+  category: open
+  split: validation
+  world_sha256: db9984c81871c3633d7188de162a06162e35dad56f5f9da73222112772923910
+  world_file: worlds/stage_c_generated_unique_v3/open_validation_00.sdf
+  map_yaml: worlds/stage_c_generated_unique_v3/open_validation_00.map.yaml
+  map_yaml_sha256: 80a6c637a891d0fed3e66d1c4867be26dafd8bed188e8a3e2f38f2438eba8c2b
+  robot_geometry_sha256: ed8a5ac6a793506b96d71509537eaf8873359bb0872785442b078c9518960964
+  scenario_seed: 1000000
+  start_pose:
+    x: -0.85
+    y: -0.15
+    yaw: 0.463186
+  goal_pose:
+    x: -0.3132198798880027
+    y: 0.11808040333554728
+  feasible_reference_path_m: 0.6
+  goal_tolerance_m: 0.25
+  timeout_sim_s: 120.0
+  path_reference_method: straight segment verified against inflated occupied map cells
+    for this pilot

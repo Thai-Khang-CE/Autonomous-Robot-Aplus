@@ -312,3 +312,71 @@ def test_stalled_sim_clock_disarms_without_waiting_for_new_candidate(cfg):
                         make_feedback(10.45), has_exclusive_route=True),
         StopReason.DISARMED,
     )
+
+
+def test_fresh_delayed_candidate_can_recover_after_command_wait(cfg):
+    supervisor = CommandSafetySupervisor(cfg)
+    assert supervisor.arm(10.0)
+    for now in (10.05, 10.10):
+        assert_zero(supervisor.tick(now, None, make_feedback(now),
+                                    has_exclusive_route=True), StopReason.MISSING_COMMAND)
+    # Inference began after arm; delivery took 130 ms, within the 300 ms TTL.
+    candidate = PolicyCommand(Velocity(0.02, 0.04), 10.02)
+    decision = supervisor.tick(10.15, candidate, make_feedback(10.15),
+                               has_exclusive_route=True)
+    assert decision.reason == StopReason.FORWARDED
+    assert decision.velocity.linear > 0
+
+
+def test_command_wait_does_not_advance_feedback_recovery_boundary(cfg):
+    supervisor = moving_supervisor(cfg)
+    old = PolicyCommand(Velocity(0.02, 0.04), 10.06)
+    assert_zero(supervisor.tick(10.10, old, replace(make_feedback(10.10), has_tf=False),
+                               has_exclusive_route=True), StopReason.MISSING_TF)
+    for now in (10.15, 10.20):
+        assert_zero(supervisor.tick(now, old, make_feedback(now),
+                                   has_exclusive_route=True), StopReason.STALE_COMMAND)
+    fresh = PolicyCommand(old.velocity, 10.12)
+    decision = supervisor.tick(10.25, fresh, make_feedback(10.25),
+                               has_exclusive_route=True)
+    assert decision.reason == StopReason.FORWARDED
+    assert decision.velocity.linear > 0
+
+
+def test_missing_command_while_moving_invalidates_prior_motion_command(cfg):
+    supervisor = moving_supervisor(cfg)
+    assert_zero(supervisor.tick(10.10, None, make_feedback(10.10),
+                               has_exclusive_route=True), StopReason.MISSING_COMMAND)
+    old = PolicyCommand(Velocity(0.25, 0.7), 10.02)
+    assert_zero(supervisor.tick(10.15, old, make_feedback(10.15),
+                               has_exclusive_route=True), StopReason.STALE_COMMAND)
+    fresh = PolicyCommand(Velocity(0.02, 0.04), 10.12)
+    decision = supervisor.tick(10.20, fresh, make_feedback(10.20), has_exclusive_route=True)
+    assert decision.reason == StopReason.FORWARDED
+
+
+def test_recovery_candidate_order_and_ttl(cfg):
+    supervisor = moving_supervisor(cfg)
+    candidate = PolicyCommand(Velocity(0.02, 0.04), 10.06)
+    assert supervisor.tick(10.10, candidate, make_feedback(10.10),
+                           has_exclusive_route=True).reason == StopReason.FORWARDED
+    # Holding the same command is permitted only while its original TTL holds.
+    assert supervisor.tick(10.15, candidate, make_feedback(10.15),
+                           has_exclusive_route=True).reason == StopReason.FORWARDED
+    older = PolicyCommand(candidate.velocity, 10.05)
+    assert_zero(supervisor.tick(10.20, older, make_feedback(10.20),
+                               has_exclusive_route=True), StopReason.STALE_COMMAND)
+    for now in (10.25, 10.30, 10.35, 10.40):
+        assert_zero(supervisor.tick(now, candidate, make_feedback(now),
+                                   has_exclusive_route=True), StopReason.STALE_COMMAND)
+    fresh = PolicyCommand(candidate.velocity, 10.32)
+    assert supervisor.tick(10.45, fresh, make_feedback(10.45),
+                           has_exclusive_route=True).reason == StopReason.FORWARDED
+
+
+def test_disarmed_never_accepts_fresh_nonzero_candidate(cfg):
+    supervisor = CommandSafetySupervisor(cfg)
+    for now in (10.0, 10.05, 10.10):
+        assert_zero(supervisor.tick(now, PolicyCommand(Velocity(0.02,0.04),now),
+                                   make_feedback(now), has_exclusive_route=True),
+                    StopReason.DISARMED)

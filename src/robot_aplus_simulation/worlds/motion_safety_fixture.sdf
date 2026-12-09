@@ -9,6 +9,7 @@
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
     <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <plugin filename="libfixture_shutdown.so" name="robot_aplus::FixtureShutdown" />
     <light name="sun" type="directional">
       <pose>0 0 8 0 0 0</pose>
       <diffuse>0.9 0.9 0.9 1</diffuse>
