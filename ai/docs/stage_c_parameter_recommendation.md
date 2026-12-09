@@ -1,149 +1,149 @@
-# Stage C-SIM: Khuyến nghị chốt các con số đánh giá
+# Stage C-SIM: Recommended Evaluation Values
 
-**Ngày rà soát:** 2026-12-07
-**Quyết định thực thi:** Người dùng yêu cầu chốt giá trị và tiếp tục hoàn thành Stage C-SIM. Các số trong protocol hiện hành được chọn để dùng trong Gazebo, sau khi từng safety gate PASS. Acceptance specification chính thức của trường/dự án vẫn chưa xác minh; đây là protocol làm việc do người dùng chỉ định, không phải chứng nhận bên ngoài. Không điều khiển phần cứng thật.
-**Trạng thái hiện hành (2026-12-07):** Người dùng đã chốt dùng các giá trị dưới đây làm protocol làm việc Stage C-SIM và cho phép thử Gazebo sau từng safety gate. Các giá trị đã được ghi vào ai/configs/stage_c/experiment_protocol.yaml. Đây không phải acceptance specification chính thức của trường/dự án; nguồn chính thức vẫn chưa xác minh. Không cho phép phần cứng thật.
+**Review date:** 2026-12-07
+**Implementation decision:** The user asked to settle the values and continue Stage C-SIM. The values in the current protocol were selected for use in Gazebo, after each safety gate passes. The official school/project acceptance specification has not been verified; this is a user-directed working protocol, not an external certification. No physical hardware is to be controlled.
+**Current status (2026-12-07):** The user settled on the values below for the Stage C-SIM working protocol and authorized Gazebo trials after each safety gate passes. These values have been recorded in `ai/configs/stage_c/experiment_protocol.yaml`. This is not the official school/project acceptance specification; the authoritative source remains unverified. Physical hardware is not authorized.
 
-## Các giá trị đã chốt cho protocol làm việc
+## Values fixed for the working protocol
 
-| Thông số | Giá trị đã chốt cho protocol làm việc | Phạm vi áp dụng |
+| Parameter | Value fixed for the working protocol | Scope |
 |---|---:|---|
-| Bộ test held-out | **300 kịch bản**: 100 open, 100 indoor, 100 narrow | Mỗi phương pháp chạy cùng một danh sách scenario ID |
-| Mục tiêu success rate hiện có | **80% điểm ước lượng tổng thể** | Báo kèm khoảng tin cậy; không diễn giải thành xác suất thật ≥80% |
-| Checkpoint PPO/SAC | Đánh giá checkpoint đang có trước; nếu so sánh thuật toán, dùng **5 training seed độc lập mỗi thuật toán** | Một checkpoint chỉ hỗ trợ kết luận về checkpoint đó |
-| Số lần chạy chính | **1 lần/scenario/checkpoint**, với chế độ inference cố định và được ghi lại | Cùng start, goal, world, seed giữa Nav2/PPO/SAC |
-| Goal tolerance | **0.25 m** từ tâm base tới điểm đích | Bài toán point-goal; ghi lại yaw cuối nhưng không tính yaw vào success chính |
-| Goal hold | **1.0 giây mô phỏng** liên tục trong vùng đích và đã dừng | v ≤ 0.003 m/s; ω ≤ 0.005 rad/s |
-| Episode timeout | **120 giây mô phỏng**, giống nhau cho mọi phương pháp trên cùng scenario | Timeout dùng simulation time; safety watchdog dùng monotonic wall time riêng |
-| Collision | Va chạm vật lý không mong muốn với vật cản/tường theo Gazebo contact/physics evidence | Loại tiếp xúc bình thường của bánh/đế với mặt đất; lưu riêng số contact |
-| Báo cáo tỷ lệ | Wilson 95% CI cho tỷ lệ từng bộ; bootstrap phân tầng/cụm cho so sánh thuật toán | Không coi episode lặp trên cùng layout là mẫu độc lập |
+| Held-out test set | **300 scenarios**: 100 open, 100 indoor, 100 narrow | Every method uses the same scenario ID list |
+| Current success-rate target | **80% overall point estimate** | Report with a confidence interval; do not interpret as a true probability of ≥80% |
+| PPO/SAC checkpoints | Evaluate the existing checkpoints first; for an algorithm-level comparison, use **5 independent training seeds per algorithm** | A single checkpoint supports conclusions only about that checkpoint |
+| Primary evaluation runs | **1 run per scenario/checkpoint**, with a fixed and recorded inference mode | Use the same start, goal, world, and seed for Nav2/PPO/SAC |
+| Goal tolerance | **0.25 m** from the base center to the goal point | Point-goal task; record final yaw but do not include it in the primary success criterion |
+| Goal hold | **1.0 simulation second** continuously inside the goal region and stopped | v ≤ 0.003 m/s; ω ≤ 0.005 rad/s |
+| Episode timeout | **120 simulation seconds**, equal across methods on the same scenario | Episode timeout uses simulation time; the safety watchdog uses a separate monotonic wall clock |
+| Collision | Unexpected physical contact with an obstacle/wall, based on Gazebo contact/physics evidence | Exclude normal wheel/support contact with the ground; record contact counts separately |
+| Rate reporting | Wilson 95% CI for each set's rate; stratified/cluster bootstrap for algorithm comparisons | Do not treat episodes repeated on the same layout as independent samples |
 
-Các giá trị này thay cho **đề xuất benchmark 150 (50 mỗi nhóm)** trong handoff như một phương án có độ chính xác tốt hơn nhưng vẫn hữu hạn cho đồ án. Các giá trị được áp dụng vào protocol thực thi trong ai/configs/stage_c/experiment_protocol.yaml; template vẫn giữ nguyên trạng thái chưa duyệt. Protocol làm việc không thay thế tiêu chí nghiệm thu chính thức.
+These values replace the earlier **150-scenario benchmark proposal (50 per category)** as a more precise but still bounded option for the capstone. The values have been applied to the execution protocol in `ai/configs/stage_c/experiment_protocol.yaml`; the template remains unapproved. The working protocol does not replace official acceptance criteria.
 
-## Vì sao chọn 300 kịch bản
+## Why choose 300 scenarios
 
-Với success probability gần 0.80 và Wilson 95% interval hai phía:
+For a success probability near 0.80 and a two-sided Wilson 95% interval:
 
-| n | Thành công tại 80% | Wilson 95% CI | Nửa độ rộng xấp xỉ |
+| n | Successes at 80% | Wilson 95% CI | Approximate half-width |
 |---:|---:|---:|---:|
-| 50 (mỗi nhóm trong đề xuất cũ) | 40/50 | 0.670–0.888 | 10.9 điểm % |
-| 100 (mỗi nhóm đề xuất mới) | 80/100 | 0.711–0.867 | 7.8 điểm % |
-| 300 (toàn bộ, cân bằng ba nhóm) | 240/300 | 0.751–0.841 | 4.5 điểm % |
+| 50 (per category in the earlier proposal) | 40/50 | 0.670–0.888 | 10.9 percentage points |
+| 100 (per category in the new proposal) | 80/100 | 0.711–0.867 | 7.8 percentage points |
+| 300 (total, balanced across three categories) | 240/300 | 0.751–0.841 | 4.5 percentage points |
 
-Vì vậy **300 tổng / 100 mỗi nhóm** là lựa chọn cân bằng: ước lượng tổng thể có độ phân giải khoảng ±4.5 điểm phần trăm quanh 80%; từng nhóm vẫn chỉ có khoảng ±7.8 điểm. Kết quả theo nhóm nên được xem là chẩn đoán/ước lượng, không phải bằng chứng chính xác ±5 điểm.
+Therefore, **300 total / 100 per category** is a balanced choice: it gives an overall estimate with roughly ±4.5 percentage-point resolution around 80%; each category still has roughly ±7.8 points. Category-level results should be treated as diagnostic estimates, not evidence precise to ±5 points.
 
-Nếu yêu cầu là ±5 điểm phần trăm **riêng cho từng nhóm**, cần khoảng **246 scenario mỗi nhóm** khi tỷ lệ thật gần 80% (738 tổng). Đây là workload lớn hơn đáng kể. Nếu cần bảo đảm nửa độ rộng ±5 điểm mà tỷ lệ chưa biết, worst-case p=0.5 cần khoảng **381 mẫu mỗi nhóm** theo Wilson xấp xỉ. Các con số này giả định mẫu Bernoulli độc lập; nhiều start/goal trong cùng một layout có thể tương quan. Khi đó cần resample/ước lượng theo layout hoặc cluster, và CI thực tế có thể rộng hơn.
+If the requirement is ±5 percentage points **for each category separately**, about **246 scenarios per category** are needed when the true rate is near 80% (738 total). This is a substantially larger workload. To guarantee a ±5-point half-width when the rate is unknown, the worst case p=0.5 requires about **381 samples per category** using a Wilson approximation. These figures assume independent Bernoulli samples; multiple starts/goals in one layout may be correlated. In that case, resampling/estimation must account for layouts or clusters, and the actual CI may be wider.
 
-Mục tiêu 80% trong handoff hiện là mục tiêu roadmap chưa được phê duyệt. Khuyến nghị giữ nó là **ngưỡng điểm ước lượng tổng thể** và luôn công bố CI. Nếu chủ dự án muốn phát biểu mạnh hơn rằng success probability tổng thể tối thiểu 80% với độ tin cậy 95%, phải phê duyệt riêng cách diễn giải lower-bound. Theo Wilson CI hai phía 95%, với n=300 cần ít nhất 254 success (84.7%) để lower bound vượt 80%; 240/300 không đủ. Không được đổi ngưỡng sau khi đã nhìn kết quả.
+The 80% target in the handoff is a roadmap target that has not been approved. The recommendation is to keep it as an **overall point-estimate threshold** and always publish the CI. If the project owner wants to claim that the overall success probability is at least 80% with 95% confidence, the lower-bound interpretation must be approved separately. With a two-sided 95% Wilson CI and n=300, at least 254 successes (84.7%) are needed for the lower bound to exceed 80%; 240/300 is insufficient. Do not change the threshold after results have been seen.
 
-## Seed và cách so sánh PPO/SAC
+## Seeds and PPO/SAC comparison
 
-- **Đánh giá artifact hiện có:** chạy mỗi checkpoint đúng một lần trên 300 scenario chung, rồi kết luận về SHA-256 checkpoint cụ thể. Không gọi đây là so sánh tổng quát giữa hai thuật toán.
-- **So sánh thuật toán:** đề xuất **5 training seed độc lập cho PPO và 5 cho SAC**, mỗi checkpoint đánh giá trên cùng 300 test scenario. Kèm 300 lượt Nav2 cùng danh sách test. Quy mô tối đa là 3,300 episode nếu mọi lượt đều chạy đến timeout: 1,500 PPO + 1,500 SAC + 300 Nav2, tương đương trần 110 giờ simulation time ở 120 s/episode. Giai đoạn đánh giá một checkpoint mỗi phương pháp có 900 episode, trần 30 giờ simulation time. Wall time còn phụ thuộc RTF. Đây là workload đề xuất tương lai, không phải việc đã chạy hoặc được phép train.
-- Năm seed là một lựa chọn thực dụng cho capstone, không phải con số bảo đảm đủ power. Nghiên cứu về random seeds cho thấy sample size phụ thuộc effect size, variance và lỗi loại I/II; không có một số seed phổ quát. Nếu luận văn cần khẳng định chênh lệch nhỏ, hãy ước lượng variance trên validation rồi làm power analysis trước khi khóa số seed.
-- Giữ nguyên scenario pairing giữa Nav2/PPO/SAC. Báo tỷ lệ thành công và Wilson interval theo checkpoint; so sánh chênh lệch bằng bootstrap theo scenario/layout và training seed, không coi toàn bộ tích Descartes seed × scenario là các mẫu hoàn toàn độc lập.
-- Ghi chế độ deterministic/stochastic của policy và không trộn kết quả hai chế độ. Nếu chỉ dùng một checkpoint, bootstrap trên scenarios không tạo thêm biến thiên training-seed.
+- **Evaluate existing artifacts:** run each checkpoint exactly once on the same 300 scenarios, then draw conclusions about those specific SHA-256-identified checkpoints. Do not call this a general algorithm comparison.
+- **Compare algorithms:** propose **5 independent training seeds for PPO and 5 for SAC**, with each checkpoint evaluated on the same 300 test scenarios. Include 300 Nav2 runs on that same test list. The maximum workload is 3,300 episodes if all runs reach timeout: 1,500 PPO + 1,500 SAC + 300 Nav2, or an upper bound of 110 hours of simulation time at 120 s per episode. Evaluating one checkpoint per method requires 900 episodes, with an upper bound of 30 hours of simulation time. Wall-clock time also depends on RTF. This is a proposed future workload, not work already run or training that is authorized.
+- Five seeds is a practical capstone choice, not a guaranteed statistical power level. Research on random seeds shows that sample size depends on effect size, variance, and Type I/II error; there is no universal seed count. If the thesis needs to claim a small difference, estimate variance on validation and perform a power analysis before fixing the seed count.
+- Keep scenario pairing across Nav2/PPO/SAC. Report success rates and Wilson intervals per checkpoint; compare differences using bootstrap over scenarios/layouts and training seeds, and do not treat the full Cartesian product of seed × scenario as fully independent samples.
+- Record whether policy inference is deterministic or stochastic and do not mix results from the two modes. If only one checkpoint is used, bootstrapping over scenarios does not add training-seed variation.
 
-Các khuyến nghị này phù hợp với hướng báo interval estimates, stratified bootstrap và phân phối kết quả của RLiable; paper về random seeds nhấn mạnh phải chọn cỡ mẫu theo power/effect size, không theo quy tắc “3 seed là đủ”. [Schwarzer et al., NeurIPS 2021](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html), [Colas et al., How Many Random Seeds?](https://arxiv.org/abs/1806.08295).
+These recommendations align with reporting interval estimates, stratified bootstrap, and performance distributions as in RLiable; the random-seed paper emphasizes selecting sample size based on power/effect size rather than a rule such as “3 seeds is enough.” [Schwarzer et al., NeurIPS 2021](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html), [Colas et al., How Many Random Seeds?](https://arxiv.org/abs/1806.08295).
 
-## Goal, hold và timeout
+## Goal, hold, and timeout
 
-### Goal: bán kính 0.25 m
+### Goal: 0.25 m radius
 
-Dùng khoảng cách Euclid giữa `base_footprint` và goal ≤**0.25 m**. Nav2 Jazzy SimpleGoalChecker cũng dùng 0.25 m làm mặc định cho XY; đây là mốc tham chiếu để so sánh, không tự động biến thành yêu cầu chính thức. [Nav2 Jazzy SimpleGoalChecker](https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/controller_server/controller_server_plugins/simple_goal_checker.html).
+Use Euclidean distance between `base_footprint` and the goal ≤**0.25 m**. Nav2 Jazzy SimpleGoalChecker also uses 0.25 m as its default XY tolerance; this is a comparison reference and does not automatically become an official requirement. [Nav2 Jazzy SimpleGoalChecker](https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/controller_server/controller_server_plugins/simple_goal_checker.html).
 
-Mô hình collision hiện tại có lower-deck bounds ±0.17 m theo X và ±0.12 m theo Y, cho bán kính góc khoảng **0.208 m**. Các collision primitive còn lại nằm trong khoảng bao này. Đây là suy ra từ URDF prototype, không phải đo robot vật lý. Do vậy 0.25 m là dung sai điểm-goal có đối chiếu với model footprint; trước khi đóng băng phải xác nhận footprint từ collision geometry và frame goal thật.
+The current collision model has lower-deck bounds of ±0.17 m along X and ±0.12 m along Y, giving a corner radius of about **0.208 m**. The remaining collision primitives lie inside this envelope. This is derived from the prototype URDF, not measured physical hardware. Thus, 0.25 m is a point-goal tolerance checked against the model footprint; before freezing the protocol, confirm the footprint from collision geometry and the actual goal frame.
 
-Observation policy là goal-relative point navigation; do đó tiêu chí success chính nên là vị trí. Ghi final yaw và sai số yaw để phân tích. Nếu nhóm quyết định đây là goal-pose task, phải đổi tiêu chí cho **cả ba phương pháp** trước khi tạo held-out set; Nav2 hiện có mặc định yaw tolerance 0.25 rad, nhưng không nên áp yaw requirement một chiều cho Nav2 mà không áp tương đương cho PPO/SAC.
+The policy observation is goal-relative point navigation, so the primary success criterion should be position. Record final yaw and yaw error for analysis. If the group decides this is a goal-pose task, change the criterion for **all three methods** before creating the held-out set; Nav2 currently defaults to a yaw tolerance of 0.25 rad, but a yaw requirement should not be applied to Nav2 alone without an equivalent rule for PPO/SAC.
 
-### Hold: 1.0 s mô phỏng và ngưỡng dừng đã có
+### Hold: 1.0 simulation second and existing stop thresholds
 
-Giữ robot trong bán kính 0.25 m tối thiểu **1.0 simulation second**, đồng thời vận tốc tuyến tính ≤0.003 m/s và vận tốc góc ≤0.005 rad/s. Hai ngưỡng vận tốc là giá trị đã dùng trong bộ qualification B1b; giữ nguyên chúng tránh tạo tiêu chuẩn stop mới cho Stage C. Với odometry 50 Hz, một giây chứa khoảng 50 mẫu; với LiDAR qualification 20 Hz, chứa 20 scan update. Dùng ground-truth pose để xác nhận vị trí, và odometry để đánh giá vận tốc; yêu cầu freshness và epoch hợp lệ. Nếu rate thực tế khác, hold vẫn được tính theo simulation time, không theo số callback.
+Keep the robot within a 0.25 m radius for at least **1.0 simulation second**, while linear velocity is ≤0.003 m/s and angular velocity is ≤0.005 rad/s. These velocity thresholds were used in the B1b qualification; retaining them avoids creating a new Stage C stop criterion. At 50 Hz odometry, one second contains about 50 samples; at the 20 Hz LiDAR qualification rate, it contains 20 scan updates. Use ground-truth pose to confirm position and odometry to evaluate velocity; freshness and epoch validity are required. If the actual rate differs, count the hold duration using simulation time, not callback count.
 
 ### Timeout: 120 simulation seconds
 
-World `aplus_indoor_world.sdf` có kích thước sàn 12×10 m, tường trong nằm xấp xỉ ±5 m, y ±4 m, nên đường chéo vùng trong khoảng 12.8 m. Ở giới hạn DiffDrive hiện tại 0.25 m/s, đường chéo lý tưởng mất khoảng 51.2 s trước khi tính tăng tốc, quay và vòng tránh vật cản. Timeout **120 simulation seconds** cho khoảng dư hơn hai lần đường chéo lý tưởng và hợp lý hơn 50 s của môi trường toy-2D cho các tình huống indoor/narrow. DiffDrive limits hiện tại trong Xacro là ±0.25 m/s, ±0.7 rad/s; gia tốc là ±0.12 m/s² và ±0.6 rad/s². Không dùng giới hạn toy-2D 0.35 m/s, 1.5 rad/s như limit Gazebo.
+The `aplus_indoor_world.sdf` floor is 12×10 m, with interior walls approximately at ±5 m in x and ±4 m in y, so the interior diagonal is about 12.8 m. At the current DiffDrive limit of 0.25 m/s, traversing the diagonal ideally takes 51.2 s before accounting for acceleration, turning, and obstacle avoidance. A timeout of **120 simulation seconds** provides more than twice the ideal diagonal traversal time and is more reasonable than 50 s in the toy-2D environment. Current Xacro DiffDrive limits are ±0.25 m/s and ±0.7 rad/s; accelerations are ±0.12 m/s² and ±0.6 rad/s². Do not use toy-2D limits of 0.35 m/s and 1.5 rad/s as Gazebo limits.
 
-Trước khi freeze, kiểm tra từng route reference khả thi và chạy pilot được phê duyệt để xác nhận 120 s không cắt cụt route hợp lệ. Không tăng timeout sau khi xem held-out results. Timeout này chỉ là episode budget; watchdog 300 ms, emergency-stop 0.85 s và mọi abort safety giữ nguyên theo gate đã phê duyệt. Simulation time và monotonic wall time phải được báo tách biệt.
+Before freezing, check that every reference route is feasible and run an authorized pilot to confirm that 120 s does not truncate a valid route. Do not increase the timeout after seeing held-out results. This timeout is only the episode budget; the watchdog remains at 300 ms, the emergency stop at 0.85 s, and all safety aborts remain as defined by the approved gate. Report simulation time and monotonic wall time separately.
 
-## Collision và phương pháp thống kê
+## Collision and statistical methods
 
-Gazebo có Contact system/sensor để lấy contact từ physics; dùng contact/ground-truth evidence thay cho “LiDAR gần vật cản” làm nhãn collision. Định nghĩa filter trước: contact không mong muốn giữa collision geometry của robot với obstacle/boundary là collision; tiếp xúc bánh/đế với ground bị loại; lưu tổng contact events và cặp collision riêng. [Gazebo Harmonic Sensors: Contact sensor](https://gazebosim.org/docs/harmonic/sensors/).
+Gazebo provides a Contact system/sensor for retrieving physics contacts; use contact/ground-truth evidence rather than “LiDAR close to an obstacle” as a collision label. Define the filter in advance: unexpected contact between robot collision geometry and an obstacle/boundary is a collision; wheel/support contact with the ground is excluded; record total contact events and collision pairs separately. [Gazebo Harmonic Sensors: Contact sensor](https://gazebosim.org/docs/harmonic/sensors/).
 
-Báo cáo tối thiểu:
-- SR, collision episode rate, timeout rate, safety-abort rate và infrastructure failure rate với đúng mẫu số.
-- Wilson 95% interval cho tỷ lệ từng checkpoint; không xóa infrastructure failures khỏi số lần đã thử.
-- Với so sánh nhiều checkpoint/layout, stratified/cluster bootstrap, paired scenario differences, IQM/performance profile khi phù hợp.
-- Outcome counts, CI coverage, safety events, path length, SPL coverage, time-to-goal và distribution theo từng nhóm.
-- Phân biệt “đạt điểm ước lượng ≥80%” với “lower confidence bound ≥80%”.
+Minimum reporting:
+- SR, collision episode rate, timeout rate, safety-abort rate, and infrastructure failure rate with the correct denominators.
+- Wilson 95% intervals for each checkpoint's rates; do not remove infrastructure failures from the count of attempted runs.
+- For comparisons across checkpoints/layouts, use stratified/cluster bootstrap, paired scenario differences, and IQM/performance profiles where appropriate.
+- Outcome counts, CI coverage, safety events, path length, SPL coverage, time-to-goal, and distributions by category.
+- Distinguish “point estimate ≥80%” from “lower confidence bound ≥80%.”
 
-NIST mô tả Wilson score interval như một phương pháp CI cho tỷ lệ; nghiên cứu RLiable khuyến cáo interval estimates và bootstrap phân tầng khi tổng hợp nhiều task/run. [NIST Engineering Statistics Handbook — Proportions](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm), [RLiable paper](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html).
+NIST describes the Wilson score interval as a confidence-interval method for proportions; RLiable research recommends interval estimates and stratified bootstrap when aggregating multiple tasks/runs. [NIST Engineering Statistics Handbook — Proportions](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm), [RLiable paper](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html).
 
-## Đối chiếu với benchmark và nghiên cứu tương tự
+## Comparison with similar benchmarks and studies
 
-| Nguồn | Protocol/giá trị được công bố | Áp dụng cho Aplus |
+| Source | Reported protocol/values | Application to Aplus |
 |---|---|---|
-| [Habitat Challenge 2020](https://aihabitat.org/challenge/2020/) | Chấm SPL; PointNav success nếu agent gọi STOP trong 0.36 m, tương đương 2 lần agent radius; mỗi submission đánh giá 1,000–2,000 episodes trong hạn mức 24 giờ. | Mốc tham khảo cho benchmark rộng, nhưng Habitat dùng embodied visual navigation và agent khác. 300 episodes phù hợp benchmark capstone có giới hạn tài nguyên, không phải quy mô leaderboard. Ngưỡng 0.36 m không chuyển thẳng sang Aplus. |
-| [Zhao et al., ICCV 2021](https://openaccess.thecvf.com/content/ICCV2021/papers/Zhao_The_Surprising_Effectiveness_of_Visual_Odometry_Techniques_for_Embodied_PointGoal_Navigation_ICCV_2021_paper.pdf) | Dùng PointNav success trong 0.36 m (2× agent radius), SPL và SoftSPL; báo cáo trên tập scene chưa dùng khi train. | Củng cố việc phải định nghĩa tolerance theo embodiment và báo cả hiệu quả đường đi. |
-| [Huynh et al., Robotics 2026](https://www.mdpi.com/2218-6581/15/7/125) | PPO-LSTM/robust navigation trong Gazebo và robot thật; 5 training seeds, 10 evaluation trials mỗi seed; báo success, path length, time-to-goal, collisions và độ phân tán. | Mốc gần với mobile-robot DRL: 5 seed là lựa chọn thực dụng đã được dùng, nhưng không chứng minh đủ power cho mọi hiệu ứng. 300 scenario duy nhất Aplus lớn hơn 10 lượt/seed về số episode; hai thiết kế lấy mẫu biến thiên khác nhau. |
-| [ROSNavBench, Robotics 2026](https://www.mdpi.com/2218-6581/15/10/186) | So sánh planner-controller ROS 2/Nav2 trong hai scenario có kiểm soát; corridor configurations chạy 3 lần mỗi cấu hình ở simulation và hardware; ghi navigation time, path, safety, CPU/RAM. | Tham khảo tốt cho pipeline, paired start-goal và resource metrics. Ba lần ở corridor dễ không đủ để ước lượng SR trên nhiều obstacle layouts hoặc policy stochastic. |
-| [A Simulation-Based Measurement Framework and Diagnostic Evidence, 2026](https://www.mdpi.com/2313-7673/11/12/873) | Báo cáo 60 trial chính trên một course cố định, chia cho bốn cấu hình; giữ riêng goal, contact, clearance, corridor deviation, stall và failure mode, kèm uncertainty. | Hỗ trợ giữ dữ liệu trial-level và phân tích failure nhiều metric. Course cố định và mục tiêu khác Aplus, nên 60 không phải cỡ mẫu để sao chép. |
-| [RLiable, NeurIPS 2021](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html) và [Colas et al. (2018)](https://arxiv.org/abs/1806.08295) | Khuyến nghị biểu diễn bất định bằng interval/stratified bootstrap; số seed phụ thuộc variance, effect size và power. | Giữ CI và phân tầng theo nhóm/layout/seed; không coi 5 seed là bảo đảm thống kê phổ quát. |
-| [Jordan et al., ICML 2020](https://proceedings.mlr.press/v119/jordan20a.html) | Đề xuất đánh giá RL có tính đến bất định, môi trường và chi phí tuning; chỉ báo kết quả sau khi tune có thể thiên lệch. | Freeze validation/test split; công bố công sức tuning và giữ test held-out không tham gia tối ưu. |
+| [Habitat Challenge 2020](https://aihabitat.org/challenge/2020/) | Scores SPL; PointNav success requires the agent to call STOP within 0.36 m (2× agent radius); each submission is evaluated on 1,000–2,000 episodes within a 24-hour budget. | A reference for a broad benchmark, but Habitat uses embodied visual navigation and a different agent. 300 episodes suit a resource-bounded capstone benchmark, not a leaderboard-scale benchmark. The 0.36 m tolerance does not transfer directly to Aplus. |
+| [Zhao et al., ICCV 2021](https://openaccess.thecvf.com/content/ICCV2021/papers/Zhao_The_Surprising_Effectiveness_of_Visual_Odometry_Techniques_for_Embodied_PointGoal_Navigation_ICCV_2021_paper.pdf) | Uses PointNav success within 0.36 m (2× agent radius), SPL, and SoftSPL; reports on a scene set not used during training. | Reinforces the need to define tolerance for the embodiment and report path efficiency as well. |
+| [Huynh et al., Robotics 2026](https://www.mdpi.com/2218-6581/15/7/125) | PPO-LSTM/robust navigation in Gazebo and on a real robot; 5 training seeds and 10 evaluation trials per seed; reports success, path length, time-to-goal, collisions, and dispersion. | A close mobile-robot DRL reference: 5 seeds is a practical choice used in prior work, but does not prove sufficient power for every effect. Aplus's 300 unique scenarios exceed 10 trials/seed in episode count; the designs sample different sources of variation. |
+| [ROSNavBench, Robotics 2026](https://www.mdpi.com/2218-6581/15/10/186) | Compares ROS 2/Nav2 planner-controller pairs in two controlled scenarios; corridor configurations run 3 times each in simulation and on hardware; records navigation time, path, safety, CPU/RAM. | A useful reference for the pipeline, paired start-goals, and resource metrics. Three corridor runs may not be enough to estimate SR across many obstacle layouts or a stochastic policy. |
+| [A Simulation-Based Measurement Framework and Diagnostic Evidence, 2026](https://www.mdpi.com/2313-7673/11/12/873) | Reports 60 primary trials on one fixed course, split across four configurations; tracks goal, contact, clearance, corridor deviation, stall, and failure mode separately, with uncertainty. | Supports retaining trial-level data and analyzing multiple failure metrics. The course and objective differ from Aplus, so 60 is not a sample size to copy. |
+| [RLiable, NeurIPS 2021](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html) and [Colas et al. (2018)](https://arxiv.org/abs/1806.08295) | Recommend showing uncertainty with interval/stratified bootstrap; seed count depends on variance, effect size, and power. | Keep CIs and stratify by category/layout/seed; do not treat 5 seeds as a universal statistical guarantee. |
+| [Jordan et al., ICML 2020](https://proceedings.mlr.press/v119/jordan20a.html) | Proposes evaluating RL while accounting for uncertainty, environment, and tuning cost; reporting only post-tuning results can be biased. | Freeze validation/test splits, disclose tuning effort, and keep held-out test data out of optimization. |
 
-### Kết luận sau đối chiếu
+### Conclusions from the comparison
 
-- **Giữ 300 scenario held-out (100 mỗi category)** làm mức đề xuất mặc định cho Aplus. Đây là mức benchmark nội bộ có thể quản lý và cho CI tổng thể hữu ích; nó thấp hơn benchmark challenge quy mô Habitat và không nên dùng để tuyên bố độ chính xác cao cho từng category.
-- **Giữ 5 training seeds** cho một so sánh PPO-vs-SAC ở cấp thuật toán như mức tối thiểu thực dụng, kèm stratified/cluster bootstrap và limitation rõ ràng. Nếu chỉ có một checkpoint PPO và một SAC, chỉ báo cáo kết quả của đúng hai artifact đó. Không lấy 300 scenario thay cho nhiều training seed.
-- **Giữ một lần mỗi scenario cho primary evaluation chỉ khi inference được cố định/deterministic.** Nếu policy sampling ngẫu nhiên ở runtime, phải khóa evaluation seed và bổ sung lặp để tách biến thiên hành động khỏi biến thiên layout; đừng gộp lặp đó như các world độc lập.
-- **Giữ goal tolerance 0.25 m.** PointNav literature dùng cả 0.2 m lẫn 0.36 m tùy benchmark/embodiment; 0.25 m của Aplus gần Nav2 XY default và gần kích thước bounding radius suy từ URDF, nên hợp lý hơn việc sao chép một ngưỡng Habitat.
-- **Giữ 120 s là timeout dự thảo, không phải giá trị có chuẩn thống nhất trong literature.** Một số benchmark giới hạn theo số bước/action hoặc tổng compute budget; robot paper khác đo time-to-goal theo world/task riêng. Vì vậy 120 s cần được xác nhận trong pilot được duyệt, trước khi khóa held-out protocol.
-- Goal hold 1 s và ngưỡng vận tốc B1b là điều kiện hoàn tất/dừng dành cho robot Aplus; không phải quy tắc chung của Habitat hay các benchmark navigation khác.
+- **Keep 300 held-out scenarios (100 per category)** as the default proposed level for Aplus. This is a manageable internal benchmark workload and gives a useful overall CI; it is smaller than a Habitat-scale challenge and should not be used to claim high precision for each category.
+- **Keep 5 training seeds** as a practical minimum for a PPO-vs-SAC algorithm comparison, with stratified/cluster bootstrap and clearly stated limitations. If only one PPO and one SAC checkpoint are available, report only those two artifacts. Do not treat 300 scenarios as a substitute for multiple training seeds.
+- **Keep one run per scenario for the primary evaluation only if inference is fixed/deterministic.** If policy sampling is stochastic at runtime, lock the evaluation seed and add repeats to separate action variation from layout variation; do not pool those repeats as independent worlds.
+- **Keep the 0.25 m goal tolerance.** PointNav literature uses both 0.2 m and 0.36 m depending on the benchmark/embodiment; Aplus's 0.25 m is close to Nav2's default XY tolerance and to the URDF-derived bounding radius, making it more reasonable than copying a Habitat threshold.
+- **Keep 120 s as a proposed timeout, not a universally standardized literature value.** Some benchmarks limit steps/actions or total compute budget; other robot papers measure time-to-goal for their own worlds/tasks. Therefore, confirm 120 s in an authorized pilot before freezing the held-out protocol.
+- A 1 s goal hold and B1b velocity thresholds are completion/stop conditions for Robot Aplus; they are not general rules for Habitat or other navigation benchmarks.
 
-## Điều kiện để chuyển đề xuất thành protocol
+## Conditions for turning the proposal into a protocol
 
-Trước bất kỳ Stage C motion benchmark nào:
+Before any Stage C motion benchmark:
 
-1. Chủ dự án xác nhận đây là Stage C-SIM và duyệt phiên bản acceptance spec.
-2. B1b gate và phạm vi pilot chuyển động được duyệt riêng; tài liệu này không tự mở gate.
-3. Chốt world, collision filter, footprint, observation/action contract, checkpoint hashes, scenario manifest, inference mode và timeout.
-4. Chạy pilot nhỏ theo safety authorization, chỉ dùng để kiểm tra feasibility/logging; không tính vào held-out.
-5. Khóa test manifest và rule phân tích trước khi chạy tập held-out.
+1. The project owner confirms this is Stage C-SIM and approves the acceptance-spec version.
+2. Approve the B1b gate and motion-pilot scope separately; this document does not open the gate by itself.
+3. Freeze the world, collision filter, footprint, observation/action contract, checkpoint hashes, scenario manifest, inference mode, and timeout.
+4. Run a small pilot under safety authorization to check feasibility/logging only; do not include it in the held-out set.
+5. Freeze the test manifest and analysis rules before running the held-out set.
 
-### Trạng thái thực hiện
+### Execution status
 
-- Nghiên cứu nguồn và tính toán CI: **DONE trong tài liệu này**.
-- Protocol Stage C chính thức/được duyệt: **NOT DONE**.
-- Chuẩn bị thêm template/code: **NOT RUN trong tác vụ này**.
-- Stage C benchmark/motion/training: **NOT RUN, chưa được phép**.
-- B1b blocker: tài liệu này không thay đổi hay tuyên bố đã gỡ blocker.
+- Source research and CI calculations: **DONE in this document**.
+- Official/approved Stage C protocol: **NOT DONE**.
+- Additional template/code preparation: **NOT RUN for this task**.
+- Stage C benchmark/motion/training: **NOT RUN; not authorized**.
+- B1b blocker: this document neither changes nor claims to have cleared it.
 
-## Nguồn trong repository đã đối chiếu
+## Repository sources reviewed
 
 - `src/robot_aplus_description/urdf/mobile_robot.urdf.xacro`: prototype collision geometry.
-- `src/robot_aplus_simulation/urdf/simulation.urdf.xacro`: DiffDrive limits, acceleration và LiDAR.
-- `src/robot_aplus_simulation/worlds/aplus_indoor_world.sdf`: kích thước world và tường.
-- `ai/scripts/qualify_gazebo_stop.py`: stop thresholds hiện có (0.003 m/s, 0.005 rad/s), dwell qualification 0.20 s.
-- `ai/configs/environment.yaml`: toy-2D thông số 0.35 m/s, 1.5 rad/s, 50 s; các thông số này **không** được dùng làm Gazebo acceptance values.
+- `src/robot_aplus_simulation/urdf/simulation.urdf.xacro`: DiffDrive limits, acceleration, and LiDAR.
+- `src/robot_aplus_simulation/worlds/aplus_indoor_world.sdf`: world and wall dimensions.
+- `ai/scripts/qualify_gazebo_stop.py`: existing stop thresholds (0.003 m/s, 0.005 rad/s), qualification dwell 0.20 s.
+- `ai/configs/environment.yaml`: toy-2D values 0.35 m/s, 1.5 rad/s, 50 s; these are **not** Gazebo acceptance values.
 
 
-## Nguồn nghiên cứu đã rà soát cho quyết định
+## Research sources reviewed for this decision
 
-- Habitat Challenge 2020 định nghĩa PointNav success tại bán kính 0,36 m (2 lần bán kính agent) và dùng SPL. Đây là tham chiếu metric/tolerance, không phải cỡ mẫu phù hợp trực tiếp cho Robot Aplus: [Habitat Challenge 2020](https://aihabitat.org/challenge/2020/).
-- Phân tích đánh giá deep RL cảnh báo kết luận thay đổi đáng kể khi chỉ dùng ít lần chạy; vì thế báo cáo tách kết quả checkpoint hiện có khỏi phát biểu ở cấp thuật toán và luôn giữ bất định thống kê: [Agarwal et al., Deep Reinforcement Learning at the Edge of the Statistical Precipice](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html), [Colas et al., How Many Random Seeds?](https://arxiv.org/abs/1806.08295).
-- Bộ quy tắc Wilson được dùng cho khoảng tin cậy của tỷ lệ nhị phân; n=300 cho sai số xấp xỉ ±4,5 điểm phần trăm quanh p=0,8 nếu các episode độc lập. Vì các episode có thể cùng world/layout, protocol yêu cầu bootstrap theo scenario/layout thay vì coi các lần trong một layout là mẫu độc lập: [NIST Engineering Statistics Handbook — Wilson interval](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm).
-- Tolerance 0,25 m là quyết định riêng cho prototype Robot Aplus có bán kính footprint xấp xỉ 0,21 m và task point-goal; không được suy ra trực tiếp từ Habitat. Goal hold 1,0 s và stopped thresholds đến từ protocol safety/project state. Episode timeout 120 s mô phỏng được chọn để đủ thời gian cho đường đi trong world indoor bounded, không đổi watchdog wall-time 300 ms hoặc emergency-stop 0,85 s.
-- 300 test scenario (100/category) là lựa chọn cân bằng workload và độ chính xác tổng thể, không phải con số “chuẩn ngành” duy nhất. 90 validation scenario (30/category) được giữ riêng cho cấu hình/tuning; 300 test ID phải được freeze trước khi xem kết quả test. Năm training seeds là mức tối thiểu thực dụng cho claim so sánh thuật toán, không bảo đảm power thống kê; nếu chỉ dùng checkpoint lịch sử thì chỉ kết luận về các artifact đó.
+- Habitat Challenge 2020 defines PointNav success at a 0,36 m radius (2 times the agent radius) and uses SPL. This is a metric/tolerance reference, not a sample size directly suitable for Robot Aplus: [Habitat Challenge 2020](https://aihabitat.org/challenge/2020/).
+- Deep RL evaluation analyses warn that conclusions can change substantially when based on few runs; accordingly, report existing-checkpoint results separately from algorithm-level claims and retain statistical uncertainty: [Agarwal et al., Deep Reinforcement Learning at the Edge of the Statistical Precipice](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html), [Colas et al., How Many Random Seeds?](https://arxiv.org/abs/1806.08295).
+- The Wilson method is used for confidence intervals on binary rates; at n=300, the approximate margin is ±4,5 percentage points around p=0,8 if episodes are independent. Because episodes may share worlds/layouts, the protocol requires bootstrap over scenarios/layouts rather than treating runs within one layout as independent samples: [NIST Engineering Statistics Handbook — Wilson interval](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm).
+- A 0,25 m tolerance is a decision specific to the Robot Aplus prototype, whose footprint radius is approximately 0,21 m, and the point-goal task; it is not transferred directly from Habitat. The 1,0 s goal hold and stopped thresholds come from the project safety protocol/state. The 120 s simulation timeout was selected to allow enough time for routes in the bounded indoor world; it does not change the 300 ms wall-time watchdog or 0,85 s emergency-stop criterion.
+- 300 test scenarios (100/category) balance workload and overall precision; this is not the only “industry standard” number. Keep the 90 validation scenarios (30/category) separate for configuration/tuning; freeze the 300 test IDs before viewing test results. Five training seeds are a practical minimum for algorithm-comparison claims, not a guarantee of statistical power; if using only historical checkpoints, draw conclusions only about those artifacts.
 
-## Addendum 2026-12-07 — QA layout diversity trước benchmark
+## Addendum 2026-12-07 — Layout diversity QA before benchmarking
 
-QA tĩnh phát hiện manifest đầu tiên có map geometry lặp trong 6/30 held-out layouts (open 10 unique, indoor 8, narrow 6). Không có validation tuning hoặc held-out episode nào đã dùng danh sách đó. Generator đã được sửa để reject duplicate world hashes trong cùng split/category, và v2 thay thế artifact trước khi chạy episode.
+Static QA found repeated map geometry in the first manifest: 6 of 30 held-out layouts (open 10 unique, indoor 8, narrow 6). No validation tuning or held-out episode used that list. The generator was fixed to reject duplicate world hashes within the same split/category, and v2 replaced the earlier artifact before any episode was run.
 
-Manifest v3 giữ nguyên lựa chọn **300 test scenario, 100/category**, nhưng phân bổ thành 10 world layout duy nhất/category, 10 start/goal scenarios trên mỗi world. 90 validation scenarios ở 9 world layouts (3/category). 39/39 SDF, map/world hashes, package-share paths và feasible route references PASS; xem stage_c_execution_status.md cùng evidence/stage_c_finalization_20261207_01/. Cluster unit cho bootstrap là world_sha256. Với 10 world clusters/category, sample count không đồng nghĩa 100 world độc lập; category/generalization CI phải nêu giới hạn này.
+Manifest v3 retained the choice of **300 test scenarios, 100/category**, but allocated 10 unique world layouts per category, with 10 start/goal scenarios per world. The 90 validation scenarios use 9 world layouts (3/category). All 39/39 SDFs, map/world hashes, package-share paths, and feasible route references PASS; see `stage_c_execution_status.md` and `evidence/stage_c_finalization_20261207_01/`. The cluster unit for bootstrap is `world_sha256`. With 10 world clusters per category, the sample count does not mean 100 independent worlds; category/generalization CIs must state this limitation.
 
-Lựa chọn 300 vẫn là mức phù hợp cho workload capstone nếu mục tiêu là ước lượng tổng thể kèm bất định, không phải leaderboard-precision. Nghiên cứu DRL mobile robot năm 2026 dùng 5 training seed và 10 evaluation trials trong các điều kiện/world của họ; ROSNavBench báo cáo ba lần cho các cấu hình corridor được kiểm soát; một framework safety-aware gần đây dùng 60 trials chính trên course cố định. Đây là các thiết kế khác nhau, không tạo ra một N chuẩn chung. Chúng ủng hộ việc lặp, ghi dữ liệu trial-level và phân tích uncertainty; không chứng minh 300 là đủ cho mọi claim. Chính thức acceptance spec của dự án vẫn chưa xác minh.
+The choice of 300 remains appropriate for capstone workload if the goal is an overall estimate with uncertainty, not leaderboard precision. A 2026 mobile-robot DRL study used 5 training seeds and 10 evaluation trials under its own conditions/worlds; ROSNavBench reports three runs for controlled corridor configurations; a recent safety-aware framework used 60 primary trials on a fixed course. These are different designs, not a universal standard N. They support repetition, trial-level record retention, and uncertainty analysis; they do not prove that 300 is sufficient for every claim. The project's official acceptance specification remains unverified.
 
-Phần metric offline cũng có hàm paired success-rate difference bootstrap: so sánh cùng scenario IDs, stratify ba category, resample theo SHA-256 world, báo số cluster và cặp infrastructure bị loại/không đồng thuận. Unit test kiểm tra deterministic seed, category/world mismatch và thiếu world clusters. Dùng 10,000 resamples trong protocol; interval vẫn cần được diễn giải dè dặt khi chỉ có 10 map clusters/category.
+The offline metrics module also has a paired success-rate-difference bootstrap function: compare shared scenario IDs, stratify the three categories, resample by world SHA-256, and report cluster counts plus excluded/disagreeing infrastructure pairs. Unit tests cover deterministic seeds, category/world mismatches, and insufficient world clusters. The protocol uses 10,000 resamples; intervals still require cautious interpretation with only 10 map clusters/category.
 
 
-Manifest v2 được supersede trước bất kỳ evaluation nào: code review cho thấy các file path không đúng quy ước package-share của runner/launch. Manifest v3 chỉ thay đường dẫn package artifact; geometry, scenario IDs/seeds và test design được freeze cùng các hash trong protocol v3. Không có tuning hoặc held-out episode trên v1/v2/v3.
+Manifest v2 was superseded before any evaluation: code review found file paths that did not follow the runner/launch package-share convention. Manifest v3 only changed the package artifact paths; geometry, scenario IDs/seeds, and the test design were frozen with the hashes in protocol v3. No tuning or held-out episode used v1/v2/v3.

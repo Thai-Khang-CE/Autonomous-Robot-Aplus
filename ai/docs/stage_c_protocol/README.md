@@ -1,4 +1,4 @@
-# Stage C-SIM protocol làm việc
+# Stage C-SIM working protocol
 
 **Decision update 2026-12-07:** The user asked to select the working numbers and continue Stage C-SIM through completion. The experiment_protocol.yaml records that user-authorized, Gazebo-only scope, conditional on each applicable safety gate passing. Physical hardware remains out of scope. The external/formal capstone acceptance specification remains unverified.
 

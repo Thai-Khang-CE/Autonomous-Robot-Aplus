@@ -1,88 +1,88 @@
-# Nav2 — kiểm định delivery margin (2026-12-09)
+# Nav2 — delivery margin verification (2026-12-09)
 
-## Phạm vi và quyết định hiện tại
+## Scope and current decision
 
-Cấu hình ứng viên đã qua zero-only, moving-stop và Nav2 validation pilot 5/15/60 giây. Chưa tuyên bố hoàn thành goal hoặc benchmark. Episode validation 120 simulation seconds đã FAIL ở verifier float boundary; xem addendum cuối. Raw failure được giữ và không được tính là goal success.
+The candidate configuration has passed zero-only, moving-stop and Nav2 validation pilots of 5/15/60 seconds. Goal or benchmark completion has not been claimed. The 120 simulation-second validation episode FAIL at the verifier float boundary; see the final addendum. The raw failure is preserved and is not counted as goal success.
 
-Mục tiêu là sửa quan hệ giữa producer expiry và consumer freshness, không nới downstream safety. Không chỉnh model checkpoint, reward, hyperparameter học hay dữ liệu lịch sử.
+The objective is to correct the relationship between producer expiry and consumer freshness without relaxing downstream safety. No model checkpoint, reward, learning hyperparameter or historical data is modified.
 
-## Cấu hình
+## Configuration
 
 - Baseline: `nav2_params.runtime_v4.yaml`, SHA-256 `d7c4148128d1c6b491b32549a7cac5d9739293b4617ea451243bbd4a078cfbd3`.
 - Candidate: `nav2_params.delivery_margin_candidate.yaml`, SHA-256 `d04148c6e66a107c56e7fbe0a12ff20ad455b111d4b425102a82ecb69b159071`.
-- Chỉ khác `velocity_smoother.ros__parameters.velocity_timeout`: **0.3 → 0.2 ROS simulation seconds**.
-- Adapter giữ source-age limit **0.3 simulation seconds**. Watchdog giữ **0.3 monotonic wall seconds**; stop acceptance giữ **0.85 monotonic wall seconds**. Không trừ timestamp giữa các clock domains.
-- Source stamp vẫn được giữ từ input; không bật stamp rewriting, không bỏ qua stale zero hoặc tự re-arm.
-- Bản YAML đóng băng cũ không bị sửa. Receipt so sánh semantic toàn bộ YAML: `candidate_configuration_receipt.json`.
+- The only difference is `velocity_smoother.ros__parameters.velocity_timeout`: **0.3 → 0.2 ROS simulation seconds**.
+- The adapter retains a source-age limit of **0.3 simulation seconds**. The watchdog retains **0.3 monotonic wall seconds**; stop acceptance retains **0.85 monotonic wall seconds**. Do not subtract timestamps across clock domains.
+- The source stamp is still preserved from input; stamp rewriting, stale-zero bypass and automatic re-arm are not enabled.
+- The old frozen YAML is not modified. Full-YAML semantic comparison receipt: `candidate_configuration_receipt.json`.
 
-Giảm upstream timeout dành tối đa 0.1 simulation seconds cho output delivery/processing trước consumer deadline. Đây là giới hạn thiết kế, không phải bảo đảm scheduler hoặc transport luôn nằm trong budget. Nếu delivery vượt budget, adapter vẫn từ chối và hệ thống phải fail-closed.
+Reducing the upstream timeout reserves at most 0.1 simulation seconds for output delivery/processing before the consumer deadline. This is a design limit, not a guarantee that the scheduler or transport always stays within budget. If delivery exceeds the budget, the adapter still rejects it and the system must fail closed.
 
 ## A/B component fixture
 
-Thực thi smoother và collision monitor đã cài, dùng scan tổng hợp, clock riêng và topic chẩn đoán. Không có actuator trong fixture. Delay được chèn bằng monotonic clock; simulation clock được fixture cập nhật gần wall-rate. Các con số source age là simulation seconds, không được áp trực tiếp cho Gazebo có RTF khác.
+The installed smoother and collision monitor were executed using synthetic scans, a dedicated clock and diagnostic topics. The fixture contains no actuator. Delay is injected using the monotonic clock; the fixture updates the simulation clock near wall-rate. Source-age figures are simulation seconds and must not be applied directly to Gazebo with a different RTF.
 
-| Producer timeout | Delay chèn | Kết quả |
+| Producer timeout | Injected delay | Result |
 |---|---|---|
 | 0.3 sim s | 0.1 wall s | 6 outputs; 4 accepted, 2 stale rejected; max source age 0.389205 sim s |
 | 0.2 sim s | 0.1 wall s | 4 outputs; 4 accepted; max source age 0.291623 sim s |
 | 0.2 sim s | 0.2 wall s | 4 outputs; 2 accepted, 2 stale rejected; max source age 0.388669 sim s |
 
-Tất cả output fixture bằng zero; mọi child process thoát 0. Fault-injection PASS có nghĩa là rejection đúng kỳ vọng, không có nghĩa transport delay được chấp nhận. Một invocation đầu gõ sai tên option và bị argparse từ chối trước startup; lần đúng được ghi riêng, không có simulation/actuator trong attempt đó.
+All fixture outputs were zero; every child process exited 0. Fault-injection PASS means rejection matched expectations, not that transport delay was accepted. An initial invocation mistyped an option name and was rejected by argparse before startup; the correct invocation was recorded separately, with no simulation/actuator in that attempt.
 
-Bằng chứng xác nhận producer expiry trùng consumer deadline không dành margin cho output cũ đang trên đường truyền. Nó không chứng minh delay 100 ms đã xảy ra ở run lịch sử. Raw run cũ thiếu emission timestamps từng stage nên nguyên nhân chính xác command age 316 ms vẫn **UNRESOLVED**. Hai lỗi lịch sử watchdog 304.510 ms và publish 318.592 ms cũng không được tuyên bố đã sửa bởi thay đổi này.
+The evidence confirms that producer expiry coinciding with the consumer deadline reserves no margin for an old output in transit. It does not prove that a 100 ms delay occurred in the historical run. The old raw run lacks per-stage emission timestamps, so the exact cause of command age 316 ms remains **UNRESOLVED**. The two historical failures, watchdog 304.510 ms and publish 318.592 ms, are also not claimed to be fixed by this change.
 
-## Kiểm định Gazebo theo từng gate
+## Gazebo verification gate by gate
 
-Mọi run dưới đây dùng source fingerprint `aafeceb0c4b95d5acc3ed02f0dbea8a04a8c99ffd626111ce4cb23e2ffd70fd3`, lifecycle overlay đã pin và independent abort. Chỉ chạy bước tiếp theo sau khi đọc PASS, ownership và stop evidence của bước trước.
+Every run below uses source fingerprint `aafeceb0c4b95d5acc3ed02f0dbea8a04a8c99ffd626111ce4cb23e2ffd70fd3`, the pinned lifecycle overlay and independent abort. Each next step was run only after reading the previous step's PASS, ownership and stop evidence.
 
-| Run | Kết quả / phạm vi |
+| Run | Result / scope |
 |---|---|
 | full_zero_candidate | PASS: explicit arm/stop; 400 final commands zero; max watchdog source status age 52.918 ms wall; container exit 0. |
-| arc_stop_qualification | PASS: 1.5 wall s synthetic pulse ở 0.07 m/s, 0.15 rad/s; Gazebo stop 0.007904 s, odometry 0.173012 s; post-stop travel 0.561/0.910 mm (GT/odom). |
-| nav2_validation_pilot5 | PASS smoke: có chuyển động; GT goal distance 6.161169 → 6.156113 m; stop 0.025166/0.086430 s; 0 command rejection; container exit 0. |
+| arc_stop_qualification | PASS: 1.5 wall s synthetic pulse at 0.07 m/s, 0.15 rad/s; Gazebo stop 0.007904 s, odometry 0.173012 s; post-stop travel 0.561/0.910 mm (GT/odom). |
+| nav2_validation_pilot5 | PASS smoke: motion observed; GT goal distance 6.161169 → 6.156113 m; stop 0.025166/0.086430 s; 0 command rejection; container exit 0. |
 | nav2_validation_pilot15 | PASS smoke: GT goal distance 6.161169 → 6.122805 m; stop 0.031904/0.059936 s; 0 command rejection; container exit 0. |
 | nav2_validation_pilot60 | PASS smoke: GT goal distance 6.161169 → 5.986385 m; stop 0.059155/0.066354 s; 0 command rejection; container exit 0. |
 
-Zero và arc dùng open-validation-00-00. Nav2 pilots dùng **open-validation-00-06**, cùng world nhưng hướng đầu gần hướng goal (lệch khoảng 0.3505 rad); chọn để bắt đầu pilot có kiểm soát, không phải sampling ngẫu nhiên hay held-out performance estimate.
+Zero and arc use open-validation-00-00. Nav2 pilots use **open-validation-00-06**, the same world but with the initial heading close to the goal direction (approximately 0.3505 rad offset); selected to begin a controlled pilot, not random sampling or a held-out performance estimate.
 
-Pilot outcomes đều là `pilot_window_elapsed`, không goal completion. Không cộng các pilot thành nhiều benchmark successes. Bảng stop luôn theo thứ tự Gazebo/odometry; 0.85 s giữ nguyên. Không dùng zero-only test làm bằng chứng moving-stop.
+All pilot outcomes are `pilot_window_elapsed`, not goal completion. Do not aggregate the pilots as multiple benchmark successes. The stop table always uses Gazebo/odometry order; 0.85 s remains unchanged. Do not use a zero-only test as moving-stop evidence.
 
-## Regression và provenance
+## Regression and provenance
 
 - Full pytest: **760 passed, 3 warnings**, 41.92 s, exit 0.
-- Hai ROS package build: **PASS**, 2 packages finished, 1 min 13 s.
-- compileall và diff-check: **PASS**, explicit exit 0 trong các file receipt.
-- Source/runtime guards từ lần sửa trước vẫn áp dụng; không có commit/push/merge/main/Overleaf changes.
-- Các plan/attempt lỗi cũ vẫn được giữ. Candidate chưa tự động thay runtime_v4 hoặc mở lại plan v9.
-- Raw logs, trajectories, commands, clocks, source snapshots và launcher scripts: `ai/evidence/nav2_delivery_margin_20261209/`.
+- Two ROS package builds: **PASS**, 2 packages finished, 1 min 13 s.
+- compileall and diff-check: **PASS**, explicit exit 0 in the receipt files.
+- Source/runtime guards from the previous fix still apply; no commit/push/merge/main/Overleaf changes.
+- Old failed plans/attempts are still preserved. The candidate does not automatically replace runtime_v4 or reopen plan v9.
+- Raw logs, trajectories, commands, clocks, source snapshots and launcher scripts: `ai/evidence/nav2_delivery_margin_20261209/`.
 
-**Chưa đủ để đóng Stage C.** Cần kết quả episode đầy đủ, phân tích hiệu quả Nav2, freeze/review runtime mới và hoàn thành benchmark còn thiếu. Việc 5/15/60 s hoạt động không giải thích ngược lại một historical failure thiếu trace.
+**Insufficient to close Stage C.** Full episode results, Nav2 effectiveness analysis, a new runtime freeze/review and completion of the missing benchmark are required. Successful operation over 5/15/60 s does not retrospectively explain a historical failure that lacks traces.
 
 
-## Kết thúc episode đầy đủ và sửa verifier boundary
+## Full episode completion and verifier boundary fix
 
-Episode `nav2_validation_episode120` đã kết thúc **FAIL** ở verifier, không phải goal success:
+Episode `nav2_validation_episode120` ended **FAIL** in the verifier, not goal success:
 
-- 5,474 Nav2 inputs; **0 command rejection**. Native watchdog có một `episode_timeout`, không có lease-expiration event.
-- Ground-truth path length quan sát cuối 0.865670 m; goal distance còn 5.355502 m. Không đạt goal 0.25 m.
-- Nav2 container exit 0 và cleanup sạch.
-- Nguyên nhân FAIL đã tái hiện chính xác: trace `armed.sim_ns=7948000000`, `episode_timeout.sim_ns=127948000000`; chênh **120000000000 ns**. Hàm verifier cộng float `7.948 + 120.0 = 127.94800000000001` và từ chối status `127.948`.
-- Vì vậy watchdog đã thực thi đúng 120 s; kết quả FAIL vẫn được bảo toàn. Không đổi artifact gốc thành PASS/timeout hợp lệ.
+- 5,474 Nav2 inputs; **0 command rejection**. The native watchdog had one `episode_timeout`, with no lease-expiration event.
+- Ground-truth path length at the last observation 0.865670 m; remaining goal distance 5.355502 m. The 0.25 m goal was not reached.
+- Nav2 container exit 0 and clean cleanup.
+- The cause of FAIL was reproduced exactly: trace `armed.sim_ns=7948000000`, `episode_timeout.sim_ns=127948000000`; difference **120000000000 ns**. The verifier added floats `7.948 + 120.0 = 127.94800000000001` and rejected status `127.948`.
+- The watchdog therefore enforced exactly 120 s; the FAIL result is still preserved. The original artifact is not changed to PASS/a valid timeout.
 
-Bản sửa `stage_c_episode.py` so sánh integer nanoseconds, chuyển từng thành phần sang ns trước khi cộng. Không tăng tolerance, không giảm timeout và không đổi watchdog C++. Đồng thời reject status timestamps không finite và tham số timeout/age không dương.
+The `stage_c_episode.py` fix compares integer nanoseconds, converting each component to ns before adding. It does not increase tolerance, reduce timeout or change the C++ watchdog. It also rejects non-finite status timestamps and non-positive timeout/age parameters.
 
-Unit regression chứa đúng boundary raw run: một ns trước deadline phải reject, đúng deadline và một ns sau phải accept; NaN/Inf status timestamps phải reject. 29 focused timeout/arm tests PASS.
+Unit regression includes the exact raw-run boundary: one ns before the deadline must reject, exactly at the deadline and one ns after must accept; NaN/Inf status timestamps must reject. 29 focused timeout/arm tests PASS.
 
-`timeout_boundary_offline_replay.json` là derivative replay, không phải runtime rerun:
+`timeout_boundary_offline_replay.json` is a derivative replay, not a runtime rerun:
 - corrected timeout-status validation PASS;
-- cùng stopping helper đo **0.020883 s Gazebo / 0.020977 s odometry** từ native episode-timeout event, có pre-trigger movement và stopped dwell;
-- không final nonzero command receipt sau event;
-- raw `result.json` giữ FAIL, vì verifier phiên gốc đã abort trước khi hoàn tất normal evidence finalization.
+- the same stopping helper measures **0.020883 s Gazebo / 0.020977 s odometry** from the native episode-timeout event, with pre-trigger movement and stopped dwell;
+- no final nonzero command receipt after the event;
+- raw `result.json` remains FAIL, because the original session's verifier aborted before completing normal evidence finalization.
 
-Runtime sau integer-time fix **NOT RUN trong vòng chẩn đoán này**. Không chạy thêm motion sau mandatory failure. Hai gói ROS build đã PASS trước Python-only boundary fix; source C++/launch không thay đổi bởi fix này. Full regression sau fix được lưu ở `boundary_fix_pytest.log/.xml` và exit receipt riêng; phải xem kết quả terminal, không tái sử dụng 760-test count trước fix.
+Runtime after the integer-time fix **NOT RUN in this diagnostic pass**. No additional motion was run after the mandatory failure. The two ROS packages had build PASS before the Python-only boundary fix; C++/launch source is unchanged by this fix. Full regression after the fix is saved in `boundary_fix_pytest.log/.xml` and a separate exit receipt; inspect the terminal result rather than reusing the pre-fix 760-test count.
 
-Cần tiếp tục requalification cho source mới trước khi mở lại held-out benchmark. Timing correction có root cause cụ thể và replay; historical command-age failure 316 ms và các watchdog/publish failures cũ vẫn không được relabel.
+Requalification for the new source must continue before reopening the held-out benchmark. The timing correction has a specific root cause and replay; the historical command-age failure of 316 ms and old watchdog/publish failures remain unrelabelled.
 
-### Kết quả regression terminal sau boundary fix
+### Terminal regression result after the boundary fix
 
-**766 passed, 3 warnings, 38.74 s**, pytest exit 0; compileall exit 0 và diff-check exit 0. Kết quả và hashes tại `ai/evidence/nav2_delivery_margin_20261209/verification_summary.json`. Git: branch `feat/gazebo-policy-adapter`, HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`, 20 modified và 310 untracked status entries; không commit/push/merge.
+**766 passed, 3 warnings, 38.74 s**, pytest exit 0; compileall exit 0 and diff-check exit 0. Results and hashes at `ai/evidence/nav2_delivery_margin_20261209/verification_summary.json`. Git: branch `feat/gazebo-policy-adapter`, HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`, 20 modified and 310 untracked status entries; no commit/push/merge.

@@ -1,61 +1,61 @@
-# Chẩn đoán khoảng trễ runtime trước arm trên validation world
+# Runtime Pre-arm Stall Analysis on the Validation World
 
-## Cập nhật mới nhất — clock WSL và qualification đã sửa, 2026-12-08
+## Latest update — WSL clock and qualification corrected, 2026-12-08
 
-**Runtime pre-arm blocker đã được gỡ trên profile có kiểm định.** Đo Windows QPC phát hiện WSL MONOTONIC chậm3.108% khi Ubuntu timesyncd chạy đồng thời Hyper-V implicit sync. Đã tắt timesyncd, giữ Hyper-V, không đổi clocksource/QoS/executor/safety limits. Cửa sổ cuối866.735s có rate error+102.55ppm.10/10 zero-only PASS trên cùng source fingerprint,1237 final commands toàn zero, max lease143.537ms; cooperative shutdown/trace complete, không forced kill.
+**The runtime pre-arm blocker was cleared on the qualified profile.** Windows QPC measurement detected that WSL MONOTONIC ran 3.108% slow while Ubuntu timesyncd and Hyper-V implicit sync were active together. timesyncd was disabled; Hyper-V was retained; clocksource/QoS/executor/safety limits were unchanged. The final 866.735s window had a rate error of +102.55ppm. 10/10 zero-only PASS on the same source fingerprint, 1237 final commands all zero, maximum lease 143.537ms; cooperative shutdown/trace complete, no forced kill.
 
-Bounded arc và PPO/SAC0.8s có chuyển động thật, stop PASS. Correlated SAC E-stop mới dừng .026012/.053767s; SAC inference timeout .197447/.241749s; PPO LiDAR loss .289301/.360209s (Gazebo/odom), đều dưới .85s, no automatic re-arm.430 pytest,2 ROS package builds,67 Python compile và diff-check PASS hiện tại. Watchdog300ms, heartbeat250ms và stop.85s giữ nguyên.
+Bounded arc and PPO/SAC 0.8s tests showed actual motion and PASS stops. The newly correlated SAC E-stop stopped in .026012/.053767s; SAC inference timeout .197447/.241749s; PPO LiDAR loss .289301/.360209s (Gazebo/odom), all below .85s, with no automatic re-arm. 430 pytest, 2 ROS package builds, 67 Python compile checks, and diff-check currently PASS. The watchdog remained at 300ms, heartbeat at 250ms, and stop threshold at .85s.
 
-**Phạm vi PASS là startup/bounded integration và các fault đã thử; toàn bộ B1b/Stage C chưa hoàn tất.** Goal chưa đạt; dài hơn/benchmark NOT RUN trong lượt này. Fallback supervisor/command-bridge SIGSTOP từ nonzero đã PASS mới: .311467/.336671s và .276607/.337303s, trước primary E-stop; no auto re-arm. SIGSTOP không được gọi là SIGKILL termination. Historical304.510ms/318.592ms/rclpy vẫn UNRESOLVED, không relabel FAIL. Các quyết định BLOCKED/PASS cũ phía dưới là lịch sử theo run/fingerprint.
+**The PASS scope is startup/bounded integration and the faults tested; all of B1b/Stage C is not complete.** The goal has not been reached; longer runs/benchmark NOT RUN in this turn. The supervisor/command-bridge SIGSTOP fallback from nonzero motion newly PASSed: .311467/.336671s and .276607/.337303s, before primary E-stop; no automatic re-arm. SIGSTOP is not described as SIGKILL termination. Historical 304.510ms/318.592ms/rclpy remain UNRESOLVED and are not relabeled FAIL. Older BLOCKED/PASS decisions below are historical and tied to their run/fingerprint.
 
-[Phân tích root configuration, bảng toàn bộ kết quả, giới hạn và raw evidence](wsl_clock_rate_remediation.md) · [Tổng hợp có thể kiểm tra](../evidence/wsl_clock_rate_recovery_20261208/current_verification_summary_v2.json).
+[Root-configuration analysis, full results table, limitations, and raw evidence](wsl_clock_rate_remediation.md) · [Auditable summary](../evidence/wsl_clock_rate_recovery_20261208/current_verification_summary_v2.json).
 
 
-## Quyết định
+## Decision
 
-**B1b BLOCKED, nguyên nhân runtime UNRESOLVED.** Thay đổi shutdown hợp tác đã qua10/10 zero-only; phép PPO kế tiếp FAIL trước arm ở watchdog311.737ms. Chưa có bản sửa runtime được bằng chứng hỗ trợ; không gọi các lượt chẩn đoán sau đó là post-fix qualification. SAC sau failure, navigation dài và benchmark Stage C **NOT RUN**.
+**B1b BLOCKED, runtime cause UNRESOLVED.** The cooperative shutdown change passed 10/10 zero-only; the subsequent PPO attempt FAILed before arm at watchdog 311.737ms. No evidence-supported runtime fix exists; later diagnostic runs are not called post-fix qualification. SAC after the failure, longer navigation, and the Stage C benchmark are **NOT RUN**.
 
-Giữ HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`, dirty tree và mọi lịch sử. Không đổi300ms watchdog,0.85s E-stop,250ms harness heartbeat, tốc độ/gia tốc, QoS hoặc kiến trúc executor. Bản sửa production trong lượt là lifecycle shutdown trong [cooperative shutdown verification](cooperative_shutdown_verification.md); instrumentation runtime bên dưới chỉ nằm trong evidence/sandbox.
+Keep HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`, the dirty tree, and all history. Do not change the 300ms watchdog, 0.85s E-stop, 250ms harness heartbeat, speed/acceleration, QoS, or executor architecture. The production change in this turn is the lifecycle shutdown change in [cooperative shutdown verification](cooperative_shutdown_verification.md); runtime instrumentation below is confined to evidence/sandbox.
 
-## Lượt PPO làm gate đóng
+## PPO run that closed the gate
 
-Raw: `ai/evidence/cooperative_shutdown_validation_20261208/ppo_01/`, gồm `prearm_gap_analysis.json`, supervisor/native watchdog JSONL, CSV clock/odom/final commands, launch/worker logs, source identities và writer summaries.
+Raw evidence: `ai/evidence/cooperative_shutdown_validation_20261208/ppo_01/`, including `prearm_gap_analysis.json`, supervisor/native watchdog JSONL, CSV clock/odom/final commands, launch/worker logs, source identities, and writer summaries.
 
-Supervisor PID/TID29436, watchdog PID29252, cùng boot`52dd9e54-ea03-480f-b64d-38c797ce6fe3` và CLOCK_MONOTONIC. Các mốc source wall của Python và native đối chiếu bằng source/interpreter/boot; sim time tách riêng. Không ghép các Twist bằng payload zero.
+Supervisor PID/TID 29436, watchdog PID 29252, same boot `52dd9e54-ea03-480f-b64d-38c797ce6fe3` and CLOCK_MONOTONIC. Python source wall timestamps are compared using source/interpreter/boot; simulation time is separate. Zero Twist messages are not matched by payload.
 
-| Mốc | Monotonic ns |
+| Milestone | Monotonic ns |
 |---|---:|
 | Supervisor publish49 actual call |27477319883800|
-| Gazebo command_receive / lease_refresh cuối |27477329353682 /27477329417842|
+| Gazebo command_receive / lease_refresh (last) |27477329353682 /27477329417842|
 | Supervisor publish49 actual return |27477329958569|
-| Downstream status callback cuối quan sát trước gap |27477346496785|
+| Downstream status callback (last observed before the gap) |27477346496785|
 | Watchdog expired, age311.737ms, sim2.266s |27477641247340|
-| Timer46 bắt đầu |27477642176764|
+| Timer46 start |27477642176764|
 | Supervisor publish50 actual call / return |27477644819151 /27477645236239|
 
-Khoảng không có lời gọi publish là **314.860582ms**; timer45→46 **323.197916ms**. Publish50 chỉ **0.417088ms**. Expiration nằm trước timer46/publish50. Đây là bằng chứng trực tiếp rằng sender không gọi publish trong phần gap; không phải bằng chứng bridge đã làm rơi lệnh cụ thể. Timestamp receipt/refresh không định danh publish49 độc nhất, dù thứ tự tương thích.
+The interval with no publish call was **314.860582ms**; timer45→46 was **323.197916ms**. Publish50 took only **0.417088ms**. Expiration occurred before timer46/publish50. This is direct evidence that the sender did not call publish during the gap; it is not evidence that the bridge dropped a specific command. Receipt/refresh timestamps do not uniquely identify publish49, although their ordering is consistent.
 
-Trong gap, observer vẫn nhận33 clock samples (sim2.234→2.266s), hai odometry messages và bảy status messages. Worker có policy decision/candidate ở khoảng207–247ms sau publish49. Vì vậy không thể nói cả VM đứng yên liên tục suốt315ms. Không có `/proc`/scheduler/native-lock capture trong chính lượt FAIL; không tách được executor, lock/GIL và descheduling. Thread CPU tăng ít không đủ xác định nguyên nhân.
+During the gap, the observer still received 33 clock samples (sim2.234→2.266s), two odometry messages, and seven status messages. The worker had policy decisions/candidates about 207–247ms after publish49. Therefore, we cannot say the entire VM was continuously idle for 315ms. No `/proc`/scheduler/native-lock capture exists for this FAIL run; executor, lock/GIL, and descheduling cannot be distinguished. A small thread-CPU increase is insufficient to identify the cause.
 
-Không arm attempt nào xảy ra.376 observed final Twist đều zero;681 watchdog status đều zero wheel targets và pose`x=-0.85,y=-0.15,yaw=0.463186` không đổi. Fail-closed hoạt động. Expiry trước arm vẫn là **FAIL của strict startup contract**, không bị đổi thành PASS bởi robot chưa chuyển động. Cooperative teardown vẫn sạch, launch0, writer joined/dropped0.
+No arm attempt occurred. 376 observed final Twist commands were all zero; 681 watchdog status records all had zero wheel targets, and pose `x=-0.85,y=-0.15,yaw=0.463186` was unchanged. Fail-closed behavior worked. Expiry before arm remains a **FAIL under the strict startup contract**; it is not a PASS simply because the robot did not move. Cooperative teardown remained clean, launch0, writer joined/dropped0.
 
-## Thiết kế phép đo và lỗi tooling được bảo toàn
+## Measurement design and preserved tooling failures
 
-`observation_01` định dùng sitecustomize để cấm arm, nhưng patch tác động imported class; `python -m` lại tạo class dưới`__main__`. Kết quả arm vẫn xảy ra,11 nonzero final commands; PPO xung0.8s dừng Gazebo0.033879s/odom0.263712s. Original runtime PASS giữ nguyên; `diagnostic_classification.json` đánh dấu **FAIL về mục đích zero-only**, không tính vào qualification. Đây là lỗi diagnostic harness, không là bằng chứng đã sửa runtime. Đã thông báo rõ cho người dùng.
+`observation_01` was intended to use sitecustomize to prohibit arm, but the patch affected the imported class; `python -m` instead created the class under `__main__`. Arm still occurred, with 11 nonzero final commands; PPO 0.8s pulse stopped in Gazebo 0.033879s/odom 0.263712s. The original runtime PASS is retained; `diagnostic_classification.json` marks this as **FAIL for the zero-only objective**, and it is not counted in qualification. This was a diagnostic-harness failure, not evidence that runtime was fixed. The user was clearly notified.
 
-`observation_02` FAIL trước tạo simulator vì derived path protocol là str thay vì Path; `observation_03` FAIL trước arm vì derived relative path không tìm thấy independent abort script. Expiry301.093ms ở observation03 thuộc cleanup sau khi supervisor đã ngừng publish; không phân loại thành in-arm failure. Các artifacts/console/exit codes được giữ. Không dùng các lỗi tooling làm nguyên nhân cho PPO311.737ms.
+`observation_02` FAILed before simulator creation because the derived path protocol was a str rather than Path; `observation_03` FAILed before arm because the derived relative path could not find the independent abort script. The 301.093ms expiry in observation03 occurred during cleanup after the supervisor had stopped publishing; it is not classified as an in-arm failure. Artifacts/console/exit codes are retained. These tooling failures are not used to explain PPO 311.737ms.
 
-Bản diagnostic đã sửa bằng **unconditional raise ở cùng AST scope trước lời gọi arm đầu tiên**; path protocol/abort helper dùng absolute repository paths. AST và py_compile kiểm tra arm call đứng sau guard. `observation_04/05/06` và`native_07/08/09` xác minh thực tế arm transitions0, nonzero final0. Các run chủ động kết thúc bằng`DIAGNOSTIC_COMPLETE_ZERO_ONLY_NO_ARM`, nên original result FAIL/exit1 vẫn giữ; sidecar chỉ ghi diagnostic completed. Không đổi nhãn thành strict preflight PASS.
+The diagnostic was fixed with an **unconditional raise at the same AST scope before the first arm call**; protocol path/abort helper use absolute repository paths. AST and py_compile verified that the arm call comes after the guard. `observation_04/05/06` and `native_07/08/09` verified actual arm transitions 0, nonzero final 0. The runs intentionally ended with `DIAGNOSTIC_COMPLETE_ZERO_ONLY_NO_ARM`, so the original result FAIL/exit1 remains; the sidecar only records diagnostic completion. They are not relabeled strict-preflight PASS.
 
-## Instrumentation và kết quả
+## Instrumentation and results
 
-Read-only sampler chạy root chỉ đọc `/proc/<pid>/task/<tid>/{stat,schedstat,syscall,wchan,status}`. Kiểm tra PID/start ticks/boot trong namespace Ubuntu; không nhầm localTID với kernelTID. Không dùng ftrace filter sai namespace, không ptrace-stop process, không đổi global ptrace/scheduler policy. `/proc` reads không atomic; interval khoảng5ms, có thể bỏ lỡ wait ngắn, reader cũng chịu scheduling.
+A read-only sampler ran as root and read `/proc/<pid>/task/<tid>/{stat,schedstat,syscall,wchan,status}`. PID/start ticks/boot were checked in the Ubuntu namespace; local TID was not confused with kernel TID. `/proc` reads are non-atomic; the interval was about 5ms, short waits may be missed, and the reader is also subject to scheduling.
 
-Optional wrappers chỉ trong diagnostic supervisor ghi wall/thread CPU quanh subscription callback, native take, ready callback wait, add/remove node và spin_once. Ghi slow operations>=10ms qua async trace. GC callback cũng theo dõi pause>10ms. Giữ single-threaded executor/default callback groups thực tế; không sửa installed ROS.
+Optional wrappers, only in the diagnostic supervisor, recorded wall/thread CPU around subscription callbacks, native take, ready-callback wait, add/remove node, and spin_once. Slow operations ≥10ms were written through an async trace. GC callbacks also tracked pauses >10ms. The actual single-threaded executor/default callback groups were retained; installed ROS was not modified.
 
-Native TLS scope tái sử dụng probe mutex của repo và bổ sung cond/sem wait; LD_PRELOAD chỉ trên supervisor diagnostic. Thư viện ở`/home/nvviet05/robot_aplus_ws/audit_sandbox/libaplus_wait_scope_v2.so`, source`wait_scope_v2.c`, không thêm binary vào source/project artifacts. Scope dùng PyDLL để không tự thả GIL khi bật/tắt. Smoke đầu chỉ hook cond không thấy Python Condition dùng semaphore: FAIL được giữ. V2 ghi đúng wait40.344652ms từ`PyThread_acquire_lock_timed`, dropped0. Đây là validation công cụ, không là nguyên nhân historical delay.
+The native TLS scope reused the repository probe mutex and added cond/sem wait; LD_PRELOAD was used only on the diagnostic supervisor. The library is at `/home/nvviet05/robot_aplus_ws/audit_sandbox/libaplus_wait_scope_v2.so`, source `wait_scope_v2.c`, with no binary added to source/project artifacts. The scope uses PyDLL so it does not release the GIL itself while enabling/disabling. The first smoke test hooked cond but did not see Python Condition use the semaphore: FAIL is retained. V2 recorded the correct 40.344652ms wait from `PyThread_acquire_lock_timed`, dropped0. This validates the tool; it is not the cause of the historical delay.
 
-| Phiên | Arm | Nonzero final | Max publish ms | Max gap ms | Max receive-age ms |
+| Run | Arm | Nonzero final | Max publish ms | Max gap ms | Max receive-age ms |
 |---|---:|---:|---:|---:|---:|
 | observation_01 | 1 | 11 | 22.263 | 102.763 | 136.799 |
 | observation_03 | 0 | 0 | 12.684 | 86.548 | 86.879 |
@@ -66,50 +66,50 @@ Native TLS scope tái sử dụng probe mutex của repo và bổ sung cond/sem 
 | native_08 | 0 | 0 | 23.777 | 60.048 | 141.397 |
 | native_09 | 0 | 0 | 3.023 | 61.470 | 108.146 |
 
-Các phiên zero-only diagnostic hoàn tất, không expiry trong các cửa sổ trước teardown đã thử; **không tái hiện315ms**. Native waits dài nhất khoảng48.3ms trong Fast DDS`WaitSetImpl::wait`, result ETIMEDOUT, phù hợp wait timeout50ms. Một số wait ngắn từ libpython cũng được ghi. Không có bằng chứng wait native>300ms, GC pause hoặc callback>300ms trong các run này. Không kết luận chúng không thể xảy ra ở run khác.
+The zero-only diagnostic runs completed without expiry in the tested pre-teardown windows; **the 315ms event was not reproduced**. The longest native waits were about 48.3ms in Fast DDS `WaitSetImpl::wait`, result ETIMEDOUT, consistent with a 50ms wait timeout. Some short waits from libpython were also recorded. There is no evidence of a native wait >300ms, GC pause, or callback >300ms in these runs. This does not establish that such events cannot occur in another run.
 
-Counters call/return khớp, writer summaries complete/dropped0, native sequence liên tục. Raw syscalls, schedstat và PID/start/namespace evidence lưu riêng theo run. Không dùng số liệu của thread/process này để tính CPU-time cho process khác. Wrapper chỉ ghi operations chậm, nên không phải full instruction trace.
+Call/return counters matched, writer summaries were complete/dropped0, and native sequence was continuous. Raw syscalls, schedstat, and PID/start/namespace evidence are kept separately by run. CPU time from one thread/process was not used for another. The wrapper records only slow operations, so it is not a full instruction trace.
 
-## Overhead và giới hạn quan sát
+## Overhead and observability limits
 
-Microbenchmark20000 lần: empty scope control median81ns, begin/end native median205ns,p95=247ns,max46.608us. Không bao gồm JSON serialization, dladdr hay scheduling trong simulator. Sampler mean cost khoảng0.3–0.7ms/vòng; max27–96ms ở các variant, gồm chính reader bị deschedule. Chi phí active sampling có thể đáng kể trên một CPU. Không dùng khác biệt giữa các run không đồng thời để khẳng định tracing cải thiện runtime.
+Microbenchmark of 20000 iterations: empty-scope control median 81ns, native begin/end median 205ns, p95=247ns, max 46.608us. This excludes JSON serialization, dladdr, and scheduling in the simulator. Sampler mean cost was about 0.3–0.7ms/iteration; max 27–96ms across variants, including reader descheduling itself. Active sampling may be significant on a single CPU. Differences between non-concurrent runs are not used to claim that tracing improved runtime.
 
-Instrumentation có thể thay đổi timing; chưa có reproducible failing control để làm causal A/B. Bridge event timestamp mới không thu lại vì tracing bridge đã hoàn tất ở điều tra trước; không suy ra unobserved timestamps. Root cause của run mới chỉ được định vị đến **sender timer/executor không gọi publish kịp**, cơ chế thấp hơn chưa quan sát trong failure.
+Instrumentation may change timing; no reproducible failing control is available for causal A/B. Bridge event timestamps were not recaptured because bridge tracing had been completed in the prior investigation; unobserved timestamps are not inferred. The new run’s root cause is localized only to **the sender timer/executor not calling publish in time**; the lower-level mechanism was not observed during the failure.
 
-## Regression và trạng thái
+## Regression and status
 
-Production changes đã chạy full suite: first run1FAIL/429PASS do blocked-worker setup `ready.wait(8)` không xong; focused unchanged test PASS; full unchanged followup **430PASS**, một warning Matplotlib. Hai ROS package build, py_compile và diff-check đều exit0; exact commands/results tại`ai/evidence/cooperative_shutdown_validation_20261208/regression_full_followup/`. Runtime diagnostics không sửa production code sau đó. Không tăng timeout để làm test qua.
+Production changes ran through the full suite: first run 1 FAIL/429 PASS because blocked-worker setup `ready.wait(8)` did not finish; focused unchanged test PASS; unchanged full follow-up **430 PASS**, one Matplotlib warning. Both ROS package builds, py_compile, and diff-check all exited 0; exact commands/results are at `ai/evidence/cooperative_shutdown_validation_20261208/regression_full_followup/`. Runtime diagnostics made no further production-code changes. The timeout was not increased to make the test pass.
 
-Orca notification check được thử đúng command người dùng đưa. CLI từ chối`consumer_fenced`: terminal hiện tại attested`term_e09820fe-ce71-4a85-9405-43e9b61a782a` không được đọc dưới identity`term_0f94cad5-809c-4c59-b188-2ee655bb3056`; effectsApplied=false. Không bypass fencing hoặc giả danh terminal cũ. Lỗi mailbox không được dùng làm nguyên nhân runtime.
+The Orca notification check was attempted with the exact user-provided command. The CLI rejected it as `consumer_fenced`: the current terminal attested as `term_e09820fe-ce71-4a85-9405-43e9b61a782a` could not be read under identity `term_0f94cad5-809c-4c59-b188-2ee655bb3056`; effectsApplied=false. Fencing was not bypassed and the old terminal was not impersonated. The mailbox error is not used as the runtime cause.
 
-Historical watchdog304.510ms, publish318.592ms và rclpy RuntimeError vẫn **UNRESOLVED**. Goal chưa hoàn thành. Không có runtime correction được hỗ trợ để mở post-fix10-run policy qualification; dữ liệu mới chỉ làm rõ vị trí delay và xây công cụ phân biệt native wait/runqueue khi tái hiện. Gate1 vẫn **BLOCKED**, Stage C motion/benchmark không mở rộng từ các kết quả này.
-
-
-## Scheduler thực tế đã được thu, không giả PID namespace
-
-Tiếp tục phép chẩn đoán bằng một private ftrace instance, `trace_clock=mono`, chỉ filter đúng TID supervisor. Marker do chính thread phát ra có local PID/TID34325; header marker và sched events ghi672. Snapshot`/proc/34325/task/34325/{status,stat,ns/pid}` và supervisor identity xác nhận cùng lifecycle/start_ticks/boot. Marker timestamp lệch324974ns so với timestamp trước open/write của Python; không dùng giá trị TID của run này cho run khác.
-
-Driver xác minh user thường ghi được marker trước khi khởi chạy simulator. Chỉ bind đúng trace_marker của private instance vào một file tmp; không mở quyền các thư mục tracefs hoặc sửa constructor production. Probe đầu với tracing tắt gặp EBADF, **chưa khởi chạy Gazebo**, được bảo toàn. Probe tiếp bật trace buffer trước access check, sử dụng unbuffered os.write và thành công. Khi hoàn tất, driver disable events, unmount đúng marker riêng và remove đúng instance vừa tạo; lifecycle log xác nhận cleanup. Không chỉnh global tracing, ptrace hoặc scheduler policy.
-
-`scheduler_01` giữ nguyên guard không arm và giữ loaded PPO worker, quan sát thêm60s sau readiness. Original result FAIL/exit1 là kết thúc diagnostic đã định trước, không đổi thành strict PASS. **1351 observed final commands đều zero,0 arm transitions,0 watchdog expiration; max receive age143.298ms.**
-
-94481 scheduler events,33574 off-CPU segments, overrun/dropped0. Phân loại từ sched_switch prev_state và sched_wakeup: max off-CPU100.147ms; max known runqueue20.226ms; max known sleeping/blocked100.127ms, tính trên toàn captured lifecycle gồm cleanup. Các max không nhất thiết cùng segment, không cộng chúng. `R` được coi runnable; `S/D` chỉ tách blocked và runnable khi có wakeup tương ứng; missing wakeup giữ unknown. Không diễn giải mọi futex thành DDS mutex hoặc GIL.
-
-Actual publish max5.619ms, max gap65.936ms, native spin scope max51.995ms, native wait max46.577ms. Không tái hiện315ms trong cửa sổ này. Kernel scheduling đã **OBSERVED cho đúng actual supervisor**, giúp loại lỗi mapping của phép chẩn đoán cũ; không chứng minh scheduling đã gây historical failure.
-
-Raw: `scheduler_capture2/{mapping.json,scheduler.trace,per_cpu_stats.txt,offcpu_segments.csv,publish_gap_segments.json,analysis.json,lifecycle.jsonl}`, `scheduler_01/`; scripts`capture_scheduler2.py`, `analyze_scheduler.py`, `observe_scheduler_prearm.py`, `scheduler_diagnostic/sitecustomize.py`. Parser invocation user thường bị PermissionError khi tạo analysis trong root-owned capture dir; chạy lại parser dưới root sau capture thành công, không chạy lại simulator. Không coi lỗi export quyền file là runtime fault.
-
-Ftrace không mất record trong run này; baseline tương đương không tracing chưa tái hiện failure nên vẫn không định lượng đầy đủ observer effect. Source runtime production khớp16 fingerprints của cả10zero runs sau tất cả chẩn đoán. Kết luận gate vẫn BLOCKED và root cause vẫn UNRESOLVED.
+Historical watchdog 304.510ms, publish 318.592ms, and rclpy RuntimeError remain **UNRESOLVED**. The goal is not complete. There is no evidence-supported runtime correction to open post-fix 10-run policy qualification; the new data only clarifies the delay location and builds tools to distinguish native wait/runqueue if it recurs. Gate1 remains **BLOCKED**, and Stage C motion/benchmark is not opened by these results.
 
 
-## Git và bảo toàn
+## Actual scheduler data collected without a false PID claim
 
-Branch `feat/gazebo-policy-adapter`; HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`; main vẫn `063012aa6fc618045ee6b0875ef1aaf56db14306`. Snapshot cuối: **19 tracked modified,226 untracked entries ở chế độ git status normal,0 staged**. Exact listing: `ai/evidence/runtime_prearm_stall_20261208/git_status_final.txt`; diff stat: `git_diff_stat_final.txt`; tracked patch và source snapshots/SHA manifests được giữ. Core dump untracked có từ trước được bảo toàn, không thêm vào commit. Không commit, push, merge, đổi main hoặc sửa Overleaf/checkpoints.
+The diagnosis continued with a private ftrace instance, `trace_clock=mono`, filtered only to the supervisor TID. A marker emitted by the thread itself recorded local PID/TID 34325; the marker header and sched events recorded 672. Snapshot `/proc/34325/task/34325/{status,stat,ns/pid}` and supervisor identity confirmed the same lifecycle/start_ticks/boot. The marker timestamp differed by 324974ns from the Python timestamp taken before open/write; the TID value from this run is not reused for another run.
+
+A regular-user driver verified it could write the marker before launching the simulator. Only the correct trace_marker of the private instance was bound to a temporary file; tracefs directory permissions were not opened and the production constructor was not changed. The first probe with tracing disabled encountered EBADF, **and Gazebo was not launched**; it was preserved. The next probe enabled the trace buffer before the access check, used unbuffered os.write, and succeeded. On completion, the driver disabled events, unmounted only its private marker, and removed only the instance it had just created; the lifecycle log confirms cleanup. No global tracing, ptrace, or scheduler policy was changed.
+
+`scheduler_01` retained the no-arm guard and loaded PPO worker, then observed for 60s after readiness. The original result FAIL/exit1 was the planned end of the diagnostic, not relabeled strict PASS. **1351 observed final commands were all zero, 0 arm transitions, 0 watchdog expirations; maximum receive age 143.298ms.**
+
+94481 scheduler events, 33574 off-CPU segments, overrun/dropped0. Classification from sched_switch prev_state and sched_wakeup: maximum off-CPU 100.147ms; maximum known runqueue 20.226ms; maximum known sleeping/blocked 100.127ms, measured across the entire captured lifecycle including cleanup. The maxima need not belong to the same segment and are not added. `R` is treated as runnable; `S/D` are separated into blocked and runnable only when a corresponding wakeup exists; missing wakeup remains unknown. Not every futex is interpreted as a DDS mutex or GIL.
+
+Actual publish max 5.619ms, max gap 65.936ms, native spin scope max 51.995ms, native wait max 46.577ms. The 315ms event was not reproduced in this window. Kernel scheduling was **OBSERVED for the actual supervisor**, resolving the mapping issue in the prior diagnostic; this does not prove scheduling caused the historical failure.
+
+Raw evidence: `scheduler_capture2/{mapping.json,scheduler.trace,per_cpu_stats.txt,offcpu_segments.csv,publish_gap_segments.json,analysis.json,lifecycle.jsonl}`, `scheduler_01/`; scripts `capture_scheduler2.py`, `analyze_scheduler.py`, `observe_scheduler_prearm.py`, `scheduler_diagnostic/sitecustomize.py`. Running the parser as a regular user raised PermissionError when creating analysis in the root-owned capture directory; rerunning the parser as root after capture succeeded, with no simulator rerun. The file-export permission issue is not treated as a runtime fault.
+
+Ftrace lost no records in this run; a comparable untraced baseline has not reproduced the failure, so observer effect is still not fully quantified. Production runtime source matched 16 fingerprints of all 10 zero runs after all diagnostics. Gate remains BLOCKED and root cause remains UNRESOLVED.
 
 
-## Kết quả cuối chuỗi startup có scheduler và bằng chứng GIL mới
+## Git and preservation
 
-10 phiên `scheduler_startup_01..10` hoàn tất đúng guard cấm arm, tổng4598 observed final commands đều zero,0arm,0expiry,0traceoverrun. Đây là **10 diagnostic windows, không phải10 strict arm preflights**; không cộng với qualification zero-only trước đó và không coi là post-fix acceptance vì không sửa runtime.
+Branch `feat/gazebo-policy-adapter`; HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`; main remains `063012aa6fc618045ee6b0875ef1aaf56db14306`. Final snapshot: **19 tracked modified, 226 untracked entries in normal git status, 0 staged**. Exact listing: `ai/evidence/runtime_prearm_stall_20261208/git_status_final.txt`; diff stat: `git_diff_stat_final.txt`; tracked patch and source snapshots/SHA manifests are preserved. A pre-existing untracked core dump was preserved and not added to the commit. No commit, push, merge, main change, Overleaf edit, or checkpoint modification.
+
+
+## Final startup sequence results with scheduler and new GIL evidence
+
+All 10 sessions `scheduler_startup_01..10` completed with the no-arm guard active; 4598 observed final commands were all zero, 0 arm, 0 expiry, 0 trace overrun. These are **10 diagnostic windows, not 10 strict arm preflights**; do not add them to prior zero-only qualification or treat them as post-fix acceptance because runtime was not changed.
 
 | Startup diagnostic | Zero final | Max gap ms | Max runnable wait ms |
 |---|---:|---:|---:|
@@ -124,24 +124,24 @@ Branch `feat/gazebo-policy-adapter`; HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa
 | scheduler_startup_09 | 466 | 76.219 | 9.500 |
 | scheduler_startup_10 | 445 | 187.056 | 56.547 |
 
-Startup10 đo được một gap đáng phân tích dù chưa vượt300ms:
+Startup10 measured a gap worth analyzing although it did not exceed 300ms:
 
 - Publisher19 return29945429223591ns → publisher20 call29945616279183ns: **187.055592ms**.
 - Native spin29945434197543→29945616442395ns; CPU14.595032ms.
-- Một `pthread_cond_timedwait` từ CPython bắt đầu29945442745007ns, elapsed**165.651163ms**, mutex**11838088**, caller absolute6274355 (module_offset2080051).
-- Ftrace của đúng kernelTID5075 (local38513), đoạn29945442752000→29945608362000ns: stateS/blocked**109.063ms**, wakeup tại29945551815000ns, sau đó runnable chờCPU**56.547ms**.
-- Tổng off-CPU overlap trong publish gap168.427ms. Không gọi toàn bộ gap là DDS publish blocking hoặc thuần CPU scheduling.
+- A `pthread_cond_timedwait` from CPython started at 29945442745007ns and lasted **165.651163ms**, mutex **11838088**, caller absolute 6274355 (module_offset 2080051).
+- Ftrace for the correct kernelTID 5075 (local38513), interval 29945442752000→29945608362000ns: state S/blocked **109.063ms**, wakeup at 29945551815000ns, then runnable while waiting for CPU **56.547ms**.
+- Total off-CPU overlap within the publish gap was 168.427ms. Do not call the entire gap DDS publish blocking or pure CPU scheduling.
 
-Đã đọc installed Python3.12 headers, disassemble caller và build helper chỉ đọc layout (không patch interpreter). `/usr/bin/python3.12` là ELF EXEC; SHA256`6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410`. Main interpreter GIL mutex là11838088; switch_mutex11838176 khác. Helper trong actual process tiếp theo xác nhận cùng addresses. Caller nằm ngay sau call`pthread_cond_timedwait`; đây là **GIL acquire-condition wait**, không phải switch_mutex hoặc Fast DDS mutex. Raw`gil_identity.json`,`gil_identity.c`, disassembly có thể tái lập; native event và scheduler segments trong`scheduler_startup_10_capture/`.
+Installed Python3.12 headers were read, the caller was disassembled, and a helper was built only to read the layout (the interpreter was not patched). `/usr/bin/python3.12` is ELF EXEC; SHA256 `6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410`. Main interpreter GIL mutex is 11838088; switch_mutex 11838176 is different. A helper in the next actual process confirmed the same addresses. The caller is immediately after a call to `pthread_cond_timedwait`; this is a **GIL acquire-condition wait**, not switch_mutex or a Fast DDS mutex. Raw `gil_identity.json`, `gil_identity.c`, and disassembly are reproducible; native events and scheduler segments are in `scheduler_startup_10_capture/`.
 
-**Xác nhận được cơ chế của gap187ms:** main thread ở GIL condition wait, sau wakeup còn chờCPU. Chưa biết thread giữ GIL trong chính khoảng165ms, tại sao wait kéo dài, và deadline/clock của condwait lúc đó. Không gọi GIL giữ liên tục109ms chỉ từ scheduler state hoặc suy ra mutex owner từ địa chỉ. Không dùng cơ chế này để quy kết historical304.510ms/318.592ms hoặc prearm311.737ms vì các lượt đó thiếu capture tương ứng.
+**Mechanism of the 187ms gap confirmed:** the main thread was in a GIL condition wait and, after waking, waited for CPU. It is not known which thread held the GIL during that 165ms, why the wait lasted that long, or the condwait deadline/clock at the time. Scheduler state alone does not mean the GIL was continuously held for 109ms, and the mutex owner cannot be inferred from the address. This mechanism is not attributed to historical 304.510ms/318.592ms or prearm 311.737ms because those runs lack matching captures.
 
-## Đọc owner GIL không dừng tiến trình
+## Reading the GIL owner without stopping the process
 
-Đã thêm diagnostic helper layoutV2 và read-only `/proc/PID/mem` sampler; double-read `(locked,last_holder,switch_number)` trước/sau khi đọc native_thread_id. Kiểm tra boot/start_ticks; không ptrace-stop, không thay global permission/policy. Controlled offline fixture giữ GIL trên thread38779:65 samples nhất quán nhận đúng thread, child exit0. `gil_owner_fixture/result.json` là validation công cụ, không là validation ROS.
+LayoutV2 diagnostic helper and read-only `/proc/PID/mem` sampler were added; double-read `(locked,last_holder,switch_number)` before and after reading native_thread_id. Boot/start_ticks are checked; no ptrace-stop or change to global permissions/policy. Controlled offline fixture held the GIL in thread 38779: 65 samples consistently identified that thread, child exited 0. `gil_owner_fixture/result.json` is a tool validation, not ROS validation.
 
-Trong actual zero-only `gil_01`, native GIL identity được process tự ghi; role main39115, writer39131, Gazebo clock callback39142, topology reader39147.27202 raw snapshots; mean sampler cost340028ns/max16.879ms. Có hai snapshot native_tid0, bị loại khỏi attribution; double-read không biến snapshot thành bằng chứng continuous ownership.
+In actual zero-only `gil_01`, native GIL identity was written by the process itself; roles: main39115, writer39131, Gazebo clock callback39142, topology reader39147. 27202 raw snapshots; mean sampler cost 340028ns/max16.879ms. Two snapshots with native_tid0 were excluded from attribution; double-read does not make a snapshot evidence of continuous ownership.
 
-Trong67 GIL waits>=2ms, max22.363385ms, có45 owner observations nhất quán: clock callback28, writer13, main4 (mẫu rơi vào phần biên wait/return). Đây là observed involvement của các Python threads, **không xác định owner của165ms ở run khác**. Không thấy wait>300ms hay expiry. Actual run có1334 final commands zero,0arm, maxlease133.940ms; scheduler overruns0 và private instance cleanup hoàn tất. Raw`gil_capture/{owner_analysis.json,gil_owner_samples.jsonl,gil_sampler_summary.json,analysis.json}` và`gil_01/`.
+Across 67 GIL waits ≥2ms, maximum 22.363385ms; 45 had consistent owner observations: clock callback 28, writer 13, main 4 (the sample may fall at the wait/return boundary). This is observed involvement of Python threads, **not identification of the owner during the 165ms in another run**. No wait >300ms or expiry observed. The actual run had 1334 final commands all zero, 0 arm, max lease 133.940ms; scheduler overruns0 and private-instance cleanup completed. Raw evidence `gil_capture/{owner_analysis.json,gil_owner_samples.jsonl,gil_sampler_summary.json,analysis.json}` and `gil_01/`.
 
-Chưa thay runtime/GIL, executor hoặc QoS. Hướng đo tiếp đã rõ: cần deadline/clock và actual owner khi long GIL wait tái hiện; chỉ khi đó mới chọn thay đổi tránh đúng contention. Không có evidence-supported runtime correction trong lượt này. **Gate1/B1b vẫn BLOCKED; SAC/long navigation/benchmark tiếp tục NOT RUN.** Shutdown block đã được giải quyết riêng bằng10/10 qualification, không đổi nhãn các FAIL khác.
+Runtime/GIL, executor, or QoS was not changed. Further measurement direction is clear: capture the deadline/clock and actual owner if a long GIL wait recurs; only then select a change that addresses the specific contention. No evidence-supported runtime correction was made in this turn. **Gate1/B1b remains BLOCKED; SAC/long navigation/benchmark remain NOT RUN.** The shutdown blocker was separately resolved by 10/10 qualification; this does not relabel the other FAIL results.

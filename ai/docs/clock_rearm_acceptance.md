@@ -1,27 +1,27 @@
-# B62: quyết định cổng Clock Epoch & Re-arm
+# B62: Clock Epoch & Re-arm gate decision
 
-**KHÔNG CHẤP NHẬN cổng re-arm; dừng trước SAC motion.** Không có lệnh nonzero nào được phép phát trong lượt này.
+**DO NOT ACCEPT the re-arm gate; stop before SAC motion.** No nonzero commands may be published in this round.
 
-| Yêu cầu | Trạng thái | Chứng cứ |
+| Requirement | Status | Evidence |
 |---|---|---|
-| Một nguồn sim clock trong fixture | PASS | /world/aplus/clock và ROS /clock mỗi bên 1 publisher; bridge GZ_TO_ROS |
-| Reset thế giới làm epoch đổi | PASS | reset all và time_only có Gazebo clock về 0; epoch tăng ngay cả khi ROS subscriber không thấy bước lùi |
-| Supervisor thật từ chối arm ngay sau reset | PASS | trace_ready: arm epoch 0 accepted=True, sau reset epoch 2 accepted=False, clock_pending=True, has_inputs=False |
-| Không phát lệnh nonzero | PASS trong fixture có supervisor | final_commands.csv: 30 lệnh, tất cả zero; trace reset độc lập không có /cmd_vel owner |
-| Xóa scan/odom/TF/goal cũ | PASS unit; kiểm tra ROS trực tiếp chưa đầy đủ | test_clock_epoch.py; supervisor log has_inputs=False sau reset |
-| Candidate cũ không được chấp nhận sau re-arm hợp lệ | NOT RUN | Không có re-arm hợp lệ sau reset để kiểm DDS stale |
-| Re-arm hợp lệ với supervisor thật trong epoch mới | FAIL / BLOCKER | Gazebo watchdog status publisher 1 → 0 sau cả hai kiểu reset; downstream không thể xác nhận an toàn |
-| Clock rewind, pause/resume, stale DDS, bridge/worker restart | NOT RUN trong lượt này | Dừng tại blocker bắt buộc; B51–B56 đã có unit/duplicate-clock trace |
-| Hồi quy Python | PASS | 145/145 pytest |
-| Build ROS | PASS | robot_aplus_description và robot_aplus_simulation build thành công |
+| One sim clock source in the fixture | PASS | /world/aplus/clock and ROS /clock each have 1 publisher; GZ_TO_ROS bridge |
+| World reset changes the epoch | PASS | reset all and time_only return Gazebo clock to 0; epoch increases even when the ROS subscriber does not see the backward step |
+| Actual supervisor rejects arm immediately after reset | PASS | trace_ready: arm epoch 0 accepted=True, after reset epoch 2 accepted=False, clock_pending=True, has_inputs=False |
+| No nonzero commands published | PASS in the fixture with supervisor | final_commands.csv: 30 commands, all zero; independent reset trace has no /cmd_vel owner |
+| Clear stale scan/odom/TF/goal | PASS unit; direct ROS checks incomplete | test_clock_epoch.py; supervisor log has_inputs=False after reset |
+| Stale candidate rejected after valid re-arm | NOT RUN | No valid re-arm after reset to check stale DDS |
+| Valid re-arm with actual supervisor in the new epoch | FAIL / BLOCKER | Gazebo watchdog status publisher 1 → 0 after both reset types; downstream cannot confirm safety |
+| Clock rewind, pause/resume, stale DDS, bridge/worker restart | NOT RUN in this round | Stopped at the mandatory blocker; B51–B56 already has unit/duplicate-clock traces |
+| Python regression | PASS | 145/145 pytest |
+| ROS build | PASS | robot_aplus_description and robot_aplus_simulation built successfully |
 
-Lệnh thực tế: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=ai/src:$PYTHONPATH /home/nvviet05/robot_aplus_ws/audit_sandbox/ai_source/.venv/bin/python -m pytest -q ai/tests; colcon --log-base /home/nvviet05/robot_aplus_ws/clock_rearm_evidence/colcon_log build --base-paths src --packages-select robot_aplus_description robot_aplus_simulation --build-base /home/nvviet05/robot_aplus_ws/clock_rearm_evidence/build --install-base /home/nvviet05/robot_aplus_ws/clock_rearm_evidence/install; python3 ai/scripts/trace_clock_prearm.py --reset --output PATH; python3 ai/scripts/trace_clock_prearm.py --reset-time-only --output PATH; python3 ai/scripts/verify_clock_rearm.py --output PATH. ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST, ROS_DOMAIN_ID riêng và GZ_PARTITION=robot_aplus_qualification_* được đặt cho mỗi fixture.
+Actual commands: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=ai/src:$PYTHONPATH /home/nvviet05/robot_aplus_ws/audit_sandbox/ai_source/.venv/bin/python -m pytest -q ai/tests; colcon --log-base /home/nvviet05/robot_aplus_ws/clock_rearm_evidence/colcon_log build --base-paths src --packages-select robot_aplus_description robot_aplus_simulation --build-base /home/nvviet05/robot_aplus_ws/clock_rearm_evidence/build --install-base /home/nvviet05/robot_aplus_ws/clock_rearm_evidence/install; python3 ai/scripts/trace_clock_prearm.py --reset --output PATH; python3 ai/scripts/trace_clock_prearm.py --reset-time-only --output PATH; python3 ai/scripts/verify_clock_rearm.py --output PATH. ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST, a separate ROS_DOMAIN_ID and GZ_PARTITION=robot_aplus_qualification_* are set for each fixture.
 
-Bước cần thiết trước khi mở cổng: xác định vòng đời robot và watchdog trong Gazebo world reset, thiết kế quy trình reset/respawn hoặc khôi phục downstream có xác nhận độc lập, rồi kiểm tra arm lại với scan, odom, TF, goal và candidate mới trên supervisor thật. Không nới clock validation hay stop threshold 0,85 s. Không push, merge, thay đổi main, Overleaf, checkpoint hoặc chạy PPO/SAC.
+Required steps before opening the gate: identify the robot and watchdog lifecycle during Gazebo world reset, design a reset/respawn procedure or downstream recovery with independent confirmation, then check re-arming with fresh scan, odom, TF, goal and candidate on the actual supervisor. Do not relax clock validation or the 0,85 s stop threshold. Do not push, merge, change main, Overleaf, checkpoints or run PPO/SAC.
 
-## Git sau kiểm chứng
+## Git after verification
 
-Nhánh feat/gazebo-policy-adapter; HEAD ac19312596b63a0e2b01876a0278751267a72133. Không tạo commit, push hoặc merge trong lượt này. Trạng thái từ git status --porcelain=v1:
+Branch feat/gazebo-policy-adapter; HEAD ac19312596b63a0e2b01876a0278751267a72133. No commit, push or merge was created in this round. State from git status --porcelain=v1:
 
     M .gitattributes
     M ai/scripts/trace_clock_prearm.py
@@ -32,4 +32,4 @@ Nhánh feat/gazebo-policy-adapter; HEAD ac19312596b63a0e2b01876a0278751267a72133
     ?? ai/evidence/clock_epoch_integration/
     ?? ai/scripts/verify_clock_rearm.py
 
-git diff --check PASS; 49 tệp bằng chứng khớp SHA256SUMS. Không có checkpoint, Overleaf hoặc tệp nhị phân mới trong diff.
+git diff --check PASS; 49 evidence files match SHA256SUMS. No new checkpoints, Overleaf or binary files in the diff.

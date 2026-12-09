@@ -1,72 +1,72 @@
-# Khắc phục xung đột đồng bộ thời gian WSL và tái kiểm định B1b
+# WSL Time-Synchronization Conflict Remediation and B1b Requalification
 
-**Cập nhật 2026-12-08.** Lỗi cấu hình đồng hồ WSL đã được đo trực tiếp và sửa. Qualification hiện tại: **10/10 zero-only PASS**, bounded arc/PPO/SAC có chuyển động và dừng PASS, mất LiDAR/treo inference/correlated E-stop PASS. Đây là nghiệm thu đường tích hợp có giới hạn trên hai profile được ghi rõ; chưa chứng minh hoàn thành điều hướng đến goal hay benchmark Stage C.
+**Update 2026-12-08.** The WSL clock configuration issue was directly measured and corrected. Current qualification: **10/10 zero-only PASS**, bounded arc/PPO/SAC movement and stopping PASS, LiDAR-loss/inference-hang/correlated E-stop PASS. This is limited integration-path acceptance on two explicitly documented profiles; it does not demonstrate goal navigation completion or the Stage C benchmark.
 
-## Phát hiện được xác nhận
+## Confirmed findings
 
-Máy chạy WSL 3.0.5.0, kernel 6.18.58.1-microsoft-standard-WSL2, Ubuntu 24.04, ROS Jazzy, Gazebo Harmonic 8.15.0. Hyper-V implicit time sync đã bật (`timesync_implicit=Y`) trong khi `systemd-timesyncd.service` của Ubuntu cũng active/enabled. Dmesg giữ các bản ghi “Time jumped backwards”. Clocksource là `tsc`.
+The machine runs WSL 3.0.5.0, kernel 6.18.58.1-microsoft-standard-WSL2, Ubuntu 24.04, ROS Jazzy, and Gazebo Harmonic 8.15.0. Hyper-V implicit time synchronization was enabled (`timesync_implicit=Y`) while Ubuntu's `systemd-timesyncd.service` was also active/enabled. Dmesg contains “Time jumped backwards” records. The clocksource is `tsc`.
 
-Phép đo độc lập dùng Windows high-resolution QPC và một C probe thường trú trong WSL. Mỗi snapshot Linux nằm giữa request/response QPC, ghi `CLOCK_MONOTONIC`, `CLOCK_MONOTONIC_RAW`, `CLOCK_REALTIME`, boot ID và `adjtimex(modes=0)` chỉ đọc. So sánh **khoảng thời gian**, không trừ các timestamp khác clock origin. Host interval bounds từ round-trip được giữ trong analysis JSON.
+Independent measurement used Windows high-resolution QPC and a resident C probe in WSL. Each Linux snapshot was taken between QPC request/response measurements and recorded `CLOCK_MONOTONIC`, `CLOCK_MONOTONIC_RAW`, `CLOCK_REALTIME`, boot ID, and read-only `adjtimex(modes=0)`. **Elapsed intervals** were compared; timestamps with different clock origins were not subtracted. Host interval bounds from round trips are retained in the analysis JSON.
 
-| Cửa sổ thực đo | Windows QPC | WSL MONOTONIC | Sai lệch tốc độ |
+| Measured window | Windows QPC | WSL MONOTONIC | Rate error |
 |---|---:|---:|---:|
-| Trước sửa, 65 samples | 64.792384 s | 62.778864 s | −31,076.49 ppm, khoảng −3.108% |
-| Sau settling, 90 samples cuối | 90.075712 s | 90.077229 s | +16.85 ppm |
+| Before correction, 65 samples | 64.792384 s | 62.778864 s | −31,076.49 ppm, about −3.108% |
+| After settling, final 90 samples | 90.075712 s | 90.077229 s | +16.85 ppm |
 | Trong qualification/motion, 365 samples | 368.383076 s | 368.403986 s | +56.76 ppm |
 | Trong fault fixtures, 365 samples | 368.325622 s | 368.347705 s | +59.95 ppm |
-| Fault/regression window cuối, 857 samples | 866.734711 s | 866.823594 s | +102.55 ppm, khoảng +0.0103% |
+| Final fault/regression window, 857 samples | 866.734711 s | 866.823594 s | +102.55 ppm, about +0.0103% |
 
-Baseline có tick=9167 và 10000 microseconds; một khoảng 10 s bị chậm khoảng 8.33%. MONOTONIC_RAW khớp host khoảng −32.44 ppm trong baseline, khác biệt lớn với MONOTONIC. Cùng boot và cùng tên CLOCK_MONOTONIC chỉ chứng minh các timestamp có thể đặt trên cùng timeline; **không chứng minh tốc độ timeline đúng với giây vật lý**. Các phép đo cũ chưa có host calibration phải được đọc với giới hạn này.
+The baseline had tick=9167 and 10000 microseconds; a 10 s interval ran about 8.33% slow. In the baseline, MONOTONIC_RAW matched the host within about −32.44 ppm, a large difference from MONOTONIC. Sharing a boot and the CLOCK_MONOTONIC name only shows that timestamps can be placed on one timeline; **it does not prove that the timeline rate matches physical seconds**. Older measurements without host calibration must be interpreted with this limitation.
 
-Trong cửa sổ cuối, tick có 10001 và 10008, các đoạn 10 s đo sai lệch từ −71.11 tới +404.59 ppm; toàn khoảng +102.55 ppm, host RTT lớn nhất 5.837 ms. Những điều chỉnh nhỏ đó không tương đương tick9167 của baseline. Không đổi clocksource để cố làm số liệu đẹp hơn.
+In the final window, tick values were 10001 and 10008; measured 10 s segments ranged from −71.11 to +404.59 ppm, and the full interval was +102.55 ppm, with maximum host RTT of 5.837 ms. These small adjustments are not equivalent to the baseline tick 9167. The clocksource was not changed to make measurements appear better.
 
-## Bản sửa có kiểm soát
+## Controlled correction
 
-Chỉ thay cấu hình môi trường:
+Only the environment configuration was changed:
 
 ```bash
 sudo systemctl disable --now systemd-timesyncd.service
 ```
 
-Dịch vụ hiện inactive/disabled; Hyper-V implicit synchronization giữ nguyên. Không đổi clocksource, không gán tay giờ/tick/frequency, không reboot WSL, không dừng Docker hoặc các observer cũ, không cài lại Python/ROS/Gazebo. `environment_change.json` ghi command, exit0, boot ID, timestamps và xác nhận không có controller hoạt động khi thay đổi. Cấu hình/service/dmesg/process snapshots trước sửa được giữ.
+The service is now inactive/disabled; Hyper-V implicit synchronization remains enabled. The clocksource was not changed, and no manual time/tick/frequency was set; WSL was not rebooted; Docker or existing observers were not stopped; Python/ROS/Gazebo were not reinstalled. `environment_change.json` records the command, exit 0, boot ID, timestamps, and confirmation that no controller was active during the change. Pre-correction configuration/service/dmesg/process snapshots are retained.
 
-Ubuntu giải thích NTP trong guest có thể xung đột với Hyper-V và khuyến nghị tắt `systemd-timesyncd` trên Ubuntu 24.04 khi dùng implicit sync: [Ubuntu WSL time synchronization](https://ubuntu.com/wsl/docs/stable/explanation/time-sync/). Triệu chứng WSL3.0.5/kernel này cũng có trong [WSL issue42426](https://github.com/microsoft/WSL/issues/42426); issue chỉ là bằng chứng hỗ trợ, phép đo tại máy này mới là căn cứ kết luận. Không coi PR upstream là bản nâng cấp đã cài.
+Ubuntu explains that guest NTP can conflict with Hyper-V and recommends disabling `systemd-timesyncd` on Ubuntu 24.04 when implicit sync is used: [Ubuntu WSL time synchronization](https://ubuntu.com/wsl/docs/stable/explanation/time-sync/). The symptom on WSL 3.0.5/kernel is also present in [WSL issue 42426](https://github.com/microsoft/WSL/issues/42426); the issue is supporting evidence only, while the measurements on this machine are the basis for the conclusion. An upstream PR is not treated as an installed upgrade.
 
-Đây là xác nhận một **lỗi cấu hình môi trường và tốc độ đồng hồ**. Không đủ dữ liệu hồi tố để khẳng định lỗi này gây từng watchdog304.510ms, publish318.592ms hoặc rclpy RuntimeError. Ba historical root causes đó vẫn **UNRESOLVED**. Sau sửa không tái hiện chúng trong các lượt dưới; không dùng PASS mới để relabel FAIL cũ.
+This confirms an **environment clock-configuration and rate error**. There is insufficient retrospective evidence to claim that it caused the watchdog 304.510ms event, publish 318.592ms event, or rclpy RuntimeError. Those three historical root causes remain **UNRESOLVED**. They did not recur in the runs below after the correction; new PASS results are not used to relabel old FAIL results.
 
-Sau khi dừng service vẫn có một đoạn settling khoảng30s với tick9167 và UTC được đồng bộ lại khoảng74s. Đã giữ toàn bộ `after_settling` và chỉ mở verification sau cửa sổ ổn định90 samples; không loại đoạn xấu khỏi raw trace. Cấu hình thay đổi persisted bằng disable; hành vi sau một lần Windows/WSL reboot mới **NOT RUN**.
+After stopping the service, there was still an approximately 30s settling interval with tick 9167, and UTC resynchronized after about 74s. All of `after_settling` was retained, and verification began only after a stable 90-sample window; the bad interval was not removed from the raw trace. The configuration change persists via disable; behavior after a Windows/WSL reboot has NOT RUN.
 
-Lệnh đảo ngược được lưu để phục hồi cấu hình có chủ đích:
+The reversal command is saved for intentional restoration of the prior configuration:
 
 ```bash
 sudo systemctl enable --now systemd-timesyncd.service
 ```
 
-Không tự chạy lệnh này vì có thể tái lập xung đột đã đo. Mọi lần mở một profile chạy mới cần kiểm tra lại service, boot/time domain và nguồn clock. Script `verify_clock_profile_v2.py` kiểm tra môi trường trước từng run; host-calibration trace mới là bằng chứng tốc độ độc lập.
+Do not run this command automatically because it may recreate the measured conflict. Every new run profile must recheck the service, boot/time domain, and clock source. Script `verify_clock_profile_v2.py` checks the environment before each run; only a new host-calibrated trace is independent evidence of clock rate.
 
-## Các lỗi tooling được giữ nguyên
+## Tooling failures retained
 
-- Batch thử đầu `zero_01` PASS; `zero_02` bị guard sai từ chối tick10001 **trước runtime**, tám lượt còn lại NOT RUN. `zero_qualification_outcomes.json` giữ nguyên FAIL. Guard mới kiểm tra effective rate (`tick` và scaled frequency, HZ100), không yêu cầu tick đúng10000 tuyệt đối. Bảy case normal/bad và ba malformed cases PASS trong `clock_profile_contract_validation.json`. Screen môi trường0.1% không thay các giới hạn motion300ms/.85s.
-- `arc_01` nhập duration0.8s trong khi synthetic harness giới hạn0.5s: bị từ chối trước simulator, arm và chuyển động. `arc_02` dùng đúng giới hạn0.5s hiện hữu. Không relabel `arc_01`.
-- `fixture_preflight_01` partition prefix sai, bị từ chối trước runtime. Sửa prefix launcher, `fixture_preflight_02` mới được dùng làm receipt cho profile diagnostic bridge.
-- Auditor E-stop v1 nhầm timestamp trace callback với mẫu Clock::now lấy sau trace; source `OnStopEvent` lines312–314 chứng minh hai event khác nhau. v2 dùng nhầm key worker-cap cho synthetic run. Mọi failure/script được giữ; v3 kiểm tra đúng thứ tự timestamp và đúng schema. Không sửa raw run hoặc stop threshold.
-- Lỗi UNC script execution-policy được giữ ở lượt đo ban đầu; execution policy không thay đổi. Script do tác vụ tạo được chạy từ local Temp.
+- In the first trial batch, `zero_01` PASSed; `zero_02` was incorrectly rejected by the guard at tick 10001 **before runtime**, and the remaining eight runs were NOT RUN. `zero_qualification_outcomes.json` retains the original FAIL. The new guard checks effective rate (`tick` and scaled frequency, HZ 100) and does not require tick to equal exactly 10000. Seven normal/bad cases and three malformed cases PASSed in `clock_profile_contract_validation.json`. The 0.1% environment screen does not change the 300ms/.85s motion limits.
+- `arc_01` supplied duration 0.8s while the synthetic harness limit was 0.5s: it was rejected before simulator startup, arm, and motion. `arc_02` used the existing 0.5s limit. `arc_01` was not relabeled.
+- `fixture_preflight_01` had an incorrect partition prefix and was rejected before runtime. After correcting the launcher prefix, only `fixture_preflight_02` was used as the receipt for the diagnostic-bridge profile.
+- E-stop auditor v1 confused a trace-callback timestamp with a `Clock::now` sample taken after tracing; source `OnStopEvent` lines 312–314 proves these were two different events. v2 used the wrong worker-cap key for the synthetic run. All failures/scripts are retained; v3 checks timestamp order and the correct schema. No raw run or stop threshold was changed.
+- The UNC script execution-policy error from the initial measurement run is preserved; execution policy was not changed. The task-created script was run from local Temp.
 
-## Bounded qualification trên cấu hình đã sửa
+## Bounded qualification on the corrected configuration
 
-Profile validation-world dùng stock ROS Jazzy bridge và command bridge UDP loopback cô lập, world `open-validation-00-00`, LiDAR20Hz; profile fault-fixture dùng diagnostic bridge hiện có và `motion_safety_fixture`. Hai profile có receipt/hash riêng, không trộn các lượt thành một batch. Production source không thay đổi giữa các lượt qualification này; source và mapped plugin hashes được auditor đối chiếu lại.
+The validation-world profile uses the stock ROS Jazzy bridge and an isolated UDP loopback command bridge, world `open-validation-00-00`, and 20Hz LiDAR; the fault-fixture profile uses the existing diagnostic bridge and `motion_safety_fixture`. The two profiles have separate receipts/hashes, and their runs are not combined into one batch. Production source did not change between these qualification runs; the auditor rechecked source and mapped-plugin hashes.
 
-### Startup, ownership và zero-only
+### Startup, ownership, and zero-only
 
-`qualified_zero_01`…`qualified_zero_10`: **10PASS / 0FAIL / 0NOTRUN**. Tổng1237 final commands, toàn zero; max watchdog lease age143.537ms. Mỗi lượt explicit arm đúng một lần, source downstream status fresh/cùng epoch, xác minh owner GID/PID/start/boot và một nguồn clock. E-stop/abort được quan sát, không tự arm lại. Gazebo dừng hợp tác từ update thread, writer joined/completed, dropped=0, không forced SIGTERM/SIGKILL.
+`qualified_zero_01`…`qualified_zero_10`: **10 PASS / 0 FAIL / 0 NOT RUN**. Total 1237 final commands, all zero; maximum watchdog lease age 143.537ms. Each run explicitly armed exactly once, had fresh downstream source status in the same epoch, verified owner GID/PID/start/boot, and one clock source. E-stop/abort was observed; there was no re-arm. Gazebo stopped cooperatively from the update thread; the writer joined/completed, dropped=0, and no forced SIGTERM/SIGKILL occurred.
 
-Profile fault-fixture có preflight riêng `fixture_preflight_02`: zero-only arm1s, native independent abort/readiness, publisher ownership và fresh sensors PASS. SAC `fixture_policy_readiness_01`:17 candidates,4 nonzero candidates, **0 arm operations, toàn final commands zero**, trace complete, no expiry. Đây là disarmed readiness, không phải motion acceptance.
+The fault-fixture profile had a separate preflight `fixture_preflight_02`: 1s zero-only arm, native independent abort/readiness, publisher ownership, and fresh sensors PASS. SAC `fixture_policy_readiness_01`: 17 candidates, 4 nonzero candidates, **0 arm operations, all final commands zero**, trace complete, no expiry. This is disarmed readiness, not motion acceptance.
 
-### Chuyển động thực và stop
+### Actual movement and stopping
 
-Caps giữ `.02 m/s`, `±.04 rad/s`. Synthetic validation arc `.5s`; policy windows tối đa`.8s`. Mọi kết quả dưới có nonzero final command và displacement từ Gazebo/odometry, không chỉ command log.
+Caps remained `.02 m/s`, `±.04 rad/s`. Synthetic validation arc `.5s`; policy windows at most `.8s`. Every result below includes a nonzero final command and displacement measured from Gazebo/odometry, not just a command log.
 
-| Run | Cơ chế dừng được xác minh | Gazebo | Odometry | Kết quả |
+| Run | Verified stop mechanism | Gazebo | Odometry | Result |
 |---|---|---:|---:|---|
 | arc_02 | Scheduled stop, bounded synthetic arc | .016734 s | .019163 s | PASS |
 | ppo_01 | Policy command deadline | .034992 s | .207192 s | PASS |
@@ -78,66 +78,66 @@ Caps giữ `.02 m/s`, `±.04 rad/s`. Synthetic validation arc `.5s`; policy wind
 | fallback_supervisor_02 | Supervisor SIGSTOP → downstream watchdog expiry | .311467 s | .336671 s | PASS |
 | fallback_bridge_01 | Command bridge SIGSTOP → downstream watchdog expiry | .276607 s | .337303 s | PASS |
 
-Limit không đổi: `.85s` tính từ actual triggering event tới onset của stopped interval được xác minh bằng dữ liệu về sau; cả linear/angular phải ổn định, odom `|v|≤.003m/s`, `|w|≤.005rad/s`, window≥`.20 simulation s` và≥4 samples. Ground truth yêu cầu zero wheel targets, drift≤.6mm và yaw change≤.001rad trong window. Residual displacement≤.04m và residual rotation≤.03rad. Không cộng thời gian quan sát dwell thành stopping latency; simulation time và monotonic wall time ghi riêng.
+Limits unchanged: `.85s` measured from the actual trigger event to the onset of a stopped interval confirmed using subsequent data; both linear/angular velocity must remain stable, odometry `|v|≤.003m/s`, `|w|≤.005rad/s`, window≥`.20 simulation s` and≥4 samples. Ground truth requires zero wheel targets, drift≤.6mm, and yaw change≤.001rad during the window. Residual displacement≤.04m and residual rotation≤.03rad. The observation dwell is not added to stopping latency; simulation time and monotonic wall time are recorded separately.
 
-Stop request SAC: trigger32862.527334443; callback trace32862.534171413; status/latch timestamp32862.534226; ground stopped32862.553346; odom stopped32862.581101581. Cùng boot, receipt của event `sac-bounded_navigation-49960` đến **trước** stopping. Native abort dự phòng được chuẩn bị trước arm và chỉ can thiệp sau các stopped timestamps này. Không gán việc chờ lease hoặc abort muộn thành E-stop thành công.
+SAC stop request: trigger 32862.527334443; callback trace 32862.534171413; status/latch timestamp 32862.534226; ground truth stopped 32862.553346; odometry stopped 32862.581101581. Same boot; receipt of event `sac-bounded_navigation-49960` arrived **before** stopping. Native abort fallback was prepared before arm and acted only after these stopped timestamps. Waiting for lease expiry or a later abort is not counted as a successful E-stop.
 
-Faults inference/LiDAR đều có zero decision và actual stop **trước** independent fallback. Fault được nhả chỉ sau latch E-stop; dữ liệu phục hồi nhưng không automatic re-arm/nonzero command. Epoch không đổi ngoài dự kiến. Đã kiểm tra mới supervisor và command bridge SIGSTOP từ nonzero trên clock profile này. Watchdog expired ở age300.601/301.253ms, actual stop trước primary E-stop và trước native abort dự phòng. Việc tiến trình chạy lại chỉ diễn ra sau native E-stop ACK, final commands/targets giữ zero, không auto re-arm. Đây là command silence/hang fault, không gọi SIGSTOP là SIGKILL termination; các termination tests lịch sử vẫn được giữ riêng.
+Inference/LiDAR faults both had a zero decision and actual stop **before** independent fallback. Fault injection was released only after the E-stop latch; data recovered but there was no automatic re-arm/nonzero command. Epoch did not change unexpectedly. New supervisor and command-bridge SIGSTOP-from-nonzero tests were run on this clock profile. Watchdog expired at age 300.601/301.253ms; actual stop occurred before primary E-stop and before native abort fallback. Processes were resumed only after native E-stop ACK, while final commands/targets remained zero, with no automatic re-arm. These are command-silence/hang faults; SIGSTOP is not described as SIGKILL termination; historical termination tests remain separate.
 
-Thời lượng SAC trực tiếp `.789024s`; goal distance`.8→.796637m`. **Goal chưa đạt.** PPO/SAC trên validation world khởi tạo goal nằm sau-trái, chuyển động forward vài mm làm goal distance tăng nhẹ; không kết luận thuật toán điều hướng thất bại/thành công từ window này. Chính sách nhận11D observation, candidate/final command, trace/hash đầy đủ nhưng đây vẫn là smoke/fault qualification.
+SAC's direct duration was `.789024s`; goal distance changed `.8→.796637m`. **The goal was not reached.** On the validation world PPO/SAC started with the goal behind and to the left; a few millimeters of forward motion slightly increased goal distance. This window does not establish navigation success or failure. The policy received an 11D observation and candidate/final command traces/hashes are complete, but this remains smoke/fault qualification.
 
-## Causal limits và overhead
+## Causal limits and instrumentation overhead
 
-Native diagnostic trước sửa đã định vị GIL wait rồi runnable scheduling delay trên một khoảng publisher gap, bằng PID/TID map xác minh và CPython ELF/layout. Đây phân biệt được blocked và runnable ở run đó; không chứng minh nguyên nhân của các run historical khác. Detailed diagnostic probe ghi5ms deadline, GIL holder dưới mutex, wall/CPU time; không patch ROS/Python cài đặt. Những preload probe chỉ ở diagnostic copies, không được dùng trong production qualification/motion.
+The pre-correction native diagnostic localized a GIL wait followed by runnable scheduling delay during one publisher gap, using verified PID/TID mapping and CPython ELF/layout. This distinguishes blocked from runnable in that run; it does not prove the cause of other historical runs. The detailed diagnostic probe records a 5ms deadline, GIL holder under mutex, and wall/CPU time; it does not patch installed ROS/Python. Preload probes were used only with diagnostic copies, not in production qualification/motion.
 
-Native bridge callbacks, supervisor actual publish call/return, watchdog receive→lease refresh và writer completeness được audit. Twist vẫn không có per-message ID: chỉ so sánh timestamp windows/local sequences; không ghép zero payload thành exact end-to-end message identity. Không chạy lại bridge investigation đã hoàn tất. Host reference probe chỉ đọc1Hz; chưa có randomized A/B overhead study trong môi trường đã sửa, không tuyên bố overhead bằng zero hoặc bảo đảm hard real-time trên Windows/WSL.
+Native bridge callbacks, supervisor actual publish call/return, watchdog receive→lease refresh, and writer completeness were audited. Twist still has no per-message ID: only timestamp windows/local sequences are compared; identical zero payloads are not treated as exact end-to-end message identity. The completed bridge investigation was not repeated. The host reference probe sampled only at 1Hz; no randomized A/B overhead study was run on the corrected environment, so zero overhead or hard real-time behavior on Windows/WSL is not claimed.
 
-## Regression hiện tại
+## Current regression
 
-`bash ai/evidence/wsl_clock_rate_recovery_20261208/run_regression.sh` dùng `/usr/bin/python3`, existing ai_source venv dependencies qua PYTHONPATH và overlay đã có; không cài mới. Tất cả command/exit/duration được giữ trong `regression/*.result.json`.
+`bash ai/evidence/wsl_clock_rate_recovery_20261208/run_regression.sh` uses `/usr/bin/python3`, dependencies from the existing ai_source venv through PYTHONPATH, and existing overlays; nothing new was installed. All commands/exits/durations are retained in `regression/*.result.json`.
 
-- **PASS430 pytest**,1 warning Matplotlib Axes3D unavailable; không loại test. Log `regression/pytest.stdout`, JUnit `pytest.xml`.
-- **PASS hai ROS packages**: `robot_aplus_description`, `robot_aplus_simulation`, existing build/install roots; `regression/ros_build.*`.
-- **PASS py_compile67 files** trong `ai/src` và `ai/scripts`; command đầy đủ trong `regression/all_python_compile.json`.
-- **PASS git diff --check**, kiểm tra cuối sau reports được lưu riêng.
-- **NOT RUN** restart Windows/WSL để kiểm tra persisted environment, prolonged navigation, held-out benchmark, training/tuning, physical hardware.
+- **PASS: 430 pytest**, 1 Matplotlib Axes3D unavailable warning; no tests were excluded. Log `regression/pytest.stdout`, JUnit `pytest.xml`.
+- **PASS two ROS packages**: `robot_aplus_description`, `robot_aplus_simulation`, existing build/install roots; `regression/ros_build.*`.
+- **PASS: py_compile on 67 files** in `ai/src` and `ai/scripts`; full command in `regression/all_python_compile.json`.
+- **PASS: git diff --check**, final check recorded separately after reports were saved.
+- **NOT RUN:** Windows/WSL restart to verify persisted environment, prolonged navigation, held-out benchmark, training/tuning, physical hardware.
 
-## Quyết định và phạm vi còn lại
+## Decision and remaining scope
 
-**Runtime startup/pre-arm blocker của profile hiện tại đã được gỡ theo bằng chứng đo và qualification10/10.** Đủ bằng chứng cho bounded policy motion và fault cases liệt kê ở đây; chưa phải đóng toàn bộ B1b/Stage C hoặc chứng nhận mọi laptop load. Fallback nonzero đã PASS cho supervisor/command bridge hang. Trước khi mở dài hơn/caps/world/bridge/renderer khác vẫn cần profile-specific gates, termination/goal/contact/feedback checks thích hợp; không coi bounded smoke/fault là acceptance cho mọi cấu hình. Không tự coi các lần smoke là goal completion.
+**The current profile's runtime startup/pre-arm blocker has been cleared based on measurements and 10/10 qualification.** Evidence supports the bounded policy-motion and fault cases listed here; this does not close all of B1b/Stage C or certify behavior under every laptop load. Nonzero fallback PASSed for supervisor/command-bridge hang. Before increasing duration or changing caps/world/bridge/renderer, profile-specific gates and suitable termination/goal/contact/feedback checks are still required; bounded smoke/fault runs are not acceptance for every configuration. Smoke runs are not counted as goal completion.
 
-Historical304.510ms/318.592ms/rclpy riêng lẻ vẫn UNRESOLVED; không còn dùng timestamp chưa calibrated để khẳng định blocking mechanism. Không tự patch DDS, đổi QoS/executor hoặc nới watchdog để che lịch sử. Simulator/ROS crash, missing trace hoặc safety trigger ngoài fault dự kiến vẫn làm run FAIL và dừng mở rộng.
+The historical 304.510ms/318.592ms/rclpy incidents remain individually UNRESOLVED; uncalibrated timestamps are no longer used to assert a blocking mechanism. No speculative DDS patch, QoS/executor change, or watchdog relaxation was made to mask the history. A simulator/ROS crash, missing trace, or safety trigger outside the expected fault still makes a run FAIL and stops expansion.
 
-Raw root: `ai/evidence/wsl_clock_rate_recovery_20261208/`, gồm `before/after_settling/verified_runtime/fault_runtime/active_verification.*`, `current_verification_summary_v2.json`, từng run/CSV/trace/receipt, checkpoint SHA trong run_config/result và current Git snapshot. Source/doc changes từ các lượt trước vẫn chưa commit; không push/merge/main/Overleaf/checkpoint edits.
+Raw root: `ai/evidence/wsl_clock_rate_recovery_20261208/`, including `before/after_settling/verified_runtime/fault_runtime/active_verification.*`, `current_verification_summary_v2.json`, each run/CSV/trace/receipt, checkpoint SHA in run_config/result, and current Git snapshot. Source/doc changes from prior turns remain uncommitted; no push/merge/main/Overleaf/checkpoint edits.
 
-## Tái kiểm định fallback sau phần báo cáo đầu
+## Fallback requalification after the initial report
 
-Dùng bản copy diagnostic của harness đã qua preflight, không sửa production: SHA `53d3d2e5e24ccd063de3674425ddde5143721451b2deaa49d1599568eac80e7c`. Parent production harness SHA vẫn `39fef3bf0112b4a2967c17e16de688af3772f0f724d160d1d644f923a553e65f`. Cả patch và manifest được lưu; fingerprint runtime production và SHA diagnostic được ghi riêng, không giả vờ chạy bản copy như nguyên source.
+A preflighted diagnostic copy of the harness was used, with no production edits: SHA `53d3d2e5e24ccd063de3674425ddde5143721451b2deaa49d1599568eac80e7c`. The parent production harness SHA remains `39fef3bf0112b4a2967c17e16de688af3772f0f724d160d1d644f923a553e65f`. Patch and manifest are retained; production runtime fingerprint and diagnostic SHA are recorded separately, without presenting the copy as unchanged production source.
 
-Fault được inject bằng pidfd SIGSTOP chỉ vào supervisor/bridge do fixture sở hữu, xác minh PID/start_ticks/boot; sau actual odometry và Gazebo motion, trước .55s active time. Synthetic producer dừng tạo candidate khi inject. Primary E-stop vẫn target.78s, active window≤.8s, native independent abort.9s; caps/acceleration/watchdog/stop limits không đổi. Auditor bắt buộc actual stopped timestamp của **cả Gazebo và odometry** trước primary E-stop. Vì thế E-stop bổ sung không được tính nhầm là cơ chế fallback đã dừng robot.
+Faults were injected using pidfd SIGSTOP only against fixture-owned supervisor/bridge processes, after verifying PID/start_ticks/boot; injection occurred after actual odometry and Gazebo motion and before .55s active time. The synthetic producer stopped creating candidates upon injection. Primary E-stop remained targeted at .78s, active window≤.8s, native independent abort at .9s; caps/acceleration/watchdog/stop limits were unchanged. Auditor required actual stopped timestamps from **both Gazebo and odometry** before the primary E-stop. Thus, an additional E-stop was not mistakenly counted as the fallback that stopped the robot.
 
-`fallback_supervisor_01` vẫn **FAIL** do helper `wait_for_independent_abort` dùng timestamp emergency_stop đầu tiên (primary) để kiểm tra deadline independent abort sau đó, tạo delta âm. Raw thực: watchdog expiry33993.14541438; primary request33993.485343849; independent deadline33993.595530093; request33993.603520564; complete33993.604773337; native service ACK33993.604314362. Abort xử lý sau deadline9.243ms, trong limit, không có safety violation được quan sát. Offline metrics: actual stop .268797/.276969s; không relabel run thành qualification PASS. Chỉ sửa helper ở bản copy diagnostic để kiểm đúng transaction/native ACK; bản sửa không chạm logic dừng production.
+`fallback_supervisor_01` remains **FAIL** because helper `wait_for_independent_abort` used the first emergency_stop timestamp (primary) to check the later independent-abort deadline, producing a negative delta. Raw values: watchdog expiry 33993.14541438; primary request 33993.485343849; independent deadline 33993.595530093; request 33993.603520564; complete 33993.604773337; native service ACK 33993.604314362. Abort handling occurred 9.243ms after the deadline, within its limit, and no safety violation was observed. Offline metrics: actual stop .268797/.276969s; the run was not relabeled as qualification PASS. Only the diagnostic-copy helper was corrected to check the right transaction/native ACK; the fix does not affect production stop logic.
 
-`fallback_supervisor_02` và `fallback_bridge_01` sau sửa diagnostic đều exit0 và independent raw auditor PASS; Python/Gazebo trace complete/dropped0, bridge frames liên tục, clean cooperative shutdown. Tuổi300.601/301.253ms là **expiry dự kiến do cố ý mất command**, không phải lỗi pre-arm nominal. Không có observed expiry trước arm hoặc ngoài fault đã inject. Giới hạn300ms không thay: plugin kiểm expiry ở update tiếp theo.
+After the diagnostic correction, `fallback_supervisor_02` and `fallback_bridge_01` both exited 0 and passed the independent raw auditor; Python/Gazebo traces were complete/dropped=0, bridge frames continuous, and cooperative shutdown clean. Ages 300.601/301.253ms are **expected expiry caused by deliberate command loss**, not a nominal pre-arm fault. No expiry was observed before arm or outside the injected fault. The 300ms limit is unchanged: the plugin checks for expiry on the next update.
 
-Evidence: `bounded_fallback_v2_failure_analysis.json`, `bounded_fallback_diagnostic_v2.patch`, `verify_bounded_downstream_fallback_v3.py`, `audit_downstream_fallback.py`, từng `fallback_*/fallback_injection.json`, `fallback_result.json`, CSV, native/supervisor/bridge traces và `downstream_fallback_audit.json`. Toàn bộ failure v1/v2 và bản copy cũ được giữ. Regression430PASS/hai ROS builds vẫn đúng production fingerprint; chỉ thêm diagnostic/evidence sau lần regression đó.
+Evidence: `bounded_fallback_v2_failure_analysis.json`, `bounded_fallback_diagnostic_v2.patch`, `verify_bounded_downstream_fallback_v3.py`, `audit_downstream_fallback.py`, each `fallback_*/fallback_injection.json`, `fallback_result.json`, CSVs, native/supervisor/bridge traces, and `downstream_fallback_audit.json`. All v1/v2 failures and the old copy are retained. Regression 430 PASS/two ROS builds still correspond to the production fingerprint; only diagnostic/evidence artifacts were added after that regression.
 
-## Snapshot Git và môi trường cuối
+## Final Git and environment snapshot
 
-`feat/gazebo-policy-adapter`, HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`; main vẫn `063012aa6fc618045ee6b0875ef1aaf56db14306`. **19 tracked modified,229 untracked status entries,0 staged** (untracked được Git nhóm theo thư mục; không phải tổng số raw files). Không commit/push/merge. `git_status_exact.txt`, `git_state_final.json`, `git_diff_stat_final.txt`, `tracked_changes_final.patch` lưu trạng thái/patch. Không xóa thay đổi từ các lượt trước.
+`feat/gazebo-policy-adapter`, HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`; main remains `063012aa6fc618045ee6b0875ef1aaf56db14306`. **19 tracked modified, 229 untracked status entries, 0 staged** (Git groups untracked entries by directory; this is not the raw file count). No commit/push/merge. `git_status_exact.txt`, `git_state_final.json`, `git_diff_stat_final.txt`, and `tracked_changes_final.patch` preserve the status/patch. Earlier changes were not deleted.
 
-Phép đối chiếu QPC cuối sau fallback:34.415572s host /34.416562s MONOTONIC, rate error+28.78ppm; interval bounds bảo toàn trong `final_reference.analysis.json`. Service vẫn inactive/disabled. Không còn Gazebo, command bridge, supervisor, policy worker hoặc clock probe do các lượt này để lại. Không dừng các observer lịch sử. Kiểm tra tồn tại các service/process không thay thế một lần reboot integration test.
+Final QPC comparison after fallback: 34.415572s host / 34.416562s MONOTONIC, rate error +28.78ppm; interval bounds are retained in `final_reference.analysis.json`. Service remains inactive/disabled. These runs left no Gazebo, command bridge, supervisor, policy worker, or clock probe. Historical observers were not stopped. Checking that services/processes exist does not replace an integration test after reboot.
 
-## Direct timing và phản biện cuối
+## Direct timing and final review
 
-Trên10 nominal zero-only và hai policy smoke run hiện tại có2917 publish-return records; actual publish operation lớn nhất12.464967ms, khoảng publish-start lớn nhất100.204472ms. Các fault cố ý SIGSTOP không trộn vào thống kê nominal. `nominal_publish_timing_summary.json` giữ từng run và boundary. Không dùng số liệu này như chứng minh mọi publish tương lai sẽ có worst-case bounded latency.
+The 10 nominal zero-only and two policy-smoke runs now contain 2917 publish-return records; maximum actual publish operation was 12.464967ms, and maximum publish-start interval was 100.204472ms. Deliberate SIGSTOP faults are excluded from nominal statistics. `nominal_publish_timing_summary.json` preserves each run and its boundary. These values do not prove a bounded worst-case latency for every future publish.
 
-Đã trao đổi với ChatGPT ở conversation/profile do người dùng chỉ định; response và disposition ở `chatgpt_review_snapshot.json`, `chatgpt_review_disposition.md`. Phản biện đồng ý giới hạn same-boot/profile, không thay source-of-truth hay quyền của người dùng. Abrupt process termination/launch lifecycle và absolute-deadline verification của pilot dài hơn vẫn cần kiểm tra đúng hợp đồng trước khi mở dài; full B1b/Stage C không được đóng chỉ bằng batch smoke này.
+ChatGPT was consulted in the conversation/profile specified by the user; its response/disposition are in `chatgpt_review_snapshot.json` and `chatgpt_review_disposition.md`. The review agreed with the same-boot/profile limitation and did not replace source-of-truth or user authority. Abrupt process termination/launch lifecycle and absolute-deadline verification for longer pilots still need checks against the correct contract before extending duration; the full B1b/Stage C cannot be closed by this smoke batch alone.
 
-## Cập nhật kết thúc nghiệm thu blocker
+## Blocker acceptance closure update
 
-Hai bài chết đột ngột bằng SIGKILL hiện đã PASS containment: supervisor .272211/.300252s; bridge .312623/.327221s (Gazebo/odom). pidfd exit được quan sát lần lượt10.095ms và4.770ms sau request, trước expiry300.279/300.560ms và trước actual stop. Không target restart, native controller/sensor recorders vẫn hoạt động, không forced cleanup kill. Trace tail của tiến trình killed được ghi UNOBSERVED, không gọi nominal trace-completeness PASS. Chi tiết ở `abrupt_termination/verified_outcomes.json` và từng `termination_independent_audit.json`.
+Two abrupt SIGKILL cases now PASSed containment: supervisor .272211/.300252s; bridge .312623/.327221s (Gazebo/odometry). pidfd exit was observed 10.095ms and 4.770ms after the request, respectively, before expiry at 300.279/300.560ms and before actual stopping. No target restart; native controller/sensor recorders remained active; no forced cleanup kill. The killed process trace tail is recorded as UNOBSERVED and is not called a nominal trace-completeness PASS. Details are in `abrupt_termination/verified_outcomes.json` and each `termination_independent_audit.json`.
 
-Negative-yaw original requirement cũng PASS mới trên profile validation-world:0m/s,−.04rad/s,.5s; yaw change−.009372rad, actual stop.015686/.023288s, không forward drift. Arc-specific auditor ban đầu FAIL vì hardcode+v/+w, được giữ ở `negative_yaw_01.audit.log`; negative-spin auditor kiểm đúng plan đã ghi trước runtime, mọi freshness/owner/trace/stop gate khác giữ nguyên. Không chạy lại robot để che lỗi auditor.
+The original negative-yaw requirement also newly PASSed on the validation-world profile: 0m/s, −.04rad/s, .5s; yaw change −.009372rad, actual stop .015686/.023288s, no forward drift. The initial arc-specific auditor FAIL due to hardcoded +v/+w is retained in `negative_yaw_01.audit.log`; the negative-spin auditor checks the plan recorded before runtime, while all other freshness/owner/trace/stop gates remain unchanged. The robot was not rerun to conceal the auditor error.
 
-[Trạng thái hiện hành, phạm vi đóng blocker và các việc điều hướng còn lại](b1b_gate_status.md). `blocker_completion_audit.json` đối chiếu22 yêu cầu bằng artifact thực. Không có pilot duration extension hoặc production change mới sau regression430PASS; không dùng closure của blocker để tuyên bố hoàn thành Stage C.
+[Current status, blocker-closure scope, and remaining navigation work](b1b_gate_status.md). `blocker_completion_audit.json` maps 22 requirements to real artifacts. No pilot duration extension or new production change occurred after regression 430 PASS; blocker closure is not used to claim Stage C completion.

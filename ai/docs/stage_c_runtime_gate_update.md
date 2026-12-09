@@ -1,61 +1,61 @@
-# Stage C-SIM — cập nhật cổng runtime và chuyển động
+# Stage C-SIM — runtime and motion gate update
 
-**Ngày:** 2026-12-07
+**Date:** 2026-12-07
 **Branch / HEAD:** feat/gazebo-policy-adapter / 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158
-**Quyết định:** Stage C-SIM vẫn **BLOCKED** ở cổng chuyển động có đo lường. Không chạy PPO, SAC, Nav2 goal navigation hoặc held-out benchmark.
+**Decision:** Stage C-SIM remains **BLOCKED** at the measured-motion gate. Do not run PPO, SAC, Nav2 goal navigation or the held-out benchmark.
 
-## Protocol đã chốt
+## Finalized protocol
 
-Giữ protocol làm việc hiện có: 300 held-out scenarios (100 open, 100 indoor, 100 narrow), 90 validation scenarios, cùng IDs cho các phương pháp; goal radius 0.25 m, hold 1.0 simulation second, timeout 120 simulation seconds. Đây là protocol nội bộ đã chọn sau rà soát nghiên cứu; không phải acceptance specification chính thức đã được trường/capstone phê duyệt. Chi tiết và giới hạn thống kê ở [khuyến nghị tham số](stage_c_parameter_recommendation.md) và [trạng thái Stage C](stage_c_execution_status.md).
+Retain the existing working protocol: 300 held-out scenarios (100 open, 100 indoor, 100 narrow), 90 validation scenarios, shared IDs across methods; goal radius 0.25 m, hold 1.0 simulation second, timeout 120 simulation seconds. This is an internal protocol selected after a research review; it is not an official acceptance specification approved by the university/capstone. Details and statistical limitations are in the [parameter recommendation](stage_c_parameter_recommendation.md) and [Stage C status](stage_c_execution_status.md).
 
-## Kết quả no-motion trên build unique_v3 hiện tại
+## No-motion results on the current unique_v3 build
 
-| Run | Kết quả | Bằng chứng |
+| Run | Result | Evidence |
 |---|---|---|
-| Mặc định WSL renderer, strict zero-only pre-arm | **PASS**. Supervisor và Gazebo downstream cùng arm ở epoch 0; downstream status age tối đa 105.527 ms; 192 final commands, tất cả zero; ground-truth drift và yaw change bằng 0. ROS clock có đúng một publisher. Gazebo /lidar gap: median 109.218 ms, p90 166.633 ms, max 241.629 ms. | [Result](../evidence/stage_c_renderer_default_zero_prearm_20261207_02/run_output/result.json), [scan](../evidence/stage_c_renderer_default_zero_prearm_20261207_02/run_output/gazebo_scan_samples.csv), [watchdog](../evidence/stage_c_renderer_default_zero_prearm_20261207_02/run_output/watchdog.jsonl) |
-| Mặc định WSL renderer, zero-only với independent abort guard | **PASS**. Process abort riêng được xác minh; explicit stop tạo watchdog emergency_stop, Gazebo E-stop service trả về data: true; không có nonzero final command hay chuyển động. Downstream status age tối đa 105.582 ms. /lidar gap max 285.814 ms ở Gazebo và 284.011 ms ở ROS. | [Result](../evidence/stage_c_renderer_default_abort_zero_20261207_01/run_output/result.json), [abort events](../evidence/stage_c_renderer_default_abort_zero_20261207_01/run_output/independent_abort_events.jsonl), [watchdog](../evidence/stage_c_renderer_default_abort_zero_20261207_01/run_output/watchdog.jsonl) |
+| Default WSL renderer, strict zero-only pre-arm | **PASS**. Supervisor and Gazebo downstream both arm at epoch 0; maximum downstream status age 105.527 ms; 192 final commands, all zero; ground-truth drift and yaw change equal 0. ROS clock has exactly one publisher. Gazebo /lidar gap: median 109.218 ms, p90 166.633 ms, max 241.629 ms. | [Result](../evidence/stage_c_renderer_default_zero_prearm_20261207_02/run_output/result.json), [scan](../evidence/stage_c_renderer_default_zero_prearm_20261207_02/run_output/gazebo_scan_samples.csv), [watchdog](../evidence/stage_c_renderer_default_zero_prearm_20261207_02/run_output/watchdog.jsonl) |
+| Default WSL renderer, zero-only with independent abort guard | **PASS**. Separate abort process verified; explicit stop produces watchdog emergency_stop, Gazebo E-stop service returns data: true; no nonzero final command or motion. Maximum downstream status age 105.582 ms. /lidar gap max 285.814 ms in Gazebo and 284.011 ms in ROS. | [Result](../evidence/stage_c_renderer_default_abort_zero_20261207_01/run_output/result.json), [abort events](../evidence/stage_c_renderer_default_abort_zero_20261207_01/run_output/independent_abort_events.jsonl), [watchdog](../evidence/stage_c_renderer_default_abort_zero_20261207_01/run_output/watchdog.jsonl) |
 
-Cả hai run dùng cùng build/install stage_c_20261207_uniquev3_build01, manifest v3, world hash db9984c81871c3633d7188de162a06162e35dad56f5f9da73222112772923910, WSL boot ID ea28c212-0d30-44cc-b9fd-3ed571f00fdf, và GALLIUM_DRIVER unset. Renderer mặc định là Mesa llvmpipe, Accelerated: no. Mỗi run là một phiên đơn lẻ; đây chưa phải qualification 10/10.
+Both runs use the same build/install stage_c_20261207_uniquev3_build01, manifest v3, world hash db9984c81871c3633d7188de162a06162e35dad56f5f9da73222112772923910, WSL boot ID ea28c212-0d30-44cc-b9fd-3ed571f00fdf, and GALLIUM_DRIVER unset. The default renderer is Mesa llvmpipe, Accelerated: no. Each run is a single session; this is not yet 10/10 qualification.
 
-### Lỗi gọi thử trước khi vào Gazebo
+### Trial invocation error before entering Gazebo
 
-Run directory stage_c_renderer_default_zero_prearm_20261207_01 giữ nguyên một lần gọi Python bị dừng trước ROS/Gazebo vì ModuleNotFoundError: No module named gz.transport13; lần gọi đó thiếu ROS vendor Python paths và không tạo node, candidate hay velocity command. Lần zero-only PASS tiếp theo dùng đầy đủ gz_msgs_vendor và gz_transport_vendor.
+Run directory stage_c_renderer_default_zero_prearm_20261207_01 preserves a Python invocation that stopped before ROS/Gazebo because of ModuleNotFoundError: No module named gz.transport13; that invocation lacked ROS vendor Python paths and created no node, candidate or velocity command. The subsequent zero-only PASS invocation used the complete gz_msgs_vendor and gz_transport_vendor paths.
 
-Ở run _02, bên trong runner trả 0 và exit_code.txt ghi 0; outer PowerShell/WSL wrapper sau đó báo lỗi vì ký tự CR ở đối số exit. Đây là lỗi wrapper sau khi runner đã ghi kết quả PASS, không phải lỗi Gazebo. Run abort-guard tiếp theo dùng wrapper newline-normalized và process exit code 0. Raw files cho cả hai attempt được giữ riêng.
+In run _02, the internal runner returned 0 and exit_code.txt recorded 0; the outer PowerShell/WSL wrapper then reported an error because of a CR character in the exit argument. This was a wrapper error after the runner had recorded PASS, not a Gazebo error. The subsequent abort-guard run used a newline-normalized wrapper and process exit code 0. Raw files for both attempts are preserved separately.
 
-## Renderer và nhịp LiDAR
+## Renderer and LiDAR cadence
 
-Trace stage_c_d3d12_zero_prearm_20261207_04 thất bại với scan_stale: ROS scan gap median 265.329 ms, p90 336.387 ms, max 378.696 ms; tỉ lệ mô phỏng/thời gian tường cục bộ trung vị khoảng 0.188. Scan vẫn tăng 0.05 simulation second mỗi mẫu, tức 20 Hz theo simulation time. Run này được ghi dưới cấu hình D3D12; launch log còn ghi Gazebo server thoát mã -11 trong cleanup.
+Trace stage_c_d3d12_zero_prearm_20261207_04 failed with scan_stale: ROS scan gap median 265.329 ms, p90 336.387 ms, max 378.696 ms; median local simulation/wall-time ratio approximately 0.188. Scans still advance by 0.05 simulation second per sample, equivalent to 20 Hz in simulation time. This run was recorded under the D3D12 configuration; the launch log also records Gazebo server exit code -11 during cleanup.
 
-Hai run mặc định llvmpipe trên cùng build hiện tại giữ /lidar gaps dưới 300 ms trong các cửa sổ đã đo, nhưng run count quá nhỏ và tải/điều kiện host không được randomized. Kết quả gợi ý renderer/runtime profile có thể ảnh hưởng real-time factor; nó **không chứng minh D3D12 là nguyên nhân duy nhất**, và không giải thích lịch sử watchdog expiry 304.510 ms hay publish 318.592 ms. Giữ các nguyên nhân lịch sử là **UNRESOLVED**. Xem [trace D3D12 zero-only](../evidence/stage_c_d3d12_zero_prearm_20261207_04/) và [renderer probe](../evidence/stage_c_d3d12_renderer_probe_20261207_01/).
+The two default llvmpipe runs on the same current build kept /lidar gaps below 300 ms within the measured windows, but the run count is too small and host load/conditions were not randomized. The results suggest that the renderer/runtime profile may affect real-time factor; they **do not prove D3D12 is the sole cause**, and do not explain the historical watchdog expiry of 304.510 ms or publish latency of 318.592 ms. Retain the historical causes as **UNRESOLVED**. See the [D3D12 zero-only trace](../evidence/stage_c_d3d12_zero_prearm_20261207_04/) and [renderer probe](../evidence/stage_c_d3d12_renderer_probe_20261207_01/).
 
-## Bounded moving-stop attempt — FAIL, chưa có stop acceptance
+## Bounded moving-stop attempt — FAIL, no stop acceptance yet
 
-Sau hai no-motion gate PASS, một run Gazebo duy nhất dùng xung thẳng 0.02 m/s trong 0.2 wall seconds, cùng independent abort process và giới hạn hiện hữu. Không có PPO/SAC/Nav2.
+After two no-motion gate PASS results, a single Gazebo run used a straight pulse of 0.02 m/s for 0.2 wall seconds, with an independent abort process and the existing limits. No PPO/SAC/Nav2.
 
-- Supervisor phát ba /cmd_vel khác zero: 0.005890, 0.012173 và 0.017566 m/s. Gazebo watchdog trajectory ghi ba mẫu wheel_targets_zero=false.
-- Ground-truth pose chỉ đổi tối đa khoảng 0.0000457 m. Runner báo AssertionError('no odometry motion before fault'); nó không chứng minh được tốc độ odometry trước stop đủ để đo giảm tốc.
-- Trigger monotonic 138200.049808075; watchdog vào emergency_stop tại 138200.708972651, tức 0.659165 s sau trigger. Independent Gazebo abort service trả thành công tại 138200.812533992, tức 0.762726 s sau trigger. Hai mốc nằm trong 0.85 s nhưng **không thay thế phép đo robot đang chuyển động rồi dừng**.
-- Sau stop, watchdog báo wheel_targets_zero=true; không thấy nonzero wheel target tiếp tục. Không có contact được báo.
-- observer_counts.odom=429, nhưng raw odometry_samples.csv và exception_stop_observation.json không được ghi trong nhánh lỗi. Vì vậy không thể công bố vận tốc/độ dời odometry hoặc stopped-state dwell cho run này.
+- The supervisor published three nonzero /cmd_vel commands: 0.005890, 0.012173 and 0.017566 m/s. The Gazebo watchdog trajectory recorded three wheel_targets_zero=false samples.
+- Ground-truth pose changed by at most approximately 0.0000457 m. The runner reported AssertionError('no odometry motion before fault'); it did not establish sufficient pre-stop odometry speed to measure deceleration.
+- Trigger monotonic 138200.049808075; the watchdog entered emergency_stop at 138200.708972651, or 0.659165 s after the trigger. The independent Gazebo abort service returned success at 138200.812533992, or 0.762726 s after the trigger. Both times are within 0.85 s but **do not replace a measurement of a moving robot coming to a stop**.
+- After the stop, the watchdog reported wheel_targets_zero=true; no continuing nonzero wheel target was observed. No contact was reported.
+- observer_counts.odom=429, but raw odometry_samples.csv and exception_stop_observation.json were not written in the failure branch. Therefore odometry velocity/displacement or stopped-state dwell cannot be reported for this run.
 
-Đây là **FAIL của phép qualification vì không quan sát đủ chuyển động tiền-stop**, không phải PASS về stopping. Không có lần motion retry nào sau đó. Bằng chứng gốc: [result/failure](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/result.json), [supervisor trace](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/supervisor.jsonl), [watchdog trace](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/watchdog.jsonl), [Gazebo trajectory](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/gazebo_trajectory.csv), [abort events](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/independent_abort_events.jsonl).
+This is a **qualification FAIL because insufficient pre-stop motion was observed**, not a stopping PASS. No motion retry followed. Original evidence: [result/failure](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/result.json), [supervisor trace](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/supervisor.jsonl), [watchdog trace](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/watchdog.jsonl), [Gazebo trajectory](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/gazebo_trajectory.csv), [abort events](../evidence/stage_c_renderer_default_motion_stop_20261207_01/run_output/independent_abort_events.jsonl).
 
-Không tăng thời lượng pulse, không chạy thêm scenario và không mở policy navigation sau lần này. Cần xem lại fixture/runner để định nghĩa một pulse đủ dài nhằm tạo vận tốc đo được trong envelope đã duyệt, đồng thời sửa failure artifact writer để luôn lưu odometry và commands. Sau khi review/fix, cần một safety-gate review mới trước mọi chuyển động tiếp theo.
+Do not increase the pulse duration, run additional scenarios or enable policy navigation after this attempt. The fixture/runner needs review to define a pulse long enough to produce measurable velocity within the approved envelope, while fixing the failure artifact writer to always save odometry and commands. After review/fix, a new safety-gate review is required before any further motion.
 
 ## Stage C status
 
 - **PASS:** offline protocol/sample-size rationale; manifest v3 QA; current default-renderer zero-only arm; zero-only independent abort service.
-- **FAIL:** bounded moving-stop run không tạo chuyển động odometry đủ xác nhận.
-- **BLOCKED:** B1b/C1 entry cho Stage C motion, PPO/SAC/Nav2 policy/navigation; không chạy 300 × 3 benchmark.
-- **NOT RUN:** checkpoint loading trong Stage C runtime, goal success, collision/timeout benchmark, PPO/SAC comparison, C3 tuning/retraining và C4 release assessment.
-- Checkpoint .zip/.pt/.pth/.ckpt/.onnx không được tìm thấy trong ~/robot_aplus_ws; kết quả tìm chỉ thấy TensorBoard webfiles.zip. Không có checkpoint hash mới được xác minh.
+- **FAIL:** bounded moving-stop run did not produce sufficient odometry motion for confirmation.
+- **BLOCKED:** B1b/C1 entry for Stage C motion, PPO/SAC/Nav2 policy/navigation; do not run the 300 × 3 benchmark.
+- **NOT RUN:** checkpoint loading in the Stage C runtime, goal success, collision/timeout benchmark, PPO/SAC comparison, C3 tuning/retraining and C4 release assessment.
+- No .zip/.pt/.pth/.ckpt/.onnx checkpoint was found in ~/robot_aplus_ws; the search found only TensorBoard webfiles.zip. No new checkpoint hash was verified.
 
-Regression hiện hành tham chiếu vẫn là 326 pytest PASS, hai ROS packages build PASS, compileall và git diff --check PASS trong [V3 regression record](../evidence/stage_c_finalization_20261207_01/regression_final_v3.json). Source không được chỉnh trong lượt này; regression chưa được chạy lại sau các report/evidence mới. Không commit, push, merge hay đổi main.
+The current reference regression remains 326 pytest PASS, two ROS package builds PASS, compileall and git diff --check PASS in the [V3 regression record](../evidence/stage_c_finalization_20261207_01/regression_final_v3.json). Source was not edited in this pass; regression has not been rerun after the new reports/evidence. No commit, push, merge or change to main.
 
 ## Git snapshot
 
-Working tree tiếp tục chứa các thay đổi Stage B1b/Stage C chưa commit và các evidence lịch sử. Snapshot đầy đủ sau cập nhật nằm ở [git status](../evidence/stage_c_failure_evidence_fix_20261207_01/git_status_porcelain_v1.txt); diff-stat tracked nằm tại [git diff stat](../evidence/stage_c_failure_evidence_fix_20261207_01/git_diff_stat.txt).
+The working tree continues to contain uncommitted Stage B1b/Stage C changes and historical evidence. The full snapshot after the update is in [git status](../evidence/stage_c_failure_evidence_fix_20261207_01/git_status_porcelain_v1.txt); tracked diff-stat is in [git diff stat](../evidence/stage_c_failure_evidence_fix_20261207_01/git_diff_stat.txt).
 
 
 ## Addendum — failure-evidence preservation fix (2026-12-07)

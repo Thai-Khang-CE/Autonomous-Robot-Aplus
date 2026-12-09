@@ -1,21 +1,21 @@
-# B75–B80: bằng chứng dừng chuyển động và trạng thái fail closed
+# B75–B80: motion stopping evidence and fail closed state
 
-Bài `arc_emergency_stop` dùng world `motion_safety_fixture`, external abort process độc lập với policy/supervisor, downstream Gazebo e-stop và timeout bên ngoài. Trước chuyển động: supervisor là owner duy nhất của `/cmd_vel`; fixture là publisher duy nhất của `/cmd_vel_policy`; mỗi topic Gazebo `/model/robot_aplus/cmd_vel` và `guarded_cmd_vel` có một publisher; watchdog đã `zero_only`; arm thành công với clock 1, inputs/TF mới, epoch 0. Không thay vận tốc, gia tốc, watchdog hay giới hạn dừng.
+The `arc_emergency_stop` test uses world `motion_safety_fixture`, an external abort process independent of the policy/supervisor, downstream Gazebo e-stop and an external timeout. Before motion: the supervisor is the sole owner of `/cmd_vel`; the fixture is the sole publisher of `/cmd_vel_policy`; each Gazebo topic `/model/robot_aplus/cmd_vel` and `guarded_cmd_vel` has one publisher; the watchdog is already `zero_only`; arming succeeds with clock 1, fresh inputs/TF, epoch 0. Velocity, acceleration, watchdog and stopping limits are unchanged.
 
-| Đại lượng | Quan sát | Giới hạn |
+| Quantity | Observation | Limit |
 |---|---:|---:|
-| Odom trước trigger | 0,0200 m/s; 0,0400 rad/s | Trong envelope đã kiểm |
-| Gazebo trước trigger | 0,0200 m/s; ~0,0430 rad/s đo từ pose | Có chuyển động thật |
-| Trigger → pose Gazebo xác nhận dừng | 0,004883 s wall monotonic | ≤0,85 s |
-| Trigger → odometry xác nhận dừng | 0,020424 s wall monotonic | ≤0,85 s |
-| Dịch chuyển sau trigger | 0,000344 m Gazebo; 0,000420 m odom | ≤0,04 m |
-| Góc quay sau trigger | 0,000755 rad Gazebo; 0,000840 rad odom | ≤0,03 rad |
+| Odom before trigger | 0,0200 m/s; 0,0400 rad/s | Within the verified envelope |
+| Gazebo before trigger | 0,0200 m/s; ~0,0430 rad/s measured from pose | Actual motion present |
+| Trigger → Gazebo pose confirms stop | 0,004883 s wall monotonic | ≤0,85 s |
+| Trigger → odometry confirms stop | 0,020424 s wall monotonic | ≤0,85 s |
+| Displacement after trigger | 0,000344 m Gazebo; 0,000420 m odom | ≤0,04 m |
+| Rotation after trigger | 0,000755 rad Gazebo; 0,000840 rad odom | ≤0,03 rad |
 
-Phép xác nhận dừng yêu cầu velocity odom ≤0,003 m/s và ≤0,005 rad/s, pose Gazebo ổn định ít nhất 0,20 s simulation time và ít nhất bốn mẫu. Có `gazebo_pose.csv`, `odometry.csv`, `supervisor_commands.csv`, `fault_request.json`, `gazebo_arm_request.json`, watchdog/launch/supervisor logs ở `../evidence/sac_motion_qualification/arc_stop/`. Chỉ một bài chuyển động ngắn được thực hiện trong lượt này.
+Stop confirmation requires odom velocity ≤0,003 m/s and ≤0,005 rad/s, Gazebo pose stable for at least 0,20 s simulation time and at least four samples. `gazebo_pose.csv`, `odometry.csv`, `supervisor_commands.csv`, `fault_request.json`, `gazebo_arm_request.json`, watchdog/launch/supervisor logs are available in `../evidence/sac_motion_qualification/arc_stop/`. Only one short motion test was performed in this round.
 
-Ở `policy_preflight_updated` FAIL, watchdog vẫn giữ `wheel_targets_zero=true`, không arm, sau supervisor crash chốt `expired` ở command age 300,678 ms. Pose không đổi trong 65 mẫu status. Đây là fail closed quan sát được cho phiên không chuyển động; nó **không** chứng minh SAC dừng từ vận tốc khác zero. Correlated stop của preflight đầu PASS; preflight cập nhật thất bại trước bước đó. Không có chứng cứ SAC gửi lệnh hợp lệ, di chuyển hay dừng, nên đều **NOT RUN**.
+In `policy_preflight_updated` FAIL, the watchdog continued to hold `wheel_targets_zero=true`, did not arm, and latched `expired` at command age 300,678 ms after the supervisor crashed. Pose was unchanged across 65 status samples. This is observed fail closed behavior for a session without motion; it does **not** prove SAC stops from nonzero velocity. The correlated stop in the first preflight was PASS; the updated preflight failed before that step. There is no evidence of SAC sending valid commands, moving or stopping, so all are **NOT RUN**.
 
-Ngưỡng 0,85 s được áp dụng nguyên cho bài arc. Watchdog 300 ms vẫn giữ nguyên. Không có re-arm bất ngờ trong bài arc (supervisor log có một lần arm); preflight FAIL có 0 lần arm. Không có publisher trùng trong hai preflight PASS; lần FAIL thiếu snapshot endpoint tại điểm assert và cần điều tra riêng. Bằng chứng lỗi được bảo toàn nguyên.
+The 0,85 s threshold was applied unchanged to the arc test. The 300 ms watchdog remains unchanged. No unexpected re-arm occurred in the arc test (the supervisor log contains one arm); the FAIL preflight had 0 arms. No duplicate publishers appeared in the two PASS preflights; the FAIL attempt lacks an endpoint snapshot at the assertion point and requires separate investigation. Failure evidence is preserved unchanged.
 
 
 ## Addendum — motion envelope with persistent Gazebo arm client (2026-12-08)
@@ -23,6 +23,6 @@ Ngưỡng 0,85 s được áp dụng nguyên cho bài arc. Watchdog 300 ms vẫn
 Positive and negative combined arcs were reverified at 0.02 m/s and ±0.04 rad/s with 0.5 s command windows and the independent abort path. Gazebo/odometry stop latencies were 15.461/33.364 ms (positive) and 20.189/21.631 ms (negative), all below the unchanged 0.85 s criterion. The one bounded SAC policy smoke also stopped in 8.823/145.215 ms (Gazebo/odometry) and had no nonzero final commands after stop. The latest SAC pose moved only 0.733 mm; it did not reach the goal. Details and traces: [bounded requalification](b1b_bounded_policy_motion_qualification_2026-12-08.md).
 
 
-## Addendum — phân biệt target propagation với thời gian dừng (2026-12-08)
+## Addendum — distinguishing target propagation from stopping time (2026-12-08)
 
-Lượt PPO 0,8 s có một mẫu Gazebo target cũ sau deadline nhưng trước khi supervisor nhận và xử lý stop. Zero command được publish ở +5,079 ms; target latch zero ở +23,423 ms. Điều kiện dừng Gazebo và odometry theo verifier hiện hữu đều PASS trong 0,85 s, với dwell 0,20 s simulation time; không nonzero final /cmd_vel sau terminal và không tái kích hoạt target. Run tích hợp gốc vẫn **FAIL** vì assertion immediate-zero trong harness; re-analysis offline **PASS** không relabel run đó. Harness đã được chỉnh nhưng chưa re-run chuyển động. Cổng PPO tích hợp vẫn **BLOCKED/NOT REVERIFIED**. [Báo cáo và raw trace](b1b_ppo_bounded_stop_harness_correction_2026-12-08.md).
+The PPO 0,8 s run has one stale Gazebo target sample after the deadline but before the supervisor receives and processes stop. The zero command was published at +5,079 ms; the target latched zero at +23,423 ms. Gazebo and odometry stopping conditions under the existing verifier both PASS within 0,85 s, with a 0,20 s simulation time dwell; no nonzero final /cmd_vel after terminal and no target reactivation. The original integrated run remains **FAIL** because of the harness immediate-zero assertion; the offline re-analysis **PASS** does not relabel that run. The harness has been corrected but motion has not been re-run. The integrated PPO gate remains **BLOCKED/NOT REVERIFIED**. [Report and raw trace](b1b_ppo_bounded_stop_harness_correction_2026-12-08.md).

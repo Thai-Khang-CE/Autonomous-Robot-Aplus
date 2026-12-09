@@ -1,19 +1,19 @@
-# A03–A04 — Kiểm chứng giới hạn lệnh và watchdog ngoại tuyến
+# A03–A04 — Offline command limit and watchdog verification
 
-`OfflinePolicyAdapter.tick` tạo quyết định thuần dữ liệu với lý do, vận tốc đầu ra, vận tốc giải mã từ model và target đã clamp khi hợp lệ. Module không phụ thuộc ROS. Lượt đầu trả zero để arming. Các tick tiếp theo kiểm tra clocks, độ tươi và độ lệch giữa scan/pose, frame, quan sát, vùng trống và action.
+`OfflinePolicyAdapter.tick` produces a data-only decision with a reason, output velocity, velocity decoded from the model and a clamped target when valid. The module does not depend on ROS. The first tick returns zero for arming. Subsequent ticks check clocks, scan/pose freshness and skew, frames, observations, clearance and actions.
 
-## Quy tắc và bằng chứng
+## Rules and evidence
 
-| Quy tắc | Kết quả test ngoại tuyến |
+| Rule | Offline test result |
 |---|---|
-| Action 2D `v=(a0+1)/2×0,35`, `ω=a1×1,5` sau clip [−1,1]. | PASS. Test giá trị biên, ngoài biên và action shape hoặc dtype không hợp lệ. Cùng hàm giải mã với môi trường số. Policy gốc chỉ tiến. |
-| Saturation theo giới hạn Gazebo, v ≤0,25 m/s, ω trong ±0,7 rad/s. | PASS. Test đối chiếu giá trị mặc định với DiffDrive Xacro và quan sát target. Chọn saturation sau giải mã thay vì đổi thang action đã huấn luyện. |
-| Slew rate tối đa 0,12 m/s² và 0,6 rad/s². | PASS. Test ramp lên, giảm tốc, đảo góc và clock sim chạy nhanh hơn clock monotonic. Δt bị chặn ở giá trị nhỏ nhất giữa delta sim, delta monotonic và 0,2 s. |
-| Giới hạn tuổi sample 0,3 s theo cả sim stamp và monotonic receipt, lệch scan/pose tối đa 0,15 s. | PASS. Test stale, timestamp tương lai, timestamp đi lùi, NaN và lệch timestamp. |
-| Clock thiếu hoặc không hợp lệ, pause hoặc tick bị trễ trên 0,3 s, rewind. | PASS. Clock rewind giữ zero tới khi tạo adapter mới và caller cung cấp dữ liệu của episode mới. Watchdog cần được gọi theo lịch độc lập với ROS sim time trong giai đoạn live. |
-| Mất input, frame/scan lỗi, action NaN/Inf/shape lỗi, exception của policy, goal đã đạt hoặc clearance thấp. | PASS. Trả ngay (0,0) và reset ramp. Sau fault có thể phục hồi trên tick mới hợp lệ, ngoại trừ rewind. Hard stop bỏ qua giới hạn slew của phần mềm. |
-| Vật cản giữa hai hướng policy. | PASS. Guard xét min toàn scan, bao gồm beam không được policy dùng. Khoảng cách guard ngoại tuyến dùng max(0,25 m, radius cấu hình) cộng `v×max_sample_age + v²/(2×a_max)` từ lệnh linear trước đó. |
+| 2D action `v=(a0+1)/2×0,35`, `ω=a1×1,5` after clipping to [−1,1]. | PASS. Tests boundary values, out-of-bound values and invalid action shape or dtype. Uses the same decoding function as the numerical environment. The original policy only moves forward. |
+| Saturation according to Gazebo limits, v ≤0,25 m/s, ω within ±0,7 rad/s. | PASS. Tests cross-check defaults against DiffDrive Xacro and observe targets. Saturation after decoding was chosen instead of changing the trained action scale. |
+| Maximum slew rate of 0,12 m/s² and 0,6 rad/s². | PASS. Tests ramp-up, deceleration, angular reversal and sim clock running faster than monotonic clock. Δt is capped at the minimum of sim delta, monotonic delta and 0,2 s. |
+| Sample age limit of 0,3 s by both sim stamp and monotonic receipt, maximum scan/pose skew of 0,15 s. | PASS. Tests stale data, future timestamps, backward timestamps, NaN and timestamp skew. |
+| Missing or invalid clock, pause or tick delayed by over 0,3 s, rewind. | PASS. Clock rewind keeps zero until a new adapter is created and the caller supplies data from the new episode. The watchdog needs to be invoked on a schedule independent of ROS sim time during the live stage. |
+| Input loss, frame/scan error, NaN/Inf/invalid-shape action, policy exception, goal reached or low clearance. | PASS. Immediately returns (0,0) and resets the ramp. After a fault, recovery is possible on a new valid tick, except for rewind. Hard stop bypasses the software slew limit. |
+| Obstacle between two policy directions. | PASS. The guard considers the minimum across the entire scan, including beams not used by the policy. The offline guard distance uses max(0,25 m, configured radius) plus `v×max_sample_age + v²/(2×a_max)` from the previous linear command. |
 
-Giới hạn động cơ mặc định khớp Xacro. Các ngưỡng thời gian và khoảng trống là giá trị dự kiến để test offline. Khoảng guard dựa trên lệnh trước, thiếu vận tốc đo, footprint thật, góc quay và độ trễ servo. Không dùng số này làm bảo đảm phanh. Khi trả zero, DiffDrive vẫn có động lực học và cơ chế ramp riêng. Test không xác nhận dừng vật lý.
+Default motor limits match Xacro. Timing and clearance thresholds are provisional values for offline tests. The guard distance is based on the previous command and lacks measured velocity, the actual footprint, rotation angle and servo latency. Do not use these values as a braking guarantee. When zero is returned, DiffDrive still has its own dynamics and ramp mechanism. Tests do not confirm physical stopping.
 
-Synchronous inference có thể block caller. Live integration cần watchdog wall-time độc lập có deadline và quyền dừng được kiểm chứng ngay cả khi callback policy treo, ROS clock pause hoặc mất bridge. Chưa triển khai publisher/MUX và chưa chứng minh hệ thống chỉ có một nguồn lệnh. [Kết quả replay](policy_runtime_verification.md) · [Giới hạn Stage A](integration_readiness_report.md)
+Synchronous inference can block the caller. Live integration needs an independent wall-time watchdog with a deadline and verified stopping authority even when the policy callback hangs, the ROS clock pauses or the bridge is lost. Publisher/MUX has not been implemented and the system has not been demonstrated to have only one command source. [Replay results](policy_runtime_verification.md) · [Stage A limitations](integration_readiness_report.md)

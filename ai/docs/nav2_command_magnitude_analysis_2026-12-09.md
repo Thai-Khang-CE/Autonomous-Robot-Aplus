@@ -1,100 +1,100 @@
-# Phân tích độ lớn lệnh Nav2 — 2026-12-09
+# Nav2 command magnitude analysis — 2026-12-09
 
-## Kết luận
+## Conclusion
 
-Episode validation `open-validation-00-06` phát ra lệnh Nav2 nhỏ và robot chỉ đi được khoảng 0,866 m trong cửa sổ 120 giây mô phỏng; goal còn cách 5,356 m nên episode **không thành công**. Lệnh trung bình tại giao diện Nav2 candidate là 0,007220 m/s, trong khi giới hạn cấu hình là 0,070 m/s.
+Validation episode `open-validation-00-06` produced small Nav2 commands and the robot travelled only approximately 0,866 m within the 120 simulation-second window; the goal remained 5,356 m away, so the episode **was unsuccessful**. The mean command at the Nav2 candidate interface was 0,007220 m/s, while the configured limit was 0,070 m/s.
 
-Bằng chứng cho thấy độ lớn thấp đã có tại `/cmd_vel_nav_candidate`, trước supervisor; không có lệnh nào bị adapter từ chối trước watchdog timeout. Tuy nhiên, raw output ở ba giai đoạn `controller_server → velocity_smoother → collision_monitor` không được ghi riêng, nên chưa thể xác định chính xác thành phần Nav2 nào làm lệnh nhỏ. Nguyên nhân gốc **CHƯA XÁC ĐỊNH**.
+The evidence shows that the magnitude was already low at `/cmd_vel_nav_candidate`, before the supervisor; the adapter rejected no command before watchdog timeout. However, raw outputs at the three stages `controller_server → velocity_smoother → collision_monitor` were not recorded separately, so the exact Nav2 component responsible for the small commands cannot yet be determined. The root cause is **UNDETERMINED**.
 
-Cấu hình `delivery_margin_candidate` chỉ đổi `velocity_timeout` 0,3 → 0,2 giây mô phỏng. Thay đổi này không giảm giới hạn vận tốc liên tục và hiện không có bằng chứng cho thấy nó gây ra hoặc sửa được tốc độ thấp.
+The `delivery_margin_candidate` configuration changes only `velocity_timeout` from 0,3 → 0,2 simulation seconds. This change does not reduce the continuous velocity limit, and there is currently no evidence that it caused or corrected the low speed.
 
-## Phạm vi và trạng thái episode
+## Scope and episode status
 
-Đây là phân tích hậu kiểm chỉ đọc trên raw validation run có sẵn. Không chạy mô phỏng hoặc test, không sửa source/config, và không thay đổi held-out plan/evidence.
+This is a read-only post-run analysis of an existing raw validation run. No simulation or test was run, no source/config was edited, and the held-out plan/evidence was not changed.
 
 - Scenario: `open-validation-00-06`.
 - Runtime controller: `nav2_mppi_controller::MPPIController`.
-- Kết quả raw: `FAIL`; episode không đạt goal.
+- Raw result: `FAIL`; the episode did not reach the goal.
 - Watchdog terminal event: `episode_timeout`, sequence 11400, epoch 0, boot ID `52dd9e54-ea03-480f-b64d-38c797ce6fe3`, monotonic 82418.666241757 s, simulation 127.948 s.
-- Kết quả JSON của verifier ghi `downstream episode timeout did not match the measured 120 s contract`. Bản phân tích này không đổi FAIL thành PASS.
-- GT trajectory: sim 7.978–127.938 s; goal distance 6.161169 → 5.355502 m; path length 0.865670 m. Goal tolerance là 0.25 m nên episode không hoàn thành.
-- `nav2_runtime.json` ghi map server, AMCL, controller, planner, behavior server, BT navigator, velocity smoother và collision monitor đều active.
+- The verifier's result JSON records `downstream episode timeout did not match the measured 120 s contract`. This analysis does not change FAIL to PASS.
+- GT trajectory: sim 7.978–127.938 s; goal distance 6.161169 → 5.355502 m; path length 0.865670 m. Goal tolerance is 0.25 m, so the episode did not complete.
+- `nav2_runtime.json` records map server, AMCL, controller, planner, behavior server, BT navigator, velocity smoother and collision monitor all active.
 
-Cửa sổ đo lệnh chính kết thúc tại watchdog event, không gồm lệnh sau timeout. Các số trung bình là **trung bình theo mẫu**, không phải trung bình có trọng số thời gian.
+The main command measurement window ends at the watchdog event and excludes commands after timeout. The means are **sample means**, not time-weighted means.
 
-## Độ lớn lệnh và xử lý mẫu
+## Command magnitude and sample handling
 
-| Quan sát | Số liệu |
+| Observation | Metric |
 |---|---:|
-| Candidate sequences duy nhất trước terminal | 5.472 |
-| Lệnh được adapter chấp nhận trước terminal | 5.472 |
-| Lệnh bị adapter từ chối trước terminal | 0 |
-| Dòng `deferred` vì source stamp ở tương lai | 6; cùng sequence sau đó được chấp nhận, không tính lặp trong thống kê |
-| Lệnh candidate sau watchdog timeout | 28, observer ghi `accepted`; loại khỏi thống kê hiệu năng |
-| Candidate linear x trước terminal | mean 0.007220 m/s; min 0.000135; max 0.009633 |
-| Candidate angular z trước terminal | mean abs 0.001332 rad/s; min −0.005803; max 0.005951 |
-| Mẫu candidate có linear/angular đúng 0 trước terminal | 0/5472 |
+| Unique candidate sequences before terminal | 5.472 |
+| Commands accepted by the adapter before terminal | 5.472 |
+| Commands rejected by the adapter before terminal | 0 |
+| `deferred` rows due to a future source stamp | 6; the same sequence was subsequently accepted and is not counted twice in the statistics |
+| Candidate commands after watchdog timeout | 28, recorded as `accepted` by the observer; excluded from performance statistics |
+| Candidate linear x before terminal | mean 0.007220 m/s; min 0.000135; max 0.009633 |
+| Candidate angular z before terminal | mean abs 0.001332 rad/s; min −0.005803; max 0.005951 |
+| Candidate samples with linear/angular exactly 0 before terminal | 0/5472 |
 | Candidate sample window | sim 8.002–127.928 s; monotonic 82136.700874179–82418.630399522 s |
-| GT path speed trong episode | 0.865670 m / 119.960 s = 0.007216 m/s |
-| `/cmd_vel` trước terminal | 5.697 mẫu; 58 mẫu zero, 5.639 nonzero |
-| `/cmd_vel` sau terminal | 70 mẫu; cả 70 đều zero |
+| GT path speed during the episode | 0.865670 m / 119.960 s = 0.007216 m/s |
+| `/cmd_vel` before terminal | 5.697 samples; 58 zero samples, 5.639 nonzero |
+| `/cmd_vel` after terminal | 70 samples; all 70 zero |
 
-Các 28 candidate sau terminal thuộc sim 127.962–128.583 s. Chúng không được gộp vào hiệu năng episode; mặc dù adapter ghi chúng là accepted, trace cuối `/cmd_vel` có 70 mẫu zero sau terminal. Điều này cho thấy downstream watchdog giữ zero ở output, nhưng candidate acceptance sau terminal là tín hiệu riêng cần giữ trong review safety.
+The 28 post-terminal candidates belong to sim 127.962–128.583 s. They are excluded from episode performance; although the adapter recorded them as accepted, the final `/cmd_vel` trace contains 70 zero samples after terminal. This shows that the downstream watchdog held the output at zero, but candidate acceptance after terminal is a separate signal to retain in the safety review.
 
-Các dòng `deferred` là log trung gian cho cùng sequence khi đợi ROS clock xác nhận source stamp tương lai; chúng được ghép với lần phân giải sequence tương ứng. Vì vậy thống kê dùng sequence cuối cùng trước terminal, không đếm dòng `deferred` như thêm một lệnh.
+The `deferred` rows are intermediate logs for the same sequence while waiting for the ROS clock to confirm a future source stamp; they are paired with the corresponding sequence resolution. The statistics therefore use the final sequence before terminal and do not count a `deferred` row as an additional command.
 
-## Cấu hình và phiên bản
+## Configuration and version
 
-| Thành phần | Runtime/config |
+| Component | Runtime/config |
 |---|---|
 | MPPI linear limit | `vx_min=0.0`, `vx_max=0.07 m/s`, `vx_std=0.02` |
 | MPPI angular limit | `wz_max=0.15 rad/s`, `wz_std=0.04` |
 | MPPI acceleration | `ax_max=0.12 m/s²`, `az_max=0.6 rad/s²` |
 | Velocity smoother | 20 Hz; OPEN_LOOP; max velocity [0.07, 0, 0.15]; max accel [0.12, 0, 0.6] |
 | Collision monitor | input `cmd_vel_smoothed`; output `/cmd_vel_nav_candidate`; source timeout 1.0 s |
-| Candidate timeout khác baseline | 0.3 → 0.2 simulation seconds |
+| Candidate timeout differing from baseline | 0.3 → 0.2 simulation seconds |
 | ROS 2 Jazzy Nav2 MPPI | 1.3.14 |
 | ROS 2 Jazzy Nav2 RPP | 1.3.14 |
 | ROS 2 Jazzy velocity smoother | 1.3.14 |
 
-Candidate trung bình bằng khoảng 10,3% giới hạn MPPI; giá trị lớn nhất bằng khoảng 13,8%. Output ở `/cmd_vel` có trung bình theo mẫu 0.007138 m/s khi giữ cả zero samples trước terminal, và 0.007212 m/s khi chỉ xét các mẫu nonzero. Lệnh cuối có cùng bậc độ lớn với Nav2 candidate; các file không cung cấp ID để ghép từng Twist thành cặp chính xác.
+The mean candidate is approximately 10,3% of the MPPI limit; the maximum is approximately 13,8%. The `/cmd_vel` output has a sample mean of 0.007138 m/s when retaining all zero samples before terminal, and 0.007212 m/s when considering only nonzero samples. Final commands have the same order of magnitude as Nav2 candidates; the files provide no IDs for exact pairing of individual Twist messages.
 
-## MPPI so với RPP
+## MPPI versus RPP
 
-Runtime YAML chọn MPPI, không chọn Regulated Pure Pursuit. Vì thế, source RPP không phải lời giải thích cho run này.
+The runtime YAML selects MPPI, not Regulated Pure Pursuit. RPP source therefore does not explain this run.
 
-RPP 1.3.14 được xem như đối chiếu kiến trúc: code của nó khởi tạo từ `desired_linear_vel` rồi có thể giới hạn theo độ cong, costmap cost và khoảng cách tới goal trước khi phát lệnh. Điều này mô tả hành vi của RPP, nhưng không chứng minh bất kỳ giới hạn nào đã tác động trong episode MPPI.
+RPP 1.3.14 is considered as an architectural comparison: its code starts from `desired_linear_vel` and may then limit it according to curvature, costmap cost and distance to the goal before publishing a command. This describes RPP behavior but does not prove that any such limit acted in the MPPI episode.
 
-Trong cấu hình MPPI, `vx_max=0.07` chỉ đặt trần; không bảo đảm controller chọn vận tốc gần trần. Raw run không lưu controller output, smoother output hoặc chi tiết optimizer/critic score, nên chưa có bằng chứng để quy tốc độ thấp cho sampling, critic weights, costmap hay limiter cụ thể.
+In the MPPI configuration, `vx_max=0.07` sets only a ceiling; it does not guarantee that the controller chooses a velocity near the ceiling. The raw run did not save controller output, smoother output or optimizer/critic score details, so there is no evidence yet to attribute the low speed to sampling, critic weights, costmap or a specific limiter.
 
-## Đánh giá nguyên nhân
+## Cause assessment
 
-**Đã xác nhận**
+**Confirmed**
 
-1. Đến giao diện `/cmd_vel_nav_candidate`, lệnh linear x đã có mean khoảng 0,00722 m/s.
-2. Adapter không từ chối các candidate trước watchdog timeout.
-3. Lệnh cuối `/cmd_vel` có trung bình theo mẫu tương tự; không thấy bằng chứng supervisor đã hạ toàn bộ lệnh từ 0.07 xuống 0.007 m/s.
-4. Sau watchdog timeout, final command samples đều zero.
-5. Runtime chọn MPPI; RPP không active.
+1. At the `/cmd_vel_nav_candidate` interface, linear x commands already had a mean of approximately 0,00722 m/s.
+2. The adapter did not reject candidates before watchdog timeout.
+3. Final `/cmd_vel` commands had a similar sample mean; there is no evidence that the supervisor reduced all commands from 0.07 to 0.007 m/s.
+4. After watchdog timeout, all final command samples were zero.
+5. The runtime selected MPPI; RPP was not active.
 
-**Chưa xác định**
+**Undetermined**
 
-Không có trace riêng ở raw MPPI output, smoother input/output và collision-monitor input/output. Vì vậy hiện chỉ kết luận được lệnh đã nhỏ tại candidate boundary; chưa phân biệt được MPPI optimization, velocity smoothing, collision-monitor regulation hay dữ liệu path/costmap đầu vào. Không suy ra nguyên nhân từ việc không có supervisor rejection.
+There are no separate traces at raw MPPI output, smoother input/output and collision-monitor input/output. The current conclusion is therefore limited to commands already being small at the candidate boundary; MPPI optimization, velocity smoothing, collision-monitor regulation and path/costmap input data cannot yet be distinguished. Do not infer the cause from the absence of supervisor rejection.
 
-## Bước kiểm tra tiếp theo trước tuning
+## Next checks before tuning
 
-Trên **validation split**, giữ nguyên giới hạn và ghi đồng thời các giai đoạn:
+On the **validation split**, retain the limits and record the stages simultaneously:
 
 1. Raw `controller_server` output.
 2. `cmd_vel_smoothed` output.
-3. `/cmd_vel_nav_candidate` output của collision monitor.
-4. Supervisor candidate decision và final `/cmd_vel`.
-5. Nav2 global/local plan, current pose, goal vector, costmap clearance và MPPI trajectory diagnostics nếu có thể thu thập không làm thay đổi đáng kể timing.
+3. Collision monitor `/cmd_vel_nav_candidate` output.
+4. Supervisor candidate decision and final `/cmd_vel`.
+5. Nav2 global/local plan, current pose, goal vector, costmap clearance and MPPI trajectory diagnostics if they can be collected without significantly changing timing.
 
-Ghi monotonic receipt time, ROS/simulation source stamp, epoch và process identity. Không ghép Twist bằng payload zero/nonzero vì chúng không có message ID; dùng timestamps/windows và mô tả sai số ghép. Tìm stage đầu tiên mà magnitude giảm rõ rệt rồi mới thiết kế thử nghiệm điều chỉnh một tham số.
+Record monotonic receipt time, ROS/simulation source stamp, epoch and process identity. Do not pair Twist messages by zero/nonzero payload because they have no message ID; use timestamps/windows and describe pairing error. Find the first stage at which magnitude drops clearly before designing a single-parameter adjustment experiment.
 
-Mọi thử nghiệm thay đổi controller phải dùng validation scenarios và một benchmark freeze mới; không điều chỉnh trên held-out. Phải công bố map/localization information asymmetry khi so sánh Nav2 với PPO/SAC. Báo cáo này không chạy lại held-out, không sửa plan và không đưa ra kết luận benchmark.
+Any controller-change experiment must use validation scenarios and a new benchmark freeze; do not tune on held-out. Map/localization information asymmetry must be disclosed when comparing Nav2 with PPO/SAC. This report does not rerun held-out, edit the plan or draw benchmark conclusions.
 
 ## Provenance
 
-SHA-256 của configuration, runtime snapshot và raw evidence được ghi trong derivative JSON cùng thư mục `command_magnitude_analysis.json`. Báo cáo nền là `ai/docs/nav2_delivery_margin_verification_2026-12-09.md`.
+SHA-256 hashes of the configuration, runtime snapshot and raw evidence are recorded in the derivative JSON `command_magnitude_analysis.json` in the same directory. The background report is `ai/docs/nav2_delivery_margin_verification_2026-12-09.md`.

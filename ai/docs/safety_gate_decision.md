@@ -1,17 +1,17 @@
-# B26–B30: quyết định cổng an toàn
+# B26–B30: safety gate decision
 
-| Task | Trạng thái | Bằng chứng |
+| Task | Status | Evidence |
 |---|---|---|
-| B26 · Kiểm kê/bảo toàn | **PASS** | Đọc AGENTS, diff B1a+ chưa commit, watchdog, supervisor, bridge, báo cáo và raw CSV. Không xóa/sửa checkpoint, Overleaf hay log lịch sử. |
-| B27 · Hai đồng hồ | **PASS** | [Báo cáo pause](pause_resume_timing_report.md) tách pause wall, wall hoạt động và simulation time; giải thích FAIL 1,124 s cũ và FAIL 2,240 s khi dùng Ruby CLI. Giữ ngưỡng 0,85 s. |
-| B28 · Hết hạn/re-arm/pause | **PASS trong fixture** | Candidate monotonic ≤0,3 s; downstream status một chiều làm mất arm khi pause/lỗi/mất status; sensor/TF/clock mới và ROS+Gazebo arm riêng. Hai lượt pause cuối PASS: 0,221 và 0,212 s wall; không lệnh ROS nonzero sau resume. |
-| B29 · Dừng góc | **PASS trong fixture** | Bốn fault đều có vận tốc góc thật và dừng theo odom lẫn pose. Cực đại 0,341 s, 0,010256 rad, dưới 0,85 s và 0,03 rad. [Số đo](angular_stop_verification.md). |
-| B30 · Hồi quy/review | **PASS** | Colcon hai package exit 0. Lệnh timeout 150s python -m pytest -o addopts= -p no:cacheprovider -q: **123 passed in 45,05 s**, exit 0. [Log](../evidence/safety_gate/pytest_final_123.log). Git diff và file mới được kiểm tra trước commit. |
+| B26 · Inventory/preservation | **PASS** | Read AGENTS, uncommitted B1a+ diff, watchdog, supervisor, bridge, reports and raw CSV. No checkpoint, Overleaf or historical log deleted/modified. |
+| B27 · Two clocks | **PASS** | [Pause report](pause_resume_timing_report.md) separates pause wall, active wall and simulation time; explains the old FAIL of 1,124 s and FAIL of 2,240 s when using Ruby CLI. Keeps the 0,85 s threshold. |
+| B28 · Expiry/re-arm/pause | **PASS in fixture** | Candidate monotonic ≤0,3 s; one-way downstream status disarms on pause/error/status loss; fresh sensor/TF/clock and separate ROS+Gazebo arm. Final two pause runs PASS: 0,221 and 0,212 s wall; no nonzero ROS command after resume. |
+| B29 · Angular stop | **PASS in fixture** | All four faults had real angular velocity and stopped according to both odom and pose. Maximum 0,341 s, 0,010256 rad, below 0,85 s and 0,03 rad. [Measurements](angular_stop_verification.md). |
+| B30 · Regression/review | **PASS** | Colcon two packages exit 0. Command timeout 150s python -m pytest -o addopts= -p no:cacheprovider -q: **123 passed in 45,05 s**, exit 0. [Log](../evidence/safety_gate/pytest_final_123.log). Git diff and new files checked before commit. |
 
-**Quyết định:** PASS cho qualification **giới hạn**: xung tiến 0,025 m/s và quay đơn chiều 0,05 rad/s trong fixture có tường, với supervisor, watchdog và abort ngoài. FAIL lịch sử được giữ nguyên; đường service nhanh và các lượt chạy lại đạt cùng ngưỡng, không nới tiêu chí. Kết quả không mở quyền chạy B1b hoặc policy closed loop.
+**Decision:** PASS for **bounded** qualification: forward pulses at 0,025 m/s and unidirectional turns at 0,05 rad/s in the walled fixture, with supervisor, watchdog and external abort. Historical FAIL results remain preserved; the fast service path and reruns met the same threshold, without relaxing the criterion. The result does not authorize B1b or policy closed loop.
 
-Sửa chính: trạng thái watchdog được bridge một chiều từ Gazebo sang ROS; supervisor hủy arm khi không còn trạng thái an toàn hoặc status cũ quá 0,3 s, và chỉ nó phát /cmd_vel. Arm cần scan/odom/TF/clock mới, tick chạy cần sensor nhận sau arm, candidate phải mới. Watchdog chỉ cho quay chậm ở fixture, chặn yaw 0,12 rad, bán kính XY 0,09 m và arm 2 s.
+Main changes: watchdog status is bridged one-way from Gazebo to ROS; the supervisor disarms when status is no longer safe or is older than 0,3 s, and it alone publishes /cmd_vel. Arm requires fresh scan/odom/TF/clock, running ticks require sensors received after arm, candidates must be fresh. The watchdog permits only slow turns in the fixture, with yaw limit 0,12 rad, XY radius 0,09 m and arm 2 s.
 
-Raw stdout, launch/watchdog/supervisor logs, CSV pose/odometry/command, thời gian service, build và pytest nằm trong [evidence](../evidence/safety_gate/); SHA256SUMS chứng thực bản sao byte từ safety_gate_evidence ngoài repo. Failure attempts khác vẫn lưu trong thư mục nguồn, không bị ghi đè.
+Raw stdout, launch/watchdog/supervisor logs, pose/odometry/command CSV, service timing, build and pytest are in [evidence](../evidence/safety_gate/); SHA256SUMS attests to byte copies from safety_gate_evidence outside the repo. Other failure attempts remain stored in the source directory, without being overwritten.
 
-**NOT RUN:** PPO/SAC tự điều khiển, điều hướng vòng kín, training, benchmark, hardware, quay âm, tiến-quay phối hợp và latency khi tải máy khác. Cần phê duyệt riêng và kiểm chứng mở rộng trước B1b.
+**NOT RUN:** autonomous PPO/SAC control, closed-loop navigation, training, benchmark, hardware, negative turns, combined forward-turn motion and latency under different host loads. Separate approval and expanded verification are required before B1b.

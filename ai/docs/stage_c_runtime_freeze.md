@@ -1,15 +1,15 @@
-# Snapshot runtime Stage C — 2026-12-08
+# Stage C runtime snapshot — 2026-12-08
 
-**PASS**: 390 scenario và 39 world được xác minh lại bằng model đang qualification. `scenario_manifest.runtime_v4.yaml` giữ nguyên mọi ID, split, category, world/map hash, seed và start/goal của v3. Không chạy hoặc tuning trên held-out. Tất cả route vẫn khả thi; không route length nào đổi.
+**PASS**: 390 scenarios and 39 worlds were reverified against the model under qualification. `scenario_manifest.runtime_v4.yaml` preserves every ID, split, category, world/map hash, seed and start/goal from v3. No held-out runs or tuning. All routes remain feasible; no route length changed.
 
-Hash source model hiện tại: `25c00179e6e4920c7f004ab4c02c02f11444e38c6e3927e7f6fc450064a638ff`. V3 được giữ nguyên. Hash v3 bao gồm cả Xacro simulation/safety plugin và đã lỗi thời; chưa tái lập được model source cũ tương ứng, nên physical equivalence với hash v3 được ghi **UNVERIFIED**, không suy diễn từ comment hay tên file.
+Current model source hash: `25c00179e6e4920c7f004ab4c02c02f11444e38c6e3927e7f6fc450064a638ff`. V3 is preserved. The v3 hash includes Xacro simulation/safety plugins and is outdated; the matching old model source could not be reconstructed, so physical equivalence to the v3 hash is **UNVERIFIED**, not inferred from comments or filenames.
 
-Tách hash source khỏi hash canonical collision/inertial/joint XML. Snapshot expanded URDF, canonical physical model và runtime contract được giữ trong `ai/evidence/stage_c_runtime_freeze_20261208/` và `ai/configs/stage_c/runtime_contract.v4.yaml`.
+Source hash is separated from the canonical collision/inertial/joint XML hash. Expanded URDF, canonical physical model and runtime contract snapshots are retained in `ai/evidence/stage_c_runtime_freeze_20261208/` and `ai/configs/stage_c/runtime_contract.v4.yaml`.
 
-Thân va chạm 0,34 × 0,24 m có bán kính ngoại tiếp 0,20808652 m. Bán kính quy hoạch làm tròn lên 0,209 m, giữ margin 0,05 m và grid 0,10 m. Không đổi hình học vật lý. Thuật toán reference thực tế là Dijkstra 8-connected, cấm cắt góc chéo; nhãn A-star trước đây được sửa. Đây là đường tham chiếu trên grid, không phải shortest path chính xác trong không gian liên tục. Nếu dùng SPL phải ghi rõ grid-reference SPL và giới hạn này.
+The 0,34 × 0,24 m collision body has circumscribed radius 0,20808652 m. Planning radius is rounded up to 0,209 m, retaining 0,05 m margin and 0,10 m grid. Physical geometry is unchanged. The actual reference algorithm is 8-connected Dijkstra with diagonal corner cutting prohibited; the previous A-star label was corrected. This is a grid reference path, not an exact continuous-space shortest path. SPL must be labeled grid-reference SPL with this limitation.
 
-Protocol làm việc chuyển draft.3 → draft.4 chỉ để tham chiếu manifest/model metadata mới; 300 held-out, 90 validation, goal 0,25 m, hold 1 s, timeout 120 s mô phỏng và mọi safety limit không đổi. Acceptance chính thức của capstone vẫn chưa xác minh; người dùng đã cho phép protocol làm việc Gazebo.
+The working protocol changed draft.3 → draft.4 only to reference new manifest/model metadata; 300 held-out, 90 validation, 0,25 m goal, 1 s hold, 120 simulation-second timeout and all safety limits are unchanged. Formal capstone acceptance remains unverified; the user authorized the Gazebo working protocol.
 
-Lần freeze đầu **FAIL tĩnh** vì script giả định tên link `lower_deck_link`; model thực đặt các collision deck trong `base_link`. Chưa khởi động ROS/chuyển động. Script v2 kiểm tra collision kích thước thực và PASS; log FAIL vẫn giữ ở `freeze.log`, PASS ở `freeze.v2.log` và `freeze_verification.json`.
+The first freeze **FAILed statically** because the script assumed link name `lower_deck_link`; the actual model places deck collisions in `base_link`. No ROS/motion started. Script v2 checks actual collision dimensions and PASSed; the FAIL log remains in `freeze.log`, PASS in `freeze.v2.log` and `freeze_verification.json`.
 
-Nav2 config vẫn cần snapshot đồng nhất radius trước qualification của Nav2; không ghi C0/Stage C đã hoàn thành chỉ từ lần freeze này.
+Nav2 configuration still needs a consistent radius snapshot before Nav2 qualification; this freeze alone does not complete C0/Stage C.

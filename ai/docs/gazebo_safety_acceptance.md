@@ -1,21 +1,21 @@
-# Stage B1a+ — Chấp nhận an toàn chuyển động
+# Stage B1a+ — Motion safety acceptance
 
-Nhánh `feat/gazebo-policy-adapter` xuất phát từ `a19ed28`. Main giữ nguyên `063012aa6fc618045ee6b0875ef1aaf56db14306`. Đã kiểm tra code watchdog, ROS supervisor, bridge, URDF/SDF, báo cáo Stage A/B0/B1a và log zero-command trước khi sửa.
+Branch `feat/gazebo-policy-adapter` started from `a19ed28`. Main remains `063012aa6fc618045ee6b0875ef1aaf56db14306`. Watchdog code, ROS supervisor, bridge, URDF/SDF, Stage A/B0/B1a reports and zero-command logs were checked before editing.
 
-| Task | Trạng thái | Bằng chứng |
+| Task | Status | Evidence |
 |---|---|---|
-| B20 · Kiểm kê | PASS | Checkout sạch ban đầu. Xác nhận public command route qua bridge, watchdog trong simulator, DiffDrive ở topic guarded riêng. |
-| B21 · LaserScan | PASS | Quy ước +Inf opt-in. Empty world 360 no-return. Fixture 360 return hữu hạn và max sai số 5,791 mm so với hình học. Các input không an toàn vẫn bị loại trong test. [LaserScan](laser_scan_validation.md) |
-| B22 · Preflight | PASS | Một publisher ở từng đường lệnh, e-stop trực tiếp không qua ROS, cả hai wheel targets zero, fixture được fingerprint. Khóa simulator ≤0,03 m/s, yaw rate 0, 2 s và bán kính XY 0,09 m. |
-| B23 · Dừng từ chuyển động | PASS trong fixture | Bốn lần pulse có vận tốc thật từ odom và pose. Candidate timeout, SIGKILL supervisor, SIGKILL bridge và e-stop đều dừng. Cực đại 0,396 s và 7,18 mm, dưới 0,85 s và 40 mm đã đặt trước. [Bảng số đo](motion_stop_verification.md) |
-| B24 · Pause/resume | PASS chống tái kích hoạt · FAIL nếu tính cả pause vào deadline | Candidate cũ phát lại không làm bật target. Dịch chuyển sau latch tối đa 0,023 mm. Khoảng wall-time gồm pause/resume tới odom ổn định là 1,124 s, vượt 0,85 s. |
-| B25 · Hồi quy | PASS | Hai package colcon build. **119 pytest passed, 16,64 s**. Gymnasium và SB3 checker PASS. |
+| B20 · Inventory | PASS | Initially clean checkout. Confirmed public command route through bridge, watchdog in simulator, DiffDrive on a private guarded topic. |
+| B21 · LaserScan | PASS | +Inf opt-in convention. Empty world 360 no-return. Fixture 360 finite returns and max error 5,791 mm against geometry. Unsafe inputs are still rejected in tests. [LaserScan](laser_scan_validation.md) |
+| B22 · Preflight | PASS | One publisher on each command route, direct e-stop without ROS, both wheel targets zero, fixture fingerprinted. Simulator locked to ≤0,03 m/s, yaw rate 0, 2 s and XY radius 0,09 m. |
+| B23 · Stop from motion | PASS in fixture | Four pulses with real velocity from odom and pose. Candidate timeout, SIGKILL supervisor, SIGKILL bridge and e-stop all stopped. Maximum 0,396 s and 7,18 mm, below the preset 0,85 s and 40 mm. [Measurement table](motion_stop_verification.md) |
+| B24 · Pause/resume | PASS against reactivation · FAIL if pause counts toward the deadline | Replayed old candidates did not activate targets. Maximum displacement after latch 0,023 mm. Wall-time including pause/resume until stable odom was 1,124 s, exceeding 0,85 s. |
+| B25 · Regression | PASS | Two packages built with colcon. **119 pytest passed, 16,64 s**. Gymnasium and SB3 checker PASS. |
 
-## Lệnh và log
+## Commands and logs
 
-- `colcon --log-base …/build-log build --base-paths repo/src --build-base …/build --install-base …/install`: exit 0. Build và install ở thư mục evidence riêng.
-- `timeout -k 12s 50s python ai/scripts/qualify_gazebo_stop.py --phase <phase> --output <dir> --preflight <fingerprint>`: empty scan, preflight và bốn moving-stop faults exit 0. Probe pause live exit 1 ở assertion timing. Phân tích CSV riêng exit 0 cho chống tái kích hoạt và lưu phép đo timing FAIL.
-- `timeout 150s python -m pytest -o addopts= -p no:cacheprovider -q` với ROS Jazzy đã source, `PYTHONPATH` trỏ `ai/src`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` và interpreter Poetry có sẵn. Exit 0.
-- `timeout 90s python ai/scripts/check_environment.py --output …/environment.json`: exit 0. Log đầy đủ trong `~/robot_aplus_ws/motion_safety_evidence/`.
+- `colcon --log-base …/build-log build --base-paths repo/src --build-base …/build --install-base …/install`: exit 0. Build and install are in a separate evidence directory.
+- `timeout -k 12s 50s python ai/scripts/qualify_gazebo_stop.py --phase <phase> --output <dir> --preflight <fingerprint>`: empty scan, preflight and four moving-stop faults exit 0. Live pause probe exit 1 at timing assertion. Separate CSV analysis exit 0 for protection against reactivation and saved the FAIL timing measurement.
+- `timeout 150s python -m pytest -o addopts= -p no:cacheprovider -q` with ROS Jazzy sourced, `PYTHONPATH` pointing to `ai/src`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and the existing Poetry interpreter. Exit 0.
+- `timeout 90s python ai/scripts/check_environment.py --output …/environment.json`: exit 0. Full logs in `~/robot_aplus_ws/motion_safety_evidence/`.
 
-**NOT RUN:** PPO, SAC, closed-loop navigation, tuning, training, benchmark, quay hoặc phanh ở tốc độ khác, và hardware. Dừng ở B1a+. Kết quả chỉ áp dụng xung tiến ngắn trong fixture xác minh. Trước MDP reset hoặc closed loop cần kiểm tra phạm vi vận tốc quay, tính nhất quán của timing/clock, và giới hạn latency pause/resume nếu yêu cầu wall-time đó áp dụng. Quyền phát trong lượt chạy được kiểm tra bằng topology và domain/partition cô lập. Không có ACL Gazebo Transport mới.
+**NOT RUN:** PPO, SAC, closed-loop navigation, tuning, training, benchmark, turning or braking at other speeds, and hardware. Stopped at B1a+. Results apply only to short forward pulses in the verification fixture. Before MDP reset or closed loop, check the angular velocity envelope, timing/clock consistency, and pause/resume latency limit if that wall-time requirement applies. Publishing authority during the run is checked through topology and isolated domain/partition. No new Gazebo Transport ACL.

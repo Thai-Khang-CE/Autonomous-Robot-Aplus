@@ -1,69 +1,69 @@
-# Chẩn đoán shutdown contract offline trong Stage B1b
+# Offline shutdown contract diagnosis in Stage B1b
 
-## Phạm vi và quyết định
+## Scope and decision
 
-Tiếp tục review failure của attempt e7903685f302a494e0392f056960a7f93f819fccde5b20b57bd63e52b78bd1a5. Không tạo project stage mới. Không chạy Gazebo, supervisor, robot, qualification hay policy trong các fixture này; chỉ ROS launch với dummy Python processes. **Gate 1 vẫn BLOCKED.** User đã cho phép motion Gazebo sau từng gate PASS, nhưng gate này chưa đạt.
+Continue reviewing the failure of attempt e7903685f302a494e0392f056960a7f93f819fccde5b20b57bd63e52b78bd1a5. No new project stage is created. No Gazebo, supervisor, robot, qualification or policy was run in these fixtures; only ROS launch with dummy Python processes. **Gate 1 remains BLOCKED.** The user authorized Gazebo motion after each gate PASS, but this gate has not passed.
 
-Đã gửi kết quả run_02 vào cuộc trò chuyện ChatGPT đang mở ở Chrome theo quyền user cấp và đọc phản hồi review. Review đồng ý phân loại lifecycle/evidence FAIL và kiểm tra offline trước mọi qualification mới. Đây là tham khảo kỹ thuật, không thay thế bằng chứng hoặc quyết định authorization của user.
+The run_02 results were sent to the ChatGPT conversation open in Chrome under user authorization, and the review response was read. The review agreed with lifecycle/evidence FAIL classification and offline checks before any new qualification. This is technical consultation, not a replacement for evidence or the user's authorization decision.
 
-## Evidence được bảo toàn
+## Preserved evidence
 
-ai/evidence/prearm_qualification_finalized giữ nguyên frozen manifest, validator, run_01 PASS, run_02 FAIL và run_03–10 NOT RUN. Bản sao log gốc cùng /proc status/thread wchan ở run_02_review. Forced cleanup riêng PID 869/start_ticks 1412674 được ghi, không dùng pkill hoặc kill processes ngoài fixture. Snapshot sau cùng ai/evidence/cleanup_group_recovery/final_process_audit.json không thấy process đang chạy có qualification partition.
+ai/evidence/prearm_qualification_finalized retains the frozen manifest, validator, run_01 PASS, run_02 FAIL and run_03–10 NOT RUN unchanged. Copies of original logs and /proc status/thread wchan are in run_02_review. Separate forced cleanup of PID 869/start_ticks 1412674 is recorded; no pkill or killing of processes outside the fixture was used. The final snapshot ai/evidence/cleanup_group_recovery/final_process_audit.json found no running process with the qualification partition.
 
-ai/evidence/shutdown_contract có dummy_child.py, dummy.launch.py, run.py, event JSONL, trước-shutdown PID/PGID, launch logs, lifecycle receipts và copied ROS Python source dùng để kiểm tra. preservation_hashes.json giữ checksum raw; không sửa lại runner hoặc raw sau FAIL.
+ai/evidence/shutdown_contract contains dummy_child.py, dummy.launch.py, run.py, event JSONL, pre-shutdown PID/PGID, launch logs, lifecycle receipts and copied ROS Python source used for inspection. preservation_hashes.json retains raw checksums; neither runner nor raw evidence was modified after FAIL.
 
-## Chuỗi thực thi và mốc instrument
+## Execution sequence and instrumentation points
 
-Fixture dùng đúng wrapper timeout -k 6s -s INT 90s ros2 launch <dummy.launch.py>, Popen(start_new_session=True), SIGINT đến process group. Dummy child cài SIGINT/SIGTERM handlers và append và fsync mỗi event. Mỗi event có CLOCK_MONOTONIC ns, boot ID, PID, PPID, PGID; không có message hoặc command ROS.
+The fixture uses the exact wrapper timeout -k 6s -s INT 90s ros2 launch <dummy.launch.py>, Popen(start_new_session=True), SIGINT to the process group. The dummy child installs SIGINT/SIGTERM handlers and appends and fsyncs each event. Each event has CLOCK_MONOTONIC ns, boot ID, PID, PPID, PGID; there are no ROS messages or commands.
 
-Cases graceful/delayed/missing_summary dùng fixed helper chờ group. Case legacy_graceful tái hiện pattern cũ wait leader trước, sau đó helper mới thu dọn fixture; signal thêm do cleanup này được ghi riêng. Không dùng case legacy để suy luận số tín hiệu của real run_02.
+Cases graceful/delayed/missing_summary use the fixed helper that waits for the group. Case legacy_graceful reproduces the old pattern of waiting for the leader first, then the new helper cleans up the fixture; additional signals from this cleanup are recorded separately. The legacy case is not used to infer the signal count of real run_02.
 
-## Kết quả thực chạy
+## Actual execution results
 
-| Case | Wrapper exit | Dummy signal nhận | Summary | Kết quả fixture |
+| Case | Wrapper exit | Dummy signals received | Summary | Fixture result |
 |---|---:|---|---|---|
-| legacy_graceful | 0 | SIGINT x3 | Có | PASS |
-| group_graceful | 0 | SIGINT x2 | Có | PASS |
-| group_delayed | 0 | SIGINT x2 | Có sau delay 1 s | PASS |
-| group_missing_summary | 0 | SIGINT x2 | Cố ý không ghi | PASS cho phép thử missing-summary; không đủ qualification |
-| group_ignores_signals | -9 | SIGINT x2, SIGTERM | Không | Runner FAIL do assertion về nguồn escalation |
+| legacy_graceful | 0 | SIGINT x3 | Present | PASS |
+| group_graceful | 0 | SIGINT x2 | Present | PASS |
+| group_delayed | 0 | SIGINT x2 | Present after delay 1 s | PASS |
+| group_missing_summary | 0 | SIGINT x2 | Intentionally omitted | PASS for missing-summary test; insufficient for qualification |
+| group_ignores_signals | -9 | SIGINT x2, SIGTERM | Absent | Runner FAIL due to assertion about escalation source |
 
-Case thứ năm không còn active member ở receipt cuối. ROS launch ghi escalation SIGTERM sau 5 s. Wrapper wait trả -9 và toàn group biến mất sau 6,030336188 s từ SIGINT. Điều này phù hợp timeout -k 6s; không có kernel signal-sender trace để khẳng định ai gửi SIGKILL. Helper chưa chạm deadline 7 s, nên chính nó không ghi SIGKILL. Assertion của runner đòi helper phải tự gửi SIGKILL là quá cụ thể. Giữ exit.txt=1 và runner.log nguyên trạng; ignored_signal_review.json là phân tích riêng trên raw, không biến runner FAIL thành PASS và không chạy lại case.
+The fifth case had no active member at the final receipt. ROS launch records SIGTERM escalation after 5 s. Wrapper wait returns -9 and the whole group disappears 6,030336188 s after SIGINT. This is consistent with timeout -k 6s; there is no kernel signal-sender trace to establish who sent SIGKILL. The helper had not reached its 7 s deadline, so it did not record SIGKILL itself. The runner assertion requiring the helper itself to send SIGKILL is overly specific. exit.txt=1 and runner.log are preserved unchanged; ignored_signal_review.json is a separate analysis of raw evidence, does not turn runner FAIL into PASS and does not rerun the case.
 
-Các fixture cho thấy group SIGINT có thể đi qua nhiều đường forwarding và clean wrapper exit 0 không bảo đảm summary có mặt. Không suy ra signal multiplicity là nguyên nhân real run_02. Fixture chưa tái hiện wrapper exit 2.
+The fixtures show that group SIGINT can travel through multiple forwarding paths and clean wrapper exit 0 does not guarantee a summary is present. Signal multiplicity is not inferred to be the cause of real run_02. The fixture has not reproduced wrapper exit 2.
 
-## Giải thích exit-code có thể chứng minh
+## Provable exit-code interpretation
 
-GNU timeout help ghi: 124 là timeout deadline, 125/126/127 là lỗi wrapper/command; các trường hợp còn lại trả exit status của command, hoặc 137 khi kill. Khi chính wrapper bị SIGKILL, subprocess.returncode có thể là -9. Không gán code 2 của run_02 thành timeout, Gazebo crash hoặc kill từ dữ liệu hiện có.
+GNU timeout help states: 124 means timeout deadline, 125/126/127 are wrapper/command errors; other cases return the command's exit status, or 137 when killed. When the wrapper itself receives SIGKILL, subprocess.returncode can be -9. Code 2 in run_02 is not assigned to timeout, Gazebo crash or kill from the available data.
 
-ROS source local được copy: ros2cli_source.py có except KeyboardInterrupt: rc = signal.SIGINT (giá trị 2). launch_service_source.py bắt KeyboardInterrupt trong run loop, còn CancelledError và exception tạo return_code=1. Vì vậy code 2 có một đường phát sinh hợp lệ ở ROS CLI do KeyboardInterrupt ngoài chỗ launch xử lý; điều đó chưa chứng minh đây là đường thực tế của run_02. Không có trace native/signal tại thời điểm lịch sử để xác lập.
+Copied local ROS source: ros2cli_source.py has except KeyboardInterrupt: rc = signal.SIGINT (value 2). launch_service_source.py catches KeyboardInterrupt in the run loop, while CancelledError and exceptions produce return_code=1. Thus code 2 has a valid path in ROS CLI through KeyboardInterrupt outside launch handling; this does not prove it was the actual run_02 path. No native/signal trace exists at the historical moment to establish it.
 
-Gazebo log thật dừng tại SensorsPrivate::Stop sau signal 2. /proc inspection sau đó xác nhận process còn sống trước forced cleanup, không chỉ là snapshot zombie ngay sau parent wait. Thread wchan không cung cấp native call stacks đủ để gọi đây là deadlock. Root cause vì sao Gazebo không shutdown và vì sao launch thoát 2 vẫn UNRESOLVED.
+The actual Gazebo log stops at SensorsPrivate::Stop after signal 2. Later /proc inspection confirmed that the process was alive before forced cleanup, not merely a zombie snapshot immediately after parent wait. Thread wchan does not provide enough native call stacks to call this a deadlock. Why Gazebo failed to shut down and why launch exited 2 remain UNRESOLVED.
 
-Watchdog summary được ghi trong destructor sau StopTrace join. Process không đến finalization hoặc bị SIGKILL có thể không sinh summary; thiếu summary không tự chỉ ra writer join bị kẹt. Không sửa watchdog logic hoặc bỏ yêu cầu summary để tìm PASS.
+The watchdog summary is written in the destructor after StopTrace join. A process that does not reach finalization or receives SIGKILL may produce no summary; a missing summary does not by itself indicate a stuck writer join. Watchdog logic was not changed and the summary requirement was not removed to obtain PASS.
 
-## Correction đã được kiểm chứng offline
+## Offline-verified correction
 
-Helper trước đây chỉ child.wait(7), có thể xong khi timeout/launch leader exit nhưng Gazebo vẫn sống. Helper mới chờ active members của đúng process group trong cùng grace 7 s, ghi timeout và escalation nếu cần; chỉ zombie được ghi riêng khỏi active execution. Test thực fork process con bỏ qua SIGINT, cha exit 0 đã xác minh helper tiếp tục chờ và kill group thay vì coi leader exit là cleanup thành công. Forced signal hoặc orphan/zombie evidence vẫn không đạt contract clean-exit của qualification đã freeze.
+The previous helper only called child.wait(7), which can complete when the timeout/launch leader exits while Gazebo remains alive. The new helper waits for active members of the exact process group within the same 7 s grace, recording timeout and escalation if needed; zombies are recorded separately from active execution. A real fork test with a child ignoring SIGINT and parent exiting 0 verified that the helper continues waiting and kills the group instead of treating leader exit as successful cleanup. Forced signals or orphan/zombie evidence still fail the frozen qualification's clean-exit contract.
 
-Không thay đổi 300 ms watchdog, 0,85 s stop criterion, owner identity, QoS hoặc arm logic. Không áp dụng speculative signal-target redesign. Không có integration rerun sau correction.
+No changes to the 300 ms watchdog, 0,85 s stop criterion, owner identity, QoS or arm logic. No speculative signal-target redesign was applied. No integration rerun after the correction.
 
-## Verification và giới hạn
+## Verification and limits
 
-- PASS: 4/4 offline evidence-finalization tests, full current 161 pytest, hai ROS builds, py_compile và diff check. Commands/exit trong ai/evidence/cleanup_group_recovery.
-- PASS: bốn dummy case hoàn tất theo expectation; raw review của abrupt-kill case phân biệt được helper timeout với wrapper exit.
-- FAIL: original dummy runner assertion ở case thứ năm được giữ; frozen qualification run_02 vẫn FAIL lifecycle/evidence.
-- BLOCKED: root cause real shutdown, Gate 1, yêu cầu qualification 10/10. Historical watchdog 304,510 ms và publish 318,592 ms vẫn UNRESOLVED.
-- NOT RUN: thêm real preflight/qualification, current reset/re-arm, moving-stop và PPO/SAC motion, training/benchmark.
+- PASS: 4/4 offline evidence-finalization tests, full current 161 pytest, two ROS builds, py_compile and diff check. Commands/exits in ai/evidence/cleanup_group_recovery.
+- PASS: four dummy cases completed as expected; raw review of the abrupt-kill case distinguishes helper timeout from wrapper exit.
+- FAIL: the original dummy runner assertion in the fifth case is preserved; frozen qualification run_02 remains lifecycle/evidence FAIL.
+- BLOCKED: real shutdown root cause, Gate 1, 10/10 qualification requirement. Historical watchdog 304,510 ms and publish 318,592 ms remain UNRESOLVED.
+- NOT RUN: further real preflight/qualification, current reset/re-arm, moving-stop and PPO/SAC motion, training/benchmark.
 
-Không commit vì whole integration acceptance chưa đạt. HEAD 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158, branch feat/gazebo-policy-adapter. Exact current Git status/diff ở ai/evidence/cleanup_group_recovery/git_status.txt, git_diff_stat.txt và git_diff.txt; toàn bộ uncommitted work còn nguyên. Dừng focused review, không mở qualification mới bằng cách nối run_03 hoặc sửa tiêu chí attempt cũ.
-
-
-## Review kết thúc qua Chrome
-
-Đã gửi kết quả offline cuối cùng và đọc phản hồi ChatGPT: review đồng ý khép focused review, giữ run_01 PASS / run_02 FAIL / run_03–10 NOT RUN và Gate 1 BLOCKED. Bản sửa cleanup chỉ PASS ở mức offline, chưa chứng minh shutdown Gazebo đã sửa. Không có yêu cầu tạo stage mới hoặc nghiên cứu vòng tiếp theo. Quyền motion có điều kiện của user chỉ áp dụng sau các mandatory gate PASS. Phản hồi tham khảo không được dùng để thay đổi nhãn raw evidence hoặc mở gate.
+No commit because whole integration acceptance has not passed. HEAD 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158, branch feat/gazebo-policy-adapter. Exact current Git status/diff in ai/evidence/cleanup_group_recovery/git_status.txt, git_diff_stat.txt and git_diff.txt; all uncommitted work remains intact. End the focused review without opening a new qualification by continuing run_03 or modifying the old attempt's criteria.
 
 
-## Probe runtime không lệnh sau yêu cầu tiếp tục
+## Final review through Chrome
 
-Xem shutdown_runtime_verification.md và ai/evidence/shutdown_runtime_diagnosis. Hai probe không supervisor/arm/velocity publisher xác minh Gazebo/watchdog shutdown và group cleanup. Public launch events ở probe 02 đồng thời ghi robot_state_publisher exit -2 sau teardown. Harness summary PASS không đủ strict clean-exit acceptance: independent review ghi FAIL và dừng thêm Gazebo. Không có pre-arm watchdog fault hoặc nonzero commands. Gate 1 BLOCKED, qualification mới và motion NOT RUN. 161 pytest, hai ROS builds, py_compile và diff check PASS trong lượt mới. Historical latency và Gazebo hang/code2 vẫn UNRESOLVED; không sửa production code hoặc historical evidence trong lượt này.
+The final offline results were sent and ChatGPT's response was read: the review agreed to close the focused review, retain run_01 PASS / run_02 FAIL / run_03–10 NOT RUN and Gate 1 BLOCKED. The cleanup fix only PASS at the offline level; it has not proven that Gazebo shutdown is fixed. There is no request to create a new stage or investigate another iteration. The user's conditional motion authorization applies only after mandatory gates PASS. The consultation response is not used to change raw evidence labels or open the gate.
+
+
+## Runtime probe without commands after the request to continue
+
+See shutdown_runtime_verification.md and ai/evidence/shutdown_runtime_diagnosis. Two probes without supervisor/arm/velocity publisher verify Gazebo/watchdog shutdown and group cleanup. Public launch events in probe 02 also record robot_state_publisher exit -2 after teardown. Harness summary PASS is insufficient for strict clean-exit acceptance: independent review records FAIL and stops further Gazebo runs. No pre-arm watchdog fault or nonzero commands. Gate 1 BLOCKED, new qualification and motion NOT RUN. 161 pytest, two ROS builds, py_compile and diff check PASS in the new iteration. Historical latency and Gazebo hang/code2 remain UNRESOLVED; no production code or historical evidence was modified in this iteration.

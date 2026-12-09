@@ -1,18 +1,18 @@
-# Quyết định cổng ổn định mô phỏng (B69–B74)
+# Simulation stability gate decision (B69–B74)
 
-**PASS cho kiểm chứng zero-only reset/re-arm sau warm-up; chưa phê duyệt SAC motion.** Cấu hình nominal đã hoàn thành 10/10 reset all và 10/10 reset time_only trong các Gazebo process độc lập, clock một nguồn, không final nonzero, không watchdog `simulator_stalled` trong cửa sổ đã arm. Reset làm mất quyền cũ, dữ liệu/TF/goal/candidate cũ không được tái sử dụng, và supervisor thật chỉ arm lại sau watchdog và dữ liệu đồng bộ mới. Fail-closed khi clock/topology chưa sẵn sàng được quan sát trong `profile_probe4`; các FAIL trước giữ nguyên.
+**PASS for zero-only reset/re-arm verification after warm-up; SAC motion is not approved.** The nominal configuration completed 10/10 reset all and 10/10 reset time_only in independent Gazebo processes, with one clock source, no final nonzero commands, and no watchdog `simulator_stalled` during armed windows. Reset invalidates previous authorization; old data/TF/goal/candidates are not reused, and the real supervisor only re-arms after fresh watchdog and synchronized data. Fail-closed behavior when clock/topology is not ready was observed in `profile_probe4`; previous FAILs remain unchanged.
 
-**Giới hạn quyết định:** Gazebo/OGRE2 trên llvmpipe vẫn có stall startup tối đa 1,0447 s trước khi có supervisor/arm; quy trình an toàn không cho phép quyền điều khiển trong pha đó. RTF median 0,797; 20 lượt zero-only ngắn không chứng minh hiệu năng điều hướng dài hay dừng robot đang chuyển động dưới mọi mức tải. Một khoảng nhận world-stats 0,3214 s trong cửa sổ chạy không được diễn giải là PreUpdate stall vì sim vẫn tiến và watchdog không ghi latch. Ngưỡng watchdog **300 ms** và ngưỡng dừng khẩn **0,85 s** giữ nguyên. Không mở cổng motion trong lượt này; chờ review và phê duyệt riêng trước khi thử SAC.
+**Decision limits:** Gazebo/OGRE2 on llvmpipe still has startup stalls up to 1,0447 s before supervisor creation/arming; the safety procedure does not allow control authorization during that phase. Median RTF was 0,797; 20 short zero-only runs do not prove long-navigation performance or stopping from motion under every load. A 0,3214 s world-stats reception interval during runtime is not interpreted as a PreUpdate stall because simulation continued and the watchdog recorded no latch. The **300 ms** watchdog and **0,85 s** emergency-stop thresholds are unchanged. This cycle does not open the motion gate; separate review and approval are required before SAC testing.
 
-| Kiểm tra | Kết quả | Bằng chứng |
+| Check | Result | Evidence |
 |---|---|---|
-| Bảo toàn working tree và FAIL lịch sử | PASS, với giới hạn stdout nêu trong reset report | diff/tar ngoài repo, toàn bộ trace cũ; `nominal_all_1_run.log` bị ghi đè nhưng raw trace còn |
-| Clock một nguồn, PID riêng, watchdog mới | PASS 20/20 | `topology.json`, `resources.csv`, lifecycle log |
-| Reset mất arm/data cũ, re-arm rõ ràng, candidate cũ bị loại | PASS 20/20 | `events.json`, supervisor logs, summaries |
-| Không nonzero ROS final | PASS 20/20 | `final_commands.csv`, `summary.json` |
-| Không stall PreUpdate khi đã arm trong nominal runs | PASS 20/20 | C++ `watchdog_health` logs, `analysis_metrics.json` |
-| Startup hoàn toàn không stall | FAIL/giới hạn | `nominal_rerun_all_2/world_stats.csv`: 1,0447 s trước arm |
-| Hồi quy pytest, ROS build | PASS | 149/149; 2 packages |
-| Stress tăng tải, chuyển động, PPO/SAC, dừng 0,85 s | NOT RUN | Ngoài phạm vi B69–B74 |
+| Preserve working tree and historical FAILs | PASS, with stdout limitation stated in reset report | diff/tar outside repository, all old traces; `nominal_all_1_run.log` was overwritten but raw trace remains |
+| Single clock source, separate PID, fresh watchdog | PASS 20/20 | `topology.json`, `resources.csv`, lifecycle log |
+| Reset invalidates old arm/data, explicit re-arm, old candidates rejected | PASS 20/20 | `events.json`, supervisor logs, summaries |
+| No nonzero ROS final commands | PASS 20/20 | `final_commands.csv`, `summary.json` |
+| No PreUpdate stall while armed in nominal runs | PASS 20/20 | C++ `watchdog_health` logs, `analysis_metrics.json` |
+| Completely stall-free startup | FAIL/limitation | `nominal_rerun_all_2/world_stats.csv`: 1,0447 s before arm |
+| Pytest regression, ROS build | PASS | 149/149; 2 packages |
+| Increased-load stress, motion, PPO/SAC, 0,85 s stopping | NOT RUN | Outside B69–B74 scope |
 
-Không push, merge, đổi `main`, checkpoint, bằng chứng lịch sử hoặc Overleaf. Kết quả này chỉ quyết định cổng zero-command của B69–B74. Xem phân tích chi tiết và raw logs ở `simulator_stability_analysis.md`, `simulator_resource_profile.md`, `reset_reliability_verification.md`, `../evidence/simulator_stability/`.
+No push, merge, changes to `main`, checkpoints, historical evidence or Overleaf. This result only decides the B69–B74 zero-command gate. Detailed analysis and raw logs: `simulator_stability_analysis.md`, `simulator_resource_profile.md`, `reset_reliability_verification.md`, `../evidence/simulator_stability/`.

@@ -1,0 +1,38 @@
+{
+  "intent": "reuse full English translations only for exact matching original paragraphs",
+  "eligible_current_documents": [
+    "SOURCE_SNAPSHOT.md",
+    "ai/docs/b1b_completion_review.md",
+    "ai/docs/b1b_timeout_fault_verification.md",
+    "ai/docs/command_bridge_isolation_verification.md",
+    "ai/docs/command_delivery_latency_analysis.md",
+    "ai/docs/nav2_command_magnitude_analysis_2026-12-09.md",
+    "ai/docs/nav2_delivery_margin_verification_2026-12-09.md",
+    "ai/docs/nav2_stale_stamp_and_overlay_diagnosis_2026-12-09.md",
+    "ai/docs/prearm_handoff_latency_remediation.md",
+    "ai/docs/prearm_reliability_qualification.md",
+    "ai/docs/runtime_latency_analysis.md",
+    "ai/docs/runtime_prearm_stall_analysis.md",
+    "ai/docs/sac_motion_qualification.md",
+    "ai/docs/stage_c_current_completion_status.md",
+    "ai/docs/stage_c_execution_status.md",
+    "ai/docs/stage_c_nav2_composed_pilot.md",
+    "ai/docs/stage_c_parameter_recommendation.md",
+    "ai/docs/stage_c_runtime_gate_update.md",
+    "ai/docs/stage_c_sensor_timing_profile_2026-12-09.md",
+    "ai/docs/terminal_command_window_verification.md",
+    "ai/docs/trace_queue_contention_analysis.md",
+    "ai/docs/wsl_clock_rate_remediation.md",
+    "third_party/README.md"
+  ],
+  "corpus_paragraph_count": 775,
+  "new_complete_companions": [
+    "ai/evidence/runtime_prearm_stall_20261208/reports_before/runtime_latency_analysis.en.md",
+    "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/runtime_latency_analysis.en.md",
+    "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/runtime_latency_analysis.en.md"
+  ],
+  "unique_pending_paragraphs": 60,
+  "unique_pending_words": 4415,
+  "pending_source_data_path": "/home/nvviet05/robot_aplus_ws/verification_artifacts/english_artifact_migration_20261209/pending_english_fragments.json",
+  "immutable_originals_modified": false
+}

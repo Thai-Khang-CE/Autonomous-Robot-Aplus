@@ -1,20 +1,20 @@
-# Kiểm định lifecycle shutdown hợp tác
+# Cooperative shutdown lifecycle qualification
 
-## Quyết định hiện hành
+## Current decision
 
-Shutdown/evidence-completion gate **PASS: 10/10 zero-only** trên cùng source fingerprint. **B1b vẫn BLOCKED** sau lượt PPO kế tiếp FAIL trước arm do watchdog expired. Không chạy SAC sau failure đó. Không suy ra benchmark hoặc hoàn tất navigation từ chuỗi zero-only.
+Shutdown/evidence-completion gate **PASS: 10/10 zero-only** on the same source fingerprint. **B1b remains BLOCKED** after the subsequent PPO attempt FAIL before arm due to watchdog expired. SAC was not run after that failure. No benchmark or navigation completion is inferred from the zero-only sequence.
 
-## Thay đổi và nguyên nhân
+## Changes and cause
 
-Lần `reliability_live_arm_token/zero_04` trước đây có original result PASS nhưng strict audit FAIL: Gazebo nhận group SIGINT rồi cần SIGTERM/SIGKILL; thiếu watchdog writer summary. Chưa có stack để xác định thread mắc kẹt. Hồ sơ cũ không thay đổi.
+The earlier `reliability_live_arm_token/zero_04` attempt had original result PASS but strict audit FAIL: Gazebo received group SIGINT then required SIGTERM/SIGKILL; watchdog writer summary missing. There is no stack yet to identify the stuck thread. The old record is unchanged.
 
-Tái sử dụng `FixtureShutdown` đã có trong repo, gắn vào model chỉ ở navigation/benchmark fixture. Service callback chỉ đặt cờ; update thread emit Stop. Verifier xác minh PID/start time/boot/process group, loaded library SHA và read-only false request trước arm. Khi teardown, yêu cầu cooperative stop, chờ đúng PID qua pidfd rồi mới signal launch owner. Không signal đồng thời cả Gazebo group. Acceptance bắt buộc launch exit0, writer joined, contiguous records, dropped0 và không forced SIGTERM/SIGKILL.
+Reuse the existing `FixtureShutdown` in the repo, attached to the model only in the navigation/benchmark fixture. The service callback only sets a flag; the update thread emits Stop. The verifier checks PID/start time/boot/process group, loaded library SHA and a read-only false request before arm. At teardown, request cooperative stop, wait for the exact PID through pidfd, then signal the launch owner. Do not simultaneously signal the entire Gazebo group. Acceptance requires launch exit0, writer joined, contiguous records, dropped0 and no forced SIGTERM/SIGKILL.
 
-World/geometry/checkpoint không sửa; watchdog300ms, E-stop0.85s, heartbeat250ms, tốc độ và gia tốc giữ nguyên. Source snapshots trước sửa ở `ai/evidence/cooperative_shutdown_validation_20261208/source_before/`.
+World/geometry/checkpoint unchanged; watchdog300ms, E-stop0.85s, heartbeat250ms, speed and acceleration unchanged. Source snapshots before the correction are at `ai/evidence/cooperative_shutdown_validation_20261208/source_before/`.
 
-## Chuỗi zero-only
+## Zero-only sequence
 
-| Phiên | Final zero | Max lease ms | Server exit s | Launch complete s |
+| Session | Final zero | Max lease ms | Server exit s | Launch complete s |
 |---|---:|---:|---:|---:|
 | zero_01 | 117 | 137.408 | 0.465 | 0.672 |
 | zero_02 | 133 | 108.912 | 0.628 | 0.836 |
@@ -27,23 +27,23 @@ World/geometry/checkpoint không sửa; watchdog300ms, E-stop0.85s, heartbeat250
 | zero_09 | 107 | 147.693 | 0.698 | 0.959 |
 | zero_10 | 114 | 126.810 | 0.549 | 0.759 |
 
-Tổng 1279 final commands đều zero; pose/yaw không đổi, wheel targets zero. Mỗi run có PID và publisher GID riêng; hashes các source được auditor đối chiếu bằng nhau. Native writer summary đủ, dropped0, một Stop update-thread, Gazebo process exit0 trước signal launch. Tuổi lease lớn nhất 149.276 ms <300ms. Thời gian teardown không phải stop latency từ robot chuyển động; không so nó với tiêu chí E-stop0.85s.
+A total of 1279 final commands were all zero; pose/yaw unchanged, wheel targets zero. Each run has its own PID and publisher GID; the auditor compared source hashes and found them equal. Native writer summary complete, dropped0, one update-thread Stop, Gazebo process exit0 before signaling launch. Maximum lease age 149.276 ms <300ms. Teardown time is not stop latency from a moving robot; it is not compared with the E-stop0.85s criterion.
 
-Raw: `ai/evidence/cooperative_shutdown_validation_20261208/zero_01` đến `zero_10`; `zero_series_outcomes.json`, `zero_series_verified.json`, mỗi `independent_audit.json`, `cooperative_shutdown_identity.json`, `cooperative_shutdown_completion.json`, launch logs và native writer summaries. `run_zero_only.sh` và `run_zero_series.py` giữ exact commands/exit codes. Không retry/ghi đè run cũ.
+Raw: `ai/evidence/cooperative_shutdown_validation_20261208/zero_01` through `zero_10`; `zero_series_outcomes.json`, `zero_series_verified.json`, each `independent_audit.json`, `cooperative_shutdown_identity.json`, `cooperative_shutdown_completion.json`, launch logs and native writer summaries. `run_zero_only.sh` and `run_zero_series.py` retain exact commands/exit codes. No retry/overwriting old runs.
 
-## PPO sau zero-gate
+## PPO after zero-gate
 
-`ppo_01` runtime exit1, watchdog expired ở command age311.737ms, **trước arm**. Supervisor không được cấp quyền; không có nonzero final commands hoặc displacement. Trước expiry, supervisor publish49 hoàn tất rồi không gọi publish50 trong314.861ms. Timer45→46 gap323.198ms; publish50 chỉ0.417ms. Bằng chứng này định vị khoảng trễ trước publish tiếp theo, chưa phân biệt executor/lock/GIL/scheduling. SAC tiếp theo **NOT RUN**. Không gọi historical304.510ms hoặc318.592ms đã được giải quyết.
+`ppo_01` runtime exit1, watchdog expired at command age311.737ms, **before arm**. The supervisor was not granted permission; no nonzero final commands or displacement. Before expiry, supervisor publish49 completed then did not call publish50 for 314.861ms. Timer45→46 gap323.198ms; publish50 took only 0.417ms. This evidence locates the delay before the next publish, without yet distinguishing executor/lock/GIL/scheduling. Subsequent SAC **NOT RUN**. Historical 304.510ms or 318.592ms are not called resolved.
 
 ## Regression
 
-Lần đầu suite: **1 FAIL /429 PASS**: blocked-worker test không hoàn tất `ready.wait(8)` trước arm. Raw failure giữ tại `regression/`. Không đổi timeout/test. Focused rerun nguyên test PASS; full rerun nguyên source **430 PASS**, py_compile, hai ROS packages build và git diff --check exit0. Commands, durations và exact exit codes ở `regression_followup/`, `regression_full_followup/`. Không dùng rerun để xóa failure ban đầu.
+Initial suite: **1 FAIL /429 PASS**: the blocked-worker test did not complete `ready.wait(8)` before arm. Raw failure retained at `regression/`. Timeout/test unchanged. Focused rerun of the unchanged test PASS; full rerun of the unchanged source **430 PASS**, py_compile, two ROS packages build and git diff --check exit0. Commands, durations and exact exit codes at `regression_followup/`, `regression_full_followup/`. The rerun is not used to erase the initial failure.
 
-## Giới hạn
+## Limitations
 
-10/10 PASS chứng minh cleanup và zero-only reliability của batch, không bảo đảm real-time tuyệt đối trên laptop/WSL và không thay cho policy-loaded gate. Historical watchdog/publish/rclpy causes vẫn UNRESOLVED. Chẩn đoán mới lưu ở `ai/evidence/runtime_prearm_stall_20261208/`; không mở rộng motion/benchmark khi gate còn lỗi.
+10/10 PASS demonstrates cleanup and zero-only reliability of the batch, without guaranteeing absolute real-time on the laptop/WSL or replacing the policy-loaded gate. Historical watchdog/publish/rclpy causes remain UNRESOLVED. New diagnosis saved at `ai/evidence/runtime_prearm_stall_20261208/`; motion/benchmark is not expanded while the gate still has faults.
 
 
-## Git và bảo toàn
+## Git and preservation
 
-Branch `feat/gazebo-policy-adapter`; HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`; main vẫn `063012aa6fc618045ee6b0875ef1aaf56db14306`. Snapshot cuối: **19 tracked modified,226 untracked entries ở chế độ git status normal,0 staged**. Exact listing: `ai/evidence/runtime_prearm_stall_20261208/git_status_final.txt`; diff stat: `git_diff_stat_final.txt`; tracked patch và source snapshots/SHA manifests được giữ. Core dump untracked có từ trước được bảo toàn, không thêm vào commit. Không commit, push, merge, đổi main hoặc sửa Overleaf/checkpoints.
+Branch `feat/gazebo-policy-adapter`; HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`; main remains `063012aa6fc618045ee6b0875ef1aaf56db14306`. Final snapshot: **19 tracked modified,226 untracked entries in git status normal mode,0 staged**. Exact listing: `ai/evidence/runtime_prearm_stall_20261208/git_status_final.txt`; diff stat: `git_diff_stat_final.txt`; tracked patch and source snapshots/SHA manifests retained. The pre-existing untracked core dump is preserved and not added to a commit. No commit, push, merge, main change or Overleaf/checkpoint edits.

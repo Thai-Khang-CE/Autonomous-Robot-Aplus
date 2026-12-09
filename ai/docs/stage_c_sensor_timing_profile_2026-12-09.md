@@ -1,35 +1,35 @@
-# Profile thời gian cảm biến — 2026-12-09
+# Sensor timing profile — 2026-12-09
 
-## Lý do và phạm vi
+## Purpose and scope
 
-Sau zero_native_timeout_01 FAIL scan_stale, chưa mở lại motion. Source stamp scan19.300→19.334s cách34ms sim, nhưng ROS/Gazebo observers cách352.670/373.260ms wall. Trong cùng cửa sổ, clock vẫn tiến và max gap40.719ms. Không xác định được renderer, sensor update, scheduling hay transport là nguồn trễ cụ thể; không dùng power query sau FAIL làm bằng chứng nguyên nhân. Bản FAIL và1259 publish calls zero được giữ nguyên.
+Motion was not reopened after zero_native_timeout_01 failed with scan_stale. Scan source stamps 19.300→19.334 s differ by 34 ms sim, but the ROS/Gazebo observers were separated by 352.670/373.260 ms wall. During the same window, the clock continued advancing and its maximum gap was 40.719 ms. The specific source of delay—rendering, sensor update, scheduling or transport—was not identified. A power query after the FAIL is not evidence of its cause. The original FAIL and 1259 zero publish calls are preserved.
 
-Thực hiện ba phép đo disarmed riêng: cùng generated world geometry, scan30Hz, headless ogre2, bridges tách; không goal navigation, không policy/candidate publisher, không arm. Hai profile có supervisor chỉ cấp goal data để xây inputs, bật zero-only interlock; không xác nhận cutoff/arm. Resource collector tái dùng `ai/evidence/sustained_sensor_health_20261208/collect_health.py`. Chỉ diagnostic, không phải safety qualification hoặc benchmark.
+Three separate disarmed measurements used the same generated-world geometry, 30 Hz scan, headless ogre2 and separate bridges. There was no navigation goal, policy/candidate publisher or arm operation. In the two supervisor profiles, goal data was provided to construct inputs and the zero-only interlock was enabled; cutoff/arm was not confirmed. The resource collector reuses `ai/evidence/sustained_sensor_health_20261208/collect_health.py`. These are diagnostics, not safety qualification or benchmark results.
 
-| Profile | Cửa sổ đo wall | ROS/GZ scan gap max | Median native-reported RTF | Actual final publish calls |
+| Profile | Wall measurement window | Maximum ROS/GZ scan gap | Median native-reported RTF | Actual final publish calls |
 |---|---:|---:|---:|---:|
-| Robot/bridges,1ms, không supervisor |44.678s|151.724/156.364ms|0.4324|0|
-| Thêm supervisor disarmed,1ms |44.626s|145.634/143.674ms|0.5007|902, đều zero|
-| Supervisor disarmed,2ms candidate |44.595s|79.289/80.519ms|0.9986|938, đều zero|
+| Robot/bridges, 1 ms, no supervisor | 44.678 s | 151.724/156.364 ms | 0.4324 | 0 |
+| Add disarmed supervisor, 1 ms | 44.626 s | 145.634/143.674 ms | 0.5007 | 902, all zero |
+| Disarmed supervisor, 2 ms candidate | 44.595 s | 79.289/80.519 ms | 0.9986 | 938, all zero |
 
-Native statistics RTF là giá trị hệ thống báo từng mẫu, không dùng giá trị tức thời nhỏ nhất/lớn nhất làm bảo đảm worst-case. Các runs không randomized và chỉ n=1 mỗi profile; không suy quan hệ nhân quả từ median. Không có arm_transition hoặc authorized_decision trong hai trace supervisor.
+Native-statistics RTF is the system's reported value for each sample. Its instantaneous minimum/maximum is not a worst-case guarantee. Runs were not randomized and n=1 per profile; the medians do not establish causality. Neither supervisor trace contains arm_transition or authorized_decision.
 
-## Ứng viên2ms
+## The 2 ms candidate
 
-Tái dùng SDF đã có và đã installed:
+Reuse the existing, installed SDF:
 `src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_00_physics2ms_candidate.sdf`,
 SHA256 `7e39d451ece6400192ac73caaec6256acf27e2af5a9c2bd7651c8aa77259785e`.
-So sánh XML sau khi bỏ physics element: identical với original. Chỉ max_step_size0.001→0.002; target RTF1 giữ nguyên. Physics profile name trong XML vẫn1ms, vì vậy không dùng nhãn log đó để kết luận step size.
+After removing the physics element, the XML is identical to the original. Only max_step_size changes from 0.001→0.002; target RTF remains 1. The XML physics-profile name is still 1ms, so that log label is not evidence of step size.
 
-Bằng chứng 45s hỗ trợ thử performance candidate có dư địa sensor lớn hơn, không chứng minh đã chữa root cause lịch sử hoặc bảo đảm hoạt động full-stack. Trước motion cần full-stack zero120sim với actualguard; sau đó cần moving-stop trên dynamics2ms. Không đổi watchdog300ms, stop0.85s, sensor freshness300ms, goal/dimensions/checkpoints. Nếu chọn làm nominal phải freeze mới và áp dụng cùng mọi method; không trộn config trong benchmark.
+The 45 s evidence supports testing a performance candidate with greater sensor margin. It does not prove that the historical root cause is fixed or guarantee full-stack operation. Before motion, require full-stack zero 120 sim with the actual guard, followed by moving-stop tests on the 2 ms dynamics. The watchdog remains 300 ms, stop acceptance 0.85 s, sensor freshness 300 ms; goals, dimensions and checkpoints are unchanged. Adoption as nominal requires a new freeze applied to every method; do not mix configurations in a benchmark.
 
-## Dữ liệu và giới hạn overhead
+## Data and overhead limits
 
-Raw dưới `ai/evidence/terminal_command_drain_20261209/`:
+Raw data is under `ai/evidence/terminal_command_drain_20261209/`:
 `disarmed_resource_01/`, `disarmed_supervisor_resource_01/`, `disarmed_supervisor_physics2ms_01/`.
-Mỗi thư mục có summary, analysis, native_health.jsonl, events.jsonl, cleanup và scripts sibling tái lập command.
-Native collector0 dropped; CPU~2.06–2.14s trên52–55s raw wall, khoảng4% một core. Observer và logging overhead chưa có A/B tắt/bật được randomized; không gọi đây là phép đo overhead chính xác của toàn bộ tracing.
+Each directory has summary, analysis, native_health.jsonl, events.jsonl, cleanup and sibling scripts reproducing the command.
+The native collector dropped 0 records; CPU use was approximately 2.06–2.14 s over 52–55 s raw wall time, about 4% of one core. There is no randomized tracing-off/on comparison for the observer and logging overhead; this is not a precise overhead measurement for all tracing.
 
-CPU Gazebo median khoảng209–221% một core, supervisor khoảng106–114%; process nhiều threads có thể vượt100%. Không suy thread blocking hoặc core saturation từ các giá trị này. /proc pressure, memory, schedstat được giữ trong raw. Các timestamps WSL dùng cùng CLOCK_MONOTONIC và boot; native collector còn ghi RAW để kiểm tra tốc độ khoảng thời gian. Không trừ Windows QPC với WSL MONOTONIC. Windows host resource snapshots chỉ là context với UTC/QPC; phạm vi overlap phải đọc theo timestamps, không suy causality microsecond.
+Median Gazebo CPU was about 209–221% of one core and supervisor CPU about 106–114%; multithreaded processes can exceed 100%. These values do not establish thread blocking or core saturation. /proc pressure, memory and schedstat are retained in raw data. WSL timestamps share CLOCK_MONOTONIC and boot ID; the native collector also records RAW to check interval rates. Do not subtract Windows QPC from WSL MONOTONIC. Windows host snapshots provide UTC/QPC context only; determine overlap from timestamps and do not infer microsecond causality.
 
-Kết luận hiện tại: diagnostic đã thu dữ liệu thành công, **chưa giải quyết căn nguyên scan gap full-stack**. Full-stack zero120sim2ms candidate đang được kiểm định riêng. Historical304.510ms/318.592ms/rclpy vẫn UNRESOLVED.
+Decision at this record: the diagnostics captured data successfully, but the full-stack scan-gap root cause remains unresolved. A full-stack zero 120 sim qualification of the 2 ms candidate is being checked separately. Historical 304.510 ms / 318.592 ms / rclpy causes remain UNRESOLVED.

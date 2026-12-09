@@ -1,89 +1,89 @@
-# Xác minh shutdown owner và native signal của RSP
+# Verification of shutdown owner and RSP native signals
 
-## Kết luận hiện tại
+## Current conclusion
 
-**Bản sửa harness loại bỏ đường gửi SIGINT trùng lặp: PASS ở unit tests, native RSP fixture và một strict zero-only integration. Gate 1 chưa được mở; qualification 10/10 chưa thực hiện trên bản sửa này.** Không gán nguyên nhân hồi tố cho historical RSP exit -2, Gazebo hang/code 2, watchdog age 304,510 ms hoặc publish latency 318,592 ms; tất cả vẫn UNRESOLVED.
+**The harness fix eliminates the duplicate SIGINT delivery path: PASS in unit tests, a native RSP fixture and one strict zero-only integration. Gate 1 has not been opened; 10/10 qualification has not been performed on this fix.** No cause is retrospectively assigned to historical RSP exit -2, Gazebo hang/code 2, watchdog age 304,510 ms or publish latency 318,592 ms; all remain UNRESOLVED.
 
-Đây là phần tiếp tục Stage B1b. User yêu cầu tiếp tục làm và discuss với ChatGPT. Review qua Chrome chấp thuận kỹ thuật có điều kiện: xác minh shutdown target, giữ independent GNU timeout, kiểm thử negative identity, native signal delivery rồi một integration zero-only. Không thay đổi robot command path, supervisor logic, 300 ms watchdog, 0,85 s stop acceptance, acceleration limits, checkpoint hoặc Overleaf.
+This continues Stage B1b. The user requested continued work and discussion with ChatGPT. The review through Chrome gave conditional technical approval: verify the shutdown target, retain independent GNU timeout, test negative identity, native signal delivery and then one zero-only integration. No changes to the robot command path, supervisor logic, 300 ms watchdog, 0,85 s stop acceptance, acceleration limits, checkpoint or Overleaf.
 
-## Phục hồi công cụ theo reuse-first
+## Tool recovery with reuse-first
 
-Không tìm thấy strace/gdb trong PATH hoặc audit_sandbox, sudo -n yêu cầu password. Đã dùng apt-get download strace=6.8-0ubuntu2 và dpkg-deb -x dưới /home/nvviet05/robot_aplus_ws/audit_sandbox/diagnostic_tools/strace. Không cài system package, không xin root hoặc sửa ptrace_scope=1. Binary và .deb nằm ngoài repo; hash và exact method trong ai/evidence/rsp_signal_diagnosis/tool_recovery.json, tool_download.log.
+strace/gdb were not found in PATH or audit_sandbox; sudo -n requires a password. apt-get download strace=6.8-0ubuntu2 and dpkg-deb -x were used under /home/nvviet05/robot_aplus_ws/audit_sandbox/diagnostic_tools/strace. No system package was installed, no root access was requested and ptrace_scope=1 was not changed. The binary and .deb are outside the repo; hashes and the exact method are in ai/evidence/rsp_signal_diagnosis/tool_recovery.json, tool_download.log.
 
-User-level strace --daemonize=session -f quan sát tracee từ lúc exec, tracer ở SID/PGID khác group nhận SIGINT. Positive control xác minh sender PID biết trước, custom handler và restoration SIG_DFL, hai SIGINT delivery rồi exit -2. Native PID trong trace khớp actual process PID từ /proc/runtime; CLONE_THREAD ánh xạ thêm các TID thuộc RSP. Không dùng các ID này để match với kernel/ftrace namespace khác hoặc process của phiên khác.
+User-level strace --daemonize=session -f observes the tracee from exec, with the tracer in a different SID/PGID from the group receiving SIGINT. The positive control verifies a known sender PID, custom handler and restoration of SIG_DFL, two SIGINT deliveries then exit -2. Native PIDs in the trace match actual process PIDs from /proc/runtime; CLONE_THREAD additionally maps TIDs belonging to RSP. These IDs are not used to match another kernel/ftrace namespace or processes from another session.
 
-Strace -ttt ghi epoch/realtime riêng. CLOCK_MONOTONIC trong harness/launch dùng elapsed lifecycle. Không trừ strace realtime với monotonic để tính latency. Initial control/baseline có --kill-on-exit guard nhưng guard không trigger; proof sau bản sửa bỏ flag này. Không có syscall/delay injection. Ptrace làm thay đổi scheduling; các run traced không phải performance baseline hoặc stop-latency acceptance.
+Strace -ttt records separate epoch/realtime timestamps. CLOCK_MONOTONIC in harness/launch is used for elapsed lifecycle. Strace realtime is not subtracted from monotonic to calculate latency. The initial control/baseline had a --kill-on-exit guard but it did not trigger; the proof after the fix omits this flag. No syscall/delay injection. Ptrace changes scheduling; traced runs are not a performance baseline or stop-latency acceptance.
 
-## Native RSP trước sửa
+## Native RSP before the fix
 
-Fixture actual robot_state_publisher chỉ publish TF, minimal URDF một base_link, ROS LOCALHOST domains 154/155; không Gazebo, supervisor, arm hoặc velocity publishers. Cùng GNU timeout -k 6s -s INT 90s và public launch start/shutdown/exit events.
+The actual robot_state_publisher fixture only publishes TF, with a minimal URDF containing one base_link, ROS LOCALHOST domains 154/155; no Gazebo, supervisor, arm or velocity publishers. It uses the same GNU timeout -k 6s -s INT 90s and public launch start/shutdown/exit events.
 
-| Trường hợp | SIGINT delivery vào RSP/TID | Exit |
+| Case | SIGINT delivery to RSP/TID | Exit |
 |---|---|---:|
-| Gửi riêng CLI leader 443 | RSP 458 nhận từ CLI 443 một lần | 0 |
-| Gửi group 474 | RSP 496/TID 500 nhận từ harness 422, timeout 474 và CLI 490 | 0 |
+| Send to CLI leader 443 only | RSP 458 receives once from CLI 443 | 0 |
+| Send to group 474 | RSP 496/TID 500 receives from harness 422, timeout 474 and CLI 490 | 0 |
 
-Native logs ghi các lần rt_sigaction đăng ký custom SIGINT handler rồi restore SIG_DFL khi teardown; group case ba deliveries đều trước restoration trong phiên này. Không tái hiện exit -2. Đã chứng minh một stop request của harness có ba đường delivery; chưa chứng minh ba delivery gây historical failure.
+Native logs record rt_sigaction registrations of a custom SIGINT handler followed by restoration of SIG_DFL during teardown; in the group case all three deliveries precede restoration in this session. Exit -2 was not reproduced. Three delivery paths for one harness stop request were demonstrated; it has not been proven that the three deliveries caused the historical failure.
 
-Raw: rsp_leader/native.log, rsp_group/native.log, processes_before.json, launch_events.jsonl và signal_analysis.json. Lifecycle hoàn tất, group rỗng và tracer thoát trong hai fixture.
+Raw: rsp_leader/native.log, rsp_group/native.log, processes_before.json, launch_events.jsonl and signal_analysis.json. Lifecycle completed, the group was empty and the tracer exited in both fixtures.
 
-## Correction nhỏ trong harness
+## Small harness correction
 
-verify_gazebo_command_path.process nhận optional shutdown_command. Các launch calls hiện tại của verify_policy_navigation.py và zero-command probe khai báo ROS CLI dự kiến. Hàm _signal_shutdown chỉ gửi graceful SIGINT khi tìm đúng một child trực tiếp của wrapper đã tạo:
+verify_gazebo_command_path.process accepts optional shutdown_command. Current launch calls in verify_policy_navigation.py and the zero-command probe declare the expected ROS CLI. The _signal_shutdown function sends graceful SIGINT only when exactly one direct child of the created wrapper is found:
 
-- Boot ID và wrapper start_ticks còn khớp.
-- PPID, PGID/SID, liveness và command prefix đúng trong group riêng của probe.
-- /proc/PID/exe khớp executable hoặc interpreter của script dự kiến.
-- Mở pidfd và đọc lại identity/command trước pidfd_send_signal; thay đổi start time, parent, session hoặc executable khiến từ chối.
+- Boot ID and wrapper start_ticks still match.
+- PPID, PGID/SID, liveness and command prefix are correct within the probe's separate group.
+- /proc/PID/exe matches the expected executable or script interpreter.
+- Open pidfd and reread identity/command before pidfd_send_signal; changed start time, parent, session or executable causes rejection.
 
-Graceful SIGINT chỉ gửi đến verified ROS Launch CLI. CLI chịu trách nhiệm forwarding tới child. GNU timeout không nhận stop signal từ harness và giữ nguyên deadline cùng independent group-kill fallback. Không dùng --foreground và không thay deadline/kill-after. Nếu owner không xác minh được hoặc ambiguous, ghi shutdown_owner_unverified, không gửi signal vào PID suy đoán; grace 7 s và group SIGKILL fallback hiện hữu vẫn ghi rõ forced FAIL.
+Graceful SIGINT is sent only to the verified ROS Launch CLI. The CLI handles forwarding to children. GNU timeout receives no stop signal from the harness and retains its deadline and independent group-kill fallback. No --foreground is used and deadline/kill-after are unchanged. If the owner cannot be verified or is ambiguous, shutdown_owner_unverified is recorded, with no signal sent to a guessed PID; the existing 7 s grace and group SIGKILL fallback still explicitly record forced FAIL.
 
-Các subprocess không opt-in shutdown_command giữ behavior cũ để tương thích. Chưa chuyển các moving/reset harness khác sang opt-in trong lượt này; không coi chúng đã được xác minh với protocol mới. Source change thuộc harness, không thuộc rclpy/rclcpp, bridge hoặc watchdog/controller.
+Subprocesses that do not opt into shutdown_command retain their old behavior for compatibility. Other moving/reset harnesses were not migrated to opt-in in this iteration; they are not considered verified with the new protocol. The source change belongs to the harness, not rclpy/rclcpp, the bridge or watchdog/controller.
 
-## Unit, native proof và independent fallback
+## Unit tests, native proof and independent fallback
 
-11 targeted finalization/identity tests PASS, gồm graceful forwarding, forced cleanup, leader exit khi child còn sống, unknown/ambiguous owner rejection và fault injection wrong boot/parent/session/start_time. Khi identity invalid, pidfd_send_signal không được gọi. Raw shutdown_identity_tests.log/exit.
+11 targeted finalization/identity tests PASS, including graceful forwarding, forced cleanup, leader exit while a child remains alive, unknown/ambiguous owner rejection and fault injection for wrong boot/parent/session/start_time. When identity is invalid, pidfd_send_signal is not called. Raw shutdown_identity_tests.log/exit.
 
-Native proof cuối trên source có kiểm exe/start_ticks (rsp_verified_owner): harness 468 gửi SIGINT tới CLI 487; RSP 502 nhận đúng một SIGINT từ 487; timeout 482 không nhận SIGINT. RSP/CLI/wrapper exit 0, group rỗng, tracer thoát. rt_sigaction/disposition, wait4/waitid/sigprocmask được capture. Không đo latency baseline dưới ptrace.
+Final native proof on source with exe/start_ticks checks (rsp_verified_owner): harness 468 sends SIGINT to CLI 487; RSP 502 receives exactly one SIGINT from 487; timeout 482 receives no SIGINT. RSP/CLI/wrapper exit 0, the group is empty and the tracer exits. rt_sigaction/disposition, wait4/waitid/sigprocmask were captured. No latency baseline was measured under ptrace.
 
-Fault fixture timeout_fallback không gọi helper stop: GNU timeout tự phát SIGINT, sau kill-after 6 s gọi kill(0,SIGKILL), kết thúc -9 và group rỗng. Tổng thời gian 7,023 s với deadline 1 s chỉ dành riêng fault fixture; production preflight deadline 90 s và kill-after 6 s không thay đổi. Đây là expected destructive shutdown của dummy processes, không phải clean-exit PASS của Gazebo.
+The timeout_fallback fault fixture does not call the stop helper: GNU timeout sends SIGINT itself, then after kill-after 6 s calls kill(0,SIGKILL), ends -9 and leaves the group empty. Total time 7,023 s with a 1 s deadline applies only to the fault fixture; the production preflight deadline 90 s and kill-after 6 s are unchanged. This is expected destructive shutdown of dummy processes, not a Gazebo clean-exit PASS.
 
-## Một integration zero-only trên cấu hình thật
+## One zero-only integration on the real configuration
 
-Giữ simulation.launch.py nominal, world motion_safety_fixture, gui=false/headless-rendering, isolated scan bridge và diagnostic command bridge overlay có sẵn. Không strace/public-event wrapper trong integration để tránh ptrace overhead. Một explicit arm, zero-only window 1 s, correlated stop. Không worker PPO/SAC hoặc candidate commands.
+Nominal simulation.launch.py, world motion_safety_fixture, gui=false/headless-rendering, the existing isolated scan bridge and diagnostic command bridge overlay were retained. No strace/public-event wrapper was used in integration to avoid ptrace overhead. One explicit arm, zero-only window 1 s, correlated stop. No PPO/SAC workers or candidate commands.
 
-Lần gọi đầu zero_preflight exit 1 ở configuration guard vì script chuẩn bị đặt sai GZ_PARTITION prefix. Không tạo ROS node hoặc Gazebo, chỉ resource sampler đã được thu dọn. Đây là lỗi cấu hình script của Codex, không phải runtime safety failure. Giữ nguyên raw FAIL và manifest. Đã sửa prefix đúng robot_aplus_qualification_ mà không đổi source guard; lưu script/manifest configured riêng. Không retry một runtime failure và không thay tiêu chí.
+The first zero_preflight invocation exited 1 at the configuration guard because the preparation script set the wrong GZ_PARTITION prefix. No ROS node or Gazebo was created; only the resource sampler was started and cleaned up. This was a Codex script configuration error, not a runtime safety failure. Raw FAIL and manifest are preserved. The prefix was corrected to robot_aplus_qualification_ without changing the source guard; the configured script/manifest were saved separately. This was not a runtime failure retry and criteria were not changed.
 
-Invocation thực chạy ở zero_preflight_configured, domain 159, partition robot_aplus_qualification_shutdown_owner_zero_preflight_configured. Source/binary/config/validator hashes được chốt trước run và recheck sau run không đổi. Harness exit 0 và independent strict validator exit 0. Validator sao từ contract frozen trước, chỉ thêm yêu cầu một verified shutdown_owner receipt và cấm shutdown_owner_unverified, không nới tiêu chí clean exit/drop count.
+The actual execution was in zero_preflight_configured, domain 159, partition robot_aplus_qualification_shutdown_owner_zero_preflight_configured. Source/binary/config/validator hashes were frozen before the run and unchanged on recheck afterward. Harness exit 0 and independent strict validator exit 0. The validator was copied from the previously frozen contract, adding only a requirement for one verified shutdown_owner receipt and prohibiting shutdown_owner_unverified, without relaxing clean exit/drop count criteria.
 
-| Quan sát | Kết quả |
+| Observation | Result |
 |---|---:|
 | Supervisor PID / start_ticks | 661 / 2004181 |
 | Owner GID | 010ffb469502ced50000000000001a03 |
-| Metadata ổn định | 100,730 ms |
-| Source watchdog status age tại arm | 18,596 ms |
+| Stable metadata | 100,730 ms |
+| Source watchdog status age at arm | 18,596 ms |
 | Epoch | 0 |
-| Explicit arm | Một lần, accepted |
+| Explicit arm | Once, accepted |
 | Zero-only observation | 1,001914 s |
 | Max receive/lease age | 128,815 ms < 300 ms |
-| Watchdog expiration trước stop | Không ghi nhận |
+| Watchdog expiration before stop | None recorded |
 | Bridge callback / watchdog receive | 425 / 121 |
 | Final nonzero commands | 0 |
 | Correlated stop | PASS |
 | Python/watchdog summaries | Completed/joined, dropped=0 |
-| Gazebo và các child processes | Clean exit, không process has died |
-| Wrapper và group cleanup | Exit 0, group rỗng, không forced kill |
+| Gazebo and child processes | Clean exit, no process has died |
+| Wrapper and group cleanup | Exit 0, empty group, no forced kill |
 | Validator | PASS |
 
-Không dùng zero-only kết quả để tuyên bố moving-stop hoặc điều hướng goal thành công. Một integration PASS chưa thay thế qualification 10/10. Config FAIL cũ, failed qualification và historical traces đều giữ nguyên.
+The zero-only result is not used to claim moving-stop or goal navigation success. One integration PASS does not replace 10/10 qualification. The old config FAIL, failed qualification and historical traces are all preserved.
 
-## Hồi quy và trạng thái Git
+## Regression and Git status
 
-Current code: 168 pytest PASS (một matplotlib warning), robot_aplus_description và robot_aplus_simulation build PASS; py_compile và git diff --check exit 0. Exact commands/logs: regression.sh, regression.exit, pytest.log, colcon.log trong ai/evidence/rsp_signal_diagnosis. Input hashes và binary hashes: zero_integration_inputs_configured.json; recheck PASS trong zero_integration_input_check.json.
+Current code: 168 pytest PASS (one matplotlib warning), robot_aplus_description and robot_aplus_simulation build PASS; py_compile and git diff --check exit 0. Exact commands/logs: regression.sh, regression.exit, pytest.log, colcon.log in ai/evidence/rsp_signal_diagnosis. Input hashes and binary hashes: zero_integration_inputs_configured.json; recheck PASS in zero_integration_input_check.json.
 
-- PASS: xác minh native sender/disposition trong các phiên mới; loại bỏ redundant graceful delivery; negative identity tests và independent fallback; strict zero-only integration; regression.
-- FAIL được giữ: configuration guard invocation đầu; mọi historical failure và strict child clean-exit của probe 02 trước sửa.
-- BLOCKED cho motion: Gate 1 cho tới review và qualification/current reset/re-arm/moving-stop prerequisites cần thiết.
-- NOT RUN: qualification 10 lượt trên bản sửa, current reset/re-arm, moving-stop hoặc PPO/SAC motion, training/benchmark.
+- PASS: verification of native sender/disposition in new sessions; elimination of redundant graceful delivery; negative identity tests and independent fallback; strict zero-only integration; regression.
+- Preserved FAIL: first configuration guard invocation; all historical failures and strict child clean-exit from pre-fix probe 02.
+- BLOCKED for motion: Gate 1 until review and qualification/current reset/re-arm/moving-stop prerequisites as needed.
+- NOT RUN: 10-run qualification on the fix, current reset/re-arm, moving-stop or PPO/SAC motion, training/benchmark.
 
-HEAD giữ 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158, branch feat/gazebo-policy-adapter; working tree có source/evidence chưa commit. Không push/merge/main/Overleaf/historical checkpoint changes. Exact status và diff được lưu cùng evidence trước kết thúc review. Mục tiêu bản sửa được nghiệm thu là elimination of measured redundant shutdown delivery, không phải historical root-cause resolution.
+HEAD remains 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158, branch feat/gazebo-policy-adapter; the working tree has uncommitted source/evidence. No push/merge/main/Overleaf/historical checkpoint changes. Exact status and diff were saved with evidence before ending review. The accepted objective of the fix is elimination of measured redundant shutdown delivery, not historical root-cause resolution.

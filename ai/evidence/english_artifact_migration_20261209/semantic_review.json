@@ -1,0 +1,111 @@
+{
+  "review": "English artifact migration semantic audit",
+  "status": "FINDINGS",
+  "reviewed_files": [
+    "ai/docs/b1b_completion_review.md",
+    "ai/docs/stage_c_execution_status.md",
+    "ai/docs/prearm_reliability_qualification.md",
+    "ai/docs/closed_loop_readiness_decision.md",
+    "ai/docs/command_delivery_latency_analysis.md"
+  ],
+  "originals_root": "/home/nvviet05/robot_aplus_ws/verification_artifacts/english_artifact_migration_20261209/originals",
+  "method": "Manual line/paragraph/table comparison against preserved Vietnamese originals. Numeric punctuation changes were treated as equivalent where mathematically identical.",
+  "semantic_findings": [
+    {
+      "file": "ai/docs/prearm_reliability_qualification.md",
+      "line": 12,
+      "original_line": 12,
+      "category": "inverted_negation",
+      "current": "Historical 304.510ms/318.592ms/rclpy issues remain UNRESOLVED and have not been relabeled as FAIL.",
+      "correction": "Historical 304.510 ms/318.592 ms/rclpy issues remain UNRESOLVED; their existing FAIL records have not been relabeled.",
+      "reason": "As FAIL reverses the intent of preserving historical FAIL results."
+    },
+    {
+      "file": "ai/docs/prearm_reliability_qualification.md",
+      "line": 19,
+      "original_line": 19,
+      "category": "changed_subject",
+      "current": "The model-validation update thread was reused for Stop",
+      "correction": "Stop from the update thread was reused for the validation model.",
+      "reason": "The original reuses the Stop path for a validation model rather than reusing a model-validation thread."
+    },
+    {
+      "file": "ai/docs/prearm_reliability_qualification.md",
+      "line": 95,
+      "original_line": 95,
+      "category": "omitted_fact",
+      "current": "The initial prefix-configuration error is preserved separately; it was rejected before ROS/Gazebo.",
+      "correction": "The initial prefix-configuration error is preserved separately; it was rejected before ROS/Gazebo, and no runtime retry occurred.",
+      "reason": "The explicit absence of a runtime retry is omitted."
+    },
+    {
+      "file": "ai/docs/command_delivery_latency_analysis.md",
+      "line": 84,
+      "original_line": 84,
+      "category": "omitted_fact",
+      "current": "The initial prefix-configuration error is retained separately; it was rejected before ROS/Gazebo.",
+      "correction": "The initial prefix-configuration error is retained separately; it was rejected before ROS/Gazebo, and no runtime retry occurred.",
+      "reason": "The explicit absence of a runtime retry is omitted."
+    },
+    {
+      "file": "ai/docs/b1b_completion_review.md",
+      "line": 144,
+      "original_line": 144,
+      "category": "changed_scope",
+      "current": "This record does not establish completed navigation or completion of Stage C.",
+      "correction": "Do not infer completed navigation or permission to run Stage C from this record alone.",
+      "reason": "The original warns against proceeding to Stage C on this evidence alone; the translation instead discusses Stage C completion."
+    },
+    {
+      "file": "ai/docs/b1b_completion_review.md",
+      "line": 179,
+      "original_line": 178,
+      "category": "changed_timing_description",
+      "current": "The precise timer-initialization timing inside the first-run logger is also not decomposed.",
+      "correction": "The specific timing cause inside the logger for the first timer occurrence has also not yet been broken down.",
+      "reason": "Timer initialization and a first-run logger are not stated in the original."
+    }
+  ],
+  "english_completion_findings": [
+    {
+      "file": "ai/docs/prearm_reliability_qualification.md",
+      "line": 44,
+      "current": "Hai package ROS build",
+      "correction": "Two ROS package builds"
+    },
+    {
+      "file": "ai/docs/b1b_completion_review.md",
+      "line": 55,
+      "current": "Fingerprint harness trong run_config.json:",
+      "correction": "Harness fingerprint in run_config.json:"
+    },
+    {
+      "file": "ai/docs/b1b_completion_review.md",
+      "line": 70,
+      "current": "Watchdog/plugin ghi estop_request",
+      "correction": "Watchdog/plugin records estop_request"
+    },
+    {
+      "file": "ai/docs/b1b_completion_review.md",
+      "line": 97,
+      "current": "Independent E-stop sau fault:",
+      "correction": "Independent E-stop after fault:"
+    },
+    {
+      "file": "ai/docs/b1b_completion_review.md",
+      "line": 137,
+      "current": "SAC worker treo",
+      "correction": "SAC worker hang"
+    }
+  ],
+  "passed_files": [
+    "ai/docs/stage_c_execution_status.md",
+    "ai/docs/closed_loop_readiness_decision.md"
+  ],
+  "numeric_drift_found": false,
+  "limitations": [
+    "Translation fidelity only; underlying experiment truth and external sources were not independently verified.",
+    "Root may correct files concurrently; findings identify the reviewed text and are not guaranteed to remain unfixed after report creation.",
+    "No tests, ROS/Gazebo/simulation commands, commits, or pushes were run."
+  ]
+}

@@ -1,19 +1,19 @@
-# B81–B86: quyết định cổng runtime trước arm
+# B81–B86: pre-arm runtime gate decision
 
-**FAIL / BLOCKER — dừng tại Gate 1, SAC motion NOT RUN.** Điều kiện bắt buộc 10 preflight zero-only an toàn liên tiếp không đạt: loạt kiểm nghiêm ngặt có **9/10 PASS**, lượt 10 watchdog `expired` trước stop. Loạt cũ có 10/10 mã thoát 0 nhưng chỉ 9/10 đạt safety, vì harness chưa kiểm latch trước stop; không đổi tên lượt FAIL đó thành PASS. Lỗi subscription RuntimeError gốc không tái hiện đủ để xác định topic; diagnostic có một SIGSEGV khác. Vì vậy không xác nhận nguyên nhân gốc đã được giải quyết, dù tách recorder đã khắc phục service timeout trong các phiên được thử.
+**FAIL / BLOCKER — stop at Gate 1, SAC motion NOT RUN.** The mandatory 10 consecutive safe zero-only preflights were not achieved: the strict series had **9/10 PASS**, with run 10 watchdog `expired` before stop. The old series had 10/10 exit codes 0 but only 9/10 safety passes because the harness did not check the latch before stop; do not relabel that FAIL as PASS. The original subscription RuntimeError was not reproduced sufficiently to identify its topic; diagnostics encountered a separate SIGSEGV. Therefore the root cause is not confirmed resolved, although separating the recorder corrected service timeouts in the tested sessions.
 
-| Điều kiện | Kết quả |
+| Condition | Result |
 |---|---|
-| Giữ working tree và FAIL lịch sử | PASS; bản sao diff/tar ngoài repo, raw B75 và B81 còn nguyên |
-| Một clock/owner ROS và Gazebo tại cổng | PASS trong 20 phiên có snapshot; GID/địa chỉ lưu thô |
-| Fresh clock, watchdog, sensor và zero-only preflight ổn định 10 lần | **FAIL: 9/10** loạt nghiêm ngặt |
-| Safe arm/re-arm sau reset | PASS 10/10 zero-only (5 all, 5 time_only) |
-| Không phát nonzero trong các trace có CSV | PASS cho 20 preflight + 10 re-arm; diagnostic đầu không đủ CSV để kết luận publication |
-| Subscription cụ thể gây RuntimeError gốc | **UNVERIFIED**; trace gốc thiếu topic, không tái hiện đúng ngoại lệ |
-| Hồi quy pytest | PASS: 149 passed in 13,07 s |
-| Build ROS | PASS: 2 packages finished |
+| Preserve working tree and historical FAILs | PASS; diff/tar backup outside repository, raw B75 and B81 unchanged |
+| Single clock/owner in ROS and Gazebo at gate | PASS in 20 sessions with snapshots; raw GIDs/addresses retained |
+| Fresh clock, watchdog, sensors and stable zero-only preflight 10 times | **FAIL: 9/10** strict series |
+| Safe arm/re-arm after reset | PASS 10/10 zero-only (5 all, 5 time_only) |
+| No nonzero publication in traces with CSV | PASS for 20 preflights + 10 re-arms; initial diagnostics lack sufficient CSV to conclude publication |
+| Specific subscription causing original RuntimeError | **UNVERIFIED**; original trace lacks topic, exact exception not reproduced |
+| Pytest regression | PASS: 149 passed in 13,07 s |
+| ROS build | PASS: 2 packages finished |
 | SAC/PPO motion, training, benchmark | NOT RUN |
 
-Lệnh thực tế: `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .../.venv/bin/python -m pytest ai/tests -ra`; `colcon --log-base ... build --base-paths src --packages-select robot_aplus_description robot_aplus_simulation ...`; `timeout -k 12s 85s .../.venv/bin/python ai/scripts/verify_policy_navigation.py --phase preflight --output UNIQUE_PATH`; `timeout -k 12s 80s .../.venv/bin/python ai/scripts/verify_clock_rearm.py --reset-mode all|time_only --output UNIQUE_PATH`. Mỗi lượt source ROS Jazzy/build install, đặt `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, ROS_DOMAIN_ID riêng và `GZ_PARTITION=robot_aplus_qualification_*`. Exact shell loops, stdout, CSV và traces ở `../evidence/subscription_recovery/`.
+Actual commands: `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .../.venv/bin/python -m pytest ai/tests -ra`; `colcon --log-base ... build --base-paths src --packages-select robot_aplus_description robot_aplus_simulation ...`; `timeout -k 12s 85s .../.venv/bin/python ai/scripts/verify_policy_navigation.py --phase preflight --output UNIQUE_PATH`; `timeout -k 12s 80s .../.venv/bin/python ai/scripts/verify_clock_rearm.py --reset-mode all|time_only --output UNIQUE_PATH`. Each run sources ROS Jazzy/build install, sets `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, a separate ROS_DOMAIN_ID and `GZ_PARTITION=robot_aplus_qualification_*`. Exact shell loops, stdout, CSV and traces: `../evidence/subscription_recovery/`.
 
-Thay đổi source chỉ ở harness và recorder clock read-only; không sửa supervisor, bridge, Gazebo watchdog, ROS distro hoặc giới hạn an toàn. Để mở cổng ở lượt sau cần đo đồng thời zero publish ROS và receipt Gazebo với timestamp monotonic độc lập, tìm chặng gây gap >300 ms; thêm trace subscription trước C take nếu RuntimeError tái hiện, rồi chứng minh 10/10 preflight không latch với đúng cấu hình. Không tự chạy SAC sau FAIL này. Không commit/push/merge hoặc đổi main/Overleaf.
+Source changes are limited to the harness and read-only clock recorder; supervisor, bridge, Gazebo watchdog, ROS distribution and safety limits are unchanged. A subsequent gate requires simultaneous ROS zero-publication and Gazebo-receipt measurements with independent monotonic timestamps to locate the stage causing the >300 ms gap; add subscription tracing before C take if RuntimeError recurs, then demonstrate 10/10 latch-free preflights in the exact configuration. Do not automatically run SAC after this FAIL. No commit/push/merge or main/Overleaf changes.

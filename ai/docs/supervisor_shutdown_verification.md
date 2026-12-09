@@ -1,38 +1,38 @@
-# Xác minh cleanup supervisor sau SIGINT
+# Verification of supervisor cleanup after SIGINT
 
-## Kết luận
+## Conclusion
 
-Một lỗi check-then-use trong shutdown đã được tái hiện bằng trace production. Bản sửa nhỏ có **offline regression PASS**, nhưng chưa chạy ROS/Gazebo sau sửa. Qualification attempt chứa lỗi được giữ là **FAIL**; không relabel. Gate 1 và 10-run qualification vẫn **BLOCKED**.
+A shutdown check-then-use defect was reproduced through a production trace. The small fix has **offline regression PASS**, but ROS/Gazebo has not been run after the fix. The qualification attempt containing the defect remains **FAIL**; no relabeling. Gate 1 and 10-run qualification remain **BLOCKED**.
 
-## Bằng chứng trước sửa
+## Evidence before the fix
 
 Raw run: `ai/evidence/prearm_shutdown_owner_qualification/run_01/`.
 
-- `supervisor.log`: `KeyboardInterrupt` tại `rclpy.spin` / executor waitset.
-- Trong `finally`, `rclpy.ok()` trả nhánh cho phép final `_publish(Velocity())`; `_publish` gọi `count_publishers`, rồi `RCLError: rcl node's context is invalid`.
-- `supervisor.log.lifecycle.jsonl`: supervisor PID 680 nhận SIGINT qua process group, exit 1, group empty.
-- `validation_error.log`: thiếu `supervisor.jsonl.summary.json`, nên Python trace tail completeness không xác minh được.
-- `watchdog.jsonl.summary.json`: 230 events, dropped 0, writer joined. Watchdog max receive age 109.191 ms; không có expiration event trong captured trace.
-- `explicit_arm.json`, `preflight_stop_event.json`: arm accepted epoch 0; stop `preflight-459` được nhận và ack trước teardown.
-- `supervisor.jsonl`: 474 call/return pairs; tất cả records đều zero. Summary thiếu nên completeness của tail không đảm bảo.
+- `supervisor.log`: `KeyboardInterrupt` at `rclpy.spin` / executor waitset.
+- In `finally`, `rclpy.ok()` takes the branch allowing final `_publish(Velocity())`; `_publish` calls `count_publishers`, then `RCLError: rcl node's context is invalid`.
+- `supervisor.log.lifecycle.jsonl`: supervisor PID 680 receives SIGINT through the process group, exit 1, group empty.
+- `validation_error.log`: missing `supervisor.jsonl.summary.json`, so Python trace tail completeness cannot be verified.
+- `watchdog.jsonl.summary.json`: 230 events, dropped 0, writer joined. Watchdog max receive age 109.191 ms; no expiration event in the captured trace.
+- `explicit_arm.json`, `preflight_stop_event.json`: arm accepted epoch 0; stop `preflight-459` received and acknowledged before teardown.
+- `supervisor.jsonl`: 474 call/return pairs; all records zero. The missing summary prevents assurance of tail completeness.
 
-Đây là cleanup/evidence failure sau stop ack. Không được xem là in-arm watchdog expiry. Không giải thích historical 304.510 ms / 318.592 ms.
+This is a cleanup/evidence failure after stop ack. It must not be considered an in-arm watchdog expiry. It does not explain historical 304.510 ms / 318.592 ms.
 
-## Sửa code
+## Code fix
 
-Trong `ai/src/robot_aplus_rl/ros_command_supervisor.py::main`:
+In `ai/src/robot_aplus_rl/ros_command_supervisor.py::main`:
 
-1. Bắt riêng `KeyboardInterrupt` từ spin.
-2. Xóa candidate và cập nhật trạng thái emergency-stop thuần local.
-3. Không gọi publish/query ROS graph sau SIGINT, vì context có thể bị đóng bất đồng bộ giữa kiểm tra và sử dụng.
-4. Dùng các `finally` lồng nhau để thử đóng inputs, destroy node, ghi shutdown event, đóng trace writer và `rclpy.try_shutdown` kể cả khi một bước cleanup lỗi.
-5. Không nuốt unexpected executor/ROS exceptions; nhánh không phải SIGINT chỉ publish zero best-effort khi context vẫn báo hợp lệ.
+1. Catch `KeyboardInterrupt` from spin separately.
+2. Clear the candidate and update emergency-stop state purely locally.
+3. Do not publish/query the ROS graph after SIGINT, because the context can close asynchronously between check and use.
+4. Use nested `finally` blocks to attempt input closure, node destruction, shutdown event recording, trace writer closure and `rclpy.try_shutdown` even if a cleanup step fails.
+5. Do not swallow unexpected executor/ROS exceptions; the non-SIGINT branch only publishes zero best-effort while the context still reports valid.
 
-Controlled stop vẫn phải có correlated downstream ack trước teardown; process-loss fallback và watchdog 300 ms giữ nguyên. Bản sửa không chứng minh physical stop.
+Controlled stop still requires correlated downstream ack before teardown; process-loss fallback and watchdog 300 ms are unchanged. The fix does not prove physical stop.
 
-## Kiểm thử sau sửa
+## Tests after the fix
 
-`ai/tests/test_supervisor_shutdown.py`: 7 offline fault-injection cases PASS (SIGINT không publish sau context race; unexpected executor error propagate; cleanup vẫn chạy khi publish/input/trace close lỗi; constructor failure; context closed; writer close error propagate).
+`ai/tests/test_supervisor_shutdown.py`: 7 offline fault-injection cases PASS (SIGINT does not publish after context race; unexpected executor error propagates; cleanup still runs on publish/input/trace close failure; constructor failure; context closed; writer close error propagates).
 
 Current regression artifacts: `ai/evidence/prearm_shutdown_owner_qualification/run_01_review/current_regression/`.
 
@@ -42,43 +42,43 @@ Current regression artifacts: `ai/evidence/prearm_shutdown_owner_qualification/r
 - `git diff --check`: PASS.
 - Exact command script: `current_regression/run.sh`.
 
-Các kiểm thử này chạy sau source fix nhưng không gồm ROS/Gazebo integration.
+These tests ran after the source fix but do not include ROS/Gazebo integration.
 
-## Quyết định
+## Decision
 
-- PASS: offline regression xác nhận teardown cleanup paths đã được kiểm thử.
-- FAIL: frozen qualification `run_01`, Python summary thiếu/supervisor exit 1.
-- BLOCKED: Gate 1, vì chưa có một ROS/Gazebo integration sau sửa và chưa có 10/10 zero-only qualification.
-- NOT RUN: run_02–run_10, reset/re-arm trên code sửa, moving-stop, PPO/SAC.
+- PASS: offline regression confirms teardown cleanup paths have been tested.
+- FAIL: frozen qualification `run_01`, missing Python summary/supervisor exit 1.
+- BLOCKED: Gate 1, because there is no ROS/Gazebo integration after the fix and no 10/10 zero-only qualification yet.
+- NOT RUN: run_02–run_10, reset/re-arm on fixed code, moving-stop, PPO/SAC.
 
-Không tạo commit. Giữ toàn bộ historical PASS/FAIL; watchdog 300 ms và emergency stop 0.85 s không đổi.
+No commit created. All historical PASS/FAIL are preserved; watchdog 300 ms and emergency stop 0.85 s are unchanged.
 
-## Kiểm chứng tích hợp sau sửa: run FAIL do Gazebo shutdown
+## Integration verification after the fix: run FAIL due to Gazebo shutdown
 
-Sau khi review offline, tạo qualification attempt mới với manifest `8cd1c595220a646d93d438a1efbfdcf30e6a79f22a5b1fc9eb6726a406a84ae1`, không sửa tiêu chí và không nhập attempt vào run lịch sử. Một invocation cấu hình đầu dùng `GZ_PARTITION` prefix sai, bị guard từ chối trước ROS/Gazebo (`ai/evidence/postfix_shutdown_qualification/run_01`); được giữ nguyên. Attempt corrected-prefix riêng nằm ở `ai/evidence/postfix_shutdown_qualification_guarded`.
+After offline review, a new qualification attempt was created with manifest `8cd1c595220a646d93d438a1efbfdcf30e6a79f22a5b1fc9eb6726a406a84ae1`, without changing criteria or incorporating the attempt into historical runs. An initial configuration invocation used the wrong `GZ_PARTITION` prefix and was rejected by the guard before ROS/Gazebo (`ai/evidence/postfix_shutdown_qualification/run_01`); it is preserved unchanged. The separate corrected-prefix attempt is in `ai/evidence/postfix_shutdown_qualification_guarded`.
 
-Run corrected-prefix `run_01` thực sự arm zero-only và kết thúc correlated stop, nhưng validator **FAIL** do lifecycle evidence không đạt. Supervisor sửa cleanup path được tích hợp thực tế trong run này:
+Corrected-prefix `run_01` actually armed zero-only and ended with correlated stop, but the validator **FAIL** because lifecycle evidence did not meet requirements. The fixed supervisor cleanup path was actually integrated in this run:
 
-- Explicit arm accepted ở epoch 0; status nguồn hiện thời.
-- 472 `cmd_vel_publish_call` và 472 `cmd_vel_publish_return`, tất cả zero.
-- Supervisor summary ghi 1937 records, `completed=true`, `dropped=0`, PID 863, boot ID khớp.
-- Supervisor nhận SIGINT, thoát 0; process group rỗng. Như vậy đường cleanup của supervisor vượt qua integration này.
-- Watchdog ghi 114 receive và 114 lease refresh; max command age 124.050 ms < 300 ms; không thấy expiration trong trace. Stop `preflight-644` downstream received và acknowledged.
-- **Toàn run vẫn FAIL:** strict validator yêu cầu launch log chứa boot/drop completion, nhưng watchdog plugin summary không được ghi. Launch CLI nhận SIGINT đúng owner, các ROS child thoát sạch; Gazebo server không kết thúc trong 5 s, launch escalated SIGTERM, rồi harness timeout 7 s buộc SIGKILL toàn group. `launch.log.lifecycle.jsonl` kết thúc `returncode=-9`; tiêu chí no forced teardown/clean Gazebo exit bị vi phạm.
+- Explicit arm accepted at epoch 0; current source status.
+- 472 `cmd_vel_publish_call` and 472 `cmd_vel_publish_return`, all zero.
+- Supervisor summary records 1937 records, `completed=true`, `dropped=0`, PID 863, matching boot ID.
+- Supervisor receives SIGINT, exits 0; process group empty. Thus the supervisor cleanup path passes this integration.
+- Watchdog records 114 receives and 114 lease refreshes; max command age 124.050 ms < 300 ms; no expiration observed in the trace. Stop `preflight-644` downstream received and acknowledged.
+- **The whole run remains FAIL:** the strict validator requires the launch log to contain boot/drop completion, but the watchdog plugin summary was not written. The launch CLI received SIGINT at the correct owner, ROS children exited cleanly; the Gazebo server did not terminate within 5 s, launch escalated SIGTERM, then the harness timeout 7 s forced SIGKILL of the whole group. `launch.log.lifecycle.jsonl` ends `returncode=-9`; the criteria requiring no forced teardown and a clean Gazebo exit were violated.
 
-Trace cho thấy Gazebo shutdown stall là nguyên nhân trực tiếp của FAIL/lifecycle evidence thiếu: plugin không hoàn tất Stop summary trước khi server bị kill. Vì sao Gazebo server không thoát sau SIGINT/SIGTERM vẫn **UNRESOLVED**. Đây là blocker riêng với cleanup race của supervisor đã được xác minh; không quy lỗi launcher này cho bản sửa supervisor.
+The trace shows Gazebo shutdown stall as the direct cause of FAIL/missing lifecycle evidence: the plugin did not complete the Stop summary before the server was killed. Why the Gazebo server did not exit after SIGINT/SIGTERM remains **UNRESOLVED**. This is a separate blocker from the verified supervisor cleanup race; this launcher failure is not attributed to the supervisor fix.
 
-Attempt dừng ngay: run_02–run_10 **NOT RUN**. Không retry, không tăng grace period, không thay watchdog hoặc validator. Không có nonzero final command hoặc motion. Historical watchdog 304.510 ms và publish 318.592 ms vẫn **UNRESOLVED**.
+The attempt stopped immediately: run_02–run_10 **NOT RUN**. No retry, no increased grace period, no watchdog or validator changes. No nonzero final command or motion. Historical watchdog 304.510 ms and publish 318.592 ms remain **UNRESOLVED**.
 
-## Phân tích tĩnh lifecycle Gazebo (không chạy lại)
+## Static Gazebo lifecycle analysis (no rerun)
 
-Đối chiếu source `command_watchdog.cpp` với journal run_01:
+Comparison of `command_watchdog.cpp` source with the run_01 journal:
 
-- Destructor của plugin gọi `StopTrace()` trước, sau đó mới ghi `watchdog_lifecycle event=destroy`.
-- `StopTrace()` đặt cờ `trace_stopping_`, notify worker, `join()` worker, ghi `*.summary.json`, rồi mới ghi `watchdog_trace_summary` ra stderr.
-- Trong run, launch journal cho thấy ở mốc stop còn Gazebo PID 718 và các process launch/timeout; tới wait timeout 7 s chỉ còn PID 665, 666, 718; PID 718 ở trạng thái `S`. SIGKILL được gửi vào group và launch wrapper kết thúc `-9`.
-- Không có `watchdog_lifecycle event=destroy`, `watchdog_trace_summary` hay `watchdog.jsonl.summary.json` trong run. `watchdog.log.lifecycle.jsonl` là process `gz topic -e` quan sát status (PID 668), không phải plugin process.
+- The plugin destructor calls `StopTrace()` first, then records `watchdog_lifecycle event=destroy`.
+- `StopTrace()` sets `trace_stopping_`, notifies the worker, `join()`s the worker, writes `*.summary.json`, then writes `watchdog_trace_summary` to stderr.
+- In the run, the launch journal shows Gazebo PID 718 and launch/timeout processes still present at stop; at wait timeout 7 s only PID 665, 666, 718 remain; PID 718 is in state `S`. SIGKILL is sent to the group and the launch wrapper ends `-9`.
+- No `watchdog_lifecycle event=destroy`, `watchdog_trace_summary` or `watchdog.jsonl.summary.json` exists in the run. `watchdog.log.lifecycle.jsonl` is the `gz topic -e` process observing status (PID 668), not the plugin process.
 
-Điều này xác nhận server/plugin finalization chưa được quan sát hoàn tất. Chỉ từ bằng chứng này không thể phân biệt plugin destructor chưa được gọi với destructor đã vào `StopTrace()` nhưng đang chờ worker `join()`/I/O. `wait_timeout` ghi process state `S` tại một snapshot, không phải kernel stack hoặc xác nhận futex/lock đang chặn. Vì vậy nguyên nhân Gazebo shutdown hang vẫn **UNRESOLVED**; deadlock hoặc writer-thread hang chỉ là giả thuyết source-supported, không phải kết luận.
+This confirms that server/plugin finalization has not been observed to complete. This evidence alone cannot distinguish a plugin destructor not yet called from one already inside `StopTrace()` but waiting for worker `join()`/I/O. `wait_timeout` records process state `S` at one snapshot, not a kernel stack or confirmation of a blocking futex/lock. Therefore the Gazebo shutdown hang cause remains **UNRESOLVED**; deadlock or writer-thread hang are only source-supported hypotheses, not conclusions.
 
-Không có bản sửa production được áp dụng cho Gazebo/watchdog: chưa có evidence đủ để chọn nguyên nhân cụ thể, và nới grace hoặc đổi plugin shutdown path có thể che lỗi thay vì xác minh nó.
+No production fix was applied to Gazebo/watchdog: evidence is insufficient to select a specific cause, and increasing grace or changing the plugin shutdown path could mask the defect instead of verifying it.

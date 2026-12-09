@@ -1,91 +1,91 @@
-# Qualification zero-only trước arm
+# Zero-only pre-arm qualification
 
-## Kết quả thực hiện
+## Results
 
-Chuỗi đã dừng tại run_01 do evidence cleanup không đầy đủ. Harness báo PASS và exit 0, nhưng acceptance độc lập BLOCKED. Lượt 2–10 NOT RUN. Không có 10/10 qualification PASS.
+The sequence stopped at run_01 because evidence cleanup was incomplete. The harness reported PASS and exit 0, but independent acceptance was BLOCKED. Runs 2-10 were NOT RUN. There was no 10/10 qualification PASS.
 
-User cho phép tiếp tục công việc sau trao đổi Chrome. Qualification dùng cấu hình nominal hiện tại, ROS 2 Jazzy, Gazebo Harmonic 8.15.0, bridge diagnostic overlay đã kiểm chứng, cùng các limit có sẵn. Không chạy PPO/SAC, training hoặc moving-stop.
+The user authorized continuing the work after discussion in Chrome. The qualification used the current nominal configuration, ROS 2 Jazzy, Gazebo Harmonic 8.15.0, the verified diagnostic bridge overlay, and the existing limits. No PPO/SAC, training, or moving-stop test was run.
 
-## Cấu hình cố định trước chạy
+## Configuration frozen before the run
 
-Mỗi run có domain riêng 111–120, partition robot_aplus_qualification_prearm_run_NN, output directory riêng. Manifest ban đầu SHA-256 eeff455fec5f3f9c1057c2d345721e4566bf3fbd9af4c6fb181ab0ad6904f93b lưu HEAD, tracked diff hash, source/test/config hashes, installed watchdog/bridge binary hashes. File qualification.json ghi tiêu chí trước run_01. Các file ở ai/evidence/prearm_qualification.
+Each run had its own domain 111-120, partition robot_aplus_qualification_prearm_run_NN, and output directory. Initial manifest SHA-256 eeff455fec5f3f9c1057c2d345721e4566bf3fbd9af4c6fb181ab0ad6904f93b records HEAD, tracked diff hash, source/test/config hashes, and installed watchdog/bridge binary hashes. qualification.json records the criteria before run_01. Files are in ai/evidence/prearm_qualification.
 
-Owner phải đúng native GID, PID/boot/start time, metadata known ổn định 100 ms, discovery deadline 3 s không reset theo metadata. Recheck trước arm và suốt cửa sổ quan sát. Watchdog status source-age tối đa 300 ms, clock đơn/current epoch, sensors/TF phải hợp lệ ở arm. Chỉ một explicit arm, không phát candidate. Cửa sổ zero-only sau arm 1,0 s. Correlated stop và trace/lifecycle evidence phải đủ. External timeout 85 s. Dừng chuỗi ở lỗi chạy hoặc validation đầu tiên.
+The owner had to match the native GID, PID/boot/start time, with known metadata stable for 100 ms; the 3 s discovery deadline did not reset on metadata updates. Identity was rechecked before arming and throughout the observation window. Watchdog status source age had to be at most 300 ms; clock had to be valid/current epoch; sensors/TF had to be valid at arm. Exactly one explicit arm was allowed, with no candidate publication. The post-arm zero-only window was 1,0 s. Correlated stop and complete trace/lifecycle evidence were required. External timeout 85 s. Stop the sequence on the first runtime or validation error.
 
-Script verify_policy_navigation.py thêm tùy chọn --zero-arm-observation-seconds, chỉ dùng với --verify-zero-arm ở phase preflight. Không đổi supervisor/bridge/watchdog semantics trong qualification. Giá trị có giới hạn [0,2] s và được cố định 1,0 s cho chuỗi. Source đầy đủ được lưu before.patch và reviewed.patch.
+Script verify_policy_navigation.py adds option --zero-arm-observation-seconds, used only with --verify-zero-arm in the preflight phase. Supervisor/bridge/watchdog semantics were not changed for this qualification. The value is bounded to [0,2] s and fixed at 1,0 s for the sequence. Full source is preserved in before.patch and reviewed.patch.
 
-## Dữ liệu run_01
+## run_01 data
 
-| Quan sát | Kết quả |
+| Observation | Result |
 |---|---:|
 | Harness process exit | 0, PASS |
-| Owner metadata known ổn định | 271,312 ms |
-| Watchdog source age tại arm trace | 11,696 ms |
-| Explicit arm | accepted một lần, epoch 0 |
-| Cửa sổ quan sát | 1,000216 s |
-| Lease age lớn nhất | 140,924 ms |
-| Watchdog expiration | 0 event trong raw trace |
-| Supervisor publish calls | 472, tất cả zero |
-| Observer final command rows | 69, tất cả zero |
-| Watchdog receive / refresh | 124 / 124, local sequence liên tục |
+| Owner metadata known and stable | 271,312 ms |
+| Watchdog source age at arm trace | 11,696 ms |
+| Explicit arm | accepted once, epoch 0 |
+| Observation window | 1,000216 s |
+| Maximum lease age | 140,924 ms |
+| Watchdog expiration | 0 events in raw trace |
+| Supervisor publish calls | 472, all zero |
+| Observer final command rows | 69, all zero |
+| Watchdog receive / refresh | 124 / 124, continuous local sequence |
 | wheel_targets_zero=false | 0 |
 | Correlated stop | preflight-442 |
-| Cleanup trace summary dropped=0 | Thiếu |
-| Xác nhận Gazebo exit sạch trong launch.log | Thiếu |
+| Cleanup trace summary dropped=0 | Missing |
+| Gazebo clean-exit confirmation in launch.log | Missing |
 | Acceptance | BLOCKED |
 
-Stop trigger 12426,763509390 s, downstream receipt 12426,764843 s, ack 12426,765911307 s. Watchdog tiếp tục báo emergency_stop, wheel targets zero tới 12432,518052 s. Không dùng zero command publication để suy ra moving-stop acceptance.
+Stop trigger 12426,763509390 s, downstream receipt 12426,764843 s, ack 12426,765911307 s. The watchdog continued to report emergency_stop and wheel targets zero until 12432,518052 s. Zero-command publication is not used to infer moving-stop acceptance.
 
-## Lỗi validator do phép thử đặt thêm
+## Validator failure caused by an added test condition
 
-Validator v1 yêu cầu mọi timer sau arm phải có missing_command ngay lập tức. Source CommandSafetySupervisor._feedback_fault đã yêu cầu scan và odom nhận sau armed_at. Các timer đầu vì vậy có thể giữ zero với stale_feedback trong khi chờ samples mới. Raw run_01 có stale_feedback ở 1,705 / 44,877 / 95,611 ms rồi missing_command ở 147,621 ms. Điều kiện v1 do qualification mới đặt thêm đã không phản ánh source contract này.
+Validator v1 required every timer after arming to report missing_command immediately. Source CommandSafetySupervisor._feedback_fault requires scans and odometry received after armed_at. Therefore, the first timers may keep zero output with stale_feedback while waiting for new samples. Raw run_01 recorded stale_feedback at 1,705 / 44,877 / 95,611 ms, then missing_command at 147,621 ms. The condition newly added by this qualification's v1 validator did not match the source contract.
 
-Đã bảo toàn validator_v1.py, outcomes_validator_v1.json, runs_validator_v1.csv, frozen_manifest_validator_v1.json và validation_error.log. Validator v2 trên cùng raw data cho phép giai đoạn chờ sample ban đầu trong max_sample_age hiện hữu 300 ms, sau đó yêu cầu trạng thái healthy liên tục. Không chạy lại integration run_01. Không đổi production source, timeout, world, run parameters hay thresholds.
+validator_v1.py, outcomes_validator_v1.json, runs_validator_v1.csv, frozen_manifest_validator_v1.json, and validation_error.log were preserved. Validator v2 on the same raw data allows the initial sample-wait period within the existing max_sample_age of 300 ms, then requires a continuously healthy state. Integration run_01 was not repeated. Production source, timeout, world, run parameters, and thresholds were unchanged.
 
-Validation v2 vẫn FAIL tại thiếu watchdog_trace_summary dropped=0. Source chỉ phát summary đó khi plugin teardown gọi StopTrace. launch.log hiện cũng không ghi Gazebo finished cleanly. Vì vậy chưa đủ chứng minh lifecycle hoàn tất sạch hay không mất trace ở tail. /proc review sau abort không còn các process qualification, nhưng không xác lập được exit code Gazebo. Không suy đoán destructor hang hoặc cause của cleanup từ việc thiếu log.
+Validation v2 still FAILS because watchdog_trace_summary dropped=0 is missing. The source emits that summary only when plugin teardown calls StopTrace. launch.log also does not record Gazebo finished cleanly. Thus there is insufficient evidence to prove clean lifecycle completion or that no tail trace was lost. After abort, /proc review found no qualification processes, but it did not establish the Gazebo exit code. No destructor hang or cleanup cause is inferred from the missing log.
 
-Bản v2 được lưu riêng, review_manifest_validator_v2.json ghi duy nhất validator thay đổi so với initial manifest. freeze_review.txt xác nhận mọi production source/binary/config giữ cùng hash. Bản FAIL v1 không bị đổi thành PASS. Run_01 acceptance cuối vẫn BLOCKED do thiếu evidence bắt buộc, run_02–10 không thực thi.
+Version 2 is saved separately; review_manifest_validator_v2.json records that only the validator changed compared with the initial manifest. freeze_review.txt confirms all production source/binary/config hashes remained the same. The v1 FAIL was not relabeled PASS. Final run_01 acceptance remains BLOCKED because required evidence is missing; run_02-10 were not executed.
 
-## Hồi quy hiện tại và giới hạn
+## Current regression and limitations
 
-157 pytest PASS, một matplotlib warning, hai ROS package build PASS. py_compile và git diff --check exit 0. regression_final.exit, pytest_final.log và colcon_final.log là kết quả mới. Lệnh exact nằm trong regression_after_review.sh; run_one.sh và batch.py giữ lệnh qualification. runs.csv có từng run và NOT RUN cho các lượt còn lại.
+157 pytest PASS, one matplotlib warning, two ROS package builds PASS. py_compile and git diff --check exited 0. regression_final.exit, pytest_final.log, and colcon_final.log contain the current results. Exact command is in regression_after_review.sh; run_one.sh and batch.py retain the qualification commands. runs.csv records each run and NOT RUN for the remaining runs.
 
-Chi phí tracing toàn pipeline chưa có benchmark đối chứng. Mức tracing cố định expanded, sampler resources 100 ms, bridge mmap CPU/wall và watchdog async. Không coi healthy armed window là giải thích historical latency. Historical expiration 304,510 ms và publish 318,592 ms vẫn UNRESOLVED.
+There is no comparative benchmark of full-pipeline tracing overhead. Tracing was fixed at expanded level, resource sampler at 100 ms, bridge mmap CPU/wall, and watchdog async. A healthy armed window is not treated as an explanation of historical latency. The historical 304,510 ms expiration and 318,592 ms publish remain UNRESOLVED.
 
-Working tree chưa commit. Branch feat/gazebo-policy-adapter, HEAD 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158. Exact Git status/diff trong evidence. Không push/merge/main/Overleaf/checkpoint edits.
-
-
-## Attempt mới sau evidence-finalization instrumentation
-
-Xem evidence_finalization_verification.md và ai/evidence/prearm_qualification_finalized. Fixture finalization riêng PASS; attempt mới freeze trước chạy có run_01 PASS, run_02 FAIL acceptance/lifecycle, run_03–10 NOT RUN. Run_02 đã arm zero-only một lần, lease max 140,857 ms, 438 publish calls/returns zero, không ghi expiry; tuy nhiên launch wrapper thoát 2 và Gazebo vẫn sống, thiếu watchdog summary. Chuỗi dừng, không retry. Gate 1 BLOCKED, chưa có 10/10 PASS.
-
-Đã lưu original launch/server logs và process identities, thu dọn riêng Gazebo orphan của run_02. Lỗi helper chỉ chờ leader được xác nhận và sửa offline để chờ cả active group; forced termination vẫn là FAIL clean-exit contract. Test process con sống sau cha exit PASS. Current regression 161 pytest PASS, hai ROS builds, py_compile/diff check PASS; ai/evidence/cleanup_group_recovery chứa lệnh và exit. Sửa này chưa chạy lại integration; không relabel run_02 và không ghép attempt cũ. Historical 304,510/318,592 ms vẫn UNRESOLVED; nguyên nhân Gazebo shutdown chưa xác định. Không commit, push/merge hay motion.
-
-## Qualification attempt tiếp theo: shutdown race trong supervisor
-
-Một qualification attempt riêng, freeze manifest `f39d2d9368e1b80d65c73e9e7025d130abf293b6eac33b899997e1df37f0ab6f`, dừng ngay ở `run_01` khi validator không tìm thấy `supervisor.jsonl.summary.json`. Harness exit 0 không thay thế validator: run là **FAIL**, không PASS. `run_02`–`run_10` là **NOT RUN**; không retry và không ghép các lượt khác.
-
-Run đã explicit-arm ở epoch 0 với source status age 10.885 ms, ghi nhận 474 cặp publish-call/return và tất cả giá trị zero, max downstream lease/receive age 109.191 ms, không có watchdog-expiration event trong trace, correlated stop `preflight-459` được downstream nhận và ack. Watchdog summary có 230 events, dropped=0, writer joined. Tuy nhiên Python supervisor thoát 1 và writer summary vắng mặt nên tail của Python trace không được xác minh. Những số liệu này không biến run thành PASS.
-
-Traceback tại `ai/evidence/prearm_shutdown_owner_qualification/run_01/supervisor.log` xác nhận SIGINT tạo `KeyboardInterrupt` trong `rclpy.spin`; trong `finally`, `rclpy.ok()` còn cho phép đi vào final `_publish(Velocity())`, nhưng `count_publishers()` gặp `RCLError: rcl node's context is invalid`. Việc đóng input, destroy node và trace writer bị bỏ qua. Đây là lỗi shutdown/evidence completion của run mới; không phải bằng chứng watchdog timeout trong armed window, và không giải thích historical expiration 304.510 ms hay publish interval 318.592 ms.
-
-Đã áp dụng sửa nhỏ trong `ros_command_supervisor.main`: bắt riêng `KeyboardInterrupt`; disarm/xóa candidate và không gọi thêm ROS graph/publish operation trong teardown bị interrupt; nested `finally` vẫn thử đóng input, destroy node, ghi/đóng trace rồi `try_shutdown`. Lệnh stop có tương quan đã ack trước teardown; watchdog độc lập còn nguyên. Unexpected executor/runtime errors không bị nuốt. 7 test fault-injection offline mới cùng full suite **175 PASS**, hai ROS package builds PASS, `py_compile` và `git diff --check` PASS theo `run_01_review/current_regression`. Sửa này chưa được chạy trong ROS/Gazebo.
-
-Vì attempt đã FAIL, không chạy lại integration hoặc các run còn lại trong chuỗi này. Cần review riêng rồi mới được mở attempt qualification mới. Qualification zero-only 10/10 vẫn **BLOCKED**; PPO/SAC motion vẫn **NOT RUN / NOT AUTHORIZED**.
-
-## Post-fix qualification attempt mới và kết quả dừng
-
-Sau bản sửa supervisor cleanup, attempt corrected-prefix độc lập dùng manifest mới `8cd1c595220a646d93d438a1efbfdcf30e6a79f22a5b1fc9eb6726a406a84ae1` tại `ai/evidence/postfix_shutdown_qualification_guarded`. Một invocation trước đó với prefix partition sai được guard từ chối trước khi khởi tạo ROS/Gazebo và giữ riêng ở `ai/evidence/postfix_shutdown_qualification`; không tính là runtime test.
-
-Corrected-prefix run_01 thực hiện strict zero-only preflight; source status/epoch, unique owner, arm và cửa sổ zero-only qua các điều kiện validator trước lifecycle gate. Supervisor sau fix thoát 0 với trace summary đầy đủ: 1937 events, dropped=0. Có 472 publish call/return đều zero. Watchdog trace có 114 receive/114 lease refresh; max age 124.050 ms, không có expiration event được ghi. Stop `preflight-644` có downstream receipt và ack.
-
-Run vẫn **FAIL** vì Gazebo server không dừng sạch: launch gửi SIGINT đến owner đã xác minh, các ROS child thoát 0 nhưng gz-1 không dừng trong 5 s nên nhận SIGTERM; sau grace 7 s harness phát SIGKILL, launch wrapper returncode -9. Plugin summary không xuất hiện và strict validator từ chối lifecycle. Run_02–run_10 **NOT RUN**, dừng theo first-failure rule.
-
-Kết quả xác nhận tích hợp rằng supervisor cleanup fix đã xử lý shutdown của chính supervisor, nhưng chưa khôi phục acceptance toàn hệ thống. Nguyên nhân Gazebo server shutdown hang vẫn chưa biết; không thay timing/criteria hoặc sửa speculative. Gate 1 tiếp tục BLOCKED.
+The working tree is uncommitted. Branch feat/gazebo-policy-adapter, HEAD 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158. Exact Git status/diff is in the evidence. No push/merge/main/Overleaf/checkpoint edits.
 
 
-## Attempt độc lập sau sửa parser và giới hạn domain — 2026-12-06
+## New attempt after evidence-finalization instrumentation
 
-Manifest frozen `2e5474ab82cc78b64273291cf81a54b8dbb79b02cbc07c5cebcc6bb77878a8ee`; cùng source/binary/validator, domain IDs 221–230, stop-on-first-failure. Kết quả **10/10 PASS**; mọi lượt explicit arm/stop, 1.000–1.0045 s zero-only window, all final Twist rows zero, trace summary/drop counters và launch cleanup PASS. Max watchdog lease age **146.845 ms**, max source status age **32.165 ms**, min owner metadata stability **100.730 ms**. Tất cả 10 lượt cùng WSL boot ID `ea28c212-0d30-44cc-b9fd-3ed571f00fdf`; no stale process remained after run. Raw per-run logs, CSV, lifecycle journals, outcomes và scripts: `../evidence/prearm_zero_only_qualification_domain_correction_2026-12-06/`.
+See evidence_finalization_verification.md and ai/evidence/prearm_qualification_finalized. The separate finalization fixture PASSed; the new pre-run frozen attempt had run_01 PASS, run_02 FAIL acceptance/lifecycle, and run_03-10 NOT RUN. Run_02 explicitly armed once in zero-only mode, with maximum lease 140,857 ms, 438 zero publish calls/returns, and no recorded expiry; however, the launch wrapper exited 2, Gazebo remained alive, and the watchdog summary was missing. The sequence stopped; no retry. Gate 1 BLOCKED; not 10/10 PASS.
 
-Attempt ngay trước đó có run_03 FAIL trước ROS initialization vì ROS_DOMAIN_ID=233; lỗi này được giữ nguyên và không tính vào attempt 10 lượt trên. Attempt corrected chỉ thay domain allocation sang miền hỗ trợ, không đổi watchdog/stop limits hoặc acceptance. SAC policy gate sau 10/10 vẫn FAIL, nên 10/10 chỉ chứng nhận zero-only pre-arm reliability.
+Original launch/server logs and process identities were saved; the Gazebo orphan from run_02 was cleaned up separately. The helper's behavior of waiting only for the leader was confirmed and fixed offline to wait for the full active group; forced termination still fails the clean-exit contract. The test for a child process surviving its parent exit PASSed. Current regression: 161 pytest PASS, two ROS builds, py_compile/diff check PASS; commands and exit are in ai/evidence/cleanup_group_recovery. This fix was not rerun in integration; run_02 was not relabeled and attempts were not combined. Historical 304,510/318,592 ms remain UNRESOLVED; the cause of Gazebo shutdown is unknown. No commit, push/merge, or motion.
+
+## Next qualification attempt: supervisor shutdown race
+
+A separate qualification attempt, frozen manifest `f39d2d9368e1b80d65c73e9e7025d130abf293b6eac33b899997e1df37f0ab6f`, stopped at run_01 when the validator could not find `supervisor.jsonl.summary.json`. Harness exit 0 does not replace validation: the run is **FAIL**, not PASS. Runs `run_02`-`run_10` are **NOT RUN**; no retry and no combining other attempts.
+
+The run explicitly armed in epoch 0 with source status age 10.885 ms, recorded 474 publish-call/return pairs, all zero values, maximum downstream lease/receive age 109.191 ms, and no watchdog-expiration event in the trace; correlated stop `preflight-459` was received and acknowledged downstream. Watchdog summary had 230 events, dropped=0, writer joined. However, Python supervisor exited 1 and its writer summary was missing, so the tail of the Python trace was not verified. These measurements do not make the run PASS.
+
+The traceback at `ai/evidence/prearm_shutdown_owner_qualification/run_01/supervisor.log` confirms that SIGINT caused `KeyboardInterrupt` in `rclpy.spin`; in `finally`, `rclpy.ok()` still allowed execution to enter final `_publish(Velocity())`, but `count_publishers()` raised `RCLError: rcl node's context is invalid`. Input closure, node destruction, and trace-writer shutdown were skipped. This is a shutdown/evidence-completion error in the new run; it is not evidence of a watchdog timeout during the armed window and does not explain the historical 304.510 ms expiration or 318.592 ms publish interval.
+
+A small fix was applied in `ros_command_supervisor.main`: handle `KeyboardInterrupt` separately; disarm/clear candidates and make no further ROS graph/publish calls during interrupted teardown; nested `finally` still attempts to close input, destroy the node, write/close the trace, then `try_shutdown`. The correlated stop had been acknowledged before teardown; the independent watchdog remains unchanged. Unexpected executor/runtime errors are not swallowed. The 7 new offline fault-injection tests and full suite **175 PASS**, two ROS package builds PASS, `py_compile`, and `git diff --check` PASS according to `run_01_review/current_regression`. This fix has not been run in ROS/Gazebo.
+
+Because the attempt FAILed, do not rerun integration or the remaining runs in this sequence. A separate review is needed before opening another qualification attempt. Zero-only 10/10 qualification remains **BLOCKED**; PPO/SAC motion remains **NOT RUN / NOT AUTHORIZED**.
+
+## New post-fix qualification attempt and stopping result
+
+After the supervisor-cleanup fix, the independent corrected-prefix attempt used new manifest `8cd1c595220a646d93d438a1efbfdcf30e6a79f22a5b1fc9eb6726a406a84ae1` at `ai/evidence/postfix_shutdown_qualification_guarded`. An earlier invocation with a wrong partition prefix was rejected by the guard before ROS/Gazebo initialization and retained separately at `ai/evidence/postfix_shutdown_qualification`; it does not count as a runtime test.
+
+Corrected-prefix run_01 executed strict zero-only preflight; source status/epoch, unique owner, arming, and the zero-only window passed validator conditions before the lifecycle gate. After the fix, the supervisor exited 0 with a complete trace summary: 1937 events, dropped=0. There were 472 publish call/returns, all zero. Watchdog trace had 114 receive/114 lease refresh; maximum age 124.050 ms, with no recorded expiration event. Stop `preflight-644` had downstream receipt and ack.
+
+The run still **FAILed** because the Gazebo server did not shut down cleanly: launch sent SIGINT to the verified owner; ROS children exited 0, but gz-1 did not stop within 5 s and received SIGTERM; after a 7 s grace, the harness sent SIGKILL, and the launch wrapper returned code -9. The plugin summary did not appear and the strict validator rejected lifecycle completion. Runs run_02-run_10 were **NOT RUN**, stopping by the first-failure rule.
+
+This confirms in integration that the supervisor cleanup fix handled the supervisor's own shutdown, but did not restore system-level acceptance. The cause of the Gazebo server shutdown hang remains unknown; timing/criteria were not changed and no speculative fix was made. Gate 1 remains BLOCKED.
+
+
+## Independent attempt after parser fix and domain limit correction - 2026-12-06
+
+Frozen manifest `2e5474ab82cc78b64273291cf81a54b8dbb79b02cbc07c5cebcc6bb77878a8ee`; same source/binary/validator, domain IDs 221-230, stop-on-first-failure. Result **10/10 PASS**; every run explicitly armed/stopped, with a 1.000-1.0045 s zero-only window, all final Twist rows zero, trace summary/drop counters and launch cleanup PASS. Maximum watchdog lease age **146.845 ms**, maximum source status age **32.165 ms**, minimum owner-metadata stability **100.730 ms**. All 10 runs used the same WSL boot ID `ea28c212-0d30-44cc-b9fd-3ed571f00fdf`; no stale process remained after a run. Raw per-run logs, CSV, lifecycle journals, outcomes, and scripts: `../evidence/prearm_zero_only_qualification_domain_correction_2026-12-06/`.
+
+The immediately preceding attempt had run_03 FAIL before ROS initialization because ROS_DOMAIN_ID=233; that error is preserved and is not counted in the 10-run attempt above. The corrected attempt changed only domain allocation to a supported range; watchdog/stop limits and acceptance were unchanged. The SAC policy gate still FAILed after 10/10, so 10/10 certifies only zero-only pre-arm reliability.

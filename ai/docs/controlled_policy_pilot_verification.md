@@ -1,20 +1,20 @@
-# Pilot PPO/SAC có giới hạn — 2026-12-08
+# Bounded PPO/SAC pilots — 2026-12-08
 
-Cấu hình đang dùng đã PASS bốn pilot riêng, 1,5 rồi 2,5 giây wall-clock cho mỗi checkpoint PPO/SAC. Đây là kiểm chứng chuyển động và dừng; chưa hoàn thành điều hướng và không tính vào benchmark.
+The current configuration PASSed four separate pilots, 1,5 then 2,5 wall-clock seconds per PPO/SAC checkpoint. These verify movement and stopping; navigation is not completed and they do not count toward the benchmark.
 
-| Run | Kết quả | Dịch chuyển Gazebo tối đa (m) | Dừng Gazebo / odom (s) | Đạt goal |
+| Run | Result | Maximum Gazebo displacement (m) | Gazebo / odom stop (s) | Goal reached |
 |---|---|---:|---|---|
-| sac15_01 | PASS | 0.010144 | 0.015434 / 0.040159 | Không |
-| ppo15_01 | PASS | 0.010424 | 0.027750 / 0.172107 | Không |
-| sac25_01 | PASS | 0.019803 | 0.004910 / 0.032298 | Không |
-| ppo25_01 | PASS | 0.017786 | 0.032084 / 0.162212 | Không |
+| sac15_01 | PASS | 0.010144 | 0.015434 / 0.040159 | No |
+| ppo15_01 | PASS | 0.010424 | 0.027750 / 0.172107 | No |
+| sac25_01 | PASS | 0.019803 | 0.004910 / 0.032298 | No |
+| ppo25_01 | PASS | 0.017786 | 0.032084 / 0.162212 | No |
 
-Trước đó zero-only trên cùng revision PASS. Trace supervisor/watchdog không mất bản ghi; lệnh sau deadline bằng zero, quyền publisher duy nhất, arm tường minh, clock/epoch/sensor/TF và abort độc lập được audit. Mỗi run có `result.json`, `independent_audit.json`, trajectory CSV, worker/supervisor/watchdog JSONL, checkpoint SHA-256 và log cleanup.
+A preceding zero-only run on the same revision PASSed. Supervisor/watchdog traces lost no records; commands after the deadline were zero, publisher ownership was exclusive, arm explicit, and clock/epoch/sensor/TF and independent abort were audited. Each run has `result.json`, `independent_audit.json`, trajectory CSV, worker/supervisor/watchdog JSONL, checkpoint SHA-256 and cleanup log.
 
-Giới hạn pilot giữ 0,02 m/s và ±0,04 rad/s. Deadline tối đa 2,5 s nằm trong bound 3 s hiện có của supervisor; smoke cũ vẫn 0,8 s policy / 0,5 s synthetic. Ngưỡng watchdog 300 ms, stop 0,85 s và dwell 0,20 s mô phỏng không đổi. Không thay checkpoint, physics, acceleration, QoS hay executor.
+Pilot limits remained 0,02 m/s and ±0,04 rad/s. The maximum 2,5 s deadline was within the supervisor's existing 3 s bound; historical smoke windows remain 0,8 s policy / 0,5 s synthetic. The 300 ms watchdog, 0,85 s stop threshold and 0,20 simulation-second dwell are unchanged. Checkpoints, physics, acceleration, QoS and executor were unchanged.
 
-Goal ban đầu nằm khoảng 95,8° về bên trái so với hướng robot. Khoảng cách goal tăng nhẹ trong các cửa sổ ngắn khi robot vừa tiến vừa xoay. Không được ghi đây là goal progress hoặc goal completion. Với cap 0,02 m/s, 120 s mô phỏng chỉ cho tối đa 2,4 m, nhỏ hơn khoảng cách cần thiết của scenario này; cần qualification tốc độ phù hợp trước benchmark.
+The initial goal was about 95,8° left of the robot heading. Goal distance increased slightly during these short windows as the robot moved forward and rotated. This must not be recorded as goal progress or goal completion. At a 0,02 m/s cap, 120 simulation seconds permit at most 2,4 m, less than the required distance for this scenario; an appropriate speed needs qualification before benchmarking.
 
-Regression của revision pilot: **469 pytest PASS**, hai ROS package build PASS, py_compile và diff-check PASS. Đây là kết quả của revision pilot trước thay đổi envelope qualification tiếp theo; không dùng thay kết quả kiểm thử revision mới.
+Pilot revision regression: **469 pytest PASS**, two ROS package builds PASS, py_compile and diff-check PASS. These results belong to the pilot revision before the subsequent envelope qualification change; do not substitute them for tests on the new revision.
 
-Evidence: `ai/evidence/controlled_policy_pilot_20261208/`, gồm các script, lệnh/exit code, regression logs và source-before. Thất bại lịch sử 304,510 ms / 318,592 ms vẫn UNRESOLVED; các PASS mới không thay nhãn lịch sử.
+Evidence: `ai/evidence/controlled_policy_pilot_20261208/`, including scripts, commands/exit codes, regression logs and source-before. Historical 304,510 ms / 318,592 ms failures remain UNRESOLVED; new PASSes do not relabel history.

@@ -1,26 +1,26 @@
-# B03–B05 — Xác minh đường lệnh và supervisor
+# B03–B05 — Command path and supervisor verification
 
-## Đường lệnh
+## Command path
 
-`ros_policy_worker` nạp policy và chạy inference trong một tiến trình riêng. Worker chỉ tạo publisher `/cmd_vel_policy` kiểu TwistStamped. Header dùng frame `base_link` và thời gian monotonic cùng máy, lấy trước khi inference. Nó không phải timestamp ROS sim time. Candidate cũ vẫn mang tuổi gốc nếu worker bị kẹt rồi trả muộn.
+`ros_policy_worker` loads the policy and runs inference in a separate process. The worker only creates a TwistStamped publisher on `/cmd_vel_policy`. The header uses frame `base_link` and monotonic time on the same machine, obtained before inference. It is not a ROS sim time timestamp. An old candidate retains its original age if the worker stalls then returns late.
 
-`ros_command_supervisor` chạy tiến trình khác với timer STEADY_TIME 50 ms, không import Torch hay SB3. Supervisor nhận candidate và tự subscribe scan, odom, goal, clock. Nó kiểm tra TF không chờ tại timestamp sensor, gồm `base_link ← lidar_link` và `odom ← base_link`, pose đúng child frame, goal cùng frame và extrinsics phù hợp Xacro. Worker và supervisor dùng chung hàm đọc dữ liệu nhưng có subscriber, TF buffer, executor và clock riêng. Supervisor kiểm tra lại observation, clearance và giới hạn lệnh; nó là thành phần duy nhất trong tích hợp này tạo publisher Twist cho `/cmd_vel`. Bridge hiện có nhận Twist tại topic này rồi chuyển vào Gazebo.
+`ros_command_supervisor` runs in a different process with a STEADY_TIME 50 ms timer, without importing Torch or SB3. The supervisor receives candidates and independently subscribes to scan, odom, goal, clock. It checks TF without waiting at the sensor timestamp, including `base_link ← lidar_link` and `odom ← base_link`, pose in the correct child frame, goal in the same frame and extrinsics matching Xacro. Worker and supervisor share the data-reading function but have separate subscribers, TF buffers, executors and clocks. The supervisor rechecks observation, clearance and command limits; it is the only component in this integration creating a Twist publisher for `/cmd_vel`. The existing bridge receives Twist on this topic then transfers it into Gazebo.
 
-Khởi động disarmed. Service `/policy_safety/arm` kiểm tra có một publisher tại mỗi đường lệnh và chỉ cho phép candidate mới sau thời điểm arm. Core vẫn yêu cầu feedback hợp lệ trước khi forward. `/policy_safety/emergency_stop` trả zero ngay trên callback và latch đến khi restart supervisor. Restart lại disarmed. Supervisor từ chối remap hai topic chỉ định, trả zero và disarm nếu phát hiện topology có thêm publisher. Đây là kiểm tra graph ROS, không chặn publisher ngoài hệ thống ghi thẳng vào topic. Cần cô lập graph và xác minh cơ chế cấp quyền phát cho controller trước B1.
+Startup is disarmed. Service `/policy_safety/arm` checks that there is one publisher on each command path and only allows fresh candidates after the arm time. Core still requires valid feedback before forwarding. `/policy_safety/emergency_stop` returns zero immediately in the callback and latches until supervisor restart. Restart is disarmed again. The supervisor refuses remapping of the two designated topics, returns zero and disarms if it detects an additional publisher in the topology. This is a ROS graph check and does not block external publishers writing directly to the topic. Graph isolation and verification of the controller's publish authorization mechanism are needed before B1.
 
-## Phép thử
+## Tests
 
-| Injection | Kết quả |
+| Injection | Result |
 |---|---|
-| Scan/odom cũ, sensor stamp đi lùi, clock ngừng tiến hoặc reset | PASS. Zero theo điều kiện freshness/epoch. |
-| Pose/goal lệch frame, range NaN hoặc vật cản gần | PASS. Zero do invalid observation hoặc clearance. |
-| Thiếu TF, lidar có offset XY, lookup không chờ | PASS. Fake buffer throw LookupException; không có sample usable. |
-| NaN/Inf, quá bounds, lệnh lùi, sai frame hoặc thành phần không phẳng | PASS. Candidate bị bỏ hoặc đầu ra zero. |
-| Policy inference bị block | PASS ngoại tuyến. Tiến trình worker thật bị chặn trong `predict` thứ hai. Supervisor chạy độc lập, trả zero ở tuổi candidate **0,302 s** trong suite cuối, khi worker vẫn bị chặn. Candidate đến muộn bị từ chối. |
-| Emergency stop | PASS. Mock publisher nhận zero ngay, e-stop tiếp tục trả zero với candidate hợp lệ và từ chối re-arm. |
-| Routing conflict, startup chưa arm, timer overrun | PASS. Zero, disarm khi route hoặc timer lỗi. Mock xác nhận worker và supervisor publish đúng hai topic, message type và steady timer. |
-| Phục hồi sau lỗi | PASS. Candidate cũ trước fault không được dùng lại. Candidate mới, feedback hợp lệ có thể bắt đầu ramp từ zero. |
+| Stale scan/odom, sensor stamp moving backward, clock stops advancing or resets | PASS. Zero according to freshness/epoch conditions. |
+| Pose/goal frame mismatch, NaN range or nearby obstacle | PASS. Zero due to invalid observation or clearance. |
+| Missing TF, lidar with XY offset, non-waiting lookup | PASS. Fake buffer throw LookupException; no usable sample. |
+| NaN/Inf, out of bounds, reverse command, wrong frame or nonplanar component | PASS. Candidate discarded or zero output. |
+| Blocked policy inference | PASS offline. The actual worker process is blocked in the second `predict`. The supervisor runs independently, returning zero at candidate age **0,302 s** in the final suite while the worker is still blocked. The late candidate is rejected. |
+| Emergency stop | PASS. Mock publisher receives zero immediately, e-stop continues returning zero with valid candidates and refuses re-arm. |
+| Routing conflict, startup not armed, timer overrun | PASS. Zero, disarm on route or timer faults. Mock confirms that worker and supervisor publish on the correct two topics, with the correct message type and steady timer. |
+| Recovery after fault | PASS. Old candidates from before the fault are not reused. A fresh candidate with valid feedback can start ramping from zero. |
 
-Tuổi candidate, clock và sensor mặc định 0,3 s. Skew scan–odom tối đa 0,15 s. Supervisor tự kiểm tra 0,25 m/s, 0,7 rad/s và giới hạn slew 0,12 m/s², 0,6 rad/s². Zero khi lỗi bỏ qua slew ở tầng phần mềm. 0,302 s là kết quả của phép thử watchdog với polling 10 ms, không phải thời gian dừng vật lý hay giới hạn scheduling/DDS đã đo. Cần deadman ở controller xử lý trường hợp supervisor hoặc bridge dừng. Không có bằng chứng braking hoặc ngắt robot live trong B0.
+Default candidate, clock and sensor age is 0,3 s. Maximum scan–odom skew is 0,15 s. The supervisor independently checks 0,25 m/s, 0,7 rad/s and slew limits of 0,12 m/s², 0,6 rad/s². Zero on fault bypasses slew at the software layer. 0,302 s is the result of the watchdog test with 10 ms polling, not physical stop time or a measured scheduling/DDS bound. A controller deadman is needed to handle the supervisor or bridge stopping. There is no evidence of braking or interrupting a live robot in B0.
 
-`pytest` chạy với ROS Jazzy đã source để load loại message thật. Transport và TF dùng mock. Worker bị chặn trong tiến trình Python riêng và trao đổi candidate qua pipe nội bộ. Không tạo publisher ROS thật trong phép thử. [Lệnh và log](prelive_integration_report.md)
+`pytest` runs with ROS Jazzy sourced to load real message types. Transport and TF use mocks. The worker is blocked in a separate Python process and exchanges candidates through an internal pipe. No real ROS publisher is created in the test. [Commands and log](prelive_integration_report.md)

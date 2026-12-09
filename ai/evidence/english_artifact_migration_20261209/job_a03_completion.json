@@ -1,0 +1,191 @@
+{
+  "job": "job_a03",
+  "status": "PASS",
+  "completed_files": 8,
+  "files": [
+    {
+      "path": "ai/docs/supervisor_downstream_arm_race.md",
+      "original_sha256": "9b1006bc6927df236305dfa116465ef442ff2a88b10a248f9407e8cb54c8ea02",
+      "translated_sha256": "9ddefa9e1b2b623cad485ea71750660dceec7605538e645ab7e0a49ca406d651",
+      "original_line_count": 74,
+      "translated_line_count": 74,
+      "checks": {
+        "backup_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_spellings_and_order_preserved": true,
+        "inline_code_preserved": true,
+        "urls_and_link_targets_preserved": true,
+        "code_fences_preserved": true,
+        "status_sequence_preserved": true,
+        "no_vietnamese_or_latin_diacritics": true,
+        "full_prose_translation_reviewed": true,
+        "chronology_certainty_and_gate_scope_preserved_reviewed": true
+      },
+      "remaining_diacritics": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/prearm_reliability_decision.md",
+      "original_sha256": "c808f339d7bdc95991cffc556d492107b7ff6793cb9e6c9137a8f1555be559a8",
+      "translated_sha256": "d0dc2ac5c803e9a1f542c55044e861298c819d66301b9bacbae21937cf419c40",
+      "original_line_count": 53,
+      "translated_line_count": 53,
+      "checks": {
+        "backup_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_spellings_and_order_preserved": true,
+        "inline_code_preserved": true,
+        "urls_and_link_targets_preserved": true,
+        "code_fences_preserved": true,
+        "status_sequence_preserved": true,
+        "no_vietnamese_or_latin_diacritics": true,
+        "full_prose_translation_reviewed": true,
+        "chronology_certainty_and_gate_scope_preserved_reviewed": true
+      },
+      "remaining_diacritics": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/integration_readiness_report.md",
+      "original_sha256": "52913aa68a0b2a9cbd98abe8319362e62e527d6c966d5727e535218955b8f1d0",
+      "translated_sha256": "78631a28019b0c1e4cbc45c11b4e0a544c4c7c8f06837e81d18a57699e6d7c9e",
+      "original_line_count": 49,
+      "translated_line_count": 49,
+      "checks": {
+        "backup_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_spellings_and_order_preserved": true,
+        "inline_code_preserved": true,
+        "urls_and_link_targets_preserved": true,
+        "code_fences_preserved": true,
+        "status_sequence_preserved": true,
+        "no_vietnamese_or_latin_diacritics": true,
+        "full_prose_translation_reviewed": true,
+        "chronology_certainty_and_gate_scope_preserved_reviewed": true
+      },
+      "remaining_diacritics": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/native_publish_wait_diagnosis.md",
+      "original_sha256": "6ec5df175e9219a87a60813057988ea8430d4f97bd659dfe66be16a1c932580d",
+      "translated_sha256": "79eb2ee519288be9ae321d2cecedc278a4dcdfbebda788fcff85ccbd2adce0a7",
+      "original_line_count": 39,
+      "translated_line_count": 39,
+      "checks": {
+        "backup_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_spellings_and_order_preserved": true,
+        "inline_code_preserved": true,
+        "urls_and_link_targets_preserved": true,
+        "code_fences_preserved": true,
+        "status_sequence_preserved": true,
+        "no_vietnamese_or_latin_diacritics": true,
+        "full_prose_translation_reviewed": true,
+        "chronology_certainty_and_gate_scope_preserved_reviewed": true
+      },
+      "remaining_diacritics": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/owner_gate_integration_verification.md",
+      "original_sha256": "1c1afb323f0b211db51e4fc5a9780767ed66e55a211fa85a49d967ef30be1801",
+      "translated_sha256": "9ae1709e2a5c9944571aceae5ac147e64937e1b243c881e9228fb2824256504a",
+      "original_line_count": 40,
+      "translated_line_count": 40,
+      "checks": {
+        "backup_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_spellings_and_order_preserved": true,
+        "inline_code_preserved": true,
+        "urls_and_link_targets_preserved": true,
+        "code_fences_preserved": true,
+        "status_sequence_preserved": true,
+        "no_vietnamese_or_latin_diacritics": true,
+        "full_prose_translation_reviewed": true,
+        "chronology_certainty_and_gate_scope_preserved_reviewed": true
+      },
+      "remaining_diacritics": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/navigation_policy_pilot_results.md",
+      "original_sha256": "346d288521446b0feea37fe65444a9fd6492007753f6992cdc6762625eb76208",
+      "translated_sha256": "36b69aec44a11461c6fad55f769cbb707522e6ca11b3a88ef652339b71230ab5",
+      "original_line_count": 34,
+      "translated_line_count": 34,
+      "checks": {
+        "backup_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_spellings_and_order_preserved": true,
+        "inline_code_preserved": true,
+        "urls_and_link_targets_preserved": true,
+        "code_fences_preserved": true,
+        "status_sequence_preserved": true,
+        "no_vietnamese_or_latin_diacritics": true,
+        "full_prose_translation_reviewed": true,
+        "chronology_certainty_and_gate_scope_preserved_reviewed": true
+      },
+      "remaining_diacritics": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/pause_resume_timing_report.md",
+      "original_sha256": "0ff1a486732faa10a6d467e03a61c86ba91e71d3c09224c724f4200271ccab31",
+      "translated_sha256": "b9c37bfcfd6943c5a3cad36ff07fec394fc1f862e9294bf94e2da190a99117ca",
+      "original_line_count": 30,
+      "translated_line_count": 30,
+      "checks": {
+        "backup_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_spellings_and_order_preserved": true,
+        "inline_code_preserved": true,
+        "urls_and_link_targets_preserved": true,
+        "code_fences_preserved": true,
+        "status_sequence_preserved": true,
+        "no_vietnamese_or_latin_diacritics": true,
+        "full_prose_translation_reviewed": true,
+        "chronology_certainty_and_gate_scope_preserved_reviewed": true
+      },
+      "remaining_diacritics": [],
+      "issues": []
+    },
+    {
+      "path": "ai/docs/command_owner_identity_analysis.md",
+      "original_sha256": "fe5acd86c63355c9e18423d005e70437625e4dfe94322e3830b12a4282e6953d",
+      "translated_sha256": "f90ae43eab62e5732875e333a7170df65cea8de6a618b06412f1a54c8b82b562",
+      "original_line_count": 27,
+      "translated_line_count": 27,
+      "checks": {
+        "backup_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_spellings_and_order_preserved": true,
+        "inline_code_preserved": true,
+        "urls_and_link_targets_preserved": true,
+        "code_fences_preserved": true,
+        "status_sequence_preserved": true,
+        "no_vietnamese_or_latin_diacritics": true,
+        "full_prose_translation_reviewed": true,
+        "chronology_certainty_and_gate_scope_preserved_reviewed": true
+      },
+      "remaining_diacritics": [],
+      "issues": []
+    }
+  ],
+  "git_diff_check": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "scope": "Only the eight assigned Markdown documents and this completion JSON were edited.",
+  "runtime_tests": "NOT RUN; translation-only task, runtime execution was not authorized.",
+  "issues": []
+}

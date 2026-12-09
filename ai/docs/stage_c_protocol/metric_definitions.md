@@ -1,6 +1,6 @@
 # Stage C-SIM candidate metric definitions
 
-**Protocol làm việc đã chốt:** Các định nghĩa này dùng cho tính metric Stage C-SIM theo ai/configs/stage_c/experiment_protocol.yaml, sau safety gate. Chúng không chứng minh acceptance spec chính thức đã được ratify.
+**Finalized working protocol:** These definitions are used to calculate Stage C-SIM metrics according to ai/configs/stage_c/experiment_protocol.yaml, after the safety gate. They do not demonstrate that the official acceptance spec has been ratified.
 
 ## Episode outcomes and denominators
 

@@ -94,7 +94,7 @@ See `docs/experiments.md` for the protocol, the measured results and their inter
 * `docs/implementation_notes.md` – model, geometry, sensor, reward, scenarios, metrics.
 * `docs/experiments.md` – budgets, protocol, results, limitations.
 * `docs/integration_contract.md` – ROS 2 / Gazebo interface (not implemented yet).
-* `docs/learning_guide_vi.md` – Vietnamese learning guide based on this code.
+* `docs/learning_guide_vi.md` – English learning guide based on this code (historical filename retained for compatibility).
 
 ## Week 10
 

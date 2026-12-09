@@ -1,20 +1,20 @@
-# Sai lệch localization trong điều hướng policy
+# Localization error in policy navigation
 
-Hai episode validation trên profile physics 2 ms / LiDAR 20 Hz đã hoàn tất đủ 120 s mô phỏng, stop an toàn và trace đầy đủ. **Runtime/safety PASS; navigation TIMEOUT** cho cả hai. Không ghi thành công từ internal goal flag.
+Two validation episodes using the 2 ms physics / 20 Hz LiDAR profile completed the full 120 s of simulation, with safe stops and complete traces. **Runtime/safety PASS; navigation TIMEOUT** for both. No success was recorded from the internal goal flag.
 
-| Policy | Odom distance ở lần đầu goal_reached (m) | GT distance đồng thời (m) | Lệch vị trí SE(2) (m) | GT distance cuối (m) |
+| Policy | Odom distance at first goal_reached (m) | Simultaneous GT distance (m) | SE(2) position error (m) | Final GT distance (m) |
 |---|---:|---:|---:|---:|
 | SAC | 0,248449 | 0,569720 | 0,431228 | 0,569797 |
 | PPO | 0,247731 | 0,515605 | 0,422344 | 0,515670 |
 
-Biến đổi odom → world dùng pose xuất phát thực đã ghi; không offset goal. Goal/candidate/checkpoint giữ nguyên. Numerical 2D giả định pose chính xác, nhưng adapter hiện dùng wheel odometry. Sai lệch được xác nhận; chưa đủ dữ liệu joint/contact để quy cơ chế riêng cho slip, wheel geometry hay frame calibration. Thân, joint origin, reference point và công thức differential-drive phải được audit trước thay physics/calibration.
+The odom → world transform uses the recorded actual starting pose; the goal is not offset. Goal/candidate/checkpoint remain unchanged. Numerical 2D assumes accurate pose, while the current adapter uses wheel odometry. The discrepancy is confirmed; joint/contact evidence is insufficient to attribute its mechanism specifically to slip, wheel geometry or frame calibration. The body, joint origins, reference point and differential-drive equations must be audited before changing physics/calibration.
 
-## Phương án tiếp theo
+## Next approach
 
-Giữ odometry-only làm baseline âm; cân nhắc adapter localization-assisted có phiên bản mới dùng map_server+AMCL sẵn có và cùng fixed map goal. Đây là thay đổi hợp đồng thông tin: policy không dùng global planner, nhưng localization có map. Nếu được triển khai, phải công khai khác biệt đó, dùng cùng khởi tạo/map/limits cho Nav2 và DRL, và freeze trước held-out. Không thay mạng/checkpoint, không đưa GT vào inference.
+Retain odometry-only as a negative baseline; consider a versioned localization-assisted adapter using the existing map_server+AMCL and the same fixed map goal. This changes the information contract: the policy does not use a global planner, but localization uses a map. If implemented, disclose that difference, use the same initialization/map/limits for Nav2 and DRL, and freeze before held-out evaluation. Do not change the network/checkpoint or feed GT into inference.
 
-TF receipt tươi không đủ chứng minh localization correction tươi. Source Jazzy `amcl_node.cpp` (tag 1.3.14 có trong archive cục bộ) gửi transform với stamp scan + transform_tolerance và có nhánh tái phát transform cũ. Cần theo dõi nguồn/process, measurement stamp, filter correction/pose/covariance và epoch; supervisor phải kiểm tra độc lập dependency mới, không chỉ worker. Source đối chiếu: [Jazzy AMCL](https://api.nav2.org/nav2-jazzy/html/amcl__node_8cpp_source.html).
+Fresh TF receipt does not prove fresh localization correction. Jazzy source `amcl_node.cpp` (tag 1.3.14 available in the local archive) sends transforms stamped scan + transform_tolerance and has a branch that republishes an old transform. Track source/process, measurement stamp, filter correction/pose/covariance and epoch; the supervisor must independently check the new dependency, as well as the worker. Reference source: [Jazzy AMCL](https://api.nav2.org/nav2-jazzy/html/amcl__node_8cpp_source.html).
 
-Phản biện ngoài đã được gửi và đọc trong đúng Chrome profile nvviet05@gmail.com, đúng conversation người dùng chỉ định, bằng skill `orca-computer-use`. ChatGPT chỉ phản biện báo cáo, không đọc độc lập repo/raw traces, không có quyền phê duyệt. Request và response UI snapshots lưu `ai/evidence/policy_navigation_physics2ms_20261208/advisory_review_*.txt`. Source/measurements thực tế mới là cơ sở quyết định.
+External review was sent and read in the correct Chrome profile nvviet05@gmail.com and the user-specified conversation, using skill `orca-computer-use`. ChatGPT only reviewed the report, did not independently inspect the repository/raw traces, and has no approval authority. Request and response UI snapshots are stored in `ai/evidence/policy_navigation_physics2ms_20261208/advisory_review_*.txt`. Actual source/measurements are the basis for decisions.
 
-AMCL-assisted implementation và fault qualification hiện **NOT RUN**; chưa gán PASS từ đề xuất. Không mở held-out chỉ vì TF nhìn hợp lệ.
+AMCL-assisted implementation and fault qualification are currently **NOT RUN**; the proposal is not assigned PASS. Do not open held-out evaluation merely because TF appears valid.

@@ -1,31 +1,31 @@
-# Kết quả kiểm chứng re-arm chỉ với lệnh zero
+# Zero-command-only re-arm verification results
 
-## Kết quả
+## Results
 
-| Hạng mục | Trạng thái | Bằng chứng |
+| Item | Status | Evidence |
 |---|---|---|
-| Bảo toàn bằng chứng và kiểm tra shutdown | PASS | Windows/WSL timeline, bản sao diff/tar chưa commit, SHA-256 |
-| Một clock source/PID Gazebo cho mỗi fixture | PASS | fresh_reset_all_timed, fresh_reset_time và rearm_* topology/PID start-ticks; clock publisher max=1 |
-| Mất watchdog trước hay sau interruption | PASS | publisher mất sau Windows restart/WSL boot; plugin destroy trong cùng PID ngay sau reset |
-| Reset all và time_only làm mất dynamic model/plugin | PASS | plugin lifecycle logs; model_lifecycle_time trước có robot_aplus, sau không |
-| Reset mở epoch, xóa dữ liệu cũ, từ chối arm ngay | PASS | rearm_all/rearm_time: initial_arm=true, post_reset_arm=false; supervisor log sim=None/has_inputs=False |
-| Respawn có kiểm soát, watchdog mới, fresh data, arm mới | PASS trong hai fixture | rearm_all: 97 zero final commands; rearm_time: 107 zero final commands; new_epoch_rearm=true |
-| Candidate timestamp epoch cũ | PASS cho reset all | rearm_all_stale: stale_command trong supervisor log, 133/133 final commands zero |
-| Không lệnh nonzero | PASS trên các fixture có supervisor | final_commands.csv: rearm_all 97, rearm_time 107, rearm_all_stale 133; các lần FAIL khởi động cũng chỉ zero |
-| Lặp lại dưới tải máy | FAIL an toàn ở ba lần time_only bổ sung | watchdog simulator_stalled trước reset, supervisor từ chối initial arm; raw FAIL giữ nguyên, không nới watchdog 300 ms |
-| Hồi quy pytest | PASS | 146/146 bài kiểm thử |
+| Evidence preservation and shutdown check | PASS | Windows/WSL timeline, uncommitted diff/tar copies, SHA-256 |
+| One clock source/Gazebo PID per fixture | PASS | fresh_reset_all_timed, fresh_reset_time and rearm_* topology/PID start-ticks; clock publisher max=1 |
+| Watchdog loss before or after interruption | PASS | publisher lost after Windows restart/WSL boot; plugin destroy in the same PID immediately after reset |
+| Reset all and time_only remove the dynamic model/plugin | PASS | plugin lifecycle logs; model_lifecycle_time has robot_aplus before, absent afterward |
+| Reset opens an epoch, clears old data, rejects immediate arm | PASS | rearm_all/rearm_time: initial_arm=true, post_reset_arm=false; supervisor log sim=None/has_inputs=False |
+| Controlled respawn, new watchdog, fresh data, new arm | PASS in two fixtures | rearm_all: 97 zero final commands; rearm_time: 107 zero final commands; new_epoch_rearm=true |
+| Candidate timestamp from the old epoch | PASS for reset all | rearm_all_stale: stale_command in supervisor log, 133/133 final commands zero |
+| No nonzero commands | PASS on fixtures with a supervisor | final_commands.csv: rearm_all 97, rearm_time 107, rearm_all_stale 133; startup FAIL attempts also zero only |
+| Repetition under host load | Safe FAIL in three additional time_only attempts | watchdog simulator_stalled before reset, supervisor rejects initial arm; raw FAIL preserved, 300 ms watchdog not relaxed |
+| pytest regression | PASS | 146/146 tests |
 | ROS build | PASS | robot_aplus_description, robot_aplus_simulation |
-| PPO/SAC motion, training, benchmark | NOT RUN | Ngoài phạm vi |
+| PPO/SAC motion, training, benchmark | NOT RUN | Out of scope |
 
-Ở ba lần thử time_only bổ sung, Gazebo PreUpdate không đáp ứng trong giới hạn watchdog 300 ms và chốt simulator_stalled trước reset. Đây là từ chối an toàn, không phải bằng chứng re-arm sai. Một lần time_only trước đó đã PASS đầy đủ; ba lần sau bị simulator_stalled ngay trước arm, kể cả khi đã bỏ truy vấn model đồng bộ và giảm tần suất đo topology. Nguyên nhân khoảng ngừng PreUpdate chưa được định lượng riêng; repeatability dưới tải vẫn là rủi ro. Không gọi bài motion để đo lại giới hạn dừng 0,85 s.
+In three additional time_only attempts, Gazebo PreUpdate did not respond within the 300 ms watchdog limit and latched simulator_stalled before reset. This is a safe rejection, not evidence of incorrect re-arm. One earlier time_only attempt completed with full PASS; the three later attempts encountered simulator_stalled just before arm, even after removing synchronous model queries and reducing the topology measurement frequency. The cause of the PreUpdate pause has not been separately quantified; repeatability under load remains a risk. No motion test was invoked to remeasure the 0,85 s stop limit.
 
-Các lệnh đã dùng: python3 ai/scripts/trace_clock_prearm.py --reset hoặc --reset-time-only --output PATH; python3 ai/scripts/verify_clock_rearm.py --reset-mode all hoặc time_only --output PATH; PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=ai/src:$PYTHONPATH /home/nvviet05/robot_aplus_ws/audit_sandbox/ai_source/.venv/bin/python -m pytest -q ai/tests; colcon --log-base PATH build --base-paths src --packages-select robot_aplus_description robot_aplus_simulation --build-base PATH --install-base PATH. Mỗi fixture source ROS Jazzy và install đã build, đặt ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST, ROS_DOMAIN_ID riêng và GZ_PARTITION=robot_aplus_qualification_*.
+Commands used: python3 ai/scripts/trace_clock_prearm.py --reset or --reset-time-only --output PATH; python3 ai/scripts/verify_clock_rearm.py --reset-mode all or time_only --output PATH; PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=ai/src:$PYTHONPATH /home/nvviet05/robot_aplus_ws/audit_sandbox/ai_source/.venv/bin/python -m pytest -q ai/tests; colcon --log-base PATH build --base-paths src --packages-select robot_aplus_description robot_aplus_simulation --build-base PATH --install-base PATH. Each fixture sources ROS Jazzy and the built install, sets ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST, a separate ROS_DOMAIN_ID and GZ_PARTITION=robot_aplus_qualification_*.
 
-Raw clock CSV, topology/PID, model list, plugin và supervisor logs, commands CSV, stdout PASS/FAIL, Windows events và SHA256SUMS ở ../evidence/watchdog_lifecycle/. Không push, merge, đổi main, checkpoint hay Overleaf. Không mở cổng SAC motion trong lượt này; quy trình respawn đã chứng minh với zero commands, còn cần đánh giá lại dưới tải trước bất kỳ thử nghiệm chuyển động nào.
+Raw clock CSV, topology/PID, model list, plugin and supervisor logs, commands CSV, stdout PASS/FAIL, Windows events and SHA256SUMS are in ../evidence/watchdog_lifecycle/. No push, merge, changes to main, checkpoints or Overleaf. The SAC motion gate was not opened in this run; the respawn procedure has been demonstrated with zero commands, and still needs reevaluation under load before any motion test.
 
-## Git tại thời điểm dừng
+## Git at the stopping point
 
-Nhánh feat/gazebo-policy-adapter; HEAD ac19312596b63a0e2b01876a0278751267a72133. Không commit mới. Trạng thái git status --porcelain=v1:
+Branch feat/gazebo-policy-adapter; HEAD ac19312596b63a0e2b01876a0278751267a72133. No new commit. git status --porcelain=v1 state:
 
     M .gitattributes
     M ai/scripts/trace_clock_prearm.py
@@ -43,4 +43,4 @@ Nhánh feat/gazebo-policy-adapter; HEAD ac19312596b63a0e2b01876a0278751267a72133
     ?? ai/evidence/watchdog_lifecycle/
     ?? ai/scripts/verify_clock_rearm.py
 
-Các tệp B57–B62 chưa commit vẫn nguyên trạng; diff mới chỉ bổ sung log vòng đời, tùy chọn spawn, phép thử và báo cáo. Không thay checkpoint hay artifact lịch sử.
+The uncommitted B57–B62 files remain intact; the new diff only adds lifecycle logs, spawn options, tests and reports. No checkpoints or historical artifacts changed.

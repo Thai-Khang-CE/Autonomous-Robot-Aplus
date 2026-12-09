@@ -1,22 +1,22 @@
-# Báo cáo Stage B1 — Controlled Gazebo Integration
+# Stage B1 Report — Controlled Gazebo Integration
 
-Nhánh `feat/gazebo-policy-adapter`, xuất phát từ commit Stage B0 `bf9182d`. Main giữ ở `063012aa6fc618045ee6b0875ef1aaf56db14306`. Đã đọc báo cáo Stage A/B0, lệnh/tệp evidence và source launch, bridge, control. Không sửa checkpoint, kết quả nghiên cứu lịch sử hoặc Overleaf.
+Branch `feat/gazebo-policy-adapter`, starting from Stage B0 commit `bf9182d`. Main remains at `063012aa6fc618045ee6b0875ef1aaf56db14306`. Stage A/B0 reports, evidence commands/files and launch, bridge, control source were read. No checkpoints, historical research results or Overleaf changes.
 
-| Task | Trạng thái | Kết quả |
+| Task | Status | Result |
 |---|---|---|
-| B13 | PASS | Đã kiểm tra sạch branch, lịch sử Stage A/B0, báo cáo và code thực tế. |
-| B14 | PASS trong môi trường cô lập | Một publisher tại ROS final, Gazebo public input và Gazebo private DiffDrive input. |
-| B15 | PASS zero-only | ROS/DDS và Gazebo Transport truyền Twist zero trong bốn ca. |
-| B16 | PASS phân tích | DiffDrive 8.15.0 giữ target, không thấy timeout trong đường lệnh đã rà. |
-| B17 | PASS zero-only | Thêm watchdog trong simulator, lease steady 300 ms, latch và zero wheel targets. Build đủ hai package. |
-| B18 | PASS lỗi đường lệnh zero-only, giới hạn bằng chứng với invalid/stale | SIGKILL supervisor/bridge, pause/resume và emergency stop đã chạy trong Gazebo. Kiểm thử stale/invalid ngoại tuyến PASS. Probe live dùng hai candidate invalid/stale zero và không cô lập được nhánh từ chối. |
-| B19 | PASS cho trạng thái đứng yên, NOT RUN cho chuyển động | Entity wheel setpoints zero, Gazebo pose đứng yên và odom trùng trong dung sai. Mapping động lực học và các giới hạn khi chuyển động chưa đo. |
+| B13 | PASS | Checked branch cleanliness, Stage A/B0 history, reports and actual code. |
+| B14 | PASS in an isolated environment | One publisher at ROS final, Gazebo public input and Gazebo private DiffDrive input. |
+| B15 | PASS zero-only | ROS/DDS and Gazebo Transport transmit zero Twist in four cases. |
+| B16 | PASS for analysis | DiffDrive 8.15.0 retains the target, with no timeout found in the reviewed command path. |
+| B17 | PASS zero-only | Added a watchdog in the simulator, 300 ms steady lease, latch and zero wheel targets. Both packages built. |
+| B18 | PASS for zero-only command path faults, limited evidence for invalid/stale | SIGKILL supervisor/bridge, pause/resume and emergency stop were run in Gazebo. Offline stale/invalid tests PASS. The live probe used two invalid/stale zero candidates and did not isolate the rejection branch. |
+| B19 | PASS for the stationary state, NOT RUN for motion | Entity wheel setpoints zero, stationary Gazebo pose and matching odom within tolerance. Dynamics mapping and limits during motion have not been measured. |
 
-**Cổng B1b chưa đạt.** Dừng sau B1a. Simulator giữ chế độ zero-only. Chưa có bằng chứng downstream dừng từ một lệnh chuyển động thật, và baseline hiện trả toàn bộ `+Inf`. [Đường lệnh](ros_command_path_verification.md) · [Kiểm chứng dừng](downstream_stop_verification.md) · [Trạng thái điều hướng](controlled_navigation_results.md)
+**B1b gate not passed.** Stopped after B1a. The simulator remains in zero-only mode. There is no downstream evidence of stopping from an actual motion command, and the baseline currently returns all `+Inf`. [Command path](ros_command_path_verification.md) · [Stop verification](downstream_stop_verification.md) · [Navigation status](controlled_navigation_results.md)
 
-## Lệnh và kết quả
+## Commands and results
 
-- Build tại workspace ngoài repo bằng `colcon --log-base …/build-log build --base-paths repo/src --build-base …/build --install-base …/install`. Hai package build thành công, exit 0.
-- Chạy `timeout -k 12s 65s python ai/scripts/verify_gazebo_command_path.py --phase <phase> --output <dir>` cho `supervisor_loss`, `bridge_loss`, `pause`, `emergency_stop`. Bốn ca cuối exit 0. Một lần bridge probe ban đầu exit 1, sau đó đã khắc phục cách warm-up và chạy lại.
-- Chạy `timeout 150s python -m pytest -o addopts= -p no:cacheprovider -q` với Jazzy đã source, interpreter Poetry có sẵn, `PYTHONPATH` trỏ source nhánh và `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`. **117 passed, 12,91 s**, exit 0.
-- Raw evidence trong `~/robot_aplus_ws/stage_b1_evidence/`. Bao gồm build log, bốn phase logs, telemetry watchdog, Gazebo Twist echo, pose trước/sau và pytest log.
+- Built in a workspace outside the repo with `colcon --log-base …/build-log build --base-paths repo/src --build-base …/build --install-base …/install`. Both packages built successfully, exit 0.
+- Ran `timeout -k 12s 65s python ai/scripts/verify_gazebo_command_path.py --phase <phase> --output <dir>` for `supervisor_loss`, `bridge_loss`, `pause`, `emergency_stop`. The final four cases exited 0. One initial bridge probe exited 1, after which the warm-up approach was corrected and it was rerun.
+- Ran `timeout 150s python -m pytest -o addopts= -p no:cacheprovider -q` with Jazzy sourced, the existing Poetry interpreter, `PYTHONPATH` pointing to branch source and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`. **117 passed, 12,91 s**, exit 0.
+- Raw evidence in `~/robot_aplus_ws/stage_b1_evidence/`. Includes the build log, four phase logs, watchdog telemetry, Gazebo Twist echo, before/after pose and pytest log.

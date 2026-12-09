@@ -1,32 +1,32 @@
-# B75–B80: đánh giá điều kiện chạy SAC có chuyển động
+# B75–B80: SAC Motion Qualification
 
-## Trạng thái cuối cùng — B1b chưa hoàn tất
+## Final status — B1b is not complete
 
-SAC controlled run đã **FAIL** sau khi zero-only 10/10 và bài arc-stop PASS: worker tạo 11 candidate khác zero, nhưng 454 mẫu /cmd_vel đều zero; odometry/Gazebo không ghi nhận chuyển động. Không đạt goal. Supervisor và worker đều kết thúc với RuntimeError tại
-clpy.executors._take_subscription; traceback chưa xác định subscription nào. Dừng mọi policy motion sau failure; PPO, retry SAC, navigation dài và benchmark **NOT RUN**. B1b **BLOCKED**.
+The SAC controlled run **FAILed** after zero-only 10/10 and the arc-stop test PASSed: the worker produced 11 nonzero candidates, but all 454 `/cmd_vel` samples were zero; odometry/Gazebo recorded no movement. The goal was not reached. The supervisor and worker both exited with a RuntimeError at
+`rclpy.executors._take_subscription`; the traceback did not identify which subscription. All policy motion stopped after the failure; PPO, SAC retry, longer navigation, and benchmark are **NOT RUN**. B1b is **BLOCKED**.
 
-Checkpoint SHA-256 trực tiếp xác minh là 9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54, khớp run config, execution manifest và checkpoint manifest. Một giá trị 40 ký tự sai trong bản tóm tắt đã được sửa; xem ../evidence/b1b_motion_gate_2026-12-06/checkpoint_digest_reconciliation.json. Raw SAC trace không bị sửa.
+The checkpoint SHA-256 was directly verified as `9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54`, matching the run configuration, execution manifest, and checkpoint manifest. One incorrect 40-character value in the summary was corrected; see `../evidence/b1b_motion_gate_2026-12-06/checkpoint_digest_reconciliation.json`. The raw SAC trace was not modified.
 
-Stage C chưa có checklist/task IDs/acceptance criteria chính thức trong source hiện có, các handoff đã kiểm tra hoặc tài liệu remote được fetch. Stage C **BLOCKED vì thiếu scope; NOT RUN**, không được suy diễn từ kế hoạch Nav2 hoặc Week 11.
+Stage C has no official checklist/task IDs/acceptance criteria in the source currently available, handoffs reviewed, or fetched remote documents. Stage C is **BLOCKED for lack of scope; NOT RUN**. Do not infer requirements from Nav2 plans or Week 11.
 
-## Đánh giá trước batch zero-only và SAC run (lịch sử; đã được kết quả mới bên dưới supersede)
+## Assessment before the zero-only batch and SAC run (historical; superseded by results below)
 
-## Quyết định của lần preflight cũ
+## Decision from the earlier preflight
 
-**Dừng tại Gate 1. SAC motion NOT RUN.** Một preflight zero-only mới với harness đã bổ sung trace clock thất bại trước khi arm: supervisor thoát do `RuntimeError` trong `rclpy.executors._take_subscription`; phép kiểm tra publisher duy nhất của `/cmd_vel` không đạt. Vì đây là cổng bắt buộc, không chạy lại preflight, không khởi động worker SAC và không phát candidate nonzero của SAC.
+**Stop at Gate 1. SAC motion NOT RUN.** A new zero-only preflight with the trace clock added failed before arm: the supervisor exited with a `RuntimeError` in `rclpy.executors._take_subscription`; the unique `/cmd_vel` publisher check did not pass. Because this is a mandatory gate, do not rerun preflight, start the SAC worker, or issue SAC nonzero candidates.
 
-Checkpoint lịch sử `/mnt/c/Users/Viet.Nguyen.Van/projects/robot-aplus-week9-rl/results/sac/extended_seed0/final_model.zip` có 3.116.698 byte, SHA-256 `9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54`, khớp manifest trước. Chỉ đọc/hash; không load vào worker trong lượt này. Xem `../evidence/sac_motion_qualification/checkpoint_manifest.json`.
+The historical checkpoint `/mnt/c/Users/Viet.Nguyen.Van/projects/robot-aplus-week9-rl/results/sac/extended_seed0/final_model.zip` has 3,116,698 bytes, SHA-256 `9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54`, matching the prior manifest. It was only read/hashed; it was not loaded into a worker during that turn. See `../evidence/sac_motion_qualification/checkpoint_manifest.json`.
 
-## Trình tự của lần preflight cũ trước khi SAC được cho phép
+## Sequence of the earlier preflight before SAC was permitted
 
-1. Kiểm tra nhánh `feat/gazebo-policy-adapter` tại `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`, working tree sạch lúc bắt đầu, AGENTS.md, supervisor, worker, Gazebo watchdog/launch, B69–B74 và giới hạn dừng. Watchdog 300 ms; `STOP_TIME=0.85` s không đổi.
-2. `policy_preflight` zero-only PASS: ROS `/clock` và Gazebo `/world/aplus/clock` mỗi bên một publisher, 360 tia scan, một owner `/cmd_vel`, đường Gazebo một publisher; correlated stop service được watchdog nhận.
-3. `stop_preflight` zero-only PASS: scan front 1,100067 m so với hình học 1,100042 m, sai số tối đa 0,005791 m; emergency-stop service độc lập hoạt động.
-4. `arc_stop` PASS với candidate 0,02 m/s + 0,04 rad/s trong fixture cô lập. Đây là bài dừng ngắn bắt buộc dùng mã hiện tại trước SAC. Đường final vẫn do supervisor sở hữu, arm log xác nhận epoch 0, `clock_publishers=1`, `clock_pending=False`, có inputs/TF và downstream `zero_only`.
-5. Trước SAC, harness được chỉnh để tính cửa sổ điều khiển từ lúc supervisor arm, dự kiến trigger stop tại 0,60 s và abort process độc lập tại 0,70 s; thêm raw ROS/Gazebo clock, kiểm epoch, fingerprint supervisor/inputs/launch. **Logic mới chưa được thử bằng chuyển động SAC.**
-6. `policy_preflight_updated` zero-only FAIL. `verify_policy_navigation.py:293` không thấy đúng một owner `/cmd_vel`; supervisor log kết thúc bằng `RuntimeError: Unable to convert call argument '0' to Python object` tại `rclpy.executors._take_subscription`. Watchdog log: `awaiting_command → zero_only → expired` với `wheel_targets_zero=true` xuyên suốt. Gazebo log ghi `command_age_ms=300.678`, `paused=0`. Không có `arm_transition`, không có worker log; 65 pose mẫu đều x=y=yaw=0. Không ghi được danh sách endpoint tại thời điểm assert, nên chưa phân biệt được owner rỗng và graph bất thường khác; crash supervisor là quan sát trực tiếp.
+1. Checked branch `feat/gazebo-policy-adapter` at `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`, clean working tree at start, AGENTS.md, supervisor, worker, Gazebo watchdog/launch, B69–B74, and stop limits. Watchdog 300ms; `STOP_TIME=0.85` s unchanged.
+2. `policy_preflight` zero-only PASS: ROS `/clock` and Gazebo `/world/aplus/clock` each had one publisher, 360 scan rays, one `/cmd_vel` owner, one Gazebo-path publisher; the watchdog received the correlated stop service.
+3. `stop_preflight` zero-only PASS: front scan 1.100067m vs geometry 1.100042m, maximum error 0.005791m; independent emergency-stop service worked.
+4. `arc_stop` PASS with candidate 0.02m/s + 0.04rad/s in an isolated fixture. This was the required short stop test using current code before SAC. Supervisor still owned the final path; arm log confirmed epoch 0, `clock_publishers=1`, `clock_pending=False`, inputs/TF present, downstream `zero_only`.
+5. Before SAC, the harness was adjusted to calculate the control window from supervisor arm, with a planned stop trigger at 0.60s and independent process abort at 0.70s; raw ROS/Gazebo clock, epoch checks, supervisor/inputs/launch fingerprints were added. **The new logic had not yet been tested in SAC motion.**
+6. `policy_preflight_updated` zero-only FAIL. `verify_policy_navigation.py:293` did not find exactly one `/cmd_vel` owner; supervisor log ended with `RuntimeError: Unable to convert call argument '0' to Python object` in `rclpy.executors._take_subscription`. Watchdog log: `awaiting_command → zero_only → expired` with `wheel_targets_zero=true` throughout. Gazebo log recorded `command_age_ms=300.678`, `paused=0`. No `arm_transition`, no worker log; all 65 pose samples had x=y=yaw=0. The endpoint list was not recorded at the assertion, so an empty owner set could not be distinguished from another abnormal graph state; the supervisor crash is directly observed.
 
-Mỗi phiên dùng ROS_DOMAIN_ID/GZ_PARTITION riêng: 211/212/213/214, `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, OGRE2 headless, `QT_QPA_PLATFORM=offscreen`, `LIBGL_ALWAYS_SOFTWARE=1`. Các lệnh thực tế được ghi trong log và ví dụ:
+Each run used a separate ROS_DOMAIN_ID/GZ_PARTITION: 211/212/213/214, `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, OGRE2 headless, `QT_QPA_PLATFORM=offscreen`, `LIBGL_ALWAYS_SOFTWARE=1`. Actual commands are in the logs and examples:
 
 ```bash
 timeout -k 12s 110s python ai/scripts/verify_policy_navigation.py --phase preflight --output PATH
@@ -34,45 +34,45 @@ timeout -k 12s 60s python ai/scripts/qualify_gazebo_stop.py --phase preflight --
 timeout -k 12s 65s python ai/scripts/qualify_gazebo_stop.py --phase arc_emergency_stop --preflight PATH/approved_fixture.json --output PATH
 ```
 
-Dùng Python từ `/home/nvviet05/robot_aplus_ws/audit_sandbox/ai_source/.venv/bin/python`, source ROS Jazzy và install của hai package; PYTHONPATH gồm `ai/src:ai/scripts`. Lệnh SAC `--algorithm sac --phase bounded_navigation` **không chạy**. Không có kết quả hành động SAC, quỹ đạo SAC, khoảng cách goal SAC hay tỷ lệ thành công SAC để báo cáo.
+Use Python from `/home/nvviet05/robot_aplus_ws/audit_sandbox/ai_source/.venv/bin/python`, source ROS Jazzy and the two package installs; PYTHONPATH includes `ai/src:ai/scripts`. The SAC command `--algorithm sac --phase bounded_navigation` **was not run**. There are no SAC action results, SAC trajectory, SAC goal distance, or SAC success rate to report.
 
 
-## SAC controlled motion verification sau zero-only 10/10 — 2026-12-06
+## SAC controlled-motion verification after zero-only 10/10 — 2026-12-06
 
-**FAIL — dừng tại SAC đầu tiên; PPO và mọi lần thử tiếp NOT RUN.** Prearm 10/10 và một moving-stop arc ngắn mới PASS, nên một SAC policy test duy nhất được chạy trong fixture cô lập. Checkpoint không sửa, hash `9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54` khớp manifest. Window đặt 0.60 s (hard cap <0.80 s), external abort process 0.70 s, limits 0.02 m/s và 0.04 rad/s, watchdog 300 ms, stop criterion 0.85 s.
+**FAIL — stop at the first SAC run; PPO and every subsequent attempt NOT RUN.** Prearm 10/10 and one short moving-stop arc had just PASSed, so one SAC policy test was run in the isolated fixture. The checkpoint was not modified; hash `9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54` matched the manifest. Window set to 0.60s (hard cap <0.80s), external process abort 0.70s, limits 0.02m/s and 0.04rad/s, watchdog 300ms, stop criterion 0.85s.
 
-Worker phát 11 candidate khác zero (linear 0.01116–0.02 m/s, angular 0.04 rad/s), nhưng final `/cmd_vel` có 0 nonzero trên 454 rows. Supervisor log ghi `stale_feedback`, `missing_command`, `stale_command`; không đủ bằng chứng để gán toàn bộ việc reject cho một nguyên nhân duy nhất. Odometry max |v| `5.16e-14 m/s`, Gazebo pose displacement 0 m, zero nonzero wheel-target rows. Goal distance ban đầu 0.8 m, goal **không đạt**. Run harness dừng vì `first_motion is not None` không đạt; stop latency từ chuyển động không đo được.
+The worker emitted 11 nonzero candidates (linear 0.01116–0.02m/s, angular 0.04rad/s), but final `/cmd_vel` had 0 nonzero among 454 rows. Supervisor log recorded `stale_feedback`, `missing_command`, `stale_command`; there is insufficient evidence to assign all rejection to one cause. Odometry max |v| was `5.16e-14 m/s`, Gazebo pose displacement 0m, zero nonzero wheel-target rows. Initial goal distance 0.8m; the goal was **not reached**. The harness stopped because `first_motion is not None` was not met; stop latency from motion could not be measured.
 
-Stop event `sac-bounded_navigation-6213`: trigger monotonic 29856.331019448 s; downstream receipt 29856.333377 s; supervisor detected 29856.337347028 s; zero published 29856.341170302 s. Watchdog giữ `wheel_targets_zero=true`; stop event path được xử lý nhưng đây không phải moving-stop proof cho SAC do robot chưa từng đi. Policy window tới trigger là 0.60584 s, trong cap.
+Stop event `sac-bounded_navigation-6213`: trigger monotonic 29856.331019448s; downstream receipt 29856.333377s; supervisor detected 29856.337347028s; zero published 29856.341170302s. Watchdog held `wheel_targets_zero=true`; the stop event path was handled, but this is not SAC moving-stop proof because the robot never moved. Policy window through trigger was 0.60584s, within the cap.
 
-Cả supervisor và worker đều thoát với `RuntimeError: Unable to convert call argument '0' to Python object` ở `rclpy.executors._take_subscription`. Traceback không nêu subscription/topic cụ thể; root cause vẫn **UNRESOLVED**. Worker stderr cũng cho thấy OpenCV extension build với NumPy 1.x đang import vào NumPy 2.5.4 và báo ABI warning/error, dù worker tiếp tục khởi tạo, arm state và phát candidate. Tác động của ABI warning tới cadence/inference chưa được chứng minh. Không patch ROS, không catch/ignore error, không đổi env dependencies trong lượt này.
+Both supervisor and worker exited with `RuntimeError: Unable to convert call argument '0' to Python object` in `rclpy.executors._take_subscription`. The traceback did not name the subscription/topic; root cause remains **UNRESOLVED**. Worker stderr also showed an OpenCV extension built with NumPy 1.x being imported with NumPy 2.5.4 and producing an ABI warning/error, although the worker continued initialization, entered arm state, and emitted candidates. The effect of the ABI warning on cadence/inference is unproven. ROS was not patched, the exception was not caught/ignored, and environment dependencies were not changed in this turn.
 
 Raw evidence: `../evidence/b1b_motion_gate_2026-12-06/sac_08s_run1/` (commands, checkpoint hash, `worker.log`, `supervisor.log`, `watchdog.log`, candidates/final commands, odometry/Gazebo pose, clock, endpoints, lifecycle, external abort). Preliminary manual hash mismatch was rejected before ROS launch and preserved separately at `../evidence/b1b_motion_gate_2026-12-06/sac_08s/precheck_failure.txt`; it caused no motion and is not this SAC run.
 
 
 ## Offline consistency review after the SAC run — no simulator restarted
 
-Đối chiếu raw CSV, stop trigger, supervisor/worker logs và source timestamp semantics:
+Compare raw CSVs, stop trigger, supervisor/worker logs, and source timestamp semantics:
 
-- candidates.csv: 23 messages quan sát được, trong đó 11 có velocity khác zero. Một candidate khác zero được recorder nhận trước thời điểm arm; supervisor arm path xóa candidate cũ trước khi cho phép policy command. Ba candidate khác zero được nhận trong cửa sổ arm đến stop (0,6058395 s); bảy candidate khác zero đến recorder sau stop. Đây là timestamp window analysis, không phải exact ID correlation. Worker tiếp tục có candidate sau stop, nhưng supervisor final output vẫn zero do safety stop/latch.
-- Tất cả 23 giá trị
-eceipt_wall - created_wall nằm trong 6,182–96,564 ms. created_wall là monotonic timestamp ghi ở worker trước inference;
-eceipt_wall là monotonic timestamp trong recorder. Khoảng này gồm thời gian inference và ROS delivery; không thể tách chúng thành transport latency.
-- ccepted_commands.csv: 454 bản ghi, không có nonzero /cmd_vel. odometry.csv và gazebo_pose.csv không cho thấy chuyển động; goal không đạt.
-- Supervisor chỉ log thay đổi reason stale_feedback, missing_command, stale_command, rồi downstream_stop; log này không có một decision record cho từng candidate và không chứng minh candidate nào bị từ chối vì reason nào. Do đó nguyên nhân không có lệnh cuối vẫn **UNRESOLVED**.
-- Cả hai traceback dừng trong generic
-clpy.executors._take_subscription; message không nêu topic/subscription. NumPy/OpenCV ABI warning có trong worker startup, nhưng chưa có bằng chứng nó gây lỗi executor hoặc làm action bị loại.
+- `candidates.csv`: 23 observed messages, 11 with nonzero velocity. One nonzero candidate was received by the recorder before arm; the supervisor arm path clears old candidates before permitting policy commands. Three nonzero candidates were received during the arm-to-stop window (0.6058395s); seven nonzero candidates reached the recorder after stop. This is timestamp-window analysis, not exact ID correlation. The worker continued producing candidates after stop, but supervisor final output remained zero due to the safety stop/latch.
+- All 23 values of
+  `receipt_wall - created_wall` were in the range 6.182–96.564ms. `created_wall` is the monotonic timestamp recorded by the worker before inference;
+  `receipt_wall` is the recorder's monotonic timestamp. This interval includes inference time and ROS delivery; they cannot be separated as transport latency.
+- `accepted_commands.csv`: 454 records, no nonzero `/cmd_vel`. `odometry.csv` and `gazebo_pose.csv` show no movement; the goal was not reached.
+- The supervisor logs only changes in reasons `stale_feedback`, `missing_command`, `stale_command`, then `downstream_stop`; this is not a decision record for each candidate and does not prove why any individual candidate was rejected. Therefore, the cause of the missing final command remains **UNRESOLVED**.
+- Both tracebacks end in generic
+  `rclpy.executors._take_subscription`; the message does not identify the topic/subscription. The NumPy/OpenCV ABI warning appears in worker startup, but there is no evidence it caused the executor error or caused the action to be dropped.
 
-### Checklist audit P0–P5 từ review độc lập
+### Independent review checklist P0–P5
 
-- **P0 CSV integrity — PASS:** 8 CSV (candidate, final command, observation, odometry, Gazebo pose, scan health, ROS clock, Gazebo clock) có tổng 33.266 rows; không có dòng thiếu/truncated, cell số NaN/Inf hoặc timestamp reception trùng/đảo thứ tự ở các file có wall timestamp. Các CSV không có sequence column được ghi rõ là không thể sequence-match.
-- **P1 candidate→final reconciliation — BLOCKED:** count/window analysis có trong offline_sac_evidence_audit.json; không có unique ID giữa TwistStamped candidate và Twist final nên không tạo bảng giả per-message.
-- **P2 supervisor rejection — PARTIAL:** log ghi transitions stale_feedback, missing_command, stale_command, downstream_stop; chúng không phải record cho từng candidate. Exact reject reason từng lệnh không xác định.
-- **P3 exception timeline — BLOCKED:** raw traceback cho biết _take_subscription, nhưng không có topic/subscription attribution hoặc monotonic timestamp của chính exception. Process lifecycle và log ordering được giữ trong raw evidence; chúng không đủ để định vị exception chính xác tương quan từng candidate.
-- **P4 command path — PARTIAL:** candidate recorder và final ROS /cmd_vel recorder hoạt động; final chỉ zero. Với riêng run SAC này không có trace per-message của bridge receive/forward và Gazebo watchdog lease refresh có thể match với một candidate.
-- **P5 pure-function replay — NOT RUN:** không có exact supervisor callback-time SafetyFeedback (sensor/TF/goal stamps) và command decision record. Replay bằng nearest observation sẽ tự tạo giả định về thời điểm/candidate và không phải replay hợp lệ của run. Không chạy ROS, Gazebo hoặc policy trong audit này.
+- **P0 CSV integrity — PASS:** 8 CSVs (candidate, final command, observation, odometry, Gazebo pose, scan health, ROS clock, Gazebo clock) contain 33,266 rows total; no missing/truncated rows, numeric NaN/Inf cells, or duplicate/backward receipt timestamps in files with wall timestamps. CSVs without a sequence column are explicitly marked as impossible to sequence-match.
+- **P1 candidate→final reconciliation — BLOCKED:** count/window analysis is in `offline_sac_evidence_audit.json`; no unique ID exists between TwistStamped candidates and final Twist, so no fabricated per-message table was made.
+- **P2 supervisor rejection — PARTIAL:** logs record transitions `stale_feedback`, `missing_command`, `stale_command`, `downstream_stop`; they are not records for each candidate. Exact rejection reason for each command is unknown.
+- **P3 exception timeline — BLOCKED:** the raw traceback reports `_take_subscription`, but has no topic/subscription attribution or monotonic timestamp for the exception itself. Process lifecycle and log ordering are preserved in raw evidence; they do not locate the exception precisely relative to each candidate.
+- **P4 command path — PARTIAL:** candidate recorder and final ROS `/cmd_vel` recorder worked; final commands were only zero. For this SAC run there is no per-message bridge receive/forward trace and Gazebo watchdog lease-refresh event that can be matched to a candidate.
+- **P5 pure-function replay — NOT RUN:** exact supervisor callback-time SafetyFeedback (sensor/TF/goal stamps) and command decision records are unavailable. Replay using the nearest observation would invent assumptions about timing/candidate and would not be a valid run replay. ROS, Gazebo, or policy were not run during this audit.
 
-Kết luận offline: các raw record nhất quán với **candidate generation nhưng fail-closed final-command rejection/no motion**. Không có bằng chứng goal-directed motion. Không có per-message ID để liên kết riêng từng candidate với supervisor decision. Cần offline diagnosis với fixture/mocks có topic-callback attribution trước khi xem xét lại motion gate; không chạy lại SAC/PPO trong lượt này.
+Offline conclusion: raw records are consistent with **candidate generation but fail-closed final-command rejection/no motion**. There is no evidence of goal-directed movement. There is no per-message ID to link an individual candidate to a supervisor decision. Offline diagnosis with fixtures/mocks that include topic-callback attribution is needed before reconsidering the motion gate; SAC/PPO were not rerun in this turn.
 
 
 ## Addendum — bounded SAC motion requalification (2026-12-08)

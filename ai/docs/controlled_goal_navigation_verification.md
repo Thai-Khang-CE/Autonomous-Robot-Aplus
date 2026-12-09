@@ -1,22 +1,22 @@
-# Pilot goal chức năng PPO/SAC — 2026-12-08
+# Functional PPO/SAC goal pilots — 2026-12-08
 
-**PASS trong phạm vi pilot chức năng riêng.** PPO và SAC dùng checkpoint seed 0 đã pin hash, 11D adapter hiện hành, wheel odometry, cùng đường candidate → supervisor → bridge → watchdog → DiffDrive. Không retrain và không đưa ground truth vào policy.
+**PASS within the separate functional-pilot scope.** PPO and SAC use hash-pinned seed 0 checkpoints, the current 11D adapter, wheel odometry, and the same candidate → supervisor → bridge → watchdog → DiffDrive path. No retraining and no ground truth fed to policy.
 
-Goal cách 0,60 m thẳng trước robot, ngoài bán kính thành công 0,25 m. Đoạn đi đã được kiểm tra clearance với radius 0,209 m + margin 0,05 m tại 61 điểm. Đây là pilot ngoài benchmark; không sửa ID/start/goal của 390 scenario đã freeze.
+The goal is 0,60 m straight ahead of the robot, outside the 0,25 m success radius. Route clearance was checked using radius 0,209 m + margin 0,05 m at 61 points. This is a pilot outside the benchmark; IDs/starts/goals of the 390 frozen scenarios are unchanged.
 
-| Policy | Outcome | Thời gian tới goal sim (s) | Ground-truth distance (m) | Hold quan sát sim (s) |
+| Policy | Outcome | Simulation time to goal (s) | Ground-truth distance (m) | Observed hold sim (s) |
 |---|---|---:|---:|---:|
 | SAC | success | 6.592 | 0.248391 | 1.012 |
 | PPO | success | 6.684 | 0.247908 | 1.020 |
 
-Success được tính bằng Gazebo pose, không dùng riêng trạng thái goal_reached của worker. Hàng success CSV độc lập xác nhận khoảng cách ≤0,25 m, |v|≤0,003 m/s, |ω|≤0,005 rad/s, dwell ≥1 s mô phỏng. Không ghi nhận contact events; các endpoint contact được kiểm tra.
+Success is calculated from Gazebo pose, rather than the worker's goal_reached state alone. An independent success CSV row confirms distance ≤0,25 m, |v|≤0,003 m/s, |ω|≤0,005 rad/s, dwell ≥1 simulation second. No contact events were recorded; contact endpoints were checked.
 
-Robot đã đứng yên trong goal hold trước terminal stop request; do đó stop metrics tại kết thúc goal chỉ xác minh giữ dừng, không phải phép đo moving-stop. Bằng chứng dừng từ nonzero nằm trong sáu pulse qualification riêng trên cùng profile: `ai/evidence/candidate_physics_motion_20261208/qualification_summary.json`.
+The robot was already stationary during goal hold before the terminal stop request, so terminal goal-stop metrics only verify continued stopping, not a moving-stop measurement. Evidence of stopping from nonzero is in six separate pulse qualifications on the same profile: `ai/evidence/candidate_physics_motion_20261208/qualification_summary.json`.
 
-## Giới hạn bắt buộc giữ
+## Required limitations
 
-Scenario validation gốc có chuyển hướng lớn vẫn TIMEOUT sau 120 s mô phỏng: SAC GT 0,56980 m, PPO GT 0,51567 m. Odometry đã báo goal ở khoảng 0,248 m, cùng lúc vị trí ước lượng và thực tế lệch khoảng 0,42–0,43 m. Pilot thẳng thành công không loại trừ sai số khi quay, không phải một benchmark thắng lợi và không thay thế các run âm.
+The original validation scenario with substantial turning still TIMEOUTs after 120 simulation seconds: SAC GT 0,56980 m, PPO GT 0,51567 m. Odometry reported goal at about 0,248 m while estimated and actual positions differed by about 0,42–0,43 m. Successful straight-line pilots do not exclude turning errors, constitute benchmark success or replace negative runs.
 
-B1b pipeline đã chứng minh điều khiển policy, chuyển động, tới goal đơn giản và dừng trong các profile được đo. Stage C accuracy/held-out comparison chưa hoàn thành. Cần audit frame/odometry và localization trước batch; không tự đổi goal hoặc success radius để khớp odometry.
+The B1b pipeline demonstrated policy control, motion, simple goal arrival and stopping within measured profiles. Stage C accuracy/held-out comparison is incomplete. Frame/odometry and localization need auditing before batches; do not automatically change goals or success radius to fit odometry.
 
-Evidence: `ai/evidence/controlled_goal_navigation_20261208/`, đặc biệt `functional_goal_acceptance.json`, `controlled_goal_pilot_manifest.yaml` ở evidence policy physics2ms, mỗi run có `result.json`, raw CSV/JSONL, independent_full_episode_audit và continuous clock guard logs. Không commit/push/merge.
+Evidence: `ai/evidence/controlled_goal_navigation_20261208/`, especially `functional_goal_acceptance.json`, `controlled_goal_pilot_manifest.yaml` in policy physics2ms evidence; each run has `result.json`, raw CSV/JSONL, independent_full_episode_audit and continuous clock guard logs. No commit/push/merge.

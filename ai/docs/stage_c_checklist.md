@@ -1,58 +1,58 @@
-> **Trạng thái cập nhật 2026-12-08:** B1b bounded safety đã có bằng chứng PASS; PPO/SAC pilot 5/15/45 giây ở 0,07 m/s, ±0,15 rad/s đều chuyển động hướng goal và dừng an toàn, chưa tới goal. Episode SAC dài hơn FAIL `scan_stale` khi armed; dừng mở rộng motion. Đã tái hiện và sửa riêng race timestamp trong observer, zero-only 120 s sau sửa PASS. Đang kiểm chứng no-motion cấu hình vật lý 2 ms để cải thiện headroom sensor. Stage C chưa hoàn thành, held-out benchmark chưa chạy. Các trạng thái ngày 2026-12-07 bên dưới là lịch sử. Xem [pilot hiện hành](navigation_policy_pilot_results.md), [race observer](observer_freshness_race_analysis.md) và [snapshot v4](stage_c_runtime_freeze.md).
+> **Update status 2026-12-08:** B1b bounded safety has PASS evidence; PPO/SAC pilot runs of 5/15/45 seconds at 0,07 m/s, +/-0,15 rad/s all moved toward the goal and stopped safely, but did not reach the goal. A longer SAC episode FAILed with `scan_stale` while armed; motion expansion was stopped. The observer timestamp race was reproduced and fixed separately; zero-only 120 s after the fix PASS. A no-motion test of the 2 ms physics configuration is underway to improve sensor headroom. Stage C is not complete, and the held-out benchmark has not run. The statuses dated 2026-12-07 below are historical. See [current pilot](navigation_policy_pilot_results.md), [observer race](observer_freshness_race_analysis.md), and [snapshot v4](stage_c_runtime_freeze.md).
 
-# Checklist Stage C — Benchmark điều hướng trong Gazebo
+# Stage C checklist - Gazebo navigation benchmark
 
-## Quyết định hiện hành — 2026-12-07
+## Current decision - 2026-12-07
 
-Người dùng đã yêu cầu chốt thông số và tiếp tục Stage C-SIM trong Gazebo sau từng safety gate. Protocol làm việc hiện tham chiếu manifest v3: 300 held-out scenario (100 mỗi nhóm, 10 unique world/category), 90 validation scenario (30 mỗi nhóm), goal tolerance 0.25 m, hold 1.0 s, timeout 120 s mô phỏng. Acceptance spec chính thức vẫn chưa xác minh; Stage C hiện chưa hoàn thành.
+The user asked to finalize the parameters and continue Stage C-SIM in Gazebo after each safety gate. The working protocol currently references manifest v3: 300 held-out scenarios (100 per category, 10 unique worlds/category), 90 validation scenarios (30 per category), goal tolerance 0.25 m, hold 1.0 s, and timeout 120 s of simulation time. The official acceptance specification remains unverified; Stage C is not complete.
 
-Phạm vi hiện hành là **Stage C-SIM** sau B1b. Người dùng đã cho phép hoàn tất Stage C trong Gazebo sau từng safety gate và đã chốt các con số trong protocol làm việc. Acceptance specification chính thức, task ID và người duyệt bên ngoài repo vẫn chưa xác minh; checklist này không biến các giá trị làm việc thành yêu cầu chính thức. Không điều khiển robot thật.
+The current scope is **Stage C-SIM** after B1b. The user authorized completing Stage C in Gazebo after each safety gate and finalized the numbers in the working protocol. The official acceptance specification, task ID, and approver outside the repository remain unverified; this checklist does not turn the working values into official requirements. Do not control a real robot.
 
-## Chuẩn bị offline
+## Offline preparation
 
-- [ ] **Chốt đặc tả và người duyệt.** Ghi nguồn, phiên bản, người chịu trách nhiệm, tiêu chí nghiệm thu, thời lượng và phạm vi chuyển động được duyệt. Đối chiếu [hồ sơ B1b](b1b_completion_review.md) với các điều kiện vào Stage C. Nếu có yêu cầu hoàn tất điều hướng để vào Stage C, duyệt riêng pilot đó.
-- [ ] **Đóng băng cấu hình và checkpoint.** Ghi Git SHA hoặc SHA bản diff, ROS/Gazebo/RMW, profile UDP loopback, world, model, footprint, cấu hình LiDAR, observation 11D, action scaling, giới hạn và SHA-256 checkpoint PPO/SAC. Ghi rõ cách tái lập trên đúng môi trường.
-- [ ] **Định nghĩa một episode.** Chốt vị trí và hướng xuất phát, mục tiêu, bán kính đích, thời gian giữ trong vùng đích, timeout, tiêu chí collision bằng contact hoặc ground truth và thứ tự ưu tiên khi nhiều điều kiện cùng xảy ra. Ghi rõ thời gian mô phỏng cho episode và monotonic wall cho safety/runtime. Chốt reset, đồng bộ clock/TF, sensor tươi, arm tường minh và tình huống hạ quyền.
-- [x] **Đóng băng bộ kịch bản offline v3.** Dùng manifest có ID và phiên bản world/map, pose đầu/đích, seed và đường tham chiếu nếu có. Chia open, indoor và narrow. Tách train, validation và test; giữ kín tập test đối với tuning. Kiểm tra lối đi đủ rộng cho footprint và đích khả thi. Manifest v3 hiện hành: 90 validation (30/category) và 300 held-out test (100/category), 10 unique worlds/category; test IDs đã freeze trước tuning và giống nhau cho Nav2/PPO/SAC. Route/hash/SDF/package-share path validation PASS; acceptance spec chính thức chưa xác minh.
-- [ ] **Chuẩn bị Nav2 baseline.** Xác minh phiên bản planner/controller, map, localization, footprint và luồng lệnh; giữ một phương pháp điều hướng hoạt động mỗi lần. Nav2, PPO và SAC phải đi qua cùng supervisor và giới hạn được chốt. Ghi chênh lệch thông tin giữa Nav2 có map/localization và DRL dùng LiDAR cùng mục tiêu tương đối.
-- [x] **Định nghĩa metric và kiểm thử offline.** SR, CR, TR trên episode hợp lệ; thời gian tới đích trên episode thành công; path length từ pose đã chọn; SPL chỉ khi có shortest feasible path tính theo footprint. Báo riêng kết quả theo nhóm, mẫu số hợp lệ và tất cả lượt đã thử, hỏng hạ tầng, safety interventions, clearance và timing. Với so sánh tỷ lệ, ghi khoảng tin cậy và số mẫu. Mục tiêu SR ≥80% là mục tiêu roadmap cần kiểm chứng.
-- [ ] **Chuẩn bị bộ lưu bằng chứng.** Mỗi episode lưu manifest, hash, seed, log candidate và lệnh áp dụng, pose/odom, sensor age, stop trigger, outcome và lý do. Tách seed huấn luyện, seed kịch bản và lần lặp đánh giá. Kiểm thử các trường hợp thành công, va chạm, timeout, lỗi hạ tầng và trace thiếu bằng dữ liệu tổng hợp.
-- [ ] **Định nghĩa cổng dừng và cơ chế abort của pilot.** Xác minh quyền publisher, watchdog, nguồn clock, sensor/TF và abort trực tiếp xuống Gazebo. Đo thời điểm abort yêu cầu và thực sự latch, bao gồm độ trễ khởi chạy client. Chốt cách dừng cả batch khi xảy ra lỗi an toàn hoặc mất bằng chứng.
+- [ ] **Finalize the specification and approver.** Record the source, version, owner, acceptance criteria, duration, and approved motion scope. Compare the [B1b record](b1b_completion_review.md) with the Stage C entry conditions. If completing navigation is required to enter Stage C, approve that pilot separately.
+- [ ] **Freeze the configuration and checkpoints.** Record the Git SHA or diff SHA, ROS/Gazebo/RMW, UDP loopback profile, world, model, footprint, LiDAR configuration, 11D observation, action scaling, limits, and PPO/SAC checkpoint SHA-256. Clearly record how to reproduce the setup in the exact environment.
+- [ ] **Define one episode.** Finalize the start position/orientation, goal, goal radius, time spent within the goal region, timeout, collision criterion using contact or ground truth, and priority when multiple conditions occur together. Specify simulation time for the episode and monotonic wall time for safety/runtime. Finalize reset, clock/TF synchronization, fresh sensors, explicit arming, and disarm conditions.
+- [x] **Freeze the offline scenario set v3.** Use a manifest with IDs and world/map version, start/goal pose, seed, and reference path if available. Split into open, indoor, and narrow. Separate train, validation, and test; keep the test set held out from tuning. Check that passages fit the footprint and goals are feasible. Current manifest v3: 90 validation (30/category) and 300 held-out test (100/category), 10 unique worlds/category; test IDs were frozen before tuning and are identical for Nav2/PPO/SAC. Route/hash/SDF/package-share path validation PASS; the official acceptance spec remains unverified.
+- [ ] **Prepare the Nav2 baseline.** Verify planner/controller version, map, localization, footprint, and command path; keep only one navigation method active at a time. Nav2, PPO, and SAC must use the same supervisor and finalized limits. Record the information difference between Nav2 with map/localization and DRL using LiDAR plus a relative goal.
+- [x] **Define metrics and test them offline.** SR, CR, and TR over valid episodes; time to goal for successful episodes; path length from the selected pose source; SPL only when a shortest feasible path based on the footprint is available. Report results by category, the valid denominator and all attempted runs, infrastructure failures, safety interventions, clearance, and timing separately. For rate comparisons, report confidence intervals and sample counts. The SR >=80% target is a roadmap target to verify.
+- [ ] **Prepare evidence storage.** Store the manifest, hash, seed, candidate/applied-command logs, pose/odom, sensor age, stop trigger, outcome, and reason for every episode. Separate training seeds, scenario seeds, and evaluation repeats. Test success, collision, timeout, infrastructure-error, and incomplete-trace cases with synthetic data.
+- [ ] **Define the pilot stop gate and abort mechanism.** Verify publisher ownership, watchdog, clock source, sensor/TF, and direct abort to Gazebo. Measure when abort is requested and actually latched, including client startup delay. Finalize how to stop the whole batch after a safety fault or evidence loss.
 
-- [ ] **Xác nhận lại cấu hình pilot sau B1b.** Fixture B1b dùng LiDAR 20 Hz theo thời gian mô phỏng và bridge lệnh Fast DDS UDP loopback riêng. Chốt tần số LiDAR, tải/RTF, fingerprint và ngưỡng dừng của cấu hình Stage C. Kiểm tra reset/re-arm theo episode và đo latency của abort theo mốc latch dưới tải dự kiến trước pilot.
+- [ ] **Reconfirm the pilot configuration after B1b.** The B1b fixture uses LiDAR at 20 Hz in simulation time and a separate Fast DDS UDP loopback command bridge. Finalize LiDAR frequency, load/RTF, fingerprint, and stop thresholds for the Stage C configuration. Check episode reset/re-arm and measure abort latency to the latch event under expected pilot load.
 
-## Chỉ thực hiện sau phê duyệt chuyển động tương ứng
+## Execute only after corresponding motion approval
 
-- [ ] **Pilot điều hướng và dừng.** Chạy riêng Nav2, PPO và SAC trên một số kịch bản kiểm soát đã chốt. Xác nhận cả chuyển động, tới đích theo tiêu chí và dừng đúng. Đối chiếu lệnh áp dụng, ground truth, odometry, contact và trace. Dừng ở lỗi bắt buộc đầu tiên. Pilot không tính vào kết quả held-out nếu dùng để chỉnh cấu hình.
-- [ ] **Chạy thử pipeline đánh giá trên lô nhỏ.** Kiểm tra reset độc lập, dữ liệu đúng episode, mẫu số hợp lệ, ổn định simulator và log đủ cho cả ba phương pháp.
-- [ ] **Chạy benchmark held-out đã đóng băng.** Dùng cùng kịch bản, giới hạn, điều kiện kết thúc và số lần lặp đã quyết định. Lưu mọi lượt thử và mọi failure, phân biệt lỗi hạ tầng với va chạm hoặc timeout policy.
-- [ ] **Phân tích và tối ưu theo vòng có kiểm soát.** So sánh theo nhóm, ghi giới hạn của baseline và thông tin đầu vào. Chỉ tuning trên validation, lưu checkpoint mới riêng và giữ checkpoint gốc. Cấu hình thay đổi phải có lần đánh giá phù hợp với contract.
-- [ ] **Chốt báo cáo và khả năng tái lập.** Xuất bảng mỗi episode, số liệu tổng hợp, danh sách failure, script/lệnh chạy và manifest. Đánh giá mục tiêu roadmap từ số liệu thực, ghi known limitations và điều kiện đánh giá release. Stage C-REAL và phần cứng thuộc phạm vi riêng.
+- [ ] **Navigation and stop pilot.** Run Nav2, PPO, and SAC separately on a small set of finalized controlled scenarios. Verify actual movement, goal completion by the criterion, and stopping. Compare applied commands, ground truth, odometry, contact, and traces. Stop at the first mandatory failure. A pilot used to tune configuration does not count toward held-out results.
+- [ ] **Run a small evaluation-pipeline trial.** Check independent reset, correct per-episode data, valid denominator, simulator stability, and complete logs for all three methods.
+- [ ] **Run the frozen held-out benchmark.** Use the same scenarios, limits, end conditions, and number of repeats that were decided. Preserve every attempt and failure; distinguish infrastructure errors from collisions or policy timeouts.
+- [ ] **Analyze and optimize in controlled rounds.** Compare by category and record baseline limitations and input information. Tune only on validation, save new checkpoints separately, and keep the original checkpoint. A changed configuration needs an evaluation appropriate to the contract.
+- [ ] **Finalize the report and reproducibility.** Export per-episode tables, summary metrics, failure lists, run scripts/commands, and manifest. Assess the roadmap target from actual measurements, record known limitations and release-assessment conditions. Stage C-REAL and hardware are separate scopes.
 
-[Kiểm kê nguồn và trạng thái Stage C](stage_c_scope_inventory.md)
+[Stage C source and status inventory](stage_c_scope_inventory.md)
 
-Trạng thái hiện tại: các B1b fixture PASS lịch sử vẫn được giữ, nhưng cổng Stage C motion ở cấu hình Gazebo hiện dùng đang **BLOCKED** bởi stale scan/simulator stall. C0 offline prep **PARTIAL PASS**; C1 pilot và benchmark **NOT RUN**. Xem [Stage C execution status](stage_c_execution_status.md) và [hồ sơ B1b có addendum mới](b1b_completion_review.md).
+Current status: historical B1b fixture PASS results are retained, but Stage C motion on the currently used Gazebo configuration is **BLOCKED** by stale scans/simulator stalls. C0 offline preparation is **PARTIAL PASS**; C1 pilot and benchmark are **NOT RUN**. See [Stage C execution status](stage_c_execution_status.md) and [B1b record with the new addendum](b1b_completion_review.md).
 
 
 
-## Công cụ chuẩn bị offline
+## Offline preparation tools
 
-- [x] Protocol làm việc và metric definitions được lưu; official capstone acceptance values/approver vẫn chưa xác minh.
-- [x] Bộ tổng hợp episode thuần Python xử lý outcome counts, Wilson intervals, path/SPL và safety events.
-- [x] Paired cluster bootstrap so sánh success theo cùng scenario IDs, phân tầng category và resample theo world SHA; test mismatch/infrastructure/low-cluster cases.
-- [x] Manifest v3 đã freeze: 300 held-out + 90 validation; 30 test maps duy nhất, 10/category. Hashes, route feasibility và 39 SDF PASS.
-- [x] Regression ngày 2026-12-07: 326 pytest PASS, hai ROS packages build PASS, compileall PASS, git diff --check PASS. Logs tại ai/evidence/stage_c_finalization_20261207_01/.
-- [ ] Checkpoint hashes/config fingerprint và episode evidence pipeline end-to-end còn thiếu.
-- [ ] Gazebo simulator/sensor freshness gate cần sửa và xác minh trước bất kỳ chuyển động Stage C nào.
+- [x] The working protocol and metric definitions are saved; official capstone acceptance values/approver remain unverified.
+- [x] The pure-Python episode aggregator handles outcome counts, Wilson intervals, path/SPL, and safety events.
+- [x] Paired cluster bootstrap compares success on the same scenario IDs, stratifies by category, and resamples by world SHA; tests cover mismatch/infrastructure/low-cluster cases.
+- [x] Manifest v3 is frozen: 300 held-out + 90 validation; 30 unique test maps, 10/category. Hashes, route feasibility, and 39 SDF PASS.
+- [x] Regression on 2026-12-07: 326 pytest PASS, two ROS package builds PASS, compileall PASS, git diff --check PASS. Logs at ai/evidence/stage_c_finalization_20261207_01/.
+- [ ] Checkpoint hashes/config fingerprint and the end-to-end episode evidence pipeline are still missing.
+- [ ] The Gazebo simulator/sensor freshness gate must be fixed and verified before any Stage C motion.
 ## Addendum runtime gate — 2026-12-07
 
-- [x] Strict zero-only pre-arm trên default WSL renderer, manifest v3, build unique_v3.
-- [x] Zero-only independent abort-guard: Gazebo watchdog ghi emergency_stop và lệnh cuối vẫn zero.
-- [ ] Bounded moving-stop: **FAIL** — không đủ odometry motion trước stop để đo stopping; không được tính là stop PASS.
-- [ ] B1b/C1 Stage C motion, policy navigation và held-out benchmark: vẫn BLOCKED/NOT RUN.
-- [ ] Chưa xác minh checkpoint PPO/SAC trong workspace cho Stage C.
+- [x] Strict zero-only pre-arm on the default WSL renderer, manifest v3, build unique_v3.
+- [x] Zero-only independent abort guard: Gazebo watchdog recorded emergency_stop and the final command remained zero.
+- [ ] Bounded moving-stop: **FAIL** - there was insufficient odometry motion before stop to measure stopping; this does not count as stop PASS.
+- [ ] B1b/C1 Stage C motion, policy navigation, and held-out benchmark: still BLOCKED/NOT RUN.
+- [ ] PPO/SAC checkpoints for Stage C have not been verified in the workspace.
 
-Xem [runtime gate update](stage_c_runtime_gate_update.md) và giữ nguyên các raw run PASS/FAIL.
+See [runtime gate update](stage_c_runtime_gate_update.md) and preserve the raw PASS/FAIL runs.
 
 ## Current gate update — bounded stop evidence, 2026-12-07
 
@@ -62,34 +62,34 @@ Xem [runtime gate update](stage_c_runtime_gate_update.md) và giữ nguyên các
 - [ ] Stage C remains incomplete: checkpoint identity and goal-navigation evidence are not verified; C2/C3/C4 remain NOT RUN.
 - [ ] Historical watchdog timing root cause remains unresolved.
 
-## Cập nhật tái xác minh ngày 2026-12-07
+## Reverification update - 2026-12-07
 
-Đã tìm và xác minh lại checkpoint PPO/SAC seed 0, gồm replay CPU. Pre-arm zero-only và abort độc lập PASS. Lần moving-stop tiếp theo có odometry 0,01422 m/s trước trigger và xác minh offline thời điểm bắt đầu dừng trong 0,081 s, nhưng **FAIL** vì supervisor phát một lệnh khác zero khoảng 7,947 ms sau trigger, trước lúc xử lý callback stop. Kết quả mới thay thế mô tả blocker hiện hành phía trên. Gate B1b/C1 vẫn **BLOCKED** và C2–C4 tiếp tục **NOT RUN**. [Kết quả và trace](stage_c_stop_trigger_ordering.md).
+PPO/SAC seed 0 checkpoints were found and verified again, including CPU replay. Zero-only pre-arm and independent abort PASS. The next moving-stop attempt had odometry at 0,01422 m/s before the trigger and verified offline that stopping began within 0,081 s, but **FAILed** because the supervisor published another nonzero command about 7,947 ms after the trigger, before processing the stop callback. This newer result supersedes the current-blocker description above. Gate B1b/C1 remains **BLOCKED**, and C2-C4 remain **NOT RUN**. [Results and trace](stage_c_stop_trigger_ordering.md).
 
-## Cập nhật xác minh stop và pilot
+## Stop verification and pilot update
 
-Ba phép dừng theo deadline PASS trên cùng world validation, gồm đi thẳng và hai hướng quay kết hợp. Gate zero-only của cấu hình pilot Nav2 đích gần FAIL vì LiDAR/TF quá tuổi và heartbeat abort bị gián đoạn. Không phát goal hoặc lệnh chuyển động trong hai lần kiểm tra pilot. Pilot, PPO/SAC closed-loop Stage C và benchmark vẫn NOT RUN. [Kết quả mới và giới hạn](stage_c_scheduled_stop_verification.md).
+Three deadline-based stop tests PASSed on the same validation world, including straight motion and two combined-turn directions. The zero-only gate for the near-goal Nav2 pilot configuration FAILed because LiDAR/TF were stale and the abort heartbeat was interrupted. No goal or motion command was sent in the two pilot checks. The pilot, PPO/SAC closed-loop Stage C, and benchmark remain NOT RUN. [New results and limitations](stage_c_scheduled_stop_verification.md).
 
-## Cập nhật runtime Nav2
+## Nav2 runtime update
 
-Kiểm tra AMCL/Nav2 và metadata topic Gazebo đã chuyển sang API trực tiếp. Cấu hình llvmpipe 2 luồng xác nhận unique command và arm bằng zero, rồi FAIL vì gap LiDAR native 500 ms. Giữ cổng pilot BLOCKED, chưa gửi goal. [Báo cáo kiểm tra và các nguyên nhân phân biệt](stage_c_nav2_runtime_stability.md).
+AMCL/Nav2 and Gazebo topic metadata checks have moved to direct APIs. The 2-thread llvmpipe configuration verified unique command ownership and zero-command arming, then FAILed because of a 500 ms native LiDAR gap. The pilot gate remains BLOCKED; no goal was sent. [Inspection report and distinguished causes](stage_c_nav2_runtime_stability.md).
 
-## Cập nhật pilot Nav2 đạt đích
+## Nav2 goal-reaching pilot update
 
-Nav2 đã hoàn thành một pilot Gazebo đích 0,60 m và đạt ground-truth 0,2436 m với dwell 1,012 s. Cấu hình thử: Nav2 composed, bản sao world 2 ms, LiDAR 30 Hz, native abort và giới hạn 0,02 m/s / ±0,04 rad/s. Cleanup container còn SIGSEGV, kể cả khi chỉ gửi tín hiệu tới launch owner. Chính thức hóa benchmark, PPO/SAC piloting và benchmark held-out chưa chạy. [Chi tiết run và giới hạn](stage_c_nav2_composed_pilot.md).
+Nav2 completed one Gazebo pilot toward a 0,60 m goal and reached 0,2436 m ground-truth distance with a dwell of 1,012 s. Test configuration: Nav2 composed, a 2 ms world copy, LiDAR at 30 Hz, native abort, and limits of 0,02 m/s / +/-0,04 rad/s. Container cleanup still produces SIGSEGV, even when only the launch owner is signaled. Formal benchmark, PPO/SAC piloting, and held-out benchmark have not run. [Run details and limits](stage_c_nav2_composed_pilot.md).
 
-## Cập nhật teardown và pilot PPO/SAC — 2026-12-07
+## Teardown and PPO/SAC pilot update - 2026-12-07
 
-Teardown Nav2 trên cấu hình pilot đã PASS zero-only hai lần sau khi dùng bản vá Jazzy lifecycle manager và giữ thư viện behavior trong vòng đời container. Lần source chính thức xác nhận mã thoát container 0 và 427 lệnh cuối đều zero. Trong hồ sơ cũ, PPO và SAC đã chuyển động rồi dừng khi hết 120 s mô phỏng, cả hai chưa đạt đích. PPO dừng ở vùng goal theo odometry dù ground truth còn cách 0,521 m. SAC bị supervisor từ chối scan `+Inf` do cấu hình no-return khác worker, đã đồng bộ và xác minh replay. Lượt này chỉ chạy zero-only. Gate benchmark vẫn BLOCKED vì còn xác minh pilot chính xác theo ground truth và độ ổn định heartbeat nhiều phiên. [Báo cáo và raw evidence](stage_c_nav2_cleanup_and_policy_feedback.md).
+Nav2 teardown on the pilot configuration PASSed zero-only twice after applying the Jazzy lifecycle-manager patch and keeping the behavior library alive for the container lifetime. The official-source run confirmed container exit code 0 and that all 427 final commands were zero. In the old record, PPO and SAC moved and then stopped when the 120 s simulation-time limit elapsed; neither reached the goal. PPO stopped in the goal region according to odometry even though ground truth was still 0,521 m away. The supervisor rejected SAC scans of `+Inf` because its no-return configuration differed from the worker; it was synchronized and replay-verified. This run was zero-only. The benchmark gate remains BLOCKED while the exact pilot result is checked against ground truth and multi-session heartbeat stability. [Report and raw evidence](stage_c_nav2_cleanup_and_policy_feedback.md).
 <!-- STAGE_C_C4_ASSESSMENT_2026_12_09 -->
 
 
-## Addendum — trạng thái hiện tại 2026-12-09
+## Addendum - current status 2026-12-09
 
-- [x] **C0 offline preparation:** protocol, manifest và metric tooling tồn tại; acceptance specification chính thức vẫn chưa xác minh.
-- [~] **C1 navigation qualification:** có một success episode PPO và một SAC trên cùng open scenario; chưa đủ để xác nhận full qualification.
-- [ ] **C2 held-out benchmark:** 2/900 policy entries được nhận; Nav2 attempt safety-aborted; 897 entries chưa chạy. Dừng sau failure, không retry.
-- [~] **C3 analysis & optimization:** hoàn tất phân tích mô tả n=1/method; optimization, robustness và inferential comparison chưa chạy.
-- [x] **C4 release assessment:** lập assessment với quyết định **NO-GO**. Đây là deliverable đánh giá, không phải Stage C release acceptance.
+- [x] **C0 offline preparation:** protocol, manifest, and metric tooling exist; the official acceptance specification remains unverified.
+- [~] **C1 navigation qualification:** one PPO and one SAC success episode on the same open scenario; insufficient to confirm full qualification.
+- [ ] **C2 held-out benchmark:** 2/900 policy entries were accepted; the Nav2 attempt was safety-aborted; 897 entries have not run. Stopped after failure; no retry.
+- [~] **C3 analysis & optimization:** descriptive analysis for n=1/method is complete; optimization, robustness, and inferential comparison have not run.
+- [x] **C4 release assessment:** assessment prepared with a **NO-GO** decision. This is an assessment deliverable, not Stage C release acceptance.
 
-Bằng chứng mới nhất: [C3 partial analysis](stage_c_c3_partial_analysis_2026-12-09.md), [C4 release assessment](stage_c_c4_release_assessment_2026-12-09.md), [Nav2 raw run](../evidence/stage_c_c2_benchmark_20261209_09/plan/attempts/001-nav2-open-held_out_test-00-00/).
+Latest evidence: [C3 partial analysis](stage_c_c3_partial_analysis_2026-12-09.md), [C4 release assessment](stage_c_c4_release_assessment_2026-12-09.md), [Nav2 raw run](../evidence/stage_c_c2_benchmark_20261209_09/plan/attempts/001-nav2-open-held_out_test-00-00/).

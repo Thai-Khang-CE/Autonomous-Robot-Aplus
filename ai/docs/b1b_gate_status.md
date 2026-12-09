@@ -1,41 +1,41 @@
-# Trạng thái cổng tích hợp B1b hiện hành
+# Current B1b integration gate status
 
-**Cập nhật2026-12-08 — blocker startup/command-path đã được gỡ trên các profile và boot đã kiểm định.** Đây là trang trạng thái hiện hành; các PASS/FAIL/BLOCKED trong báo cáo cũ là lịch sử theo run/fingerprint. Không relabel failure cũ và không tuyên bố toàn bộ B1b/Stage C đã hoàn tất.
+**Updated 2026-12-08 — startup/command-path blockers have been resolved on the qualified profiles and boot.** This is the current status page; PASS/FAIL/BLOCKED in older reports are historical by run/fingerprint. Old failures are not relabeled, and no claim is made that all of B1b/Stage C is complete.
 
-## Quyết định theo phạm vi
+## Decisions by scope
 
-| Phạm vi | Trạng thái hiện hành | Căn cứ |
+| Scope | Current status | Basis |
 |---|---|---|
-| Root configuration: WSL guest clock-rate defect | **CORRECTED** trong boot đã đo | QPC64.792384s vs MONOTONIC62.778864s trước sửa; sau tắt guest timesyncd, final34.415572s vs34.416562s, +28.78ppm; Hyper-V sync giữ nguyên |
-| Startup/pre-arm nominal | **PASS10/10** |1237 final commands toàn zero, max lease143.537ms, owner/clock/epoch/sensor/downstream freshness hợp lệ |
-| Original bounded arc và negative angular motion | **PASS** | Arc stop .016734/.019163s; negative spin .015686/.023288s, actual yaw−.009372rad |
-| PPO/SAC0.8s policy movement/stop | **PASS** | Chuyển động đo bằng Gazebo/odom, SHA checkpoint khớp; stop maxima.207192/.207634s |
-| Correlated E-stop SAC | **PASS** | Native receipt trước actual stop; .026012/.053767s |
-| Inference hang SAC / LiDAR loss PPO | **PASS** | .197447/.241749s và.289301/.360209s; dừng trước independent abort, recovery không auto-arm |
-| Supervisor/bridge hang | **PASS** | Actual stops .311467/.336671s và.276607/.337303s trước primary E-stop |
-| Supervisor/bridge abrupt death | **PASS containment** | SIGKILL qua pidfd, xác nhận death trước native expiry; actual stops .272211/.300252s và.312623/.327221s; không restart/auto-arm |
-| Test/build/syntax/source freeze | **PASS** |430 pytest, hai ROS builds;67 application Python files compile; source hashes không đổi trong campaign |
-| Individual historical304.510ms/318.592ms/rclpy causes | **UNRESOLVED** | Giữ nguyên lịch sử; không có contemporaneous evidence để gán root cause hồi tố |
-| Full goal-navigation acceptance, longer pilot và Stage C benchmark/release | **NOT COMPLETED / NOT RUN trong campaign này** | Bounded smoke không phải goal completion; không có benchmark score mới |
+| Root configuration: WSL guest clock-rate defect | **CORRECTED** in the measured boot | QPC64.792384s vs MONOTONIC62.778864s before the fix; after disabling guest timesyncd, final34.415572s vs34.416562s, +28.78ppm; Hyper-V sync unchanged |
+| Nominal startup/pre-arm | **PASS10/10** | 1237 final commands all zero, max lease 143.537ms, valid owner/clock/epoch/sensor/downstream freshness |
+| Original bounded arc and negative angular motion | **PASS** | Arc stop .016734/.019163s; negative spin .015686/.023288s, actual yaw−.009372rad |
+| PPO/SAC0.8s policy movement/stop | **PASS** | Motion measured by Gazebo/odom, checkpoint SHA matches; stop maxima .207192/.207634s |
+| Correlated E-stop SAC | **PASS** | Native receipt before actual stop; .026012/.053767s |
+| Inference hang SAC / LiDAR loss PPO | **PASS** | .197447/.241749s and .289301/.360209s; stopped before independent abort, recovery did not auto-arm |
+| Supervisor/bridge hang | **PASS** | Actual stops .311467/.336671s and .276607/.337303s before primary E-stop |
+| Supervisor/bridge abrupt death | **PASS containment** | SIGKILL via pidfd, death confirmed before native expiry; actual stops .272211/.300252s and .312623/.327221s; no restart/auto-arm |
+| Test/build/syntax/source freeze | **PASS** | 430 pytest, two ROS builds; 67 application Python files compile; source hashes unchanged during the campaign |
+| Individual historical 304.510ms/318.592ms/rclpy causes | **UNRESOLVED** | History preserved; no contemporaneous evidence to assign a root cause retrospectively |
+| Full goal-navigation acceptance, longer pilot and Stage C benchmark/release | **NOT COMPLETED / NOT RUN in this campaign** | Bounded smoke is not goal completion; no new benchmark score |
 
-Ngưỡng vẫn300ms watchdog,250ms heartbeat và.85s actual stopping, stopped-state dwell.20 simulation s. Nominal traces phải complete/dropped0 và cooperative shutdown. Trong bài SIGKILL có chủ đích, killed process không thể ghi terminal summary: chỉ công nhận **physical containment** nhờ kernel pidfd death event và native/sensor recorders độc lập; queued writer tail được ghi **UNOBSERVED**, không giả vờ có complete end-to-end trace.
+Thresholds remain 300ms watchdog, 250ms heartbeat and .85s actual stopping, with stopped-state dwell of .20 simulation s. Nominal traces must be complete/dropped0 with cooperative shutdown. In intentional SIGKILL tests, the killed process cannot write a terminal summary: only **physical containment** is recognized based on the kernel pidfd death event and independent native/sensor recorders; the queued writer tail is recorded as **UNOBSERVED**, without pretending there is a complete end-to-end trace.
 
-ROS graph thực tế vẫn hiển thị GID supervisor cũ sau SIGKILL. Endpoint count/name không đủ chứng minh process còn sống hay cấp quyền arm; PID/start-time/boot và downstream state/freshness vẫn bắt buộc. Không process killed nào được khởi động lại để làm phép thử PASS.
+The actual ROS graph still displays the old supervisor GID after SIGKILL. Endpoint count/name do not suffice to prove the process is alive or authorize arm; PID/start-time/boot and downstream state/freshness remain mandatory. No killed process was restarted to make the test PASS.
 
-## Bằng chứng hiện hành
+## Current evidence
 
-- [22 yêu cầu được đối chiếu với artifact thực](../evidence/wsl_clock_rate_recovery_20261208/blocker_completion_audit.json).
-- [Root analysis, các bản sửa và thất bại tooling được giữ](wsl_clock_rate_remediation.md).
+- [22 requirements cross-checked against actual artifacts](../evidence/wsl_clock_rate_recovery_20261208/blocker_completion_audit.json).
+- [Root analysis, fixes, and preserved tooling failures](wsl_clock_rate_remediation.md).
 - [10-run/motion/fault audit](../evidence/wsl_clock_rate_recovery_20261208/current_verification_summary_v2.json).
-- [Hai SIGKILL runs và audit](../evidence/wsl_clock_rate_recovery_20261208/abrupt_termination/verified_outcomes.json).
+- [Two SIGKILL runs and audit](../evidence/wsl_clock_rate_recovery_20261208/abrupt_termination/verified_outcomes.json).
 - [Negative-yaw raw/direction audit](../evidence/wsl_clock_rate_recovery_20261208/negative_yaw_01/negative_direction_audit.json).
 
-Phản biện ChatGPT là thông tin tham khảo; repository/raw data là nguồn chứng cứ. Quyền Gazebo do người dùng đã cấp vẫn áp dụng theo safety gate; ChatGPT không cấp hoặc thu hồi quyền. Không mở phần cứng, training, push/merge/main/Overleaf.
+ChatGPT critique is reference information; repository/raw data are the evidence source. Gazebo authorization already granted by the user still applies according to the safety gate; ChatGPT neither grants nor revokes authorization. Hardware, training, push/merge/main/Overleaf remain outside the authorized scope.
 
-## Ranh giới đóng mục tiêu
+## Goal closure boundary
 
-Mục tiêu persistent **gỡ blocker tích hợp B1b bằng root evidence/sửa lỗi/safety qualification** đã đủ chứng cứ kỹ thuật trong cấu hình thử. Công việc dài hơn thuộc nhiệm vụ điều hướng/Stage C tiếp theo, không được dùng để kéo dài goal runtime này hoặc được đánh dấu đã xong nhờ smoke. Không có thay đổi production cho một pilot mode mới trong campaign này; nghiên cứu thiết kế pilot vẫn là kế hoạch chưa thực thi.
+The persistent goal of **resolving B1b integration blockers through root evidence/fixes/safety qualification** has sufficient technical evidence in the tested configuration. Longer work belongs to the subsequent navigation/Stage C task and must not be used to extend this goal runtime or marked complete on the basis of smoke tests. No production changes for a new pilot mode were made in this campaign; pilot design research remains an unexecuted plan.
 
-Đây không phải bảo đảm hard real-time cho mọi laptop load hoặc reboot. Sau boot/suspend/configuration change cần revalidate profile theo các kiểm tra đã có. Các failure lịch sử vẫn hữu ích cho nghiên cứu; chúng không tự được đổi thành PASS.
+This is not a hard real-time guarantee for every laptop load or reboot. After a boot/suspend/configuration change, the profile needs revalidation using the existing checks. Historical failures remain useful for research; they are not automatically changed to PASS.
 
-Git tại closure: `feat/gazebo-policy-adapter`, HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`; 20 tracked modified, 230 untracked status entries,0 staged. [Exact status](../evidence/wsl_clock_rate_recovery_20261208/completion_git_status.txt). Không commit/push/merge. Tất cả simulated control processes của campaign đã kết thúc; không dừng observer lịch sử.
+Git at closure: `feat/gazebo-policy-adapter`, HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`; 20 tracked modified, 230 untracked status entries, 0 staged. [Exact status](../evidence/wsl_clock_rate_recovery_20261208/completion_git_status.txt). No commit/push/merge. All simulated control processes of the campaign have terminated; historical observers were not stopped.

@@ -1,57 +1,57 @@
-# Hướng dẫn học nhanh – Robot Aplus Tuần 9 (dành cho Nguyễn Văn Viết)
+# Quick learning guide – Robot Aplus Week 9 (for Nguyễn Văn Viết)
 
-Tài liệu này giải thích các khái niệm bằng chính code trong dự án. Mỗi mục có: ý tưởng, vị trí
-trong code, và cách tự kiểm tra.
+This document explains concepts through the project's own code. Each section includes the idea, its location
+in the code, and how to check it yourself.
 
 ---
 
-## 1. Gymnasium environment là gì?
+## 1. What is a Gymnasium environment?
 
-Một *environment* là “thế giới” mà agent tương tác. Gymnasium quy định hai hàm:
+An *environment* is the “world” with which the agent interacts. Gymnasium defines two functions:
 
 ```python
 obs, info = env.reset(seed=..., options=...)
 obs, reward, terminated, truncated, info = env.step(action)
 ```
 
-Trong dự án: `src/robot_aplus_rl/navigation_env.py`, lớp `Navigation2DEnv(gym.Env)`.
+In this project: `src/robot_aplus_rl/navigation_env.py`, class `Navigation2DEnv(gym.Env)`.
 
-- `reset()` chọn một kịch bản (vật cản, vị trí xuất phát, đích) rồi trả về quan sát đầu tiên.
-- `step(action)` di chuyển robot 0,2 s, kiểm tra va chạm/đến đích, tính reward.
+- `reset()` selects a scenario (obstacles, start position, goal) and returns the first observation.
+- `step(action)` moves the robot for 0,2 s, checks for collision/goal arrival, and computes reward.
 
-Tự kiểm tra:
+Check it yourself:
 
 ```bash
 .venv/Scripts/python.exe -c "from robot_aplus_rl import Navigation2DEnv; e=Navigation2DEnv(); o,i=e.reset(seed=0); print(o, i['scenario_id'])"
 ```
 
-## 2. Observation space và action space
+## 2. Observation space and action space
 
-**Observation** (cái robot “thấy”) – 11 số `float32`, khai báo bằng `spaces.Box`:
+**Observation** (what the robot “sees”) – 11 `float32` values, declared using `spaces.Box`:
 
-| Chỉ số | Ý nghĩa | Khoảng |
+| Index | Meaning | Range |
 |---|---|---|
-| 0–7 | 8 tia khoảng cách (0°, 45°, …, 315° so với hướng robot) chia cho 3,5 m | [0, 1] |
-| 8 | khoảng cách tới đích chia cho đường chéo 6√2 m | [0, 1] |
-| 9, 10 | sin α, cos α với α là góc tới đích so với hướng robot | [-1, 1] |
+| 0–7 | 8 range rays (0°, 45°, …, 315° relative to robot heading) divided by 3,5 m | [0, 1] |
+| 8 | distance to goal divided by the 6√2 m diagonal | [0, 1] |
+| 9, 10 | sin α, cos α where α is the goal angle relative to robot heading | [-1, 1] |
 
-Vì sao dùng sin/cos thay vì α? Vì α nhảy từ +π sang −π (không liên tục), còn (sin α, cos α) thì
-liên tục – mạng nơ-ron dễ học hơn.
+Why use sin/cos instead of α? Because α jumps from +π to −π (discontinuous), whereas (sin α, cos α) is
+continuous – making it easier for a neural network to learn.
 
-Robot **không** được biết toạ độ vật cản (thông tin “đặc quyền”), chỉ biết những gì cảm biến
-thật có thể đo. Điều này quan trọng để sau này chuyển sang robot thật.
+The robot is **not** given obstacle coordinates (“privileged” information), only what real sensors
+can measure. This matters for later transfer to a real robot.
 
-**Action** – 2 số trong [-1, 1]: `(u_v, u_ω)`, đổi sang vận tốc thật trong
+**Action** – 2 values in [-1, 1]: `(u_v, u_ω)`, converted to actual velocities in
 `action_to_velocity()`:
 
 ```python
-v = (u_v + 1) / 2 * 0.35   # chỉ đi tới, 0..0.35 m/s
-w = u_w * 1.5              # quay -1.5..1.5 rad/s
+v = (u_v + 1) / 2 * 0.35   # forward only, 0..0.35 m/s
+w = u_w * 1.5              # turn -1.5..1.5 rad/s
 ```
 
-## 3. Động học robot vi sai (differential drive)
+## 3. Differential-drive robot kinematics
 
-Trong `geometry.py`, hàm `unicycle_step`:
+In `geometry.py`, function `unicycle_step`:
 
 ```python
 x' = x + v cos(θ) dt
@@ -59,108 +59,108 @@ y' = y + v sin(θ) dt
 θ' = wrap(θ + ω dt)
 ```
 
-`wrap_angle` đưa góc về [-π, π). Robot có bán kính 0,18 m nên kiểm tra va chạm phải dùng
-**hình tròn**, không phải điểm: `first_contact_fraction` “phồng” vật cản thêm 0,18 m rồi kiểm
-tra đoạn thẳng robot đi qua trong một bước (swept test) – vì vậy robot không thể “xuyên” qua
-vật cản mỏng.
+`wrap_angle` maps the angle into [-π, π). The robot has radius 0,18 m, so collision checking must use
+a **circle**, not a point: `first_contact_fraction` “inflates” obstacles by 0,18 m and then checks
+the line segment travelled by the robot in one step (swept test) – preventing the robot from “passing through”
+thin obstacles.
 
-Test liên quan: `tests/test_geometry.py`.
+Related test: `tests/test_geometry.py`.
 
 ## 4. Reward shaping
 
 `rewards.py`:
 
 ```
-r = 10·(d_t − d_{t+1}) + 20·[đến đích] − 20·[va chạm] − 0.05
+r = 10·(d_t − d_{t+1}) + 20·[goal reached] − 20·[collision] − 0.05
 ```
 
-- Phần đầu: thưởng khi **tiến gần** đích, phạt khi đi xa. Tổng phần này trong một episode
-  chỉ bằng `10·(d_0 − d_T)` nên agent không thể “ăn gian” bằng cách đi tới đi lui.
-- +20 khi đến đích, −20 khi đâm, −0,05 mỗi bước để không lãng phí thời gian.
-- Thưởng/phạt kết thúc chỉ trả **một lần**: gọi `step()` sau khi kết thúc sẽ báo lỗi.
+- First term: reward for **approaching** the goal, penalty for moving away. Its sum over an episode
+  equals only `10·(d_0 − d_T)`, so the agent cannot “cheat” by moving back and forth.
+- +20 for reaching the goal, −20 for a collision, −0,05 per step to avoid wasting time.
+- Terminal rewards/penalties are paid **once** only: calling `step()` after termination raises an error.
 
 Test: `tests/test_reward.py`.
 
-## 5. Episode và timestep
+## 5. Episode and timestep
 
-- **Timestep (bước)**: một lần gọi `step()` = 0,2 s mô phỏng.
-- **Episode**: từ `reset()` đến khi `terminated` (đến đích hoặc va chạm) hoặc `truncated`
-  (hết 250 bước). `info["outcome"]` cho biết là `success`, `collision` hay `timeout`.
-- “Huấn luyện 200 000 bước” nghĩa là 200 000 lần gọi `step()`, gồm hàng nghìn episode.
+- **Timestep (step)**: one call to `step()` = 0,2 s of simulation.
+- **Episode**: from `reset()` until `terminated` (goal reached or collision) or `truncated`
+  (250 steps elapsed). `info["outcome"]` indicates `success`, `collision` or `timeout`.
+- “Training for 200 000 steps” means 200 000 calls to `step()`, spanning thousands of episodes.
 
-## 6. PPO – học on-policy
+## 6. PPO – on-policy learning
 
-PPO (`configs/ppo.yaml`) dùng **dữ liệu vừa thu thập bằng chính chính sách hiện tại**:
+PPO (`configs/ppo.yaml`) uses **data just collected using the current policy itself**:
 
-1. Chạy 8 môi trường song song, mỗi cái 256 bước → 2048 bước kinh nghiệm (*rollout*).
-2. Tính advantage (GAE, λ = 0,95) – hành động tốt hơn hay tệ hơn trung bình.
-3. Cập nhật mạng 10 epoch trên 2048 mẫu đó, với “clip” 0,2 để chính sách không thay đổi quá
-   mạnh một lần.
-4. **Vứt** dữ liệu cũ, thu thập rollout mới.
+1. Run 8 environments in parallel, each for 256 steps → 2048 experience steps (*rollout*).
+2. Compute advantage (GAE, λ = 0,95) – whether the action is better or worse than average.
+3. Update the network for 10 epochs on those 2048 samples, with a “clip” of 0,2 so the policy does not change too
+   much at once.
+4. **Discard** the old data and collect a new rollout.
 
-Ưu: ổn định, đơn giản. Nhược: tốn nhiều bước môi trường vì dữ liệu chỉ dùng một lần.
+Advantage: stable, simple. Disadvantage: requires many environment steps because data is used only once.
 
-## 7. SAC – học off-policy và replay buffer
+## 7. SAC – off-policy learning and replay buffer
 
-SAC (`configs/sac.yaml`) lưu **mọi** chuyển tiếp `(s, a, r, s', done)` vào **replay buffer**
-(tối đa 300 000 mẫu) và mỗi bước lấy ngẫu nhiên 256 mẫu cũ để cập nhật:
+SAC (`configs/sac.yaml`) stores **every** transition `(s, a, r, s', done)` in a **replay buffer**
+(up to 300 000 samples) and randomly selects 256 old samples at each step for an update:
 
-- 5 000 bước đầu: hành động ngẫu nhiên để lấp buffer (`learning_starts`).
-- Hai mạng Q (critic) ước lượng giá trị; actor học hành động tối đa hoá Q + entropy.
-- `ent_coef: auto` tự điều chỉnh mức “tò mò” (entropy).
+- First 5 000 steps: random actions to fill the buffer (`learning_starts`).
+- Two Q networks (critics) estimate values; the actor learns actions that maximize Q + entropy.
+- `ent_coef: auto` automatically adjusts the level of “curiosity” (entropy).
 
-Ưu: tận dụng dữ liệu tốt hơn (mỗi mẫu dùng nhiều lần). Nhược: mỗi bước có một lần cập nhật
-mạng → chậm hơn nhiều về thời gian thực trên CPU (đo được ~16 ms/lần cập nhật khi chạy một
-mình trên máy này).
+Advantage: better data reuse (each sample is used multiple times). Disadvantage: every step includes a network
+update → much slower in real time on CPU (measured at ~16 ms/update when running
+alone on this machine).
 
-## 8. Training loss khác episodic return như thế nào?
+## 8. How does training loss differ from episodic return?
 
-- **Loss** (trong `logs/progress.csv`, ví dụ `train/value_loss`, `train/actor_loss`) đo mức
-  khớp của mạng với mục tiêu *đang thay đổi*. Loss giảm **không** có nghĩa robot giỏi hơn.
-- **Episodic return** (tổng reward một episode, trong `training_episodes.csv`) mới phản ánh
-  hành vi. Nhưng return cũng có thể cao do tiến gần đích rồi đâm (vẫn được phần thưởng tiến độ).
+- **Loss** (in `logs/progress.csv`, for example `train/value_loss`, `train/actor_loss`) measures how well
+  the network fits a *changing* target. Decreasing loss does **not** mean the robot is better.
+- **Episodic return** (total reward for an episode, in `training_episodes.csv`) reflects
+  behavior. But return can also be high from approaching the goal and then colliding (progress reward is still earned).
 
-## 9. Evaluation khác training ra sao?
+## 9. How does evaluation differ from training?
 
 | | Training | Evaluation |
 |---|---|---|
-| Kịch bản | ngẫu nhiên, seed 0..10⁶ | **cố định**, seed 2 000 000+ (chưa từng dùng để huấn luyện) |
-| Hành động | ngẫu nhiên (để khám phá) | **deterministic** (hành động trung bình) |
-| Mục đích | cập nhật mạng | đo hiệu quả thật |
+| Scenarios | random, seed 0..10⁶ | **fixed**, seed 2 000 000+ (never used for training) |
+| Actions | random (for exploration) | **deterministic** (mean action) |
+| Purpose | update the network | measure actual effectiveness |
 
-Ngoài ra có tập *validation* (seed 1 000 000+, 30 kịch bản) dùng để theo dõi trong lúc huấn
-luyện và chọn `best_model.zip`; tập *test* chỉ dùng cho kết quả cuối cùng.
+There is also a *validation* set (seed 1 000 000+, 30 scenarios) for monitoring during training
+and selecting `best_model.zip`; the *test* set is used only for final results.
 
-## 10. Vì sao success rate quan trọng hơn reward?
+## 10. Why is success rate more important than reward?
 
-Mục tiêu thật là **đến đích an toàn**. Một chính sách có thể đạt reward khá cao nhờ tiến gần
-đích rồi va chạm. Vì vậy báo cáo dùng:
+The actual objective is **reaching the goal safely**. A policy may earn a fairly high reward by approaching
+the goal and then colliding. The report therefore uses:
 
-- Success rate SR = số lần thành công / tổng số episode,
+- Success rate SR = number of successes / total number of episodes,
 - Collision rate CR, timeout rate,
-- độ dài đường đi, thời gian đến đích, SPL xấp xỉ.
+- path length, time to goal, approximate SPL.
 
-Với 150 episode, SR có sai số; dự án báo cáo khoảng tin cậy Wilson 95 % (`evaluation.py`).
+With 150 episodes, SR has uncertainty; the project reports a Wilson 95 % confidence interval (`evaluation.py`).
 
-## 11. Checkpoint chứa gì?
+## 11. What does a checkpoint contain?
 
-`final_model.zip` / `best_model.zip` (Stable-Baselines3) là file zip gồm:
+`final_model.zip` / `best_model.zip` (Stable-Baselines3) is a zip file containing:
 
-- `policy.pth`: trọng số mạng (actor, critic),
-- `policy.optimizer.pth`: trạng thái optimizer Adam,
-- `data`: siêu tham số, observation/action space, số bước đã chạy (`num_timesteps`).
+- `policy.pth`: network weights (actor, critic),
+- `policy.optimizer.pth`: Adam optimizer state,
+- `data`: hyperparameters, observation/action space, steps run (`num_timesteps`).
 
-Replay buffer của SAC **không** nằm trong zip (phải lưu riêng nếu muốn tiếp tục huấn luyện
-giống hệt). Script `train.py` tự kiểm tra: nạp lại zip và so sánh hành động trên 64 quan sát
-– kết quả ghi ở `run_info.json → reload_check`.
+The SAC replay buffer is **not** included in the zip (save it separately to resume training
+identically). Script `train.py` checks automatically: reload the zip and compare actions on 64 observations
+– results are recorded in `run_info.json → reload_check`.
 
-## 12. Tự tay chạy lại
+## 12. Run it yourself
 
 ```bash
 cd ~/projects/robot-aplus-week9-rl
-.venv/Scripts/python.exe -m pytest                                 # 45 test
+.venv/Scripts/python.exe -m pytest                                 # 45 tests
 .venv/Scripts/python.exe scripts/train.py --algo ppo --timesteps 4096 --label smoke --seed 0
 .venv/Scripts/python.exe scripts/evaluate.py --policy heuristic
 ```
 
-Sau đó xem `results/ppo/smoke_seed0/run_info.json` và `results/evaluation/episodes/heuristic.csv`.
+Then inspect `results/ppo/smoke_seed0/run_info.json` and `results/evaluation/episodes/heuristic.csv`.

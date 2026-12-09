@@ -1,74 +1,74 @@
-# B1b: khắc phục race giữa arm supervisor và watchdog downstream
+# B1b: fixing the race between supervisor arm and the downstream watchdog
 
-**Ngày:** 2026-12-07
+**Date:** 2026-12-07
 **Branch / HEAD:** feat/gazebo-policy-adapter / 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158
-**Quyết định:** Nguyên nhân của lần SAC pre-arm failure đã được xác định và có sửa ở supervisor; xác minh tích hợp cho sửa đổi mới **BLOCKED**, vì phép kiểm tra dịch vụ E-stop dừng trước khi arm. Không chạy lại policy hay chuyển động.
+**Decision:** The cause of the SAC pre-arm failure has been identified and a supervisor fix is available; integration verification of the new change is **BLOCKED**, because the E-stop service check stops before arm. No policy or motion rerun.
 
-## Nguyên nhân đã xác nhận
+## Confirmed cause
 
-Trong evidence stage_c_sac_policy_smoke_20261207_01, trình tự arm cho phép supervisor chuyển candidate trước khi watchdog downstream xác nhận trạng thái leased:
+In evidence stage_c_sac_policy_smoke_20261207_01, the arm sequence allowed the supervisor to forward candidates before the downstream watchdog acknowledged the leased state:
 
-| Sự kiện | CLOCK_MONOTONIC | Bằng chứng |
+| Event | CLOCK_MONOTONIC | Evidence |
 |---|---:|---|
-| Supervisor chấp nhận arm trong khi downstream còn zero_only | 168357.669998 s | supervisor.jsonl, arm_transition accepted=true |
-| Gọi service arm của Gazebo | 168357.686625 s | gazebo_service_calls.jsonl |
-| Supervisor quyết định phát candidate khác zero khi downstream vẫn zero_only | 168357.857355 s | supervisor.jsonl, output_linear=0.00593748, output_angular=0.02968742 |
-| ROS observer ghi nhận lệnh cuối khác zero | 168357.857896 s | final_commands.csv |
-| Watchdog nhận lệnh trong cùng khoảng thời gian | 168357.857872 s | watchdog.jsonl, cùng WSL boot ID |
-| Supervisor quan sát downstream chuyển sang invalid_command | 168357.861521 s | supervisor.jsonl |
-| Service arm downstream trả thất bại | 168358.081239 s | gazebo_service_calls.jsonl, response rỗng, success=false |
+| Supervisor accepted arm while downstream was still zero_only | 168357.669998 s | supervisor.jsonl, arm_transition accepted=true |
+| Gazebo arm service called | 168357.686625 s | gazebo_service_calls.jsonl |
+| Supervisor decided to publish a nonzero candidate while downstream was still zero_only | 168357.857355 s | supervisor.jsonl, output_linear=0.00593748, output_angular=0.02968742 |
+| ROS observer recorded a nonzero final command | 168357.857896 s | final_commands.csv |
+| Watchdog received a command within the same interval | 168357.857872 s | watchdog.jsonl, same WSL boot ID |
+| Supervisor observed downstream transition to invalid_command | 168357.861521 s | supervisor.jsonl |
+| Downstream arm service returned failure | 168358.081239 s | gazebo_service_calls.jsonl, empty response, success=false |
 
-Hai mốc observer/receiver cách nhau khoảng 24 µs, cùng CLOCK_MONOTONIC và boot ID. Twist không có ID duy nhất, nên đây là tương quan theo thời gian, không phải ghép chính xác từng message. Kết luận nhân quả được củng cố bởi trạng thái chuyển ngay sau đó và nhánh C++ OnCommand(): watchdog ở trạng thái chưa arm sẽ latch invalid_command khi nhận lệnh khác zero; OnArm() chỉ chấp nhận zero command, không latch và lease còn mới. Vì vậy service arm bị từ chối. Đây là nguyên nhân của lần SAC pre-arm failure nói trên; không chứng minh hay giải thích hồi tố các lỗi watchdog lịch sử.
+The observer/receiver timestamps are approximately 24 µs apart, with the same CLOCK_MONOTONIC and boot ID. Twist has no unique ID, so this is a temporal correlation, not an exact per-message match. The causal conclusion is strengthened by the state transition immediately afterward and the C++ OnCommand() branch: an unarmed watchdog latches invalid_command when it receives a nonzero command; OnArm() only accepts a zero command, no latch, and a fresh lease. The arm service was therefore rejected. This is the cause of the SAC pre-arm failure above; it does not prove or retrospectively explain historical watchdog failures.
 
-## Sửa đổi fail-closed
+## Fail-closed change
 
-Trong ai/src/robot_aplus_rl/ros_command_supervisor.py:
+In ai/src/robot_aplus_rl/ros_command_supervisor.py:
 
-- Supervisor arm chỉ khởi tạo trạng thái chờ downstream acknowledgement.
-- Trong lúc chờ, mọi policy candidate bị bỏ; timer supervisor tiếp tục gửi zero.
-- Chỉ mở candidate mới sau status downstream mới hơn arm request, có leased, wheel_targets_zero=true, status cùng boot, PID và epoch downstream, nguồn thời gian fresh trong epoch supervisor, và process start identity vẫn khớp.
-- Candidate đến trước acknowledgement không được lưu để dùng lại.
-- Status sai/malformed, đổi PID/epoch, stale status hoặc wheel state không an toàn làm supervisor disarm và phát zero.
-- Gate trước arm cũng yêu cầu status zero_only, wheel zero, process đang tồn tại và status có boot/epoch/PID/source timestamp hợp lệ.
+- Supervisor arm only initializes the state waiting for downstream acknowledgement.
+- While waiting, all policy candidates are dropped; the supervisor timer continues sending zero.
+- New candidates are enabled only after downstream status newer than the arm request, with leased, wheel_targets_zero=true, status matching downstream boot, PID and epoch, a fresh source timestamp within the supervisor epoch, and a still-matching process start identity.
+- Candidates arriving before acknowledgement are not retained for reuse.
+- Invalid/malformed status, PID/epoch changes, stale status or unsafe wheel state cause supervisor disarm and zero publication.
+- The pre-arm gate also requires zero_only status, zero wheels, a live process and status with valid boot/epoch/PID/source timestamp.
 
-Không sửa command message, QoS, watchdog timeout 300 ms, stop threshold 0.85 s, velocity/acceleration limits hay logic watchdog. Không có auto-arm.
+No changes to the command message, QoS, watchdog timeout 300 ms, stop threshold 0.85 s, velocity/acceleration limits or watchdog logic. No auto-arm.
 
-Regression mới trong ai/tests/test_ros_command_routes.py bao phủ candidate bị chặn trước lease acknowledgement, mở gate sau status leased zero mới, wheel target khác zero, epoch đổi, boot/PID/status metadata sai hoặc process không tồn tại.
+New regression coverage in ai/tests/test_ros_command_routes.py covers candidates blocked before lease acknowledgement, gate opening after fresh leased zero status, nonzero wheel targets, epoch changes, invalid boot/PID/status metadata or a nonexistent process.
 
-## Kiểm chứng
+## Verification
 
-| Kiểm tra | Kết quả | Bằng chứng |
+| Check | Result | Evidence |
 |---|---|---|
-| Tập trung supervisor/route tests | **PASS, exit 0** | ../evidence/arm_race_remediation_20261207_01/pytest_focused_final.log |
-| Toàn bộ pytest | **PASS, 350 tests, exit 0** | ../evidence/arm_race_remediation_20261207_01/pytest_full_final.log |
+| Focused supervisor/route tests | **PASS, exit 0** | ../evidence/arm_race_remediation_20261207_01/pytest_focused_final.log |
+| Full pytest suite | **PASS, 350 tests, exit 0** | ../evidence/arm_race_remediation_20261207_01/pytest_full_final.log |
 | ROS build | **PASS, 2 packages, exit 0** | ../evidence/arm_race_remediation_20261207_01/colcon_build_final.log |
 | compileall | **PASS, exit 0** | ../evidence/arm_race_remediation_20261207_01/verification_summary.json |
-| py_compile hai file đã sửa | **PASS, exit 0** | ../evidence/arm_race_remediation_20261207_01/verification_summary.json |
+| py_compile of the two modified files | **PASS, exit 0** | ../evidence/arm_race_remediation_20261207_01/verification_summary.json |
 | git diff --check | **PASS, exit 0** | ../evidence/arm_race_remediation_20261207_01/verification_summary.json |
 
-Môi trường: Ubuntu 24.04 WSL2, ROS 2 Jazzy, Gazebo Harmonic 8.15.0, Python 3.12.3, rmw_fastrtps_cpp, boot ID ea28c212-0d30-44cc-b9fd-3ed571f00fdf.
+Environment: Ubuntu 24.04 WSL2, ROS 2 Jazzy, Gazebo Harmonic 8.15.0, Python 3.12.3, rmw_fastrtps_cpp, boot ID ea28c212-0d30-44cc-b9fd-3ed571f00fdf.
 
-### Tích hợp zero-only sau sửa
+### Zero-only integration after the fix
 
-Một lần chạy verifier mới zero_only_prearm dừng **trước arm** tại RuntimeError("downstream abort service is missing or already latched"). Watchdog status vẫn là zero_only, wheel_targets_zero=true; có 1 ROS clock publisher, 101 scan, 242 odom, 336 TF và 279 watchdog-status samples. Có 84 watchdog receives và 84 lease refreshes. 11 lệnh cuối đã ghi đều zero; không có hàng nào wheel target khác zero; ground-truth pose đứng nguyên và độ trôi odometry tối đa là 1.53e-15 m. Không supervisor arm, downstream arm hay policy motion xảy ra.
+A new zero_only_prearm verifier run stopped **before arm** at RuntimeError("downstream abort service is missing or already latched"). Watchdog status remained zero_only, wheel_targets_zero=true; there were 1 ROS clock publisher, 101 scan, 242 odom, 336 TF and 279 watchdog-status samples. There were 84 watchdog receives and 84 lease refreshes. All 11 recorded final commands were zero; no row had nonzero wheel targets; ground-truth pose remained stationary and maximum odometry drift was 1.53e-15 m. No supervisor arm, downstream arm or policy motion occurred.
 
-Run này xác nhận khởi động và zero-only command flow, nhưng **không đi qua phép kiểm tra E-stop service và không kiểm thử được handshake arm mới**. Verifier hiện không lưu riêng cặp transport_ok/response của probe; vì thế chưa phân biệt được service discovery/transport timeout với phản hồi đã latch. Không được coi lỗi này là đã sửa hoặc đoán nguyên nhân.
+This run confirms startup and zero-only command flow, but **did not pass the E-stop service check and could not test the new arm handshake**. The verifier currently does not separately record the probe's transport_ok/response pair; therefore service discovery/transport timeout cannot yet be distinguished from an already-latched response. This error must not be considered fixed or its cause guessed.
 
-Raw evidence, không ghi đè lần thất bại:
+Raw evidence, without overwriting the failed run:
 
-- Lần SAC thất bại do arm race: ../evidence/stage_c_sac_policy_smoke_20261207_01/
-- Lần zero-only dừng trước arm: ../evidence/arm_race_remediation_20261207_01/zero_only_prearm/
-- Tổng hợp kiểm chứng và Git snapshot: ../evidence/arm_race_remediation_20261207_01/verification_summary.json
+- SAC failure due to the arm race: ../evidence/stage_c_sac_policy_smoke_20261207_01/
+- Zero-only run stopped before arm: ../evidence/arm_race_remediation_20261207_01/zero_only_prearm/
+- Verification summary and Git snapshot: ../evidence/arm_race_remediation_20261207_01/verification_summary.json
 
-## Quyết định gate
+## Gate decision
 
-- **PASS:** Root cause cụ thể của SAC arm race được tái dựng; sửa đổi supervisor và offline regression.
-- **FAIL:** Tích hợp zero-only mới dừng ở probe dịch vụ E-stop; không đủ bằng chứng để xác nhận arm handshake mới chạy trên supervisor/watchdog thật.
-- **BLOCKED:** B1b motion gate vẫn đóng. Không chạy SAC/PPO motion, navigation, benchmark hoặc Stage C motion.
-- **NOT RUN:** SAC retry sau sửa, PPO, goal completion, mở rộng thời lượng và benchmark.
+- **PASS:** The specific root cause of the SAC arm race was reconstructed; supervisor change and offline regression.
+- **FAIL:** New zero-only integration stopped at the E-stop service probe; insufficient evidence to confirm the new arm handshake runs on the real supervisor/watchdog.
+- **BLOCKED:** The B1b motion gate remains closed. No SAC/PPO motion, navigation, benchmark or Stage C motion.
+- **NOT RUN:** SAC retry after the fix, PPO, goal completion, duration extension and benchmark.
 
-Các mốc watchdog 304.510 ms, publish 318.592 ms và rclpy RuntimeError lịch sử vẫn **UNRESOLVED**. Không có commit, push, merge hay thay đổi main. Ngưỡng 300 ms và 0.85 s được giữ nguyên.
+The historical watchdog 304.510 ms, publish 318.592 ms and rclpy RuntimeError remain **UNRESOLVED**. No commit, push, merge or changes to main. The 300 ms and 0.85 s thresholds remain unchanged.
 
-## Cập nhật 2026-12-08 — native E-stop probe và candidate boundary
+## Update 2026-12-08 — native E-stop probe and candidate boundary
 
-Native read-only readiness probe đã qua fixture có subscription và tích hợp Gazebo zero-only; explicit arm/lease acknowledgement đã quan sát. Candidate tạo trước ack nhưng đến sau ack được tái hiện bằng regression FAIL và đã sửa; 370 tests PASS. Ba phiên zero-only khác mục tiêu PASS, không có chuyển động. Lỗi timing lịch sử vẫn UNRESOLVED, B1b motion acceptance chưa hoàn tất. Chi tiết và raw evidence: [estop_probe_recovery.md](estop_probe_recovery.md).
+The native read-only readiness probe passed a fixture with a subscription and Gazebo zero-only integration; explicit arm/lease acknowledgement was observed. A candidate created before ack but arriving after ack was reproduced with a FAIL regression and fixed; 370 tests PASS. Three zero-only sessions with different objectives PASS, with no motion. Historical timing errors remain UNRESOLVED, B1b motion acceptance is not complete. Details and raw evidence: [estop_probe_recovery.md](estop_probe_recovery.md).

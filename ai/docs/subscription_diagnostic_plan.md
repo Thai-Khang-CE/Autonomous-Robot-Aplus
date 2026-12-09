@@ -1,24 +1,24 @@
-# Chẩn đoán subscription và supervisor decision trong Stage B1b
+# Subscription and supervisor decision diagnostics in Stage B1b
 
-Trạng thái: phương án đã trao đổi với ChatGPT qua Chrome; implementation và integration mới NOT RUN. Đây là review kỹ thuật, không phải bằng chứng runtime PASS hay phê duyệt mở motion. B1b policy gate vẫn BLOCKED; Stage C chưa có scope chính thức.
+Status: the approach has been discussed with ChatGPT through Chrome; new implementation and integration are NOT RUN. This is a technical review, not runtime PASS evidence or approval to enable motion. The B1b policy gate remains BLOCKED; Stage C has no official scope yet.
 
-## Phạm vi tối thiểu
+## Minimum scope
 
-1. Fixture riêng từng subscription, không phát command khác zero. Ghi topic/type, object identity, PID/TID, boot ID, monotonic clock trước bước take; ghi exception và re-raise nguyên trạng. Không sửa ROS installation. Nếu dùng executor adapter cho diagnostic thì kiểm tra tương thích với phiên bản rclpy hiện có; không đưa nó vào production chỉ để đổi kết quả.
-2. GID từ graph chỉ mô tả endpoint được quan sát; không mặc định đó là source của message gây lỗi. Khi thiếu message info hoặc match duy nhất, ghi UNOBSERVED/AMBIGUOUS.
-3. Trace candidate callback và supervisor tick: local sequence, candidate created/received time, epoch, arm state, TF, sensor source/receipt times, downstream status, exact reason và output. Snapshot lấy từ chính feedback/decision đã được production logic sử dụng; không gọi snapshot lần hai để tái tạo trạng thái. Local sequence không đổi Twist semantics và không giả là ID xuyên bridge.
-4. Writer không chặn đường điều khiển; ghi counters, drop/error, lifecycle completion và clock/boot provenance. Trace thiếu hoặc overhead không chấp nhận được giữ gate BLOCKED.
-5. Offline fault injection phải chứng minh đúng subscription được định danh, exception vẫn lan ra, cleanup giữ fail-closed, stale/previous-epoch state không được arm. Bắt được exception dự kiến là diagnostic capture PASS, không phải runtime stability PASS.
-6. Chỉ sau offline checks đạt mới cân nhắc một isolated zero-only integration: owner hợp lệ, clock/current epoch và downstream fresh, explicit arm, mọi final command/wheel targets zero, correlated stop, clean shutdown. Dừng ngay ở mandatory failure; không retry tự động.
+1. Separate fixture for each subscription, with no nonzero commands published. Record topic/type, object identity, PID/TID, boot ID, monotonic clock before the take step; record the exception and re-raise it unchanged. Do not modify the ROS installation. If an executor adapter is used for diagnostics, check compatibility with the existing rclpy version; do not add it to production merely to change the result.
+2. GID from the graph only describes an observed endpoint; do not assume it is the source of the message causing the error. When message info or a unique match is missing, record UNOBSERVED/AMBIGUOUS.
+3. Trace the candidate callback and supervisor tick: local sequence, candidate created/received time, epoch, arm state, TF, sensor source/receipt times, downstream status, exact reason and output. Take the snapshot from the exact feedback/decision used by production logic; do not call snapshot a second time to reconstruct state. The local sequence does not change Twist semantics and must not pretend to be an ID across the bridge.
+4. The writer must not block the control path; record counters, drop/error, lifecycle completion and clock/boot provenance. Missing traces or unacceptable overhead keep the gate BLOCKED.
+5. Offline fault injection must demonstrate that the correct subscription is identified, exceptions still propagate, cleanup remains fail-closed, and stale/previous-epoch state cannot arm. Catching the expected exception is diagnostic capture PASS, not runtime stability PASS.
+6. Only after offline checks pass should an isolated zero-only integration be considered: valid owner, fresh clock/current epoch and downstream, explicit arm, all final commands/wheel targets zero, correlated stop, clean shutdown. Stop immediately at a mandatory failure; no automatic retry.
 
-## Điều kiện quyết định
+## Decision conditions
 
-- Diagnostic capture PASS: trace đầy đủ, dropped=0, đúng topic/type và state thực dùng, exception propagation còn nguyên.
-- Integration PASS: một arm, toàn zero, không watchdog fault trong cửa sổ yêu cầu, correlated stop và shutdown hợp lệ.
-- Có thể đồng thời DIAGNOSTIC CAPTURE PASS và INTEGRATION FAIL; không gộp hai kết quả.
-- Không đủ timestamp/source identity hoặc callback-state: BLOCKED/UNOBSERVED.
-- Giữ watchdog 300 ms và emergency-stop criterion 0.85 s. Không SAC/PPO motion, training, sửa main, push/merge, Overleaf hoặc checkpoint.
+- Diagnostic capture PASS: complete trace, dropped=0, correct topic/type and actual state used, exception propagation preserved.
+- Integration PASS: one arm, all zero, no watchdog fault during the required window, valid correlated stop and shutdown.
+- DIAGNOSTIC CAPTURE PASS and INTEGRATION FAIL can occur together; do not combine the two results.
+- Insufficient timestamp/source identity or callback-state: BLOCKED/UNOBSERVED.
+- Retain the 300 ms watchdog and 0.85 s emergency-stop criterion. No SAC/PPO motion, training, changes to main, push/merge, Overleaf or checkpoints.
 
-## Bằng chứng nền
+## Background evidence
 
-Xem sac_motion_qualification.md và ai/evidence/b1b_motion_gate_2026-12-06/sac_08s_run1/offline_sac_evidence_audit.json. Audit cũ không thể được bổ sung hồi tố bằng snapshot mới. Historical failures giữ nguyên UNRESOLVED.
+See sac_motion_qualification.md and ai/evidence/b1b_motion_gate_2026-12-06/sac_08s_run1/offline_sac_evidence_audit.json. The old audit cannot be retroactively supplemented with a new snapshot. Historical failures remain UNRESOLVED.

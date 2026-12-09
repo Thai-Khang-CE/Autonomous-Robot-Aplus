@@ -1,5 +1,5 @@
-# B1b — Kết quả điều hướng có kiểm soát
+# B1b — Controlled navigation results
 
-**NOT RUN — cổng B1a chưa đạt.** Không chạy thử chuyển động tốc độ thấp, PPO, SAC hoặc điều hướng tới goal trong Gazebo. Không có trajectory chuyển động, outcome, thời gian dừng từ trạng thái đang chạy, hay metric Gazebo để so với mô phỏng số 2D.
+**NOT RUN — B1a gate not met.** No low-speed motion, PPO, SAC or goal-navigation tests were run in Gazebo. There are no motion trajectories, outcomes, stopping times from movement or Gazebo metrics to compare with numerical 2D simulation.
 
-B1a đã dùng `baseline.sdf` để kiểm tra zero-only và giữ pose đứng yên. World có mặt sàn khai báo 12 × 10 m, chưa có tường chắn chu vi trong source. Scan lúc kiểm tra có 360/360 `+Inf`, nằm ngoài chính sách mặc định của adapter. Trước các ca chuyển động cần xác minh quy ước no-return và một biên an toàn có thể kiểm tra được. Checkpoint lịch sử không được nạp cho các ca này. [Tiêu chí còn thiếu](downstream_stop_verification.md)
+B1a used `baseline.sdf` for zero-only checks and maintained a stationary pose. The world declares a 12 × 10 m floor, with no perimeter walls in source. The scan during verification had 360/360 `+Inf`, outside the adapter's default policy. Before motion cases, the no-return convention and a verifiable safety boundary require validation. Historical checkpoints were not loaded for these cases. [Missing criteria](downstream_stop_verification.md)

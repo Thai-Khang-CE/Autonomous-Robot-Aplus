@@ -1,98 +1,98 @@
-# B1b — readiness cuối và độ trễ handoff arm
+# B1b — Final Readiness and Arm Handoff Latency
 
-## Phạm vi và bằng chứng
+## Scope and evidence
 
-Tiếp tục cùng Stage B1b trên branch `feat/gazebo-policy-adapter`, HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`. Dùng lại ROS Jazzy, Gazebo Harmonic 8.15.0, Python 3.12.3, venv và overlay `arm_probe_verification_20261208`; không cài package hoặc thay checkpoint. World validation `open-validation-00-00`, LiDAR 20 Hz simulation, caps 0,02 m/s và 0,04 rad/s. Mỗi run là một process/domain/partition riêng.
+Continue the same Stage B1b work on branch `feat/gazebo-policy-adapter`, HEAD `8d421dd0944b6ee0d47b216ff4b2f2617ccaa158`. Reuse ROS Jazzy, Gazebo Harmonic 8.15.0, Python 3.12.3, the venv and overlay `arm_probe_verification_20261208`; install no packages and change no checkpoints. Validation world `open-validation-00-00`, LiDAR 20Hz simulation, caps 0.02m/s and 0.04rad/s. Each run used its own process/domain/partition.
 
-Evidence: `ai/evidence/b1b_navigation_gate_current_20261208/`. Cùng boot ID `52dd9e54-ea03-480f-b64d-38c797ce6fe3`, `CLOCK_MONOTONIC`; simulation time lưu riêng. Python trace không có trường clock: auditor đối chiếu source `time.monotonic_ns`, interpreter, provenance hash và boot ID thay vì gán trường giả. Không ghép các Twist zero bằng payload.
+Evidence: `ai/evidence/b1b_navigation_gate_current_20261208/`. Same boot ID `52dd9e54-ea03-480f-b64d-38c797ce6fe3`, `CLOCK_MONOTONIC`; simulation time is recorded separately. The Python trace has no clock field: the auditor compared source `time.monotonic_ns`, interpreter, provenance hash, and boot ID rather than assigning a fabricated field. Identical zero Twist messages were not matched by payload.
 
-Không đổi watchdog **300 ms**, emergency-stop **0,85 s**, heartbeat abort **250 ms**, policy window **0,8 s**, hoặc stopped-state dwell **0,20 simulation s**. Không thay QoS, executor, checkpoint, source mô hình hoặc Overleaf.
+Do not change watchdog **300ms**, emergency stop **0.85s**, abort heartbeat **250ms**, policy window **0.8s**, or stopped-state dwell **0.20 simulation s**. Do not change QoS, executor, checkpoint, model source, or Overleaf.
 
-## Lỗi readiness đã xác định
+## Confirmed readiness failure
 
-PPO `ppo_01` trước bản sửa handoff PASS: 11 nonzero final commands, ground-truth displacement 5,304 mm, stop Gazebo/odometry 7,436/27,082 ms. Khoảng cách đích tăng từ 3,551056 lên 3,551555 m; đây là smoke movement, **không phải navigation success**.
+PPO `ppo_01`, before the handoff fix, PASSed: 11 nonzero final commands, ground-truth displacement 5.304mm, stop Gazebo/odometry 7.436/27.082ms. Goal distance increased from 3.551056 to 3.551555m; this was smoke movement, **not navigation success**.
 
-SAC `sac_01` kế tiếp FAIL trước arm. Supervisor và native trace cho thấy:
+The next SAC run `sac_01` FAILed before arm. Supervisor and native traces showed:
 
-| Sự kiện | Monotonic s |
+| Event | Monotonic s |
 |---|---:|
-| Supervisor readiness được observer nhận là hợp lệ | 24181,934685 |
-| Native arm client hoàn tất read-only warmup | 24182,247861 |
-| Supervisor đánh giá explicit arm | 24182,303659 |
-| Scan cuối trong supervisor, stamp sim 2,55 s | 24181,869303 |
+| Supervisor readiness observed as valid | 24181.934685 |
+| Native arm client completed read-only warmup | 24182.247861 |
+| Supervisor evaluated explicit arm | 24182.303659 |
+| Last scan in supervisor, sim stamp 2.55s | 24181.869303 |
 
-Readiness tới arm trễ **368,974 ms**, gồm warmup **259,882 ms**. Scan đã cũ **434,356 ms** khi arm; downstream status chỉ cũ 35,845 ms. Hai supervisor decisions kề trước/sau arm ghi cùng scan timestamp. `can_arm()` bắt buộc từ chối dữ liệu quá 300 ms. Có 253 final commands đều zero, không watchdog expiry, không downstream arm; supervisor từ chối đúng. Phân tích máy đọc: `sac_01/prearm_failure_analysis.json`.
+The readiness-to-arm delay was **368.974ms**, including **259.882ms** of warmup. The scan was stale by **434.356ms** at arm; downstream status was stale by only 35.845ms. Two adjacent supervisor decisions before/after arm had the same scan timestamp. `can_arm()` is required to reject data older than 300ms. All 253 final commands were zero, no watchdog expiry, no downstream arm; the supervisor correctly rejected it. Machine-readable analysis: `sac_01/prearm_failure_analysis.json`.
 
-Harness đặt warmup sau kiểm tra readiness cuối. Đã chuyển toàn bộ chuẩn bị native client lên trước vòng kiểm tra freshness cuối; vẫn một explicit arm, không retry/auto-arm. `prearm_sequence.json` ghi thứ tự thật. Phiên zero sau sửa xác nhận ready client trước final readiness và arm được chấp nhận sau khoảng 13 ms; tuy nhiên phiên đó FAIL vì heartbeat, giữ riêng bên dưới.
+The harness placed warmup after the final freshness check. All native-client preparation was moved ahead of the final freshness-check loop; there is still one explicit arm, no retry/auto-arm. `prearm_sequence.json` records the actual ordering. The zero run after the change confirmed the ready client before final readiness and arm acceptance after about 13ms; however, that run FAILed later due to heartbeat and is preserved below.
 
-LiDAR observer Gazebo/ROS trong lượt SAC có max receipt gaps 593,016/560,806 ms. Cả hai callback ở cùng process Python observer: đó chưa phải timestamp publication trong sensor. Không quy hết gap cho Gazebo rendering, bridge hoặc GIL. Nguồn sâu hơn của gap còn chưa được cô lập.
+LiDAR observer Gazebo/ROS receipt gaps in the SAC run were at most 593.016/560.806ms. Both callbacks were in the same Python observer process; neither is a sensor publication timestamp. Do not attribute the entire gap to Gazebo rendering, the bridge, or the GIL. The deeper cause of the gap has not been isolated.
 
-## Lỗi handoff heartbeat đã đo trực tiếp
+## Directly measured handoff heartbeat failure
 
-`zero_after_order_01` FAIL sau arm vì heartbeat main thread bị gián đoạn khoảng 416 ms. Có 121 final commands đều zero, max command lease age 127,130 ms, không watchdog expiry. Independent guard chốt E-stop. Đây là heartbeat 250 ms của harness, tách khỏi watchdog command lease 300 ms. Lượt này chưa có timing từng operation nên không quy toàn bộ khoảng trống cho fsync.
+`zero_after_order_01` FAILed after arm because the harness main-thread heartbeat was interrupted for about 416ms. There were 121 final commands, all zero, maximum command-lease age 127.130ms, no watchdog expiry. The independent guard latched E-stop. This was the harness heartbeat limit of 250ms, distinct from the watchdog command lease of 300ms. This run lacks per-operation timing, so the entire gap cannot be attributed to fsync.
 
-Đã thêm đo wall-time và thread CPU-time trong bộ nhớ, xuất sau stop/cleanup. `zero_timed_handoff_01` PASS: synchronous diagnostic receipts 13–25 ms mỗi lần, heartbeat gap max 107,635 ms. Low CPU time không phân biệt được I/O wait, lock wait và OS scheduling. Bản ghi timing trong bộ nhớ không được bảo đảm tồn tại sau SIGKILL; raw guard/watchdog có log riêng.
+Wall time and thread CPU time were added to in-memory measurement and exported after stop/cleanup. `zero_timed_handoff_01` PASSed: each synchronous diagnostic receipt took 13–25ms, maximum heartbeat gap 107.635ms. Low CPU time cannot distinguish I/O wait, lock wait, and OS scheduling. In-memory timing records are not guaranteed to survive SIGKILL; raw guard/watchdog traces are logged separately.
 
-Chuyển riêng diagnostic receipts sang writer bất đồng bộ; arm token và các heartbeat/stop triggers vẫn thuộc control path. Fault injection dùng clock có kiểm soát xác nhận pause đồng bộ 330 ms làm hết lease; writer bị giữ không chặn main tiếp tục refresh. Writer lỗi, duplicate receipt hoặc thiếu export làm toàn run FAIL, không bị bỏ qua. Snapshot payload được sao chép trước enqueue; file cũ không bị thay.
+Only diagnostic receipts were moved to an asynchronous writer; arm token and heartbeat/stop triggers remain on the control path. Controlled-clock fault injection confirmed that a synchronous 330ms pause expires the lease, whereas holding the writer does not block the main thread from refreshing it. Writer error, duplicate receipt, or missing export makes the entire run FAIL; they are not ignored. The payload snapshot is copied before enqueue; the old file is not replaced.
 
-`zero_async_receipts_01` PASS: metadata enqueue 0,130–0,316 ms; writer vẫn mất 20–26 ms để ghi, tách khỏi main; heartbeat gap max 79,530 ms. SAC `sac_async_receipts_01` PASS bounded 0,8 s, dừng Gazebo/odometry 52,823/81,764 ms. Nhưng PPO kế tiếp `ppo_async_receipts_01` vẫn FAIL và cho **bằng chứng nhân quả cụ thể hơn**:
+`zero_async_receipts_01` PASSed: metadata enqueue took 0.130–0.316ms; the writer still took 20–26ms to write, separate from the main thread; maximum heartbeat gap was 79.530ms. SAC `sac_async_receipts_01` PASSed bounded 0.8s motion, stopping in Gazebo/odometry in 52.823/81.764ms. But the next PPO run `ppo_async_receipts_01` still FAILed and provided **more specific causal evidence**:
 
-| Sự kiện | Monotonic ns / độ dài |
+| Event | Monotonic ns / duration |
 |---|---:|
-| Heartbeat tốt cuối bắt đầu | 25326723023148 |
-| `fsync(arm_token)` bắt đầu | 25326791955271 |
-| `fsync(arm_token)` kết thúc | 25326969168551 |
-| Thời gian trong lời gọi fsync | **177,213 ms wall / 2,477 ms thread CPU** |
-| Refresh kế tiếp bắt đầu, lease age | 25326970141144 / **247,118 ms** |
-| Refresh kết thúc và bị từ chối, lease age | 25326998095733 / **275,073 ms** |
+| Last good heartbeat began | 25326723023148 |
+| `fsync(arm_token)` began | 25326791955271 |
+| `fsync(arm_token)` ended | 25326969168551 |
+| Time inside the fsync call | **177.213ms wall / 2.477ms thread CPU** |
+| Next refresh began, lease age | 25326970141144 / **247.118ms** |
+| Refresh ended and was rejected, lease age | 25326998095733 / **275.073ms** |
 
-Guard phát hiện hết lease trước khi refresh hoàn tất. Native service và watchdog thực tế đã arm ở 25326974590434 ns, trong khi biến `downstream_armed` của harness chưa cập nhật: cờ local false không phải bằng chứng controller chưa arm. Có **một final nonzero command**, nhưng các watchdog pose/target samples quan sát đều zero target và pose không đổi; không đủ bằng chứng moving-stop để gọi PASS. Run giữ **FAIL**. Raw causal timeline: `ppo_async_receipts_01/heartbeat_fsync_causal_timeline.json`. Không chạy scenario tiếp theo trước khi sửa và zero-qualify lại.
+The guard detected lease expiration before the refresh completed. The native service and watchdog had actually armed at 25326974590434ns, while the harness local variable `downstream_armed` had not yet updated: local false is not evidence that the controller was unarmed. There was **one final nonzero command**, but all observed watchdog pose/target samples showed zero target and unchanged pose; this is insufficient moving-stop evidence for PASS. The run remains **FAIL**. Raw causal timeline: `ppo_async_receipts_01/heartbeat_fsync_causal_timeline.json`. Do not run the next scenario before fixing and repeating zero qualification.
 
-Lời gọi fsync trên main tiêu tốn phần lớn budget còn lại: đây là vị trí trì hoãn được chứng minh cho lượt mới. Không tách được trong kernel phần I/O wait và descheduling; không gán cho một lỗi phần cứng cụ thể. Repo/evidence thực nằm trên ext4 `/dev/sdd`, không phải mount p9 trong lượt này.
+The fsync call on the main thread consumed most of the remaining budget: this is the measured location of the delay in this run. Kernel I/O wait and descheduling cannot be separated; it is not attributed to a specific hardware fault. The repo/evidence was on ext4 `/dev/sdd`, not a p9 mount, in this run.
 
-## Sửa live arm token
+## Live arm-token correction
 
-`arm_handshake.publish_arm_token()` ghi đủ `arm\n`, đóng file rồi atomic rename, không fsync. Token chỉ là control state trong một phiên, dùng bởi đúng native client đã kiểm tra boot/process/epoch và một output directory mới. Sau reboot mọi authorization phải mất hiệu lực; persist token qua mất điện không phải một quyền được phục hồi. Diagnostic receipts vẫn được writer ghi durable, native arm/watchdog events vẫn có trace độc lập.
+`arm_handshake.publish_arm_token()` writes the complete `arm` token followed by a newline, closes the file, then atomically renames it, with no fsync. The token is only control state for one session, used by the native client that has verified boot/process/epoch and a new output directory. After reboot, all authorization must become invalid; persisting a token through power loss must not restore authorization. Diagnostic receipts remain durably written by the writer; native arm/watchdog events retain their independent trace.
 
-Giữ format token, single-use handshake và các gate. Thêm refresh heartbeat trước token; nếu lease đã mất hoặc final-command deadline sắp hết thì dừng, không phát token và không retry arm. Unit tests kiểm tra complete-before-visible, không fsync, partial write không thành final token, và token cũ được bảo toàn.
+Keep token format, single-use handshake, and gates. Add a heartbeat refresh before the token; if the lease is lost or the final-command deadline is near, stop, issue no token, and do not retry arm. Unit tests check complete-before-visible, no fsync, partial writes not becoming a final token, and preservation of an old token.
 
-Regression bản sửa cuối: **421 pytest PASS**, một warning Axes3D; hai ROS package build PASS; py_compile và git diff --check PASS. Lệnh và exit code ở `prearm_order_correction/regression_live_arm_token/`.
+Final regression for the correction: **421 pytest PASS**, one Axes3D warning; two ROS package builds PASS; py_compile and git diff --check PASS. Commands and exit codes: `prearm_order_correction/regression_live_arm_token/`.
 
-## Kết quả bản live-token
+## Live-token results
 
-- `zero_live_arm_token_01`: PASS, 121 final commands đều zero, max lease age 107,267 ms, raw audit PASS.
-- `ppo_live_arm_token_01`: PASS bounded 0,8 s, 7 final nonzero commands, measured motion; stop Gazebo 41,396 ms / odometry 212,948 ms; max lease age 119,655 ms. Không tới đích.
-- `sac_live_arm_token_01`: PASS bounded 0,8 s, 9 final nonzero commands, measured motion; stop Gazebo 25,000 ms / odometry 193,478 ms; max lease age 143,902 ms. Không tới đích.
+- `zero_live_arm_token_01`: PASS, 121 final commands all zero, maximum lease age 107.267ms, raw audit PASS.
+- `ppo_live_arm_token_01`: PASS bounded 0.8s, 7 final nonzero commands, measured motion; stop in Gazebo 41.396ms / odometry 212.948ms; maximum lease age 119.655ms. Goal not reached.
+- `sac_live_arm_token_01`: PASS bounded 0.8s, 9 final nonzero commands, measured motion; stop in Gazebo 25.000ms / odometry 193.478ms; maximum lease age 143.902ms. Goal not reached.
 
-## Reliability và blocker còn lại
+## Reliability and remaining blocker
 
-Batch `reliability_live_arm_token/` dừng ở phiên 4: **3 PASS / 1 FAIL / 6 NOT RUN**. Không auto-retry. Phiên 4 có 92 final commands đều zero, pose/targets giữ zero; runtime trả exit 0 và result.json ghi PASS, nhưng auditor độc lập từ chối vì thiếu `watchdog.jsonl.summary.json`. `simulation.cleanup.json` xác nhận SIGINT gửi cả process group, rồi SIGTERM, cuối cùng SIGKILL tới Gazebo/watchdog PID **23850**. Không có bằng chứng writer đã drain/join. Original result.json không sửa; overall qualification của phiên là **FAIL về teardown/evidence completeness**, không được cộng thành 4 PASS.
+The `reliability_live_arm_token/` batch stopped at run 4: **3 PASS / 1 FAIL / 6 NOT RUN**. No auto-retry. Run 4 had 92 final commands, all zero, with pose/targets remaining zero; runtime exited 0 and result.json says PASS, but the independent auditor rejected it because `watchdog.jsonl.summary.json` was missing. `simulation.cleanup.json` confirms SIGINT sent to the process group, then SIGTERM, and finally SIGKILL to Gazebo/watchdog PID **23850**. There is no evidence that the writer drained/joined. The original result.json is unchanged; the overall qualification run is **FAIL for teardown/evidence completeness**, and is not counted as 4 PASS.
 
-Đã sửa acceptance trong harness: thiếu summary, sai PID/boot/counter, record bị drop, hoặc simulator cần SIGTERM/SIGKILL đều làm kết quả cuối FAIL. Unit tests dùng artifact hợp lệ, thiếu summary, forced teardown và dropped records. Chưa chạy lại integration sau sửa acceptance; không thay đổi cleanup chỉ để có một kết quả xanh.
+The harness acceptance was corrected: missing summary, wrong PID/boot/counter, dropped record, or simulator requiring SIGTERM/SIGKILL makes the final result FAIL. Unit tests cover valid artifacts, missing summary, forced teardown, and dropped records. Integration has not been rerun after this acceptance correction; cleanup was not changed just to produce a green result.
 
-Cơ chế dừng hợp tác đã có ở fixture B1b khác: `FixtureShutdown` nhận Transport request và emit Stop từ simulator update thread; verifier đợi đúng PID exit trước khi signal launch owner. World validation hiện không có helper này và harness hiện vẫn dùng generic group shutdown. Có thể tái sử dụng đường lifecycle đã kiểm chứng; việc tích hợp vào profile validation còn **NOT RUN**. Nguyên nhân thread cụ thể khiến Gazebo không thoát ở phiên 4 chưa có stack, nên không gọi đó là mutex deadlock đã chứng minh.
+A cooperative stop mechanism exists in a separate B1b fixture: `FixtureShutdown` receives a Transport request and emits Stop from the simulator update thread; the verifier waits for the exact PID to exit before signaling the launch owner. The validation world currently lacks this helper and the harness still uses generic group shutdown. Reusing the tested lifecycle path in the validation profile is **NOT RUN**. No stack was captured to identify the specific thread that kept Gazebo from exiting in run 4; therefore it is not described as a proven mutex deadlock.
 
-**Gate reliability hiện BLOCKED**, chưa có 10/10 trên profile validation cuối. Các smoke motion và stop PASS ở trên là kết quả riêng của đúng fingerprint đó, không thay thế reliability hoặc teardown acceptance.
+**Reliability gate remains BLOCKED**; 10/10 has not been achieved on the final validation profile. The smoke-motion and stop PASS results above are separate results for that exact fingerprint and do not replace reliability or teardown acceptance.
 
-## Quyết định và giới hạn
+## Decision and limitations
 
-Đã xác định/sửa hai cơ chế mới: readiness hết hiệu lực trong bước chuẩn bị client, và fsync arm token làm trễ main heartbeat. Chưa tuyên bố lỗi lịch sử watchdog 304,510 ms, publish 318,592 ms hoặc rclpy RuntimeError đã có nguyên nhân xác định. Các FAIL và trace gốc giữ nguyên.
+Two new mechanisms were identified/fixed: readiness became stale during client preparation, and fsync of the arm token delayed the main-thread heartbeat. No cause is claimed for the historical watchdog 304.510ms, publish 318.592ms, or rclpy RuntimeError. Original FAILs and traces remain intact.
 
-Goal navigation, Nav2 loaded-profile qualification, benchmark Stage C và release assessment chưa được nghiệm thu bởi các smoke này. Không suy ra thành công tới đích hoặc tỷ lệ benchmark. Cổng hoàn tất cần dùng kết quả mới nhất theo đúng source fingerprint, không dùng một lần PASS để thay các bước còn thiếu.
+Goal navigation, Nav2 loaded-profile qualification, the Stage C benchmark, and release assessment were not accepted by these smoke tests. Do not infer goal success or benchmark rates. Completion must use the latest results for the exact source fingerprint, not substitute a single PASS for missing steps.
 
-## Regression sau kiểm tra finalization
+## Regression after finalization checks
 
-425 pytest PASS, hai ROS packages build PASS, py_compile và git diff --check PASS, exit 0. Raw commands/exit codes: prearm_order_correction/regression_trace_completion/. Tích hợp Gazebo sau bổ sung acceptance finalization là NOT RUN: batch đã dừng ở lỗi bắt buộc và chưa sửa lifecycle. Không coi kết quả 421-test của variant trước là kết quả regression cuối.
+425 pytest PASS, both ROS package builds PASS, py_compile and git diff --check PASS, exit 0. Raw commands/exit codes: `prearm_order_correction/regression_trace_completion/`. Gazebo integration after adding acceptance finalization is NOT RUN: the batch stopped at a mandatory failure and lifecycle was not fixed. Do not treat the 421-test result from the earlier variant as final regression.
 
-Run 04 có runtime exit 0 và original result PASS nhưng strict audit FAIL do missing summary/forced teardown. strict_failure_classification.json ghi cả hai nhãn theo đúng ý nghĩa, không sửa result.json gốc. Sáu phiên còn lại NOT RUN. Các raw events, CSV, action/checkpoint identities và successful/failed attempts đều được giữ.
+Run 04 had runtime exit 0 and original result PASS, but strict audit FAILed due to missing summary/forced teardown. `strict_failure_classification.json` records both labels according to their meanings; original result.json was not changed. The other six runs are NOT RUN. Raw events, CSVs, action/checkpoint identities, and successful/failed attempts are preserved.
 
-NumPy/OpenCV startup diagnostic được giữ trong worker.log: optional Atari-wrapper import cv2 gặp ABI warning với NumPy 2.5.4 rồi SB3 tiếp tục; model vẫn load và inference applied trước/ngoài lỗi handoff. Không dùng warning đó làm nguyên nhân fsync hoặc arm refusal, không thay môi trường chỉ để làm sạch log.
+The NumPy/OpenCV startup diagnostic is preserved in worker.log: an optional Atari-wrapper import of cv2 encountered an ABI warning with NumPy 2.5.4, then SB3 continued; the model loaded and inference was applied before/outside the handoff failure. This warning is not used as the cause of fsync or arm refusal, and the environment was not changed merely to clean up the log.
 
 
-## Cập nhật hiện hành — shutdown và sender timer gap, 2026-12-08
+## Current update — shutdown and sender-timer gap, 2026-12-08
 
-**B1b vẫn BLOCKED vì runtime trước arm; shutdown đã qua10/10 zero-only.** Tái sử dụng Stop từ update thread cho validation model, pidfd chờ server exit, writer summary bắt buộc.1279 final commands của batch đều zero, max lease149.276ms, không forced kill. Full regression430PASS, hai ROS package build/py_compile/diff-check PASS; first regression setup failure được giữ.
+**B1b remains BLOCKED due to pre-arm runtime behavior; shutdown passed 10/10 zero-only.** The validation model reused Stop from the update thread, pidfd waited for server exit, and writer summary was required. The batch had 1279 final commands, all zero, maximum lease 149.276ms, no forced kill. Full regression 430 PASS, both ROS package builds/py_compile/diff-check PASS; the initial setup failure is retained.
 
-PPO kế tiếp FAIL trước arm: watchdog311.737ms; có314.861ms không gọi publish, timer gap323.198ms; lần publish kế tiếp chỉ0.417ms.376 observed final commands đều zero và pose/targets không đổi. SAC sau failure NOT RUN. Chẩn đoán no-arm với native wait và `/proc` chưa tái hiện delay; không có runtime fix được chứng minh, không dùng run khỏe để xóa failure. Historical304.510ms/318.592ms/rclpy vẫn UNRESOLVED.
+The next PPO run FAILed before arm: watchdog 311.737ms; 314.861ms elapsed with no publish call, timer gap 323.198ms; the next publish took only 0.417ms. All 376 observed final commands were zero and pose/targets unchanged. SAC after failure is NOT RUN. No-arm diagnostics with native wait and `/proc` did not reproduce the delay; no runtime fix is proven. Historical 304.510ms/318.592ms/rclpy remain UNRESOLVED.
 
-[Lifecycle và10-run evidence](cooperative_shutdown_verification.md) · [Runtime diagnosis, các lỗi tooling và raw traces](runtime_prearm_stall_analysis.md). Những quyết định ở các phần dưới là lịch sử theo run/fingerprint, không thay thế cập nhật này.
+[Lifecycle and 10-run evidence](cooperative_shutdown_verification.md) · [Runtime diagnosis, tooling failures, and raw traces](runtime_prearm_stall_analysis.md). Decisions in the sections below are historical and tied to their run/fingerprint; they do not supersede this update.

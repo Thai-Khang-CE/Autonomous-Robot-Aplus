@@ -19,11 +19,11 @@ Remaining risks: the longer run hit the two-second downstream arm boundary befor
 No physical hardware, training, checkpoint modification, Overleaf edit, push, merge or \`main\` change occurred. Changes remain local on \`feat/gazebo-policy-adapter\`; no new commit was requested. Further live motion requires a separate safety remediation and successful rerun of the original criterion.
 
 
-## Cập nhật cuối B1b — 2026-12-06
+## Final B1b update — 2026-12-06
 
-Zero-only startup/prearm mới đạt 10/10 PASS; fresh arc emergency-stop đạt 0.0117 s Gazebo, 0.0343 s odometry. SAC checkpoint run đã được phép sau các gate này, nhưng kết quả **FAIL**: policy phát candidate nonzero, supervisor không phát final command nonzero, robot không di chuyển, và `rclpy._take_subscription RuntimeError` xảy ra ở supervisor và worker. Có correlated stop/wheel targets zero. Không chạy PPO hoặc navigation mở rộng sau failure. Stage B1b overall chưa hoàn thành, Gate policy motion BLOCKED. Historical failures chưa giải thích. Stage C chưa có định nghĩa trong source checklist/handoff hiện có.
+The new zero-only startup/prearm achieved 10/10 PASS; fresh arc emergency-stop achieved 0.0117 s Gazebo, 0.0343 s odometry. The SAC checkpoint run was authorized after these gates, but the result was **FAIL**: the policy published nonzero candidates, the supervisor did not publish a nonzero final command, the robot did not move, and `rclpy._take_subscription RuntimeError` occurred in the supervisor and worker. Correlated stop/wheel targets were zero. No PPO or expanded navigation was run after the failure. Stage B1b overall remains incomplete, Gate policy motion BLOCKED. Historical failures remain unexplained. Stage C has no definition in the existing source checklist/handoff.
 
 
-## Cập nhật chuyển động trên cấu hình loopback
+## Motion update on the loopback configuration
 
-[Chuỗi kiểm định B1b mới](loopback_motion_acceptance.md) đã đạt preflight, moving-stop, SAC và PPO ngắn trên cấu hình loopback. SAC và PPO tiến về đích nhưng chưa tới đích.
+[The new B1b verification sequence](loopback_motion_acceptance.md) passed preflight, moving-stop, short SAC and PPO on the loopback configuration. SAC and PPO made progress toward the goal but did not reach it.

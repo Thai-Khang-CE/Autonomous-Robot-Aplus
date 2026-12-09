@@ -1,54 +1,54 @@
-# B1b: Chẩn đoán assertion dừng policy PPO 0,8 giây
+# B1b: Diagnosis of the PPO 0,8-second policy stop assertion
 
-## Quyết định
+## Decision
 
-**Lần tích hợp PPO 0,8 giây gốc vẫn được giữ là FAIL.** Phân tích offline bằng trace gốc xác nhận điều kiện FAIL phát sinh từ assertion yêu cầu wheel target Gazebo đã bằng zero ở mọi mẫu có timestamp sau terminal deadline. Điều kiện đó không tương ứng với acceptance stop 0,85 giây: một mẫu target cũ xuất hiện khoảng 3,4 ms sau deadline, trước khi supervisor xử lý stop; target về zero sau 23,4 ms và robot đạt điều kiện dừng theo odometry/Gazebo trong 23,4 ms. Đây là nguyên nhân đã xác nhận cho FAIL của harness ở lần chạy này, không phải giải thích cho các watchdog/publish failures lịch sử.
+**The original PPO 0,8-second integration run remains FAIL.** Offline analysis using the original trace confirms that the FAIL condition arose from an assertion requiring the Gazebo wheel target to already be zero at every sample timestamped after the terminal deadline. That condition does not correspond to the 0,85-second stop acceptance: an old target sample appeared approximately 3,4 ms after the deadline, before the supervisor processed the stop; the target reached zero after 23,4 ms and the robot met the odometry/Gazebo stopping condition within 23,4 ms. This is the confirmed cause of the harness FAIL for this run, not an explanation for historical watchdog/publish failures.
 
-Assertion được thay bằng điều kiện fail-closed: Gazebo phải ghi nhận target zero trong tối đa cùng ngưỡng STOP_TIME 0,85 giây, và mọi mẫu sau khi target đã latch phải tiếp tục zero. Điều kiện dừng vật lý hiện hữu verify_stopping() vẫn chạy độc lập với cửa sổ dwell 0,20 giây simulation. Ngưỡng không thay đổi. Không chạy lại chuyển động trong lượt này; tích hợp harness đã sửa vẫn **NOT RUN**.
+The assertion was replaced with a fail-closed condition: Gazebo must record a zero target within the same STOP_TIME threshold of 0,85 seconds, and every sample after the target has latched must remain zero. The existing physical stopping condition verify_stopping() still runs independently with a simulation dwell window of 0,20 seconds. The threshold is unchanged. No motion was rerun in this session; integration with the corrected harness remains **NOT RUN**.
 
-## Timeline đã đối chiếu
+## Cross-checked timeline
 
-Các event supervisor và watchdog dùng CLOCK_MONOTONIC, cùng boot ID 52dd9e54-ea03-480f-b64d-38c797ce6fe3. Simulation epoch là 0. Không có message ID trong ROS Twist; các event được đối chiếu theo timestamp và thứ tự, không gán danh tính giả cho từng message.
+The supervisor and watchdog events use CLOCK_MONOTONIC, with the same boot ID 52dd9e54-ea03-480f-b64d-38c797ce6fe3. The simulation epoch is 0. ROS Twist has no message ID; events are correlated by timestamp and order, without assigning fabricated identities to individual messages.
 
-| Sự kiện | Độ lệch so với deadline | Bằng chứng |
+| Event | Offset from deadline | Evidence |
 |---|---:|---|
-| Deadline terminal của cửa sổ 0,8 s | 0 ms | policy_command_deadline.json |
-| Mẫu Gazebo cuối có wheel target nonzero | +3,415 ms theo source timestamp; observer nhận tại +4,056 ms | gazebo_trajectory.csv |
-| Supervisor phát hiện stop request | +4,878 ms | supervisor.jsonl, event stop_request_detected |
+| Terminal deadline of the 0,8 s window | 0 ms | policy_command_deadline.json |
+| Last Gazebo sample with a nonzero wheel target | +3,415 ms by source timestamp; observer received it at +4,056 ms | gazebo_trajectory.csv |
+| Supervisor detected the stop request | +4,878 ms | supervisor.jsonl, event stop_request_detected |
 | Supervisor zero publish return | +5,079 ms | supervisor.jsonl, event cmd_vel_publish_return, sequence 72 |
-| Gazebo watchdog nhận command tiếp theo | +5,725 ms | watchdog.jsonl, event command_receive |
-| Watchdog refresh lease | +0,077 ms sau receive | watchdog.jsonl, event lease_refresh |
-| Lần đầu Gazebo ghi wheel target zero | +23,423 ms | gazebo_trajectory.csv |
-| Xác nhận dừng đủ dwell bằng Gazebo pose | +23,423 ms | phát lại verify_stopping() hiện có |
-| Xác nhận dừng đủ dwell bằng odometry | +19,319 ms | phát lại verify_stopping() hiện có |
+| Gazebo watchdog received the next command | +5,725 ms | watchdog.jsonl, event command_receive |
+| Watchdog refreshed the lease | +0,077 ms after receive | watchdog.jsonl, event lease_refresh |
+| First Gazebo record of a zero wheel target | +23,423 ms | gazebo_trajectory.csv |
+| Full-dwell stop confirmation using Gazebo pose | +23,423 ms | replay of existing verify_stopping() |
+| Full-dwell stop confirmation using odometry | +19,319 ms | replay of existing verify_stopping() |
 
-Chỉ có **1** mẫu wheel target nonzero sau deadline; không có nonzero final /cmd_vel nào sau deadline (**0** mẫu). Sau mẫu zero đầu tiên không có wheel target nonzero trở lại. Stop verifier ghi nhận travel dư 0,481 mm theo Gazebo và 0,160 mm theo odometry; rotation dư lần lượt 0,001066 rad và 0,000320 rad; vận tốc odometry cuối là 0. Tất cả nằm trong acceptance đã tồn tại.
+There was only **1** nonzero wheel-target sample after the deadline; there were no nonzero final /cmd_vel samples after the deadline (**0** samples). No nonzero wheel target reappeared after the first zero sample. The stop verifier recorded residual travel of 0,481 mm by Gazebo and 0,160 mm by odometry; residual rotation was 0,001066 rad and 0,000320 rad respectively; final odometry velocity was 0. All were within the existing acceptance limits.
 
-## Nguyên nhân và giới hạn
+## Cause and limitations
 
-Điều kiện cũ ném exception trước khi gọi stop verifier: nó coi trạng thái downstream cũ trong khoảng truyền lệnh là lỗi ngay lập tức. Trace cho thấy stop được supervisor phát hiện 4,878 ms sau deadline, rồi zero command được publish, nhận ở watchdog và áp dụng cho wheel target trước khi stop verifier đạt ngưỡng 0,85 giây. Điều này xác nhận vì sao harness đánh FAIL ở lượt này; không chứng minh nguyên nhân của watchdog expiration lịch sử 304,510 ms, publish latency 318,592 ms hay lỗi rclpy._take_subscription. Các vấn đề lịch sử đó vẫn **UNRESOLVED**.
+The old condition threw an exception before calling the stop verifier: it treated the old downstream state during command propagation as an immediate failure. The trace shows that the supervisor detected the stop 4,878 ms after the deadline, then the zero command was published, received by the watchdog, and applied to the wheel target before the stop verifier reached the 0,85-second threshold. This confirms why the harness marked this run FAIL; it does not establish the cause of the historical watchdog expiration of 304,510 ms, publish latency of 318,592 ms, or rclpy._take_subscription error. Those historical issues remain **UNRESOLVED**.
 
-## Thay đổi và kiểm chứng offline
+## Changes and offline verification
 
-- ai/src/robot_aplus_rl/bounded_motion.py: thêm predicate kiểm tra downstream zero latch trong giới hạn monotonic wall-clock, từ chối timestamp sai/không hữu hạn/không tăng, trạng thái malformed, zero đến trễ và tái kích hoạt nonzero.
-- ai/scripts/verify_stage_c_navigation_prearm.py: thay assertion immediate-zero bằng cùng STOP_TIME dùng trong verifier; final-command zero assertion hiện áp dụng cho bounded policy pulses lẫn navigation.
-- ai/tests/test_bounded_motion.py: kiểm tra propagation latency, latch persistence, malformed input, timestamp lỗi, threshold inclusive và window limits.
-- offline_stop_reanalysis.py chạy lại đúng verify_stopping() trên trace gốc và ghi kết quả mới vào offline_stop_reanalysis.json. result.json gốc không bị sửa.
-- Bằng chứng offline: **PASS**; unit test có 27 ca sau khi thêm ca đúng tại biên 0,85 s; py_compile và git diff --check **PASS** ở lượt kiểm tra này.
-- Full pytest: **PASS**, 399 passed, 1 warning, 37,46 s. Lệnh và log: ai/evidence/estop_probe_diagnosis_20261208_01/corrected_harness_offline_regression_02/pytest.log; exit code 0.
-- Hai ROS packages robot_aplus_description và robot_aplus_simulation: **PASS**, colcon exit 0. Log: corrected_harness_offline_regression_02/colcon.log.
-- py_compile cho harness, helper, test và offline analyzer: **PASS**, exit 0. git diff --check và kiểm whitespace trên các file untracked liên quan: **PASS**, exit 0.
-- Python 3.12.3, ROS_DISTRO=jazzy; dùng lại PYTHONPATH từ audit_sandbox/ai_source/.venv và overlay regression hiện có. Lần thử bằng system Python không có PYTHONPATH này dừng ở collection vì thiếu gymnasium (exit 1); không cài package mới và lần xác minh hợp lệ sau đó PASS.
-- Re-run tích hợp Gazebo với harness đã sửa: **NOT RUN**; cổng motion vẫn đóng.
+- ai/src/robot_aplus_rl/bounded_motion.py: added a predicate that checks the downstream zero latch within a monotonic wall-clock limit, rejecting invalid/nonfinite/nonincreasing timestamps, malformed states, late zero, and nonzero reactivation.
+- ai/scripts/verify_stage_c_navigation_prearm.py: replaced the immediate-zero assertion with the same STOP_TIME used in the verifier; the final-command zero assertion now applies to both bounded policy pulses and navigation.
+- ai/tests/test_bounded_motion.py: tests propagation latency, latch persistence, malformed input, invalid timestamps, inclusive threshold, and window limits.
+- offline_stop_reanalysis.py reran the exact verify_stopping() on the original trace and wrote new results to offline_stop_reanalysis.json. The original result.json was not modified.
+- Offline evidence: **PASS**; the unit test has 27 cases after adding the case exactly at the 0,85 s boundary; py_compile and git diff --check **PASS** in this verification session.
+- Full pytest: **PASS**, 399 passed, 1 warning, 37,46 s. Command and log: ai/evidence/estop_probe_diagnosis_20261208_01/corrected_harness_offline_regression_02/pytest.log; exit code 0.
+- Two ROS packages robot_aplus_description and robot_aplus_simulation: **PASS**, colcon exit 0. Log: corrected_harness_offline_regression_02/colcon.log.
+- py_compile for the harness, helper, test, and offline analyzer: **PASS**, exit 0. git diff --check and whitespace checks on the relevant untracked files: **PASS**, exit 0.
+- Python 3.12.3, ROS_DISTRO=jazzy; reused PYTHONPATH from audit_sandbox/ai_source/.venv and the existing regression overlay. The attempt using system Python without this PYTHONPATH stopped during collection because gymnasium was missing (exit 1); no new package was installed and the subsequent valid verification was PASS.
+- Gazebo integration rerun with the corrected harness: **NOT RUN**; the motion gate remains closed.
 
-## Trạng thái cổng
+## Gate status
 
-Bằng chứng này làm rõ lỗi harness và cho thấy raw run đã dừng an toàn theo verifier hiện hữu, nhưng không thay thế lần tích hợp chạy lại với harness đã sửa. Giữ nguyên original run là **FAIL**, phân loại offline riêng là **PASS**, và cổng PPO 0,8 giây tích hợp vẫn **BLOCKED/NOT REVERIFIED**. Không có goal completion; Stage C motion/benchmark không được chạy hoặc cấp quyền.
+This evidence clarifies the harness error and shows that the raw run stopped safely according to the existing verifier, but does not replace an integration rerun with the corrected harness. Keep the original run as **FAIL**, the separate offline classification as **PASS**, and the integrated PPO 0,8-second gate as **BLOCKED/NOT REVERIFIED**. There was no goal completion; Stage C motion/benchmark was neither run nor authorized.
 
 
 ## Repository snapshot
 
-Branch feat/gazebo-policy-adapter; HEAD 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158. Không có staged changes, commit, push, merge hoặc thay đổi main. Working tree toàn cục vẫn chứa các thay đổi người dùng chưa commit và evidence trước đó; snapshot cuối: 227 porcelain entries, gồm 19 tracked modified, 208 untracked, 0 staged; git diff --stat: 19 tracked files, 2657 insertions, 192 deletions. Chi tiết ở corrected_harness_offline_regression_02/git_status.txt và git_diff_stat.txt.
+Branch feat/gazebo-policy-adapter; HEAD 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158. No staged changes, commit, push, merge, or changes to main. The global working tree still contained uncommitted user changes and prior evidence; final snapshot: 227 porcelain entries, including 19 tracked modified, 208 untracked, 0 staged; git diff --stat: 19 tracked files, 2657 insertions, 192 deletions. Details are in corrected_harness_offline_regression_02/git_status.txt and git_diff_stat.txt.
 
 
-SHA-256 của result.json gốc được giữ nguyên trong status summary: 94f33fc1ce9a09a02cf7704fea24453b5750caaeca462c6f3c50266ab329c8c1.
+The SHA-256 of the original result.json is preserved in the status summary: 94f33fc1ce9a09a02cf7704fea24453b5750caaeca462c6f3c50266ab329c8c1.

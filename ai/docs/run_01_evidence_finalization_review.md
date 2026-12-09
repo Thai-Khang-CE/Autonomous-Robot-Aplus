@@ -1,44 +1,44 @@
-# Review finalization của Run_01 bằng dữ liệu hiện có
+# Run_01 finalization review using existing data
 
-## Kết luận
+## Conclusion
 
-Run_01 tiếp tục BLOCKED vì chưa có bằng chứng watchdog trace finalization hoặc exit status Gazebo. Review chỉ đọc source và raw logs, không chạy ROS/Gazebo mới, không chạy lại qualification. Các bản sao log gốc được bổ sung vào ai/evidence/prearm_qualification/original_logs cùng SHA-256. Không sửa dữ liệu gốc.
+Run_01 remains BLOCKED because there is no evidence of watchdog trace finalization or Gazebo exit status. The review only reads source and raw logs, does not run new ROS/Gazebo sessions and does not rerun qualification. Copies of the original logs are added to ai/evidence/prearm_qualification/original_logs with SHA-256. Original data is not modified.
 
-## Bằng chứng tìm thêm
+## Additional evidence found
 
-Đã kiểm tra ROS log gốc /home/nvviet05/.ros/log/2026-12-05-14-32-15-080912-LAP-17-464/launch.log và file supervisor python3_661_1796481140224.log. ROS launch log gốc ghi PID Gazebo 515, bridge 517/519, supervisor tương ứng evidence PID 661. Nó ghi SIGINT và bridge/state-publisher thoát sạch. Không có Gazebo process finished cleanly, exit status hoặc watchdog_trace_summary.
+The original ROS log /home/nvviet05/.ros/log/2026-12-05-14-32-15-080912-LAP-17-464/launch.log and supervisor file python3_661_1796481140224.log were checked. The original ROS launch log records Gazebo PID 515, bridge 517/519, and supervisor matching evidence PID 661. It records SIGINT and clean exits for the bridge/state-publisher. There is no Gazebo process finished cleanly, exit status or watchdog_trace_summary.
 
-Gazebo log gốc /home/nvviet05/.gz/sim/log/2026-12-05T14:32:15.477987959/server_console.log ghi signal[2] lúc 14:32:33.5618 và SensorsPrivate::Stop lúc 14:32:33.5623. Không có ghi nhận hoàn tất shutdown sau đó. Dấu SensorsPrivate::Stop cho biết đường stop đã bắt đầu; không đủ căn cứ kết luận renderer bị hang. std::cerr của plugin không phải mọi dòng đều được Gazebo Console logger ghi, nên không suy từ file này rằng summary chưa từng phát. Không tìm được summary hoàn tất trong các artifact gốc thuộc lượt này đã kiểm tra.
+The original Gazebo log /home/nvviet05/.gz/sim/log/2026-12-05T14:32:15.477987959/server_console.log records signal[2] at 14:32:33.5618 and SensorsPrivate::Stop at 14:32:33.5623. There is no subsequent record of shutdown completion. The SensorsPrivate::Stop marker indicates that the stop path began; it is insufficient to conclude that the renderer hung. Not every line of the plugin's std::cerr is recorded by the Gazebo Console logger, so this file does not imply that the summary was never emitted. No completion summary was found in the original artifacts from this attempt that were checked.
 
-## Timeline và cơ chế shutdown đã xác nhận
+## Confirmed shutdown timeline and mechanism
 
-Arm trace ở monotonic 12425,755752778 s. Stop trigger 12426,763509390 s, receipt 12426,764843 s, ack 12426,765911307 s. Supervisor timer ghi downstream_stop ở 12426,802491493 s. Trong source CommandSafetySupervisor.downstream_stop gọi _disarm. Publish-return cuối ở 12431,630027802 s; supervisor_shutdown trace ở 12431,696331788 s. Watchdog emergency_stop/zero status còn được ghi tới 12432,518052 s. Các mốc monotonic tách biệt với ROS/Gazebo log UTC; không trừ trực tiếp hai clock domain để suy elapsed.
+Arm trace at monotonic 12425,755752778 s. Stop trigger 12426,763509390 s, receipt 12426,764843 s, ack 12426,765911307 s. The supervisor timer records downstream_stop at 12426,802491493 s. In the source, CommandSafetySupervisor.downstream_stop calls _disarm. The last publish-return is at 12431,630027802 s; supervisor_shutdown trace at 12431,696331788 s. Watchdog emergency_stop/zero status continues to be recorded until 12432,518052 s. Monotonic timestamps are separate from ROS/Gazebo log UTC; do not directly subtract the two clock domains to infer elapsed time.
 
-verify_gazebo_command_path.process đăng ký stop(child) vào ExitStack. stop gửi SIGINT cho process group, child.wait(timeout=7), khi TimeoutExpired thì SIGKILL cùng group và wait(timeout=3). Hàm không ghi signal events, wait outcomes, child.returncode hoặc escalation. Vì vậy harness exit 0 có thể đi qua cleanup thành công ở mức Python sau forced termination. Return code của wrapper timeout/launch cũng chưa chắc là exit code của Gazebo server con. Không có raw event để xác định SIGKILL có thực sự được dùng trong run_01.
+verify_gazebo_command_path.process registers stop(child) with ExitStack. stop sends SIGINT to the process group, child.wait(timeout=7), and on TimeoutExpired sends SIGKILL to the same group and wait(timeout=3). The function does not record signal events, wait outcomes, child.returncode or escalation. Therefore harness exit 0 can pass through successful cleanup at the Python level after forced termination. The return code of the timeout/launch wrapper is also not necessarily the exit code of the child Gazebo server. There is no raw event to determine whether SIGKILL was actually used in run_01.
 
-Plugin destructor gọi StopTrace. StopTrace đánh dấu trace_stopping, đánh thức writer, join thread, rồi ghi watchdog_trace_summary lên stderr. Writer swap queue, ghi batch, flush, rồi kết thúc. Summary chỉ chứng minh đoạn đó hoàn tất khi nó thực sự được ghi. Không có marker/file completion độc lập trong run_01. Python trace_close chỉ enqueue sentinel, writer là daemon, không có join/completion receipt. Supervisor_shutdown event cho thấy trace body tới đoạn đó; không xác nhận mọi loại logger đã flush hoàn tất.
+The plugin destructor calls StopTrace. StopTrace marks trace_stopping, wakes the writer, joins the thread, then writes watchdog_trace_summary to stderr. The writer swaps the queue, writes the batch, flushes, then finishes. The summary only proves that this section completed when it is actually written. There is no independent completion marker/file in run_01. Python trace_close only enqueues a sentinel; the writer is a daemon, with no join/completion receipt. The supervisor_shutdown event shows that the trace body reached that point; it does not confirm that all logger types finished flushing.
 
 ## Review validator
 
-Validator v1 đặt thêm điều kiện missing_command ngay sau arm. Source safety chờ sample nhận sau armed_at và giữ zero khi stale_feedback. V2 sửa cách phân loại warm-up theo max_sample_age 300 ms, rồi yêu cầu missing_command liên tục. Đã kiểm tra _feedback_fault trả STALE_FEEDBACK trước nhánh xử lý candidate/action, nên trạng thái đó trả zero và không cho nonzero qua. V2 hợp lý với cơ chế source hiện tại, nhưng thay đổi được làm sau quan sát run_01 nên phải được review/đóng băng thành tiêu chí cho qualification mới. Không dùng nó để đổi run_01 thành PASS. Cả hai validator vẫn lưu outcome gốc, v2 vẫn không qua completeness.
+Validator v1 adds a missing_command condition immediately after arm. Source safety waits for a sample received after armed_at and holds zero on stale_feedback. V2 corrects the warm-up classification according to max_sample_age 300 ms, then requires continuous missing_command. Inspection confirmed that _feedback_fault returns STALE_FEEDBACK before the candidate/action handling branch, so that state returns zero and does not let nonzero through. V2 is reasonable for the current source mechanism, but the change was made after observing run_01 and must therefore be reviewed/frozen as a criterion for a new qualification. It is not used to change run_01 to PASS. Both validators retain the original outcomes, and v2 still does not pass completeness.
 
-## Phần tối thiểu cần sửa để kiểm chứng lượt sau
+## Minimum corrections needed to verify the next attempt
 
-1. Harness cần ghi append-only cho từng PID/PGID/start time, signal được gửi, thời điểm monotonic, timeout, wait return và returncode, kể cả forced termination.
-2. Cần có evidence hoàn tất writer drain/flush và số sequence/dropped của watchdog được persist vào artifact thuộc run. Nếu completion không xảy ra, validator phải BLOCKED/FAIL, không suy từ process disappearance.
-3. Exit status hoặc supervisor launch event của Gazebo server cần được thu riêng với thứ tự stop/disarm/finalize/exit. Không tăng timeout chỉ để thu được PASS nếu chưa biết hợp đồng shutdown.
-4. Cần kiểm tra tail/counters của Python daemon writer, tránh coi enqueue sentinel là completion.
-5. Review lại initial warm-up rule trước khi đóng băng qualification mới.
+1. The harness needs append-only records for each PID/PGID/start time, signal sent, monotonic timestamp, timeout, wait return and returncode, including forced termination.
+2. Evidence of completed watchdog writer drain/flush and sequence/dropped counts must be persisted into artifacts belonging to the run. If completion does not occur, the validator must report BLOCKED/FAIL, without inferring completion from process disappearance.
+3. The exit status or supervisor launch event for the Gazebo server must be collected separately with the stop/disarm/finalize/exit order. Do not increase the timeout merely to obtain PASS without knowing the shutdown contract.
+4. Python daemon writer tails/counters need checking to avoid treating sentinel enqueue as completion.
+5. Review the initial warm-up rule before freezing the new qualification.
 
-Đây là đề xuất source correction, chưa áp dụng trong review này. Không có root cause runtime hoặc shutdown được chứng minh từ chỉ log thiếu. Threshold 300 ms và stop 0,85 s không tham gia việc sửa thu thập log. Một qualification mới cần cấu hình/validator final được đóng băng; chuỗi hiện tại đã dừng, không nối tiếp run_02.
+These are proposed source corrections, not applied in this review. No runtime or shutdown root cause is proven solely from missing logs. Threshold 300 ms and stop 0,85 s are not involved in correcting log collection. A new qualification requires the final configuration/validator to be frozen; the current sequence has stopped and does not continue to run_02.
 
-## Trạng thái
+## Status
 
-Owner/armed-window/zero/stop trong raw evidence PASS. Evidence shutdown completeness BLOCKED. Historical 304,510 và 318,592 ms UNRESOLVED. 157 pytest, hai ROS build, syntax/diff checks từ cuối chu kỳ qualification là kết quả hiện tại vì review không đổi source. Exact Git status ở ai/evidence/prearm_qualification/git-status.txt, branch feat/gazebo-policy-adapter, HEAD 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158. Không commit/push/merge.
+Owner/armed-window/zero/stop in raw evidence PASS. Evidence shutdown completeness BLOCKED. Historical 304,510 and 318,592 ms UNRESOLVED. 157 pytest, two ROS builds, syntax/diff checks from the end of the qualification cycle are the current results because the review does not change source. Exact Git status at ai/evidence/prearm_qualification/git-status.txt, branch feat/gazebo-policy-adapter, HEAD 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158. No commit/push/merge.
 
 
-## Attempt mới sau evidence-finalization instrumentation
+## New attempt after evidence-finalization instrumentation
 
-Xem evidence_finalization_verification.md và ai/evidence/prearm_qualification_finalized. Fixture finalization riêng PASS; attempt mới freeze trước chạy có run_01 PASS, run_02 FAIL acceptance/lifecycle, run_03–10 NOT RUN. Run_02 đã arm zero-only một lần, lease max 140,857 ms, 438 publish calls/returns zero, không ghi expiry; tuy nhiên launch wrapper thoát 2 và Gazebo vẫn sống, thiếu watchdog summary. Chuỗi dừng, không retry. Gate 1 BLOCKED, chưa có 10/10 PASS.
+See evidence_finalization_verification.md and ai/evidence/prearm_qualification_finalized. Separate finalization fixture PASS; the new attempt frozen before execution has run_01 PASS, run_02 FAIL acceptance/lifecycle, run_03–10 NOT RUN. Run_02 armed zero-only once, lease max 140,857 ms, 438 zero publish calls/returns, no expiry recorded; however, the launch wrapper exited 2 and Gazebo remained alive, missing the watchdog summary. The sequence stopped, with no retry. Gate 1 BLOCKED, no 10/10 PASS yet.
 
-Đã lưu original launch/server logs và process identities, thu dọn riêng Gazebo orphan của run_02. Lỗi helper chỉ chờ leader được xác nhận và sửa offline để chờ cả active group; forced termination vẫn là FAIL clean-exit contract. Test process con sống sau cha exit PASS. Current regression 161 pytest PASS, hai ROS builds, py_compile/diff check PASS; ai/evidence/cleanup_group_recovery chứa lệnh và exit. Sửa này chưa chạy lại integration; không relabel run_02 và không ghép attempt cũ. Historical 304,510/318,592 ms vẫn UNRESOLVED; nguyên nhân Gazebo shutdown chưa xác định. Không commit, push/merge hay motion.
+Original launch/server logs and process identities were saved, and only the Gazebo orphan from run_02 was cleaned up. The helper fault of waiting only for the leader was confirmed and corrected offline to wait for the entire active group; forced termination remains FAIL for the clean-exit contract. Test of a child process surviving the parent's exit PASS. Current regression 161 pytest PASS, two ROS builds, py_compile/diff check PASS; ai/evidence/cleanup_group_recovery contains commands and exit. Integration has not been rerun after this correction; run_02 is not relabeled and the old attempt is not combined. Historical 304,510/318,592 ms remain UNRESOLVED; the cause of Gazebo shutdown is undetermined. No commit, push/merge or motion.
