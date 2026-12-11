@@ -19,6 +19,15 @@ target_link_libraries(obstacle_patrol
   gz-msgs10::gz-msgs10
 )
 
-install(TARGETS obstacle_patrol LIBRARY DESTINATION lib)
+add_library(cmd_vel_watchdog SHARED src/cmd_vel_watchdog.cpp)
+target_compile_features(cmd_vel_watchdog PUBLIC cxx_std_17)
+target_link_libraries(cmd_vel_watchdog
+  gz-sim8::gz-sim8
+  gz-plugin2::register
+  gz-transport13::gz-transport13
+  gz-msgs10::gz-msgs10
+)
+
+install(TARGETS obstacle_patrol cmd_vel_watchdog LIBRARY DESTINATION lib)
 install(DIRECTORY launch worlds urdf config DESTINATION share/${PROJECT_NAME})
 ament_package()
