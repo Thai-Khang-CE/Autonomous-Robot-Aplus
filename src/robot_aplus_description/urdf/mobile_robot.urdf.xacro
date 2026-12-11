@@ -43,6 +43,10 @@
 
   <xacro:property name="chassis_mass"
                   value="${lower_deck_mass + upper_deck_mass + 4*pillar_mass}"/>
+  <!-- Aft CoM bias (e.g. rear-mounted battery/compute): puts total x_com at -0.0215 m
+       so forward-braking tip threshold is a_tip = g*|x_com|/z_com = 2.21 m/s^2 (>> 0.60 m/s^2)
+       with a single rear passive support and 83.5% static weight on the driven wheels. -->
+  <xacro:property name="chassis_com_x" value="-0.025"/>
   <xacro:property name="chassis_com_z"
                   value="${(upper_deck_mass*upper_deck_center_z + 4*pillar_mass*pillar_center_z)/chassis_mass}"/>
   <xacro:property name="chassis_ixx"
@@ -166,7 +170,7 @@
     <xacro:support_pillar x="${-pillar_x_offset}" y="${ pillar_y_offset}"/>
     <xacro:support_pillar x="${-pillar_x_offset}" y="${-pillar_y_offset}"/>
     <inertial>
-      <origin xyz="0 0 ${chassis_com_z}" rpy="0 0 0"/>
+      <origin xyz="${chassis_com_x} 0 ${chassis_com_z}" rpy="0 0 0"/>
       <mass value="${chassis_mass}"/>
       <inertia ixx="${chassis_ixx}" ixy="0" ixz="0"
                iyy="${chassis_iyy}" iyz="0" izz="${chassis_izz}"/>
