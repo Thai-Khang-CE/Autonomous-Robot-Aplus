@@ -1,0 +1,41 @@
+plugin: dwb_core::DWBLocalPlanner
+min_vel_x: -0.25
+max_vel_x: 0.25
+min_vel_y: 0.0
+max_vel_y: 0.0
+max_vel_theta: 0.70
+min_speed_xy: 0.0
+max_speed_xy: 0.25
+min_speed_theta: 0.0
+acc_lim_x: 0.25
+decel_lim_x: -0.45
+acc_lim_y: 0.0
+decel_lim_y: 0.0
+acc_lim_theta: 0.8
+decel_lim_theta: -0.8
+vx_samples: 20
+vy_samples: 1
+# Finer angular sampling for turns at 20 Hz.
+vtheta_samples: 31
+# Shorter rollout horizon for the indoor turns.
+sim_time: 1.0
+linear_granularity: 0.05
+angular_granularity: 0.025
+transform_tolerance: 0.2
+# RotateToGoal switching distance, in metres.
+xy_goal_tolerance: 0.25
+trans_stopped_velocity: 0.03
+stateful: true
+critics: [RotateToGoal, Oscillation, BaseObstacle, GoalAlign, PathAlign, PathDist, GoalDist]
+BaseObstacle.scale: 0.02
+# Critic scales weight competing costs; they are not error limits in metres.
+PathAlign.scale: 64.0
+PathAlign.forward_point_distance: 0.1
+# Prioritize path heading during transit. RotateToGoal handles final orientation.
+GoalAlign.scale: 0.0
+GoalAlign.forward_point_distance: 0.1
+PathDist.scale: 64.0
+GoalDist.scale: 24.0
+RotateToGoal.scale: 32.0
+RotateToGoal.slowing_factor: 5.0
+RotateToGoal.lookahead_time: -1.0
