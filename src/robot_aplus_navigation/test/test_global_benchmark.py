@@ -11,6 +11,7 @@ from PIL import Image
 TOOLS = Path(__file__).resolve().parents[1] / "tools" / "global_planner"
 sys.path.insert(0, str(TOOLS))
 
+from analyze_results import join
 from audit import check_requests, write
 from prepare_scenarios import prepare
 
@@ -28,6 +29,24 @@ def test_reject_missing_or_duplicate_measurements():
     for bad in (rows[:-1], rows[:-1] + rows[:1], rows + [dict(rows[0], phase="warmup")]):
         with pytest.raises(AssertionError):
             check_requests(info, bad)
+
+
+def test_merge_by_route_with_independent_counts(tmp_path):
+    base = dict(world="open", case="route_01", split="test", matched=29, first_matched_run=0)
+    counter = dict(world="open", case="route_01", split="test", matched=28, first_run=1)
+    write(tmp_path / "baseline", "routes.csv", [base])
+    write(tmp_path / "expanded_nodes", "routes.csv", [counter])
+    (merged,) = join(tmp_path, "routes.csv", ("world", "case"))
+    assert (merged["baseline_matched"], merged["expanded_nodes_matched"]) == ("29", "28")
+    assert (merged["first_matched_run"], merged["expanded_nodes_first_run"]) == ("0", "1")
+    for rows in (
+        [counter, counter],
+        [dict(counter, case="route_02")],
+        [dict(counter, split="validation")],
+    ):
+        write(tmp_path / "expanded_nodes", "routes.csv", rows)
+        with pytest.raises(ValueError):
+            join(tmp_path, "routes.csv", ("world", "case"))
 
 
 def test_sampling_is_reproducible_and_preserves_inputs(tmp_path):
