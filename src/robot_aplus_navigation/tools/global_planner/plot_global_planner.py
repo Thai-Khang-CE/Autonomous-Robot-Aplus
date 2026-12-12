@@ -437,3 +437,500 @@ def search_maps(examples):
 def area(mask, color):
     d = "".join(f"M{a} {b}H{x}V{y}H{a}Z" for (a, b), _, (x, y), _ in masks(mask))
     return f'<path d="{d}" fill="{color}"/>'
+
+
+def selected_paths(src, runs):
+    points = defaultdict(list)
+    for v in measured(src / "paths.csv"):
+        if runs.get(v["case"]) == v["run"]:
+            points[v["case"], v["planner"]].append((float(v["x"]), float(v["y"])))
+    if any(not points[name, p] for name in runs for p in PLANNERS):
+        raise ValueError(f"Missing selected paths in {src}")
+    return {name: [np.asarray(points[name, p]) for p in PLANNERS] for name in runs}
+
+
+def load_world(root, rows):
+    """Select independently matched samples. Never join runs across experiments."""
+    world = rows[0]["world"]
+    base = root / "raw" / "baseline" / world
+    counter = root / "raw" / "expanded_nodes" / world
+    info, other = [json.loads((folder / "manifest.json").read_text()) for folder in (base, counter)]
+    if (
+        info["cases"] != other["cases"]
+        or info["costmap"] != other["costmap"]
+        or any(m["state"] != "complete" or m["world"] != world for m in (info, other))
+    ):
+        raise ValueError(f"Inconsistent manifests for {world}")
+    meta = info["costmap"]
+    selected = {r["case"]: r for r in rows}
+    if len(selected) != len(rows) or set(selected) != {c["name"] for c in info["cases"]}:
+        raise ValueError(f"Missing or duplicate routes in {world}")
+    groups = defaultdict(list)
+    by_key = {(r["case"], r["planner"], int(r["run"])): r for r in measured(base / "metrics.csv")}
+    count = info["runs"]
+    if len(by_key) != len(rows) * len(PLANNERS) * count:
+        raise ValueError(f"Invalid measurement count for {world}")
+    for case, row in selected.items():
+        for n in range(count):
+            pair = [by_key[case, p, n] for p in PLANNERS]
+            if (
+                all(v["path_valid"] == "True" for v in pair)
+                and pair[0]["grid_hash"] == pair[1]["grid_hash"]
+            ):
+                for v in pair:
+                    groups[case, v["planner"]].append(v)
+        for p in PLANNERS:
+            values = groups[case, p]
+            if (
+                not values
+                or len(values) != int(row["baseline_matched"])
+                or values[0]["run"] != row["first_matched_run"]
+                or median(float(v["time_ms"]) for v in values) != float(row[p + "_time_ms"])
+            ):
+                raise ValueError(f"Outdated timing summary: {world}/{case}/{p}")
+    baseline_paths = selected_paths(base, {k: r["first_matched_run"] for k, r in selected.items()})
+    search_paths = selected_paths(
+        counter, {k: r["expanded_nodes_first_run"] for k, r in selected.items()}
+    )
+    grid = np.load(base / "occupancy.npy")
+    trace_rows = read(counter / "metrics.csv")
+    samples = {}
+    with np.load(counter / "trace.npz") as z:
+        grids, visits = z["grid"], z["visits"]
+        for case, row in selected.items():
+            indices = [int(row["expanded_nodes_" + p + "_index"]) for p in PLANNERS]
+            for idx, p in zip(indices, PLANNERS):
+                v = trace_rows[idx]
+                if (v["case"], v["planner"], v["phase"], v["run"]) != (
+                    case,
+                    p,
+                    "measured",
+                    row["expanded_nodes_first_run"],
+                ):
+                    raise ValueError(f"Misaligned trace: {world}/{case}/{p}")
+            if not np.array_equal(*grids[indices]):
+                raise ValueError(f"Unmatched NavFn grids: {world}/{case}")
+            # Index zero lies at the center of the first raster cell in the search plot.
+            xy = [(a - meta["origin"]) / meta["resolution"] + 0.5 for a in search_paths[case]]
+            samples[case] = (
+                grid,
+                meta,
+                baseline_paths[case],
+                grids[indices[0]].copy(),
+                visits[indices],
+                xy,
+            )
+    return samples, groups
+
+
+def save(fig, out, name, book=None):
+    try:
+        if book is not None:
+            book.savefig(fig)
+            fig.savefig(out / f"{name}_preview.png", dpi=165)
+        for ext in ["pdf", "svg", "png"]:
+            fig.savefig(out / f"{name}.{ext}", dpi=600)
+    finally:
+        plt.close(fig)
+
+
+def detail(out, index, pair, sample, grouped):
+    grid, meta, paths = sample[:3]
+    fig = plt.figure(figsize=(155 / 25.4, 83 / 25.4))
+    legend(fig, True)
+    names = timing(fig.add_axes([0.105, 0.205, 0.398, 0.666]), pair, grouped)
+    overlay(fig.add_axes([0.615, 0.205, 0.375, 0.666]), grid, meta, paths)
+    for x, title in [(0.302, "(a)   Planning time"), (0.802, "(b)   " + names[-1])]:
+        fig.text(x, 0.025, title, ha="center", va="bottom", weight="bold", fontsize=10)
+    save(fig, out, f"navfn_thesis_{index:02d}")
+
+
+def draw_world(job):
+    root, out, rows, runs = job
+    family, world = rows[0]["family"], rows[0]["world"]
+    samples, grouped = load_world(root, rows)
+    folder = out / "detailed" / family / world
+    folder.mkdir(parents=True, exist_ok=True)
+    cases = list(samples)
+    with plt.rc_context({**STYLE, "font.size": 9.5}):
+        for i in range(0, len(cases), 2):
+            pair = cases[i : i + 2]
+            detail(folder, i // 2 + 1, pair, samples[pair[-1]], grouped)
+    return gallery(rows, samples, runs), samples.get(
+        "route_10", samples[cases[-1]]
+    ) if world == family + "_held_out_test_00" else None
+
+
+FIGURES = [
+    (
+        "01_planning_time",
+        "Thời gian lập đường",
+        "Mỗi điểm là trung vị thời gian máy chủ Nav2 trả về cho một tuyến.",
+    ),
+    (
+        "02_path_length",
+        "Chiều dài đường",
+        "Tổng chiều dài các đoạn nối waypoint trong hệ tọa độ map.",
+    ),
+    (
+        "03_clearance",
+        "Khoảng hở",
+        "Cận dưới khoảng cách nhỏ nhất từ đường tâm đến ô bị chiếm, ô chưa biết hoặc biên bản đồ.",
+    ),
+    (
+        "04_valid_path_rate",
+        "Tỷ lệ trả đường hợp lệ",
+        "Tính trên toàn bộ lượt đo của đợt baseline. Đây là phép kiểm tra đường hình học.",
+    ),
+    (
+        "05_path_overlays",
+        "Đường đi trên bản đồ",
+        "Tuyến 10 của world kiểm thử số 00 mỗi nhóm. Đường đi lấy từ cặp baseline hợp lệ đầu tiên có lưới khớp.",
+    ),
+    (
+        "06_paired_time_change",
+        "Thay đổi thời gian theo tuyến",
+        "Giá trị âm chỉ các tuyến A* nhanh hơn. Tại 0%, trục đứng cho biết tỷ lệ tuyến A* nhanh hơn hoặc bằng Dijkstra.",
+    ),
+    (
+        "07_expanded_nodes",
+        "Số ô mở rộng",
+        "Mỗi ô được tính một lần trong một yêu cầu, kể cả khi NavFn cập nhật ô đó nhiều lần.",
+    ),
+    (
+        "08_search_areas",
+        "Vùng tìm kiếm",
+        "Tuyến 10 của world kiểm thử số 00 trong đợt đếm ô. Vùng màu nhạt biểu diễn ô đã xử lý, đường đậm là đường đi trong cùng lượt.",
+    ),
+]
+
+
+def overview(out, rows, examples, runs):
+    out.mkdir(parents=True, exist_ok=True)
+    groups = [[r for r in rows if r["family"] == f and r["split"] == "test"] for f in FAMILIES]
+    if not all(groups) or len(examples) != 3:
+        raise ValueError("Expected all three environments with held-out world 00")
+    maps = [examples[f] for f in FAMILIES]
+    builders = [
+        lambda: distribution(groups, "time_ms", "Median planning time per route (ms)"),
+        lambda: distribution(groups, "length_m", "Path length (m)"),
+        lambda: distribution(groups, "clearance_lb_m", "Minimum clearance lower bound (m)"),
+        lambda: success(groups, runs),
+        lambda: path_maps(maps),
+        lambda: paired(groups),
+        lambda: distribution(groups, "expanded_nodes", "Expanded nodes (unique grid cells)"),
+        lambda: search_maps(maps),
+    ]
+    with plt.rc_context(STYLE), PdfPages(out / "global_planners.pdf") as book:
+        for (name, _, _), build in zip(FIGURES, builders, strict=True):
+            save(build(), out, name, book)
+
+
+def map_svg(mask, paths, index=None):
+    height, width = mask.shape
+    content = [
+        f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="NavFn paths">',
+        f'<g transform="translate(0 {height}) scale(1 -1)">',
+    ]
+    if index is not None:
+        i, visited = index
+        content.append(area(visited > 0, FILLS[i]))
+    content.append(area(mask, BLOCKED))
+    for j, points in enumerate(paths):
+        color = COLORS[j if index is None else i]
+        dash = "2 1" if j else "none"
+        coords = " ".join(f"{x:.3f},{y:.3f}" for x, y in points)
+        content.append(
+            f'<polyline points="{coords}" stroke="{color}" stroke-width=".72" stroke-dasharray="{dash}" fill="none"/>'
+        )
+    x, y = paths[0][0]
+    content.append(f'<circle cx="{x}" cy="{y}" r="1.45" fill="{INK}"/>')
+    x, y = paths[0][-1]
+    content.append(
+        f'<path d="M{x} {y - 1.6}l1.6 1.6 -1.6 1.6 -1.6 -1.6Z" stroke="{INK}" stroke-width=".55" fill="white"/></g></svg>'
+    )
+    return "".join(content)
+
+
+def downloads(stem):
+    return " · ".join(f'<a href="{stem}.{fmt}">{fmt.upper()}</a>' for fmt in ["pdf", "svg", "png"])
+
+
+def gallery(rows, samples, runs):
+    first = rows[0]
+    name = first["world"]
+    parts = [f"<details><summary>{name}</summary>"]
+    for j, r in enumerate(rows):
+        key = r["case"]
+        grid, meta, paths, cost, visits, xy = samples[key]
+        world_paths = [(p - meta["origin"]) / meta["resolution"] for p in paths]
+        stem = f"detailed/{first['family']}/{name}/navfn_thesis_{j // 2 + 1:02d}"
+        parts.append(f"""<article><h4>{label(key)} &nbsp; ({r["start_x"]}, {r["start_y"]}) → ({r["goal_x"]}, {r["goal_y"]}) m</h4>
+        <section><div>Baseline · Path overlay{map_svg(grid != 0, world_paths)}</div>""")
+        for i, title in enumerate(LABELS):
+            parts.append(
+                f"<div>{title} · {np.count_nonzero(visits[i]):,} cells{map_svg(cost >= 253, [xy[i]], (i, visits[i]))}</div>"
+            )
+        parts.append("""</section><aside><table><tr><th>Planner</th><th>Valid paths</th><th>Time (ms)</th><th>Length (m)</th>
+        <th>Clearance (m)</th><th>Cost × m</th><th>Expanded</th><th>Visits</th></tr>""")
+        for p, title in zip(PLANNERS, LABELS):
+            cells = "".join(
+                f"<td>{float(r[p + '_' + k]):.3f}</td>"
+                for k in ["time_ms", "length_m", "clearance_lb_m", "cost_integral"]
+            )
+            parts.append(f"""<tr><td>{title}</td><td>{r[p + "_valid"]}/{runs}</td>{cells}<td>{number(float(r[p + "_expanded_nodes"]))}</td>
+            <td>{number(float(r[p + "_cell_visits"]))}</td></tr>""")
+        parts.append(f"""</table></aside><p>Cặp khớp ở đợt gốc {r["baseline_matched"]} · đợt đếm ô {r["expanded_nodes_matched"]} ·
+        Hình thời gian tuyến {j // 2 * 2 + 1:02d}–{min(j // 2 * 2 + 2, len(rows)):02d} &nbsp; {downloads(stem)}</p></article>""")
+    return "".join(parts) + "</details>"
+
+
+def dataset(root):
+    rows = read(root / "metrics/routes.csv")
+    worlds = defaultdict(list)
+    for row in rows:
+        name = row["world"]
+        if (
+            row["family"] not in FAMILIES
+            or row["split"] not in ("test", "validation", "overlap")
+            or not re.fullmatch(row["family"] + r"_(validation|held_out_test)_\d+", name)
+            or not re.fullmatch(r"route_\d+", row["case"])
+        ):
+            raise ValueError(f"Unexpected route ID: {name}/{row['case']}")
+        worlds[name].append(row)
+    expected = {
+        w["world"]: ("overlap" if w["same_map_as"] else w["split"])
+        for w in read(root / "worlds.csv")
+    }
+    if set(expected) != set(worlds) or any(expected[r["world"]] != r["split"] for r in rows):
+        raise ValueError("Dataset split mismatch")
+    counts = {
+        json.loads((root / "raw" / "baseline" / w / "manifest.json").read_text())["runs"]
+        for w in worlds
+    }
+    if len(counts) != 1:
+        raise ValueError("Expected a common run count")
+    return rows, worlds, counts.pop()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, required=True, help="Evaluation_GPL directory")
+    parser.add_argument("--output", type=Path, help="Figure directory (default: INPUT/figures)")
+    parser.add_argument("--jobs", type=int, default=3, help="Parallel world renderers")
+    parser.add_argument(
+        "--overview-only", action="store_true", help="Only export the eight overview figures"
+    )
+    args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("jobs must be positive")
+    root = args.input.resolve()
+    out = (args.output or root / "figures").resolve()
+    rows, worlds, runs = dataset(root)
+    examples = {}
+    pages = {}
+    if args.overview_only:
+        for family in FAMILIES:
+            samples, _ = load_world(root, worlds[family + "_held_out_test_00"])
+            examples[family] = samples.get("route_10", list(samples.values())[-1])
+    else:
+        jobs = [(root, out, group, runs) for group in worlds.values()]
+        with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+            for (_, _, group, _), (page, example) in zip(
+                jobs, pool.map(draw_world, jobs), strict=True
+            ):
+                pages[group[0]["world"]] = page
+                if example is not None:
+                    examples[group[0]["family"]] = example
+                print(f"Rendered {len(pages)}/{len(jobs)} worlds", flush=True)
+    overview(out / "overview", rows, examples, runs)
+    if pages:
+        report(root, out, rows, pages, runs)
+    print(out / "overview/global_planners.pdf")
+
+
+HEADER = """<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đánh giá Dijkstra và A* trong Gazebo</title>
+<style>
+body{margin:auto;padding:3vw 5vw 8vw;max-width:1040px;color:#142c3f;font:16px/1.58 system-ui,sans-serif}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.24}h1{font-size:clamp(31px,4vw,49px);margin:16px 0}
+h2{margin-top:2em;border-top:2px solid #143d55;padding-top:14px}h3{font-size:23px}
+a{color:#065e91;text-underline-offset:3px}p{max-width:870px}
+small{color:#426379;font-weight:600;letter-spacing:.06em}nav{display:flex;gap:20px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #ccd6dd;text-align:right;padding:9px 6px}th{background:#edf3f7}
+td:first-child,th:first-child{text-align:left}img{display:block;width:100%;max-width:765px;margin:18px auto}
+figure{margin:26px 0 44px;break-inside:avoid}figcaption{max-width:820px;margin:auto;color:#344f62}
+details{border-top:1px solid #ccd6dd;padding:9px 0}summary{font-weight:600;cursor:pointer}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:20px}
+article{padding:16px;background:#f5f8fa;font-size:14px;break-inside:avoid}
+article svg{display:block;width:100%;background:white}article th{background:#e6eff3}
+article p{margin:5px 0}aside{overflow:auto}.d{color:#114D78}.a{color:#ab440a}
+@media print{nav,details:not([open]){display:none}body{font-size:12px}figure{page-break-inside:avoid}}
+</style><body>
+<small>ROBOT APLUS &nbsp; / &nbsp; GAZEBO HARMONIC &nbsp; / &nbsp; NAV2 NAVFN 1.3.14</small>
+<h1>Dijkstra và A* trong ba môi trường</h1>
+"""
+
+
+def report(root, out, rows, pages, runs):
+    home = root if out == root / "figures" else out
+    prefix = "figures/" if home == root else ""
+    metrics = escape(os.path.relpath(root / "metrics", home))
+    captions = escape(os.path.relpath(root / "captions.txt", home))
+    summaries = [r for r in read(root / "metrics/summary.csv") if r["split"] == "test"]
+    total = next(r for r in summaries if r["family"] == "all")
+    n = int(total["routes"])
+    if n != sum(r["split"] == "test" for r in rows):
+        raise ValueError("Unexpected number of test routes")
+    items = [
+        HEADER,
+        f"""<nav><a href="#results">Kết quả</a><a href="#charts">8 hình tổng hợp</a>
+    <a href="#maps">Tra cứu {len(rows)} tuyến</a><a href="#method">Phương pháp</a>
+    <a href="{prefix}overview/global_planners.pdf">Tải bộ hình PDF</a></nav>
+    <h2 id="results">{total["worlds"]} world kiểm thử · {n} tuyến</h2>
+    <p>A* có thời gian lập đường thấp hơn trên <b>{total["AStar_faster"]}/{n} tuyến</b>
+    và mở rộng ít ô hơn trên <b>{total["expanded_nodes_astar_fewer"]}/{n} tuyến</b>.
+    Hai chỉ số được đo trong hai đợt riêng trên cùng bộ Start–Goal.</p>
+    <aside><table><tr><th>Môi trường</th><th>Tuyến</th><th>Dijkstra (ms)</th><th>A* (ms)</th>
+    <th>Δ thời gian</th><th>Dijkstra (ô)</th><th>A* (ô)</th><th>Δ số ô</th></tr>""",
+    ]
+    for s in summaries:
+        items.append(f"""<tr><td>{s["family"].title()}</td><td>{s["routes"]}</td>
+        <td>{float(s["Dijkstra_time_ms"]):.3f}</td><td>{float(s["AStar_time_ms"]):.3f}</td>
+        <td>{float(s["AStar_change_pct_time_ms"]):+.1f}%</td>
+        <td>{number(float(s["Dijkstra_expanded_nodes"]))}</td><td>{number(float(s["AStar_expanded_nodes"]))}</td>
+        <td>{-float(s["expanded_nodes_reduction_pct"]):+.1f}%</td></tr>""")
+    items.append("""</table></aside><p>Các cột biểu diễn trung vị giữa các tuyến. Δ được tính theo từng tuyến bằng
+    100 × (A* / Dijkstra − 1) trước khi lấy trung vị. Giá trị âm cho thấy A* dùng ít thời gian hoặc xử lý ít ô hơn.</p><nav>""")
+    for name, title in [
+        ("summary", "Tổng hợp"),
+        ("routes", "Từng tuyến"),
+        ("measured", "Từng lượt"),
+        ("excluded_pairs", "Cặp bị loại"),
+        ("world_audit", "Kiểm tra Gazebo"),
+    ]:
+        items.append(f'<a href="{metrics}/{name}.csv">{title} CSV</a>')
+    items.append(f"""<a href="{captions}">Chú thích tiếng Anh</a></nav>
+    <h2 id="charts">Tám hình tổng hợp</h2>
+    <p>Hình 1–3 và 7 dùng hộp từ tứ phân vị thứ nhất đến thứ ba. Vạch giữa là trung vị, râu hộp tới quan sát xa nhất trong giới hạn 1,5 lần khoảng tứ phân vị. Mỗi ký hiệu đại diện cho một tuyến.</p>""")
+    spec = json.loads((root / "raw" / "baseline" / rows[0]["world"] / "manifest.json").read_text())
+    jobs = spec.get("jobs", 3)
+    warmup = spec["warmup"]
+    selected = min(10, len(spec["cases"]))
+    for i, (name, title, desc) in enumerate(FIGURES, 1):
+        desc = desc.replace("Tuyến 10", f"Tuyến {selected:02d}")
+        stem = prefix + "overview/" + name
+        items.append(
+            f'<figure><h3>{i}. {title}</h3><img src="{stem}_preview.png" alt="{title}"><figcaption>{desc} &nbsp; {downloads(stem)}</figcaption></figure>'
+        )
+    items.append("""<h2 id="maps">Tra cứu từng tuyến</h2>
+    <p>Mở một world để xem đường đi, vùng tìm kiếm và bảng chỉ số. Mỗi ảnh dùng cặp khớp lưới đầu tiên của đợt tương ứng. Cột Valid paths tính trên mọi lượt đo đợt gốc. Các chỉ số còn lại là trung vị của các cặp khớp. Tròn là điểm đầu, hình thoi là đích. Tọa độ tính bằng mét.</p>""")
+    for split, title in [
+        ("test", "Kiểm thử"),
+        ("validation", "Validation"),
+        ("overlap", "Trùng với validation"),
+    ]:
+        items.append(f"<h3>{title}</h3>")
+        for name in sorted({r["world"] for r in rows if r["split"] == split}):
+            items.append(pages[name].replace('href="detailed/', f'href="{prefix}detailed/'))
+    items.append(f"""<h2 id="method">Phương pháp và giới hạn</h2>
+    <p>NavFn 1.3.14 chạy trên robot đứng tại gốc trong Gazebo. LiDAR quan sát tại gốc, Start–Goal được truyền trực tiếp vào ComputePathToPose. Không chạy local controller. Kết quả chỉ đánh giá lập đường toàn cục.</p>
+    <p>Mỗi planner chạy một lượt làm nóng và {runs} lượt đo cho mỗi tuyến. Nhóm kiểm thử có {n * runs:,} cặp lượt trong mỗi đợt.
+    Đợt gốc dùng {int(total["baseline_matched_pairs"]):,} cặp có cùng mã băm lưới ROS gần nhất trước yêu cầu. Lưới đó có thể khác lưới nội bộ lúc NavFn xử lý.
+    Đợt đếm ô dùng {int(total["expanded_nodes_matched_pairs"]):,} cặp khớp lưới tại NavFn. Chỉ số tỷ lệ trả đường hợp lệ dùng toàn bộ lượt đo đợt gốc.</p>
+    <p>Thời gian là planning_time của Nav2, phụ thuộc tải máy khi ba phiên chạy đồng thời. Chi phí tích phân xấp xỉ tổng chi phí costmap thô dọc đường theo chiều dài, khác với potential nội bộ của NavFn. Expanded đếm ô phân biệt. Visits tính cả các lần xử lý lặp.</p></body></html>""")
+    html = chr(10).join(items)
+    if warmup != 1:
+        html = html.replace("một lượt làm nóng", f"{warmup} lượt làm nóng")
+    if jobs != 3:
+        html = html.replace("ba phiên chạy đồng thời", f"{jobs} phiên mô phỏng")
+    (home / "report.html").write_text(html, encoding="utf-8")
+    if home == root:
+        write_captions(root, rows, runs, total, selected, jobs, warmup)
+
+
+def write_captions(root, rows, runs, total, selected, jobs, warmup):
+    counts = sorted({int(row["baseline_matched"]) for row in rows if row["split"] == "test"})
+    matched = (
+        " or ".join(map(str, counts)) if len(counts) <= 2 else f"{min(counts)} to {max(counts)}"
+    )
+    template = (
+        "1. Global planning time by environment. Each point represents the median Nav2 "
+        "planning time for one start–goal pair, based on {matched} matched requests per "
+        "planner. Boxes span the interquartile range (IQR), horizontal lines mark medians, "
+        "and whiskers extend to the most extreme observations within 1.5 IQR of the "
+        "quartiles. Numbers above each group denote medians across routes.\n"
+        "\n"
+        "2. Global path length by environment. Each point is the median polyline length for "
+        "one start–goal pair. Boxes and labels follow the conventions in Figure 1. Both "
+        "planners were evaluated on the same routes.\n"
+        "\n"
+        "3. Lower bound on minimum path clearance by environment. Each point is the "
+        "route-level median of the estimated minimum distance from the path centerline to "
+        "occupied cells, unknown cells, or the map boundary. The robot radius has not been "
+        "subtracted.\n"
+        "\n"
+        "4. Valid path rate by environment. Counts above the bars show valid global paths "
+        "divided by all measured planning requests. All endpoints were sampled from "
+        "connected free space. This metric does not measure physical goal attainment.\n"
+        "\n"
+        "5. Dijkstra and A* paths on representative Gazebo occupancy maps. Panels (a), (b), "
+        "and (c) show route {selected:02d} in held-out world 00 of the open, indoor, and "
+        "narrow families, respectively. The first valid pair with matching pre-request grid "
+        "hashes is shown at equal spatial scale.\n"
+        "\n"
+        "6. Empirical cumulative distributions of relative planning time changes. For each "
+        "route, the percentage change equals 100 times the ratio of median A* time to "
+        "median Dijkstra time minus 100. Negative values indicate shorter planning times "
+        "for A*.\n"
+        "\n"
+        "Protocol for Figures 1–6. Nav2 NavFn 1.3.14 was evaluated with a stationary Gazebo "
+        "robot using {routes} start–goal pairs on {worlds} held-out maps. Each planner "
+        "received {warmup} and {runs} measured requests per route. Of {pairs:,} measured "
+        "pairs, {kept:,} had matching pre-request costmap hashes. All requests were "
+        "included in the validity analysis. Planning times reflect {concurrency} on the "
+        "same host. No local controller was active.\n"
+        "\n"
+        "Figure 7. Unique grid cells processed by NavFn during Dijkstra and A* propagation. "
+        "Each marker represents a route-level median over paired requests with identical "
+        "input grids. The boxes span the interquartile range (IQR), the central lines show "
+        "medians, and whiskers extend to the most extreme observations within 1.5 IQR of "
+        "the quartiles. Numbers above the boxes are medians across routes. The held-out set "
+        "comprises {routes} routes on {worlds} maps.\n"
+        "\n"
+        "Figure 8. NavFn search areas for route {selected:02d} on held-out map 00 in each "
+        "environment. The left and right columns show Dijkstra and A*, respectively. "
+        "Shading indicates unique cells processed during propagation. Dark gray represents "
+        "blocked cells, and solid lines show the resulting paths. Circles mark starts and "
+        "diamonds mark goals. Each row shows the first matched pair of measured requests on "
+        "a 100 × 80 grid with 0.1 m cells.\n"
+        "\n"
+        "Measurement protocol. An expanded node is a distinct cell index passed to NavFn's "
+        "updateCell or updateCellAstar during a planning request. Repeated processing of "
+        "the same cell counts once in the expansion metric and multiple times in the "
+        "cell-visit metric. Initializing the source alone does not count as processing it. "
+        "The two algorithms were run in a separate instrumented experiment using the "
+        "original start and goal coordinates. Timing results from this experiment were "
+        "excluded from the baseline timing analysis.\n"
+    )
+    text = template.format(
+        matched=matched,
+        selected=selected,
+        routes=int(total["routes"]),
+        worlds=int(total["worlds"]),
+        warmup="one warm-up" if warmup == 1 else f"{warmup} warm-ups",
+        runs=runs,
+        pairs=int(total["routes"]) * runs,
+        kept=int(total["baseline_matched_pairs"]),
+        concurrency="three concurrent simulation instances"
+        if jobs == 3
+        else (
+            "one simulation instance" if jobs == 1 else f"{jobs} concurrent simulation instances"
+        ),
+    )
+    (root / "captions.txt").write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
