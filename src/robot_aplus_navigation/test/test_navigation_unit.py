@@ -16,6 +16,7 @@ sys.path.insert(0, str(PLANNER_TOOLS))
 sys.path.insert(0, str(PKG_ROOT / 'test'))
 
 import plan_metrics  # noqa: E402
+import stationary  # noqa: E402
 
 
 def _load_module(name, path):
@@ -36,6 +37,54 @@ def test_nav2_params_core_safety_and_slam():
     slam = yaml.safe_load((PKG_ROOT / 'config' / 'slam.yaml').read_text())['slam_toolbox']['ros__parameters']
     assert slam['base_frame'] == 'base_footprint'
     assert slam['max_laser_range'] == 10.0
+
+
+def test_global_planning_rejects_case_insensitive_tf_conflict():
+    mod = _load_module('global_planning_launch', PKG_ROOT / 'launch' / 'global_planning.launch.py')
+    ctx = LaunchContext()
+    ld = mod.generate_launch_description()
+    for act in ld.entities:
+        if isinstance(act, DeclareLaunchArgument):
+            act.visit(ctx)
+    ctx.launch_configurations['offline_test'] = 'True'
+    ctx.launch_configurations['localize'] = 'true'
+    opaque = [a for a in ld.entities if isinstance(a, OpaqueFunction)][0]
+    with pytest.raises(ValueError, match='mutually exclusive'):
+        opaque.execute(ctx)
+
+
+def test_global_planning_gates_initialize_amcl_behind_auto_init_pose():
+    mod = _load_module('global_planning_launch_2', PKG_ROOT / 'launch' / 'global_planning.launch.py')
+    ld = mod.generate_launch_description()
+    opaque = [a for a in ld.entities if isinstance(a, OpaqueFunction)][0]
+
+    ctx_off = LaunchContext()
+    for act in ld.entities:
+        if isinstance(act, DeclareLaunchArgument):
+            act.visit(ctx_off)
+    ctx_off.launch_configurations['localize'] = 'true'
+    ctx_off.launch_configurations['auto_init_pose'] = 'false'
+    nodes_off = opaque.execute(ctx_off)
+    execs_off = [getattr(n, '_Node__node_executable', None) for n in nodes_off]
+    assert 'initialize_amcl.py' not in execs_off
+
+    ctx_on = LaunchContext()
+    for act in ld.entities:
+        if isinstance(act, DeclareLaunchArgument):
+            act.visit(ctx_on)
+    ctx_on.launch_configurations['localize'] = 'true'
+    ctx_on.launch_configurations['auto_init_pose'] = 'true'
+    nodes_on = opaque.execute(ctx_on)
+    execs_on = [getattr(n, '_Node__node_executable', None) for n in nodes_on]
+    assert 'initialize_amcl.py' in execs_on
+
+
+def test_stationary_yaw_sign_invariance_and_wrap():
+    q_pos = SimpleNamespace(x=0.0, y=0.0, z=0.0, w=1.0)
+    q_neg = SimpleNamespace(x=0.0, y=0.0, z=0.0, w=-1.0)
+    assert math.isclose(stationary.yaw_of(q_pos), 0.0, abs_tol=1e-9)
+    assert math.isclose(stationary.yaw_of(q_neg), 0.0, abs_tol=1e-9)
+    assert math.isclose(stationary.angle_diff(math.pi - 0.01, -math.pi + 0.01), -0.02, abs_tol=1e-9)
 
 
 def test_plan_metrics_obstacle_free_map():

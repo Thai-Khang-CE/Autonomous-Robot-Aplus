@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 3.16)
 project(robot_aplus_navigation)
 
 find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(tf2_msgs REQUIRED)
 
 install(
     DIRECTORY
@@ -24,6 +26,11 @@ install(
         tools/initialize_amcl.py
     DESTINATION lib/${PROJECT_NAME}
 )
+
+add_executable(tf_owners test/tf_owners.cpp)
+target_compile_features(tf_owners PRIVATE cxx_std_17)
+ament_target_dependencies(tf_owners rclcpp tf2_msgs)
+install(TARGETS tf_owners DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
     find_package(ament_cmake_pytest REQUIRED)
