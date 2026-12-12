@@ -7,7 +7,7 @@ import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
-    DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction,
+    DeclareLaunchArgument, GroupAction, IncludeLaunchDescription, OpaqueFunction,
     RegisterEventHandler, SetLaunchConfiguration,
 )
 from launch.conditions import IfCondition
@@ -67,6 +67,9 @@ def generate_launch_description():
             'amcl.ros__parameters.initial_pose.x': _as_float_str('initial_pose_x'),
             'amcl.ros__parameters.initial_pose.y': _as_float_str('initial_pose_y'),
             'amcl.ros__parameters.initial_pose.yaw': _as_float_str('initial_pose_yaw'),
+            'planner_server.ros__parameters.GridBased.allow_unknown': _as_py_bool('slam'),
+            'planner_server.ros__parameters.Dijkstra.allow_unknown': _as_py_bool('slam'),
+            'planner_server.ros__parameters.AStar.allow_unknown': _as_py_bool('slam'),
         },
         convert_types=True,
     )
@@ -82,6 +85,9 @@ def generate_launch_description():
             default_value=default_params,
             description='Full path to the Nav2 parameters YAML file.',
         ),
+        DeclareLaunchArgument('slam_params_file',
+                              default_value=str(navigation_share / 'config' / 'slam.yaml'),
+                              description='SLAM Toolbox parameters YAML.'),
         DeclareLaunchArgument(
             'use_sim_time',
             default_value='true',
@@ -98,7 +104,13 @@ def generate_launch_description():
             'use_localization',
             default_value='true',
             choices=_BOOL_CHOICES,
-            description='Launch localization (AMCL + map_server).',
+            description='Launch localization (AMCL + map_server, or SLAM if slam:=true).',
+        ),
+        DeclareLaunchArgument(
+            'slam',
+            default_value='false',
+            choices=_BOOL_CHOICES,
+            description='Run SLAM instead of static map_server + AMCL.',
         ),
         DeclareLaunchArgument(
             'use_composition',
@@ -147,6 +159,19 @@ def generate_launch_description():
                               description='Local controller loaded as FollowPath.'),
         OpaqueFunction(function=_configure_controller,
                        kwargs={'profiles': navigation_share / 'config' / 'controllers'}),
+        GroupAction(
+            condition=IfCondition(PythonExpression([
+                _as_py_bool('slam'), ' and ', _as_py_bool('use_localization')])),
+            actions=[IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(str(navigation_share / 'launch' / 'slam.launch.py')),
+                launch_arguments={
+                    'slam_params_file': LaunchConfiguration('slam_params_file'),
+                    'use_sim_time': LaunchConfiguration('use_sim_time'),
+                    'autostart': LaunchConfiguration('autostart'),
+                    'log_level': LaunchConfiguration('log_level'),
+                }.items(),
+            )],
+        ),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(bringup_launch),
             launch_arguments={
@@ -154,7 +179,9 @@ def generate_launch_description():
                 'params_file': configured_params,
                 'use_sim_time': LaunchConfiguration('use_sim_time'),
                 'autostart': LaunchConfiguration('autostart'),
-                'use_localization': _as_py_bool('use_localization'),
+                'use_localization': PythonExpression([
+                    _as_py_bool('use_localization'), ' and not ', _as_py_bool('slam')]),
+                'slam': _as_py_bool('slam'),
                 'use_composition': _as_py_bool('use_composition'),
                 'log_level': LaunchConfiguration('log_level'),
             }.items(),

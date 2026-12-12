@@ -19,7 +19,14 @@ khối `FollowPath`. Khi so sánh, khởi động lại cùng world và chọn c
 
 ## SLAM bằng LiDAR trong Gazebo
 
+Sau khi mở mô phỏng ở terminal riêng, chạy đồng thời SLAM và Nav2 bằng lệnh sau.
+
+```bash
+ros2 launch robot_aplus_navigation navigation.launch.py slam:=true rviz:=true
+```
+
 SLAM Toolbox dùng `config/slam.yaml` để tạo `/map` và TF `map → odom`.
+Chọn goal trong vùng đã quan sát trên RViz để đi quanh môi trường.
 `slam_params_file:=/absolute/path/slam.yaml` cho phép dùng cấu hình lập bản đồ khác.
 
 Để chỉ khởi động phần lập bản đồ cùng map saver, dùng launch độc lập sau.
@@ -28,6 +35,8 @@ SLAM Toolbox dùng `config/slam.yaml` để tạo `/map` và TF `map → odom`.
 ros2 launch robot_aplus_navigation slam.launch.py
 ```
 
+Chọn một trong hai lệnh trên cho mỗi phiên để có một node SLAM Toolbox.
+Cả hai launch cần robot, `/scan`, `/odom`, TF và `/clock` từ mô phỏng.
 
 Trong terminal đã source cùng môi trường ROS, lưu bản đồ đang tạo.
 
