@@ -14,6 +14,7 @@ sys.path.insert(0, str(TOOLS))
 from analyze_results import join
 from audit import check_requests, write
 from prepare_scenarios import prepare
+from verify_report import normalized
 
 
 def test_reject_missing_or_duplicate_measurements():
@@ -72,3 +73,13 @@ def test_sampling_is_reproducible_and_preserves_inputs(tmp_path):
     for file in one.rglob("cases.yaml"):
         cases = yaml.safe_load(file.read_text())["cases"]
         assert len({tuple(c["start"] + c["goal"]) for c in cases}) == 3
+
+
+def test_svg_comparison_preserves_geometry(tmp_path):
+    path = tmp_path / "image.svg"
+    path.write_text('<path id="m0123456789" d="M 5 2"/>')
+    expected = normalized(path)
+    path.write_text('<path id="m753159abcd" d="M 5 2"/>')
+    assert normalized(path) == expected
+    path.write_text('<path id="m753159abcd" d="M 5 3"/>')
+    assert normalized(path) != expected

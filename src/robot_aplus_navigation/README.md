@@ -218,3 +218,56 @@ Có thể vẽ lại từ dữ liệu đã thu bằng lệnh sau.
 ```bash
 python3 "$pkg/tools/global_planner/plot_plans.py" --input log/planner-report --output log/planner-report-rendered
 ```
+
+## Benchmark nhiều world trong Gazebo
+
+Chạy từ thư mục gốc của workspace Ubuntu 24.04 sau khi build gói. Dùng ROS 2 Jazzy, Gazebo Harmonic và NavFn 1.3.14. Cần có `g++`, `curl` và colcon. Lần đo đầu cần mạng để lấy mã NavFn theo phiên bản đã ghim. Các tệp nguồn được đối chiếu SHA-256 trước khi thêm bộ đếm. Thư mục biên dịch là `build/gpl_benchmark/`. Bản đếm ô chỉ được nạp trong tiến trình con của đợt thứ hai.
+
+### Chạy hai đợt đo mới
+
+Đặt `WORLDS` trỏ tới thư mục `navigation_scenarios_unique_v3` có các bộ SDF, PGM và `.map.yaml` cùng tên. Bộ chuẩn có 39 world thuộc ba nhóm open, indoor và narrow. Lưới 100 × 80 ô, kích thước ô 0,1 m. Ba world `*_held_out_test_00` được dùng cho các hình minh họa. Mỗi yêu cầu đặt Start qua `ComputePathToPose`. Robot đứng yên tại gốc, không chạy local controller.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+GPL=src/robot_aplus_navigation/tools/global_planner
+WORLDS=/mnt/c/Users/hailo/Downloads/worlds/worlds/navigation_scenarios_unique_v3
+python3 "$GPL/benchmark.py" --worlds "$WORLDS" --output Evaluation_GPL_new \
+  --pairs 10 --runs 30 --warmup 1 --jobs 3
+```
+
+Chọn thư mục đầu ra mới hoặc trống để giữ nguyên dữ liệu đã đo. Dải ROS_DOMAIN_ID mặc định là 60–98 cho 39 world. Có thể đổi số đầu bằng `--domain-id`. Tham số `--jobs` quy định số phiên Gazebo song song và số tiến trình vẽ. Tải máy có thể ảnh hưởng kết quả thời gian. Nếu lệnh dừng, xem `logs/<source>/worker_*.log` và `raw/<source>/<world>/launch.log`.
+
+### Tái tạo từ dữ liệu đã lưu
+
+`--replay` sao chép `inputs/`, `worlds.csv` và `raw/` sang thư mục mới, kiểm tra đường đi và phát lại các yêu cầu đếm ô bằng thư viện NavFn gốc. Công cụ tính lại CSV, vẽ hình, tạo HTML, kiểm tra và đóng gói ZIP. Không khởi động Gazebo. Số lượt đo lấy từ manifest đã lưu.
+
+```bash
+python3 "$GPL/benchmark.py" --replay Evaluation_GPL --output Evaluation_GPL_replay
+python3 "$GPL/verify_report.py" --input Evaluation_GPL_replay --reference Evaluation_GPL
+```
+
+Dùng `--reference` khi hai báo cáo xuất phát từ cùng dữ liệu thô và cùng môi trường vẽ. Phép so sánh bỏ qua thời điểm tạo PDF, SVG và mã định danh ngẫu nhiên trong SVG. Khi kiểm tra một báo cáo độc lập, bỏ `--reference` và chỉ dùng `--input`.
+
+### Chỉ vẽ lại hình
+
+```bash
+python3 "$GPL/plot_global_planner.py" --input Evaluation_GPL
+```
+
+Lệnh này cập nhật hình, chú thích và HTML trong bộ kết quả đã có. Thêm `--overview-only` để chỉ xuất tám hình tổng quan và PDF chung. Lệnh vẽ riêng không cập nhật ZIP.
+
+### Phân công giữa các tệp
+
+| Tệp trong `tools/global_planner/` | Chức năng |
+|---|---|
+| `benchmark.py` | Điều phối hai đợt đo, kiểm tra và đóng gói |
+| `prepare_scenarios.py` | Tạo danh sách world và cặp Start–Goal xác định theo mã băm bản đồ |
+| `collect_worlds.py`, `stationary.launch.py` | Khởi động Gazebo, gửi yêu cầu và lưu dữ liệu gốc |
+| `compare_planners.py`, `plan_metrics.py`, `plot_plans.py` | Benchmark một bản đồ và các hàm đo, thống kê dùng chung |
+| `audit.py`, `expanded_nodes/analyze.py` | Kiểm tra đường, lưới và số ô xử lý cho từng nguồn |
+| `analyze_results.py` | Ghép thống kê theo world và tuyến, giữ riêng từng đợt đo |
+| `plot_global_planner.py` | Vẽ hình và tạo báo cáo luận văn |
+| `verify_report.py` | Kiểm tra kết quả và đối chiếu với bản tham chiếu |
+
+Đợt gốc dùng mã băm costmap ROS ngay trước yêu cầu. Đợt đếm ô dùng lưới tại NavFn. Số ô mở rộng đếm mỗi ô được xử lý một lần trong một yêu cầu. Cell Visits tính mọi lần xử lý, kể cả lặp lại. Việc khởi tạo ô nguồn không tự động tính là một lần xử lý. Chỉ so sánh từng cặp cùng đợt có lưới khớp. Tỷ lệ đường hợp lệ dùng mọi lượt đo của đợt gốc.
