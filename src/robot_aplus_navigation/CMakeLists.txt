@@ -24,6 +24,7 @@ install(
     PROGRAMS
         tools/planning_goal.py
         tools/initialize_amcl.py
+        tools/global_planner/compare_planners.py
     DESTINATION lib/${PROJECT_NAME}
 )
 

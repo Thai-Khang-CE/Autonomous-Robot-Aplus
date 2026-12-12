@@ -24,6 +24,7 @@
   <exec_depend>nav2_planner</exec_depend>
   <exec_depend>nav2_navfn_planner</exec_depend>
   <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>robot_aplus_simulation</exec_depend>
   <exec_depend>rosgraph_msgs</exec_depend>

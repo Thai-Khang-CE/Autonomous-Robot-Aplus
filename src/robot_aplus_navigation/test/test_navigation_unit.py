@@ -172,6 +172,23 @@ def test_path_metrics_single_point_and_unknown_policy():
     assert allowed['center_ok'] is True and allowed['circle_ok'] is False
 
 
+def test_planner_cases_validate_names_and_coordinates(tmp_path):
+    mod = _load_module('comparison_inputs', PLANNER_TOOLS / 'compare_planners.py')
+    path = tmp_path / 'cases.yaml'
+    path.write_text('cases: [{name: same_pose, start: [1, 2], goal: [1, 2, 0.5]}]')
+    cases = mod.load_cases(path)
+    assert cases[0]['start'] == [1.0, 2.0, 0.0]
+    assert cases[0]['expected'] == 'success'
+    for document in (
+        'cases: [{name: bad, start: [.nan, 0], goal: [1, 2]}]',
+        'cases: [{name: x, start: [0, 0], goal: [1, 2]}, {name: x, start: [0, 0], goal: [2, 3]}]',
+        'cases: [{name: bad, start: [0], goal: [1, 2]}]',
+    ):
+        path.write_text(document)
+        with pytest.raises(ValueError):
+            mod.load_cases(path)
+
+
 def test_report_excludes_warmup_and_failed_planning_duration():
     mod = _load_module('comparison_report', PLANNER_TOOLS / 'plot_plans.py')
     row = dict(case='test', planner='Dijkstra', phase='measured', status='4', error='0', poses='2',
@@ -187,3 +204,16 @@ def test_report_excludes_warmup_and_failed_planning_duration():
     assert summary['time_ms_mean'] == 1.0 and summary['time_ms_n'] == 1
     assert summary['latency_ms_mean'] == 2.5
     assert summary['time_ms_std'] is None
+
+
+def test_comparison_rejects_unequal_planner_tolerance():
+    mod = _load_module('comparison_equivalence', PLANNER_TOOLS / 'compare_planners.py')
+    params = {}
+    for key, astar in [('Dijkstra', False), ('AStar', True)]:
+        params.update({key + '.plugin': 'nav2_navfn_planner::NavfnPlanner',
+                       key + '.use_astar': astar, key + '.tolerance': 0.05,
+                       key + '.allow_unknown': False})
+    assert mod.check_planners(params)['tolerance'] == 0.05
+    params['AStar.tolerance'] = 0.1
+    with pytest.raises(ValueError, match='equivalent'):
+        mod.check_planners(params)

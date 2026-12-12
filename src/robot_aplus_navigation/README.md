@@ -132,3 +132,89 @@ Progress checker của Nav2 xét cả dịch chuyển và góc quay khi đánh g
 Vật thể tuần tra có thể để lại vệt occupied trong map SLAM. Kiểm chứng map nền cần
 phân biệt hình học tĩnh với vùng vật động. Việc bật `do_loop_closing` hoặc quay về
 vị trí cũ chưa đủ chứng minh một loop đã được thuật toán chấp nhận.
+
+## So sánh global planner từ map và start–goal
+
+Từ terminal đã source workspace, dùng map YAML và file các cặp start–goal.
+Công cụ tự mở rồi đóng một Planner Server offline trong ROS domain riêng.
+
+```bash
+pkg=$(ros2 pkg prefix --share robot_aplus_navigation)
+ros2 run robot_aplus_navigation compare_planners.py \
+  --map "$pkg/maps/aplus_indoor.yaml" \
+  --cases "$pkg/test/cases/indoor.yaml" \
+  --output "$PWD/log/planner-report" \
+  --runs 30 --warmup 1 --domain-id 84
+```
+
+Chọn domain còn trống và thư mục đầu ra mới. Map cần YAML có ảnh đi kèm,
+origin yaw bằng 0 theo lưới costmap Nav2. Các tọa độ dưới đây dùng frame `map`,
+đơn vị mét; thành phần thứ ba tùy chọn là yaw theo radian.
+
+```yaml
+frame_id: map
+cases:
+  - name: route_1
+    start: [0.0, 0.0, 0.0]
+    goal: [2.0, 2.0, 0.0]
+    expected: success
+  - name: blocked
+    start: [0.0, 0.0]
+    goal: [3.8, -2.8]
+    expected: failure
+```
+
+`expected` nhận `success`, `failure` hoặc `any`; mặc định `success`.
+Failure đúng kỳ vọng phải là lỗi hình học như goal ngoài map hoặc không có đường.
+Lỗi TF, timeout và lỗi giao tiếp được ghi nhận riêng, không tính là từ chối đúng.
+`--params-file` chọn cấu hình costmap/planner khác; hai ID Dijkstra và AStar cần
+cùng tham số NavFn ngoại trừ `use_astar`. Công cụ đọc lại tham số runtime để kiểm tra.
+
+Đầu ra gồm `metrics.csv` từng yêu cầu, `paths.csv` từng waypoint, `summary.csv`,
+`report.html`, các hình trong `figures/`, log planner, bản sao input, snapshot lưới
+và `manifest.json` ghi hash/cấu hình thực. Mỗi lượt được flush vào CSV ngay.
+Warmup được giữ trong dữ liệu nhưng loại khỏi thống kê chính. Thời gian tính của
+action thất bại được để trống; độ trễ action vẫn được đo. Std dùng n−1.
+
+Báo cáo so sánh thời gian tính, độ trễ, độ dài, sai số endpoint, khoảng hở,
+chi phí raw dọc đường, kết quả kiểm đường, chứng nhận vòng tròn footprint và độ lặp lại.
+Mỗi hình so sánh một chỉ số giữa các ca, dùng hoàn toàn tiếng Anh và xuất cả PNG/PDF:
+
+- `planning_time`: boxplot thời gian trả về trong `ComputePathToPose.planning_time`,
+  kèm mọi mẫu đo và ngoại lệ; trục log khi tất cả thời gian dương.
+- `path_length`: độ dài trung bình và SD; `clearance`: cận khoảng hở nhỏ nhất.
+- `success_rate`: tỷ lệ trả đường, số lượt thành công/tổng lượt và kỳ vọng của từng ca.
+- `case_*`: ảnh đường trên map, tách riêng khỏi thống kê thời gian.
+
+Độ trễ action và costmap nằm trong phần chẩn đoán; sai số start/goal nằm trong bảng
+hậu kiểm. Ca không có đường không nhận thời gian/độ dài bằng 0. Hình thời gian và chất lượng
+chỉ hiện ca có ít nhất một đường thành công; nếu cả bộ thất bại, hiện N/A.
+Các lượt lặp cùng cặp start–goal đo biến động runtime; muốn đánh giá tổng quát cần nhiều
+cặp start–goal và nhiều map. Không gộp các lượt lặp thành các bài toán độc lập.
+
+Cơ sở tham khảo:
+
+- [Hsueh et al., PathBench (2022), mục 6–7, Hình 7–8](https://arxiv.org/abs/2203.03092):
+  các chỉ số thời gian, độ dài, thành công, khoảng hở; biểu đồ phân bố và đánh đổi.
+- [Sturtevant (2012), mục III, VI](https://www.cs.du.edu/~sturtevant/papers/benchmarks.pdf):
+  công bố rõ map và bài toán; phân nhóm bài toán theo đặc tính.
+- [Cohen, Şucan và Chitta (2012), mục IV–V](https://files.sucan.ro/ioan/files/pubs/benchmarks_iros2012.pdf):
+  thống kê thời gian, chất lượng đường và thành công theo môi trường.
+
+Bố cục một hình/một chỉ số và boxplot là lựa chọn cho dữ liệu của dự án; không sao chép
+nguyên bộ chỉ số của paper. Khoảng hở ở đây là cận dưới nhỏ nhất, còn PathBench dùng
+khoảng hở trung bình. Không lấy đường NavFn A* hay Dijkstra làm ground truth tối ưu
+hình học trên costmap có inflation. Khi đo trên một bản đồ, công cụ không đo số ô mở rộng, bộ nhớ hay độ mượt.
+Không thể suy ra các chỉ số đó từ số waypoint. Kết quả là của triển khai NavFn và cấu hình đã ghi.
+
+Cận khoảng hở liên tục lấy tới các ô occupied/unknown và biên map. Nếu cho phép unknown,
+tâm đường có thể hợp lệ theo policy trong khi footprint vẫn chưa được chứng nhận.
+Một đường không đạt cận vòng tròn chưa đủ để kết luận polygon ở mọi góc đều va chạm.
+Các điểm lấy mẫu có cost 253 bị loại. Phép lấy mẫu cost không chứng minh liên tục
+mọi ô inflation mà đoạn đường đi qua. Đây là benchmark lập đường hình học.
+
+Có thể vẽ lại từ dữ liệu đã thu bằng lệnh sau.
+
+```bash
+python3 "$pkg/tools/global_planner/plot_plans.py" --input log/planner-report --output log/planner-report-rendered
+```
