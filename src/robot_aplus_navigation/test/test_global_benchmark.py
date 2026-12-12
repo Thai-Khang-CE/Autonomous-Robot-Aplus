@@ -11,7 +11,23 @@ from PIL import Image
 TOOLS = Path(__file__).resolve().parents[1] / "tools" / "global_planner"
 sys.path.insert(0, str(TOOLS))
 
+from audit import check_requests, write
 from prepare_scenarios import prepare
+
+
+def test_reject_missing_or_duplicate_measurements():
+    info = dict(
+        world="test", runs=2, warmup=0, cases=[dict(name="route", start=[0, 0], goal=[1, 0])]
+    )
+    rows = [
+        dict(case="route", phase="measured", run=k, planner=p)
+        for k in range(2)
+        for p in ("Dijkstra", "AStar")
+    ]
+    check_requests(info, rows)
+    for bad in (rows[:-1], rows[:-1] + rows[:1], rows + [dict(rows[0], phase="warmup")]):
+        with pytest.raises(AssertionError):
+            check_requests(info, bad)
 
 
 def test_sampling_is_reproducible_and_preserves_inputs(tmp_path):
