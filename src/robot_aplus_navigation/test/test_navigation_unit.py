@@ -170,3 +170,20 @@ def test_path_metrics_single_point_and_unknown_policy():
     assert probe.measure(np.array([[0.0, 0.0]]))['center_ok'] is False
     allowed = probe.measure(np.array([[0.0, 0.0]]), allow_unknown=True)
     assert allowed['center_ok'] is True and allowed['circle_ok'] is False
+
+
+def test_report_excludes_warmup_and_failed_planning_duration():
+    mod = _load_module('comparison_report', PLANNER_TOOLS / 'plot_plans.py')
+    row = dict(case='test', planner='Dijkstra', phase='measured', status='4', error='0', poses='2',
+               outcome_correct='True', path_valid='True', circle_ok='True', path_hash='same',
+               time_ms='1.0', latency_ms='2.0', length_m='1.0', clearance_lb_m='0.5',
+               mean_raw='0', cost_integral='0', start_err_m='0', end_err_m='0')
+    failed = dict(row, status='6', error='208', poses='0', path_valid='False', circle_ok='',
+                  path_hash='', time_ms='0', latency_ms='3.0', length_m='', clearance_lb_m='',
+                  mean_raw='', cost_integral='', start_err_m='', end_err_m='')
+    warmup = dict(row, phase='warmup', time_ms='1000')
+    summary = mod.summarize([row, failed, warmup])[0]
+    assert summary['requests'] == 2 and summary['action_successes'] == 1
+    assert summary['time_ms_mean'] == 1.0 and summary['time_ms_n'] == 1
+    assert summary['latency_ms_mean'] == 2.5
+    assert summary['time_ms_std'] is None
