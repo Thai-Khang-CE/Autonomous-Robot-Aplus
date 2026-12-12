@@ -1,6 +1,9 @@
 """Fast unit/config regression tests executed by colcon test."""
 import importlib.util
+import math
 from pathlib import Path
+from types import SimpleNamespace
+import sys
 
 import pytest
 import yaml
@@ -8,6 +11,11 @@ from launch import LaunchContext
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 
 PKG_ROOT = Path(__file__).resolve().parents[1]
+PLANNER_TOOLS = PKG_ROOT / 'tools' / 'global_planner'
+sys.path.insert(0, str(PLANNER_TOOLS))
+sys.path.insert(0, str(PKG_ROOT / 'test'))
+
+import plan_metrics  # noqa: E402
 
 
 def _load_module(name, path):
@@ -28,6 +36,28 @@ def test_nav2_params_core_safety_and_slam():
     slam = yaml.safe_load((PKG_ROOT / 'config' / 'slam.yaml').read_text())['slam_toolbox']['ros__parameters']
     assert slam['base_frame'] == 'base_footprint'
     assert slam['max_laser_range'] == 10.0
+
+
+def test_plan_metrics_obstacle_free_map():
+    probe = object.__new__(plan_metrics.Probe)
+    probe.radius = 0.222
+    size = 200
+    origin = SimpleNamespace(position=SimpleNamespace(x=-5.0, y=-5.0), orientation=SimpleNamespace(w=1.0))
+    probe.raw = SimpleNamespace(
+        metadata=SimpleNamespace(resolution=0.05, origin=origin, size_x=size, size_y=size),
+        data=[0] * (size * size),
+    )
+    probe.grid = SimpleNamespace(
+        info=SimpleNamespace(resolution=0.05, origin=origin, width=size, height=size),
+        data=[0] * (size * size),
+    )
+    import numpy as np
+
+    res = probe.measure(np.array([[-3.0, -3.0], [3.0, 3.0]]))
+    assert math.isclose(res['length_m'], math.hypot(6.0, 6.0), rel_tol=1e-6)
+    assert math.isclose(res['clearance_lb_m'], 1.995, abs_tol=1e-6)
+    assert res['circle_ok'] is True
+    assert res['center_ok'] is True
 
 
 def test_slam_launch_rejects_missing_mapper_params(tmp_path):
@@ -74,3 +104,20 @@ def test_slam_resume_rejects_missing_graph_and_start_pose(tmp_path):
     params['slam_toolbox']['ros__parameters']['map_start_pose'] = [0.0, 0.0, 0.0]
     config.write_text(yaml.safe_dump(params))
     assert mod.validate_slam_params(ctx) == []
+
+
+def test_path_metrics_single_point_and_unknown_policy():
+    import numpy as np
+    probe = object.__new__(plan_metrics.Probe)
+    probe.radius = 0.222
+    origin = SimpleNamespace(position=SimpleNamespace(x=-1.0, y=-1.0), orientation=SimpleNamespace(w=1.0))
+    probe.raw = SimpleNamespace(metadata=SimpleNamespace(resolution=0.1, origin=origin, size_x=20, size_y=20), data=[0]*400)
+    probe.grid = SimpleNamespace(info=SimpleNamespace(resolution=0.1, origin=origin, width=20, height=20), data=[0]*400)
+    measured = probe.measure(np.array([[0.0, 0.0]]))
+    assert measured['length_m'] == 0 and measured['mean_raw'] == 0
+    assert measured['center_ok'] and measured['circle_ok']
+    probe.raw.data = [255]*400
+    probe.grid.data = [-1]*400
+    assert probe.measure(np.array([[0.0, 0.0]]))['center_ok'] is False
+    allowed = probe.measure(np.array([[0.0, 0.0]]), allow_unknown=True)
+    assert allowed['center_ok'] is True and allowed['circle_ok'] is False

@@ -1,5 +1,13 @@
 # Robot Aplus Nav2
 
+## Kiểm thử ngoại tuyến
+
+```bash
+ros2 launch robot_aplus_navigation global_planning.launch.py offline_test:=true rviz:=true
+```
+
+Chế độ offline dùng transform thử nghiệm `map → base_link` và map mặc định. Có thể chỉ định map khác bằng `map:=/đường/dẫn/map.yaml`. Bộ kiểm thử và bản đồ tổng hợp nằm trong `test/` và `maps/fixtures/`. Các fixture gồm lối mở, vật cản giữa đường, vùng bị chia cắt, mê cung, nhiều lối đi và hành lang hẹp. Chạy toàn bộ suite bằng `bash $(ros2 pkg prefix --share robot_aplus_navigation)/test/run_offline.sh /tmp/nav2-fixtures`. Kết quả được ghi ra thư mục truyền vào, không nằm trong source package.
+
 ## Chạy local controller trong Gazebo
 
 Từ hai terminal đã source workspace, chạy mô phỏng rồi mở Nav2.
