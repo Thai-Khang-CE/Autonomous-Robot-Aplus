@@ -1,0 +1,19 @@
+1. Global planning time by environment. Each point represents the median Nav2 planning time for one start–goal pair, based on 29 or 30 matched requests per planner. Boxes span the interquartile range (IQR), horizontal lines mark medians, and whiskers extend to the most extreme observations within 1.5 IQR of the quartiles. Numbers above each group denote medians across routes.
+
+2. Global path length by environment. Each point is the median polyline length for one start–goal pair. Boxes and labels follow the conventions in Figure 1. Both planners were evaluated on the same routes.
+
+3. Lower bound on minimum path clearance by environment. Each point is the route-level median of the estimated minimum distance from the path centerline to occupied cells, unknown cells, or the map boundary. The robot radius has not been subtracted.
+
+4. Valid path rate by environment. Counts above the bars show valid global paths divided by all measured planning requests. All endpoints were sampled from connected free space. This metric does not measure physical goal attainment.
+
+5. Dijkstra and A* paths on representative Gazebo occupancy maps. Panels (a), (b), and (c) show route 10 in held-out world 00 of the open, indoor, and narrow families, respectively. The first valid pair with matching pre-request grid hashes is shown at equal spatial scale.
+
+6. Empirical cumulative distributions of relative planning time changes. For each route, the percentage change equals 100 times the ratio of median A* time to median Dijkstra time minus 100. Negative values indicate shorter planning times for A*.
+
+Protocol for Figures 1–6. Nav2 NavFn 1.3.14 was evaluated with a stationary Gazebo robot using 280 start–goal pairs on 28 held-out maps. Each planner received one warm-up and 30 measured requests per route. Of 8,400 measured pairs, 8,388 had matching pre-request costmap hashes. All requests were included in the validity analysis. Planning times reflect three concurrent simulation instances on the same host. No local controller was active.
+
+Figure 7. Unique grid cells processed by NavFn during Dijkstra and A* propagation. Each marker represents a route-level median over paired requests with identical input grids. The boxes span the interquartile range (IQR), the central lines show medians, and whiskers extend to the most extreme observations within 1.5 IQR of the quartiles. Numbers above the boxes are medians across routes. The held-out set comprises 280 routes on 28 maps.
+
+Figure 8. NavFn search areas for route 10 on held-out map 00 in each environment. The left and right columns show Dijkstra and A*, respectively. Shading indicates unique cells processed during propagation. Dark gray represents blocked cells, and solid lines show the resulting paths. Circles mark starts and diamonds mark goals. Each row shows the first matched pair of measured requests on a 100 × 80 grid with 0.1 m cells.
+
+Measurement protocol. An expanded node is a distinct cell index passed to NavFn's updateCell or updateCellAstar during a planning request. Repeated processing of the same cell counts once in the expansion metric and multiple times in the cell-visit metric. Initializing the source alone does not count as processing it. The two algorithms were run in a separate instrumented experiment using the original start and goal coordinates. Timing results from this experiment were excluded from the baseline timing analysis.

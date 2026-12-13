@@ -1,0 +1,144 @@
+[INFO] [launch]: All log files can be found below /home/kan/.ros/log/2026-12-12-11-02-36-626199-Kan-15833
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gz-1]: process started with pid [15882]
+[INFO] [robot_state_publisher-2]: process started with pid [15883]
+[INFO] [create-3]: process started with pid [15884]
+[INFO] [parameter_bridge-4]: process started with pid [15885]
+[INFO] [static_transform_publisher-5]: process started with pid [15886]
+[INFO] [map_server-6]: process started with pid [15887]
+[INFO] [planner_server-7]: process started with pid [15888]
+[INFO] [lifecycle_manager-8]: process started with pid [15902]
+[INFO] [planning_goal.py-9]: process started with pid [15908]
+[static_transform_publisher-5] [INFO] [1797073356.899349518] [static_transform_publisher_Zrg6x1hEwB9tB39X]: Spinning until stopped - publishing transform
+[static_transform_publisher-5] translation: ('0.000000', '0.000000', '0.000000')
+[static_transform_publisher-5] rotation: ('0.000000', '0.000000', '0.000000', '1.000000')
+[static_transform_publisher-5] from 'map' to 'base_footprint'
+[robot_state_publisher-2] [INFO] [1797073356.901322875] [robot_state_publisher]: Robot initialized
+[create-3] [INFO] [1797073356.905249601] [ros_gz_sim]: Waiting messages on topic [robot_description].
+[map_server-6] [INFO] [1797073356.929682201] [map_server]: 
+[map_server-6] 	map_server lifecycle node launched. 
+[map_server-6] 	Waiting on external lifecycle transitions to activate
+[map_server-6] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[map_server-6] [INFO] [1797073356.929983604] [map_server]: Creating
+[planner_server-7] [INFO] [1797073356.932175807] [planner_server]: 
+[planner_server-7] 	planner_server lifecycle node launched. 
+[planner_server-7] 	Waiting on external lifecycle transitions to activate
+[planner_server-7] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[parameter_bridge-4] [INFO] [1797073356.932960010] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/lidar (gz.msgs.LaserScan) -> /lidar (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[lifecycle_manager-8] [INFO] [1797073356.933931610] [lifecycle_manager_global_planning]: Creating
+[planner_server-7] [INFO] [1797073356.934068219] [planner_server]: Creating
+[parameter_bridge-4] [INFO] [1797073356.936421632] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/robot_aplus/odometry (gz.msgs.Odometry) -> /model/robot_aplus/odometry (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797073356.938707759] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/aplus/clock (gz.msgs.Clock) -> /world/aplus/clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[lifecycle_manager-8] [INFO] [1797073356.939728772] [lifecycle_manager_global_planning]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[planner_server-7] [INFO] [1797073356.949356895] [global_costmap.global_costmap]: 
+[planner_server-7] 	global_costmap lifecycle node launched. 
+[planner_server-7] 	Waiting on external lifecycle transitions to activate
+[planner_server-7] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-7] [INFO] [1797073356.949856184] [global_costmap.global_costmap]: Creating Costmap
+[lifecycle_manager-8] [INFO] [1797073357.025924930] [lifecycle_manager_global_planning]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-8] [INFO] [1797073357.025991373] [lifecycle_manager_global_planning]: [34m[1mConfiguring map_server[0m[0m
+[map_server-6] [INFO] [1797073357.026628669] [map_server]: Configuring
+[map_server-6] [INFO] [1797073357.026780574] [map_io]: Loading yaml file: /home/kan/robot_aplus_ws/Evaluation_GPL/inputs/narrow_held_out_test_02/narrow_held_out_test_02.map.yaml
+[map_server-6] [INFO] [1797073357.027725598] [map_io]: resolution: 0.1
+[map_server-6] [INFO] [1797073357.027798619] [map_io]: origin[0]: -5
+[map_server-6] [INFO] [1797073357.027810182] [map_io]: origin[1]: -4
+[map_server-6] [INFO] [1797073357.027819713] [map_io]: origin[2]: 0
+[map_server-6] [INFO] [1797073357.027829306] [map_io]: free_thresh: 0.196
+[map_server-6] [INFO] [1797073357.027869181] [map_io]: occupied_thresh: 0.65
+[map_server-6] [INFO] [1797073357.027883084] [map_io]: mode: trinary
+[map_server-6] [INFO] [1797073357.027892758] [map_io]: negate: 0
+[map_server-6] [INFO] [1797073357.028178474] [map_io]: Loading image_file: /home/kan/robot_aplus_ws/Evaluation_GPL/inputs/narrow_held_out_test_02/narrow_held_out_test_02.pgm
+[map_server-6] [INFO] [1797073357.029212162] [map_io]: Read map /home/kan/robot_aplus_ws/Evaluation_GPL/inputs/narrow_held_out_test_02/narrow_held_out_test_02.pgm: 100 X 80 map @ 0.1 m/cell
+[lifecycle_manager-8] [INFO] [1797073357.038086002] [lifecycle_manager_global_planning]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-7] [INFO] [1797073357.038605425] [planner_server]: Configuring
+[planner_server-7] [INFO] [1797073357.038640371] [global_costmap.global_costmap]: Configuring
+[planner_server-7] [INFO] [1797073357.046967590] [global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-7] [INFO] [1797073357.050815015] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[planner_server-7] [INFO] [1797073357.052740773] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-7] [INFO] [1797073357.052797781] [global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[planner_server-7] [INFO] [1797073357.054481374] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[planner_server-7] [INFO] [1797073357.059988201] [global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[planner_server-7] [INFO] [1797073357.060044084] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-7] [INFO] [1797073357.060858996] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-7] [INFO] [1797073357.091069942] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
+[planner_server-7] [INFO] [1797073357.091141742] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[planner_server-7] [INFO] [1797073357.092359018] [planner_server]: Created global planner plugin Dijkstra of type nav2_navfn_planner::NavfnPlanner
+[planner_server-7] [INFO] [1797073357.092449908] [planner_server]: Configuring plugin Dijkstra of type NavfnPlanner
+[planner_server-7] [INFO] [1797073357.093993723] [planner_server]: Created global planner plugin AStar of type nav2_navfn_planner::NavfnPlanner
+[planner_server-7] [INFO] [1797073357.094033327] [planner_server]: Configuring plugin AStar of type NavfnPlanner
+[planner_server-7] [INFO] [1797073357.094806109] [planner_server]: Planner Server has GridBased Dijkstra AStar  planners available.
+[lifecycle_manager-8] [INFO] [1797073357.110427106] [lifecycle_manager_global_planning]: [34m[1mActivating map_server[0m[0m
+[map_server-6] [INFO] [1797073357.110844266] [map_server]: Activating
+[map_server-6] [INFO] [1797073357.111252636] [map_server]: Creating bond (map_server) to lifecycle manager.
+[planner_server-7] [INFO] [1797073357.111398509] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 100 X 80 at 0.100000 m/pix
+[lifecycle_manager-8] [INFO] [1797073357.218121163] [lifecycle_manager_global_planning]: Server map_server connected with bond.
+[lifecycle_manager-8] [INFO] [1797073357.218187722] [lifecycle_manager_global_planning]: [34m[1mActivating planner_server[0m[0m
+[planner_server-7] [INFO] [1797073357.218628424] [planner_server]: Activating
+[planner_server-7] [INFO] [1797073357.218688112] [global_costmap.global_costmap]: Activating
+[planner_server-7] [INFO] [1797073357.218702705] [global_costmap.global_costmap]: Checking transform
+[planner_server-7] [INFO] [1797073357.218952117] [global_costmap.global_costmap]: start
+[create-3] [INFO] [1797073357.556076409] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-3]: process has finished cleanly [pid 15884]
+[planner_server-7] [INFO] [1797073358.220308905] [planner_server]: Activating plugin AStar of type NavfnPlanner
+[planner_server-7] [INFO] [1797073358.220370149] [planner_server]: Activating plugin Dijkstra of type NavfnPlanner
+[planner_server-7] [INFO] [1797073358.220375304] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[planner_server-7] [INFO] [1797073358.221740493] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[lifecycle_manager-8] [INFO] [1797073358.326758028] [lifecycle_manager_global_planning]: Server planner_server connected with bond.
+[lifecycle_manager-8] [INFO] [1797073358.326828120] [lifecycle_manager_global_planning]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-8] [INFO] [1797073358.326835916] [lifecycle_manager_global_planning]: [34m[1mCreating bond timer...[0m[0m
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="robot_aplus"]/link[@name="base_footprint"]/sensor[@name="lidar"]/gz_frame_id:<urdf-string>:L0]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [planning_goal.py-9]: sending signal 'SIGINT' to process[planning_goal.py-9]
+[INFO] [lifecycle_manager-8]: sending signal 'SIGINT' to process[lifecycle_manager-8]
+[INFO] [planner_server-7]: sending signal 'SIGINT' to process[planner_server-7]
+[INFO] [map_server-6]: sending signal 'SIGINT' to process[map_server-6]
+[INFO] [static_transform_publisher-5]: sending signal 'SIGINT' to process[static_transform_publisher-5]
+[INFO] [parameter_bridge-4]: sending signal 'SIGINT' to process[parameter_bridge-4]
+[INFO] [robot_state_publisher-2]: sending signal 'SIGINT' to process[robot_state_publisher-2]
+[INFO] [gz-1]: sending signal 'SIGINT' to process[gz-1]
+[lifecycle_manager-8] [INFO] [1797073375.336673216] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-8] [INFO] [1797073375.336811899] [lifecycle_manager_global_planning]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_global_planning)
+[lifecycle_manager-8] [INFO] [1797073375.336887566] [lifecycle_manager_global_planning]: [34m[1mTerminating bond timer...[0m[0m
+[planner_server-7] [INFO] [1797073375.337532481] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[planner_server-7] [INFO] [1797073375.337603962] [planner_server]: Running Nav2 LifecycleNode rcl preshutdown (planner_server)
+[planner_server-7] [INFO] [1797073375.337675887] [planner_server]: Deactivating
+[planner_server-7] [INFO] [1797073375.337701873] [global_costmap.global_costmap]: Deactivating
+[map_server-6] [INFO] [1797073375.338465680] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-6] [INFO] [1797073375.338672283] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[map_server-6] [INFO] [1797073375.338811430] [map_server]: Deactivating
+[map_server-6] [INFO] [1797073375.338866283] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[static_transform_publisher-5] [INFO] [1797073375.339442575] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-4] [INFO] [1797073375.341912820] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-2] [INFO] [1797073375.346444759] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-6] [INFO] [1797073375.349481369] [map_server]: Cleaning up
+[map_server-6] [INFO] [1797073375.349737930] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[map_server-6] [INFO] [1797073375.357649715] [map_server]: Destroying
+[lifecycle_manager-8] [INFO] [1797073375.370635319] [lifecycle_manager_global_planning]: Destroying lifecycle_manager_global_planning
+[INFO] [static_transform_publisher-5]: process has finished cleanly [pid 15886]
+[INFO] [parameter_bridge-4]: process has finished cleanly [pid 15885]
+[INFO] [robot_state_publisher-2]: process has finished cleanly [pid 15883]
+[INFO] [map_server-6]: process has finished cleanly [pid 15887]
+[INFO] [lifecycle_manager-8]: process has finished cleanly [pid 15902]
+[INFO] [planning_goal.py-9]: process has finished cleanly [pid 15908]
+[planner_server-7] [INFO] [1797073376.219200071] [planner_server]: Deactivating plugin AStar of type NavfnPlanner
+[planner_server-7] [INFO] [1797073376.219255644] [planner_server]: Deactivating plugin Dijkstra of type NavfnPlanner
+[planner_server-7] [INFO] [1797073376.219262504] [planner_server]: Deactivating plugin GridBased of type NavfnPlanner
+[planner_server-7] [INFO] [1797073376.219272874] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-7] [INFO] [1797073376.229460322] [planner_server]: Cleaning up
+[planner_server-7] [INFO] [1797073376.236688213] [global_costmap.global_costmap]: Cleaning up
+[planner_server-7] [INFO] [1797073376.239905184] [planner_server]: Cleaning up plugin AStar of type NavfnPlanner
+[planner_server-7] [INFO] [1797073376.240106209] [planner_server]: Cleaning up plugin Dijkstra of type NavfnPlanner
+[planner_server-7] [INFO] [1797073376.240299619] [planner_server]: Cleaning up plugin GridBased of type NavfnPlanner
+[planner_server-7] [INFO] [1797073376.240346839] [planner_server]: Destroying plugin AStar of type NavfnPlanner
+[planner_server-7] [INFO] [1797073376.240352350] [planner_server]: Destroying plugin Dijkstra of type NavfnPlanner
+[planner_server-7] [INFO] [1797073376.240357589] [planner_server]: Destroying plugin GridBased of type NavfnPlanner
+[planner_server-7] [INFO] [1797073376.249119101] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[planner_server-7] [INFO] [1797073376.253465406] [global_costmap.global_costmap]: Destroying
+[planner_server-7] [INFO] [1797073376.260237472] [planner_server]: Destroying
+[INFO] [planner_server-7]: process has finished cleanly [pid 15888]
+[ERROR] [gz-1]: process[gz-1] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[INFO] [gz-1]: sending signal 'SIGTERM' to process[gz-1]
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT) again, ignoring...
+[ERROR] [gz-1]: process[gz-1] failed to terminate '10.0' seconds after receiving 'SIGTERM', escalating to 'SIGKILL'
+[INFO] [gz-1]: sending signal 'SIGKILL' to process[gz-1]
+[ERROR] [gz-1]: process has died [pid 15882, exit code -9, cmd 'gz sim -r -s --headless-rendering -v 2 /home/kan/robot_aplus_ws/Evaluation_GPL/inputs/narrow_held_out_test_02/narrow_held_out_test_02.sdf'].

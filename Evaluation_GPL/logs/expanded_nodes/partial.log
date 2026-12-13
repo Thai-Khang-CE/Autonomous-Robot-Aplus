@@ -1,0 +1,27 @@
+	libnav2_navfn_planner.so => /opt/ros/jazzy/lib/libnav2_navfn_planner.so (0x00007e0e19646000)
+indoor_validation_00 600 1
+indoor_validation_01 600 0
+indoor_validation_02 600 0
+narrow_validation_00 600 0
+narrow_validation_01 600 2
+narrow_validation_02 600 1
+open_validation_00 600 0
+open_validation_01 600 0
+open_validation_02 600 0
+indoor_held_out_test_00 600 1
+indoor_held_out_test_01 600 1
+indoor_held_out_test_02 600 0
+indoor_held_out_test_03 600 0
+indoor_held_out_test_04 600 2
+indoor_held_out_test_05 600 2
+indoor_held_out_test_06 600 0
+indoor_held_out_test_07 600 1
+indoor_held_out_test_08 600 1
+indoor_held_out_test_09 600 0
+narrow_held_out_test_00 600 2
+narrow_held_out_test_01 600 0
+narrow_held_out_test_02 600 1
+{'split': 'test', 'family': 'indoor', 'worlds': 8, 'routes': 80, 'matched_pairs': 2393, 'Dijkstra_expanded_nodes': 3631.0, 'AStar_expanded_nodes': 1123.5, 'expanded_nodes_reduction_pct': 66.91455062925246, 'expanded_nodes_astar_fewer': 80, 'expanded_nodes_equal': 0, 'Dijkstra_cell_visits': 5028.5, 'AStar_cell_visits': 1276.5, 'cell_visits_reduction_pct': 72.29843782597976, 'cell_visits_astar_fewer': 80, 'cell_visits_equal': 0}
+{'split': 'test', 'family': 'narrow', 'worlds': 3, 'routes': 30, 'matched_pairs': 897, 'Dijkstra_expanded_nodes': 3128.5, 'AStar_expanded_nodes': 1743.0, 'expanded_nodes_reduction_pct': 51.23411302734684, 'expanded_nodes_astar_fewer': 30, 'expanded_nodes_equal': 0, 'Dijkstra_cell_visits': 4509.5, 'AStar_cell_visits': 2069.0, 'cell_visits_reduction_pct': 61.815744107801194, 'cell_visits_astar_fewer': 30, 'cell_visits_equal': 0}
+{'split': 'test', 'family': 'all', 'worlds': 11, 'routes': 110, 'matched_pairs': 3290, 'Dijkstra_expanded_nodes': 3458.0, 'AStar_expanded_nodes': 1196.5, 'expanded_nodes_reduction_pct': 59.10454756030554, 'expanded_nodes_astar_fewer': 110, 'expanded_nodes_equal': 0, 'Dijkstra_cell_visits': 4892.5, 'AStar_cell_visits': 1319.0, 'cell_visits_reduction_pct': 67.64809289367734, 'cell_visits_astar_fewer': 110, 'cell_visits_equal': 0}
+{'split': 'validation', 'family': 'open', 'worlds': 3, 'routes': 30, 'matched_pairs': 900, 'Dijkstra_expanded_nodes': 5430.0, 'AStar_expanded_nodes': 1080.0, 'expanded_nodes_reduction_pct': 76.8432424797353, 'expanded_nodes_astar_fewer': 30, 'expanded_nodes_equal': 0, 'Dijkstra_cell_visits': 7386.5, 'AStar_cell_visits': 1081.0, 'cell_visits_reduction_pct': 82.19944652176731, 'cell_visits_astar_fewer': 30, 'cell_visits_equal': 0}

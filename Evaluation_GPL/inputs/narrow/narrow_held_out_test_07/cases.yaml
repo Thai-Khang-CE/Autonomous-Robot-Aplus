@@ -1,0 +1,102 @@
+frame_id: map
+cases:
+- name: route_01
+  start:
+  - -3.5999
+  - 0.9001
+  goal:
+  - -3.7999
+  - 2.5001
+  expected: success
+  direct_distance_m: 1.6125
+  direct_clearance_below_025: false
+- name: route_02
+  start:
+  - 0.5001
+  - 0.9001
+  goal:
+  - 3.5001
+  - 1.0001
+  expected: success
+  direct_distance_m: 3.0017
+  direct_clearance_below_025: true
+- name: route_03
+  start:
+  - 3.6001
+  - -2.0999
+  goal:
+  - 3.7001
+  - 1.9001
+  expected: success
+  direct_distance_m: 4.0012
+  direct_clearance_below_025: false
+- name: route_04
+  start:
+  - -0.9999
+  - 1.5001
+  goal:
+  - -3.9999
+  - -2.4999
+  expected: success
+  direct_distance_m: 5.0
+  direct_clearance_below_025: true
+- name: route_05
+  start:
+  - -0.4999
+  - 2.7001
+  goal:
+  - -0.4999
+  - -3.3999
+  expected: success
+  direct_distance_m: 6.1
+  direct_clearance_below_025: false
+- name: route_06
+  start:
+  - 2.6001
+  - 1.5001
+  goal:
+  - -2.9999
+  - -2.6999
+  expected: success
+  direct_distance_m: 7.0
+  direct_clearance_below_025: true
+- name: route_07
+  start:
+  - -2.7999
+  - -3.3999
+  goal:
+  - -3.9999
+  - 3.2001
+  expected: success
+  direct_distance_m: 6.7082
+  direct_clearance_below_025: false
+- name: route_08
+  start:
+  - -4.3999
+  - -0.0999
+  goal:
+  - 4.0001
+  - 3.1001
+  expected: success
+  direct_distance_m: 8.9889
+  direct_clearance_below_025: true
+- name: route_09
+  start:
+  - 4.1001
+  - 3.3001
+  goal:
+  - 3.5001
+  - -2.8999
+  expected: success
+  direct_distance_m: 6.229
+  direct_clearance_below_025: false
+- name: route_10
+  start:
+  - 4.3001
+  - 2.0001
+  goal:
+  - -3.6999
+  - 1.9001
+  expected: success
+  direct_distance_m: 8.0006
+  direct_clearance_below_025: true

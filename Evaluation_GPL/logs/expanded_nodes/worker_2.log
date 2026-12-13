@@ -1,0 +1,39 @@
+indoor_validation_02 ready 6 (4587.664429738, 1797073236, 360) 2 100
+indoor_validation_02 done 600 3 19.0
+indoor_validation_02 verified 620 records
+narrow_validation_02 ready 5 (4607.71290341, 1797073257, 360) 2 100
+narrow_validation_02 done 600 2 18.0
+narrow_validation_02 verified 620 records
+open_validation_02 ready 7 (4626.883311846, 1797073276, 360) 2 100
+open_validation_02 done 600 2 15.4
+open_validation_02 verified 620 records
+indoor_held_out_test_02 ready 6 (4643.73882165, 1797073293, 360) 2 100
+indoor_held_out_test_02 done 600 4 19.0
+indoor_held_out_test_02 verified 620 records
+indoor_held_out_test_05 ready 5 (4663.346320306, 1797073313, 360) 2 100
+indoor_held_out_test_05 done 600 2 18.1
+indoor_held_out_test_05 verified 620 records
+indoor_held_out_test_08 ready 5 (4691.990151533, 1797073342, 360) 2 100
+indoor_held_out_test_08 done 600 2 19.0
+indoor_held_out_test_08 verified 620 records
+narrow_held_out_test_01 ready 9 (4722.730496459, 1797073373, 360) 2 100
+narrow_held_out_test_01 done 600 1 19.3
+narrow_held_out_test_01 verified 620 records
+narrow_held_out_test_04 ready 6 (4742.267543163, 1797073393, 360) 2 100
+narrow_held_out_test_04 done 600 1 20.1
+narrow_held_out_test_04 verified 620 records
+narrow_held_out_test_07 ready 8 (4763.94975665, 1797073415, 360) 2 100
+narrow_held_out_test_07 done 600 4 19.7
+narrow_held_out_test_07 verified 620 records
+open_held_out_test_00 ready 6 (4784.210235302, 1797073436, 360) 2 100
+open_held_out_test_00 done 600 2 19.4
+open_held_out_test_00 verified 620 records
+open_held_out_test_03 ready 9 (4805.170796213, 1797073457, 360) 2 100
+open_held_out_test_03 done 600 1 19.8
+open_held_out_test_03 verified 620 records
+open_held_out_test_06 ready 6 (4825.711706936, 1797073478, 360) 2 100
+open_held_out_test_06 done 600 1 18.8
+open_held_out_test_06 verified 620 records
+open_held_out_test_09 ready 26 (4847.998742126, 1797073501, 360) 2 100
+open_held_out_test_09 done 600 1 18.2
+open_held_out_test_09 verified 620 records

@@ -1,0 +1,26 @@
+indoor_validation_00 ready 41 (1492.174385393, 1797070106, 360) 3 100
+indoor_validation_00 done 0 3 17.1
+Traceback (most recent call last):
+  File "/home/kan/robot_aplus_ws/Evaluation_GPL/run.py", line 155, in <module>
+    run(world,60+i)
+  File "/home/kan/robot_aplus_ws/Evaluation_GPL/run.py", line 85, in run
+    rclpy.spin_once(node,timeout_sec=.1)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 226, in spin_once
+    executor.spin_once(timeout_sec=timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 907, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 877, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 823, in _wait_for_ready_callbacks
+    handler = self._make_handler(sub, node, self._take_subscription)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 608, in _make_handler
+    self._pending_tasks[task] = TaskData(
+                                ^^^^^^^^^
+  File "<string>", line 2, in __init__
+KeyboardInterrupt
+sys:1: RuntimeWarning: coroutine 'Executor._make_handler.<locals>.handler' was never awaited

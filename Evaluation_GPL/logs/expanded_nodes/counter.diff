@@ -1,0 +1,50 @@
+--- ../navfn.orig	2026-12-12 10:59:15.983968695 +0000
++++ src/navfn.cpp	2026-12-12 10:59:16.003968688 +0000
+@@ -42,6 +42,7 @@
+ //
+ 
+ #include "nav2_navfn_planner/navfn.hpp"
++#include "counter.hpp"
+ 
+ #include <algorithm>
+ #include "nav2_core/planner_exceptions.hpp"
+@@ -246,6 +247,7 @@
+ void
+ NavFn::setCostmap(const COSTTYPE * cmap, bool isROS, bool allow_unknown)
+ {
++  gpl_trace::counter.reset(cmap, ns);
+   COSTTYPE * cm = costarr;
+   if (isROS) {  // ROS-type cost array
+     for (int i = 0; i < ny; i++) {
+@@ -607,6 +609,7 @@
+     pb = curP;
+     i = curPe;
+     while (i-- > 0) {
++      ++gpl_trace::counter.visits.at(*pb);
+       updateCell(*pb++);
+     }
+ 
+@@ -639,6 +642,7 @@
+     }
+   }
+ 
++  gpl_trace::counter.save(false, nx, ny, goal, start, nc);
+   RCLCPP_DEBUG(
+     rclcpp::get_logger("rclcpp"),
+     "[NavFn] Used %d cycles, %d cells visited (%d%%), priority buf max %d\n",
+@@ -697,6 +701,7 @@
+     pb = curP;
+     i = curPe;
+     while (i-- > 0) {
++      ++gpl_trace::counter.visits.at(*pb);
+       updateCellAstar(*pb++);
+     }
+ 
+@@ -729,6 +734,7 @@
+ 
+   last_path_cost_ = potarr[startCell];
+ 
++  gpl_trace::counter.save(true, nx, ny, goal, start, nc);
+   RCLCPP_DEBUG(
+     rclcpp::get_logger("rclcpp"),
+     "[NavFn] Used %d cycles, %d cells visited (%d%%), priority buf max %d\n",
