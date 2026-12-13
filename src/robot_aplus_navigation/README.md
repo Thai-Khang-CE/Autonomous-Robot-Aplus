@@ -69,6 +69,8 @@ Mỗi lần chạy nạp một plugin tên `FollowPath` từ `config/controllers
 `params_file` cung cấp phần cấu hình chung. Profile đã chọn thay toàn bộ
 khối `FollowPath`. Khi so sánh, khởi động lại cùng world và chọn cùng goal.
 
+Xem [giao thức benchmark A* và FollowPath](tools/local_controller/README.md) để chạy pilot và đánh giá trên các tuyến của Evaluation_GPL.
+
 ### Điều chỉnh khi tiếp cận đích
 
 `general_goal_checker` dùng dung sai 0,05 m và 0,08 rad trên pose định vị.
