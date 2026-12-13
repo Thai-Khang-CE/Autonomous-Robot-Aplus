@@ -39,6 +39,58 @@ def test_nav2_params_core_safety_and_slam():
     assert slam['max_laser_range'] == 10.0
 
 
+def test_local_controllers_share_goal_and_timing_constraints():
+    config = PKG_ROOT / 'config'
+    params = yaml.safe_load((config / 'nav2_params.yaml').read_text())
+    server = params['controller_server']['ros__parameters']
+    checker = server['general_goal_checker']
+    xy_tolerance = checker['xy_goal_tolerance']
+    profiles = config / 'controllers'
+    dwb = yaml.safe_load((profiles / 'dwb.yaml').read_text())
+    mppi = yaml.safe_load((profiles / 'mppi.yaml').read_text())
+    rpp = yaml.safe_load((profiles / 'rpp.yaml').read_text())
+
+    # RotateToGoal and the shared checker use the same position threshold.
+    assert 0 < dwb['xy_goal_tolerance'] == xy_tolerance
+    assert mppi['model_dt'] == pytest.approx(1.0 / server['controller_frequency'])
+    handoff = mppi['GoalCritic']['threshold_to_consider']
+    assert handoff == mppi['PathFollowCritic']['threshold_to_consider']
+    assert xy_tolerance < mppi['GoalAngleCritic']['threshold_to_consider'] < handoff
+
+    # Jazzy RPP uses the carrot distance to decide when to rotate to the goal yaw.
+    if rpp['use_rotate_to_heading']:
+        # Nominal angular braking distance, excluding latency and localization error.
+        decel = -params['velocity_smoother']['ros__parameters']['max_decel'][2]
+        omega = rpp['rotate_to_heading_angular_vel']
+        assert decel > 0 and omega > 0
+        assert omega**2 / (2 * decel) < checker['yaw_goal_tolerance']
+        if rpp.get('use_velocity_scaled_lookahead_dist', False):
+            assert xy_tolerance < rpp['min_lookahead_dist'] <= rpp['max_lookahead_dist']
+        else:
+            assert xy_tolerance < rpp['lookahead_dist']
+
+
+def test_dwb_turn_and_amcl_simulation_constraints():
+    config = PKG_ROOT / 'config'
+    params = yaml.safe_load((config / 'nav2_params.yaml').read_text())
+    dwb = yaml.safe_load((config / 'controllers/dwb.yaml').read_text())
+    smoother = params['velocity_smoother']['ros__parameters']
+    # Allow a pure turn from rest but exclude almost stationary rollouts.
+    assert dwb['min_vel_x'] == 0.0
+    assert 0 < dwb['min_speed_xy'] < dwb['max_vel_x'] <= smoother['max_velocity'][0]
+    assert 0 < dwb['min_speed_theta'] < dwb['max_vel_theta'] <= smoother['max_velocity'][2]
+    assert dwb['vtheta_samples'] >= 3 and dwb['vtheta_samples'] % 2 == 1
+    assert 'ObstacleFootprint' in dwb['critics'] and dwb['ObstacleFootprint.scale'] > 0
+    amcl = params['amcl']['ros__parameters']
+    slam = yaml.safe_load((config / 'slam.yaml').read_text())['slam_toolbox']['ros__parameters']
+    assert amcl['laser_max_range'] == slam['max_laser_range']
+    assert amcl['base_frame_id'] == slam['base_frame']
+    assert 0 < amcl['update_min_d'] <= params['controller_server']['ros__parameters'][
+        'general_goal_checker']['xy_goal_tolerance']
+    assert 0 < amcl['update_min_a'] <= params['controller_server']['ros__parameters'][
+        'general_goal_checker']['yaw_goal_tolerance']
+
+
 def test_global_planning_rejects_case_insensitive_tf_conflict():
     mod = _load_module('global_planning_launch', PKG_ROOT / 'launch' / 'global_planning.launch.py')
     ctx = LaunchContext()
@@ -217,3 +269,13 @@ def test_comparison_rejects_unequal_planner_tolerance():
     params['AStar.tolerance'] = 0.1
     with pytest.raises(ValueError, match='equivalent'):
         mod.check_planners(params)
+
+
+def test_stationary_amcl_waits_for_new_pose(monkeypatch):
+    mod = _load_module('initialize_amcl', PKG_ROOT / 'tools/initialize_amcl.py')
+    poses = [(3, 0)]
+    stamps = iter([(3, 0), (3, 100)])
+    monkeypatch.setattr(mod.rclpy, 'spin_once', lambda *args, **kwargs: poses.append(next(stamps)))
+    assert mod._wait_for_pose(None, poses, (3, 0)) == (3, 100)
+    with pytest.raises(TimeoutError, match='amcl_pose'):
+        mod._wait_for_pose(None, poses, (3, 100), timeout=0)
