@@ -191,3 +191,30 @@ def test_amcl_service_preflight_retries_only_read_only_calls(monkeypatch, respon
             lifecycle.wait_for_amcl_service(node)
         assert client.call_async.call_count == 3
     node.destroy_client.assert_called_once_with(client)
+
+
+def test_gazebo_shutdown_targets_trial_and_handles_timeout(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    import benchmark
+    service = Mock(side_effect=benchmark.sp.TimeoutExpired('gz', 5))
+    monkeypatch.setattr(benchmark.sp, 'run', service)
+    benchmark.pause_gazebo({}, tmp_path)
+    service.assert_not_called()
+    env = {'GZ_PARTITION': 'lpc_123_456'}
+    benchmark.pause_gazebo(env, tmp_path)
+    assert service.call_args.kwargs['env'] == env
+    args = service.call_args.args[0]
+    assert '/world/aplus/control' in args and 'pause: true' in args
+    assert 'timed out' in (tmp_path / 'pause.log').read_text()
+
+
+def test_gazebo_pause_waits_for_confirmed_stats(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    import benchmark
+    service = Mock(side_effect=[Mock(), Mock(stdout='paused: true\n'),
+                                Mock(stdout='paused: true\npaused: true\n')])
+    monkeypatch.setattr(benchmark.sp, 'run', service)
+    benchmark.pause_gazebo({'GZ_PARTITION': 'lpc_123_456'}, tmp_path)
+    assert service.call_count == 3
+    assert '/world/aplus/stats' in service.call_args.args[0]
+    assert 'World paused' in (tmp_path / 'pause.log').read_text()

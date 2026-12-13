@@ -54,6 +54,30 @@ def stop(p, out):
     p.wait(timeout=5)
 
 
+def pause_gazebo(env, out):
+    """Wait for paused world statistics before stopping the isolated launch."""
+    if not env.get('GZ_PARTITION', '').startswith('lpc_'):
+        return
+    with (out / 'pause.log').open('w') as log:
+        try:
+            sp.run(['gz', 'service', '-s', '/world/aplus/control', '--reqtype',
+                    'gz.msgs.WorldControl', '--reptype', 'gz.msgs.Boolean',
+                    '--timeout', '2000', '--req', 'pause: true'], env=env,
+                   stdout=log, stderr=sp.STDOUT, timeout=5, check=True)
+            # A service acknowledgement can precede the actual pause.
+            for _ in range(2):
+                stats = sp.run(['gz', 'topic', '-e', '-t', '/world/aplus/stats', '-n', '2'],
+                               env=env, stdout=sp.PIPE, stderr=log, text=True,
+                               timeout=4, check=True)
+                if stats.stdout.count('paused: true') >= 2:
+                    print('World paused', file=log)
+                    return
+            print('Pause not confirmed', file=log)
+        except (sp.SubprocessError, OSError) as exc:
+            # Always allow launch cleanup, even if the server is already down.
+            print(exc, file=log)
+
+
 def run_trial(root, out, job, domain):
     x, y = map(str, job['start'])
     world = root / 'inputs' / job['world'] / job['world']
@@ -101,14 +125,7 @@ def run_trial(root, out, job, domain):
     finally:
         for p in reversed(processes):
             if p is sim and p.poll() is None:
-                try:
-                    sp.run(['gz', 'service', '-s', '/world/aplus/control', '--reqtype',
-                            'gz.msgs.WorldControl', '--reptype', 'gz.msgs.Boolean',
-                            '--timeout', '2000', '--req', 'pause: true'], env=env,
-                           stdout=sp.DEVNULL, timeout=5)
-                    time.sleep(.8)
-                except sp.TimeoutExpired:
-                    pass
+                pause_gazebo(env, out)
             stop(p, out)
 
 
