@@ -28,3 +28,8 @@
   ros_type_name: sensor_msgs/msg/LaserScan
   gz_type_name: gz.msgs.LaserScan
   direction: GZ_TO_ROS
+- ros_topic_name: /model/robot_aplus/command_watchdog/status
+  gz_topic_name: /model/robot_aplus/command_watchdog/status
+  ros_type_name: std_msgs/msg/String
+  gz_type_name: gz.msgs.StringMsg
+  direction: GZ_TO_ROS
