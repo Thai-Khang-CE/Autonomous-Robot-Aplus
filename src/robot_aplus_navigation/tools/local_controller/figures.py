@@ -24,11 +24,11 @@ def figure(root, phase):
     dest.mkdir(exist_ok=True, parents=True)
     plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False,
                          'font.size': 10, 'axes.titleweight': 'bold'})
-    fields = [('success', 'Đạt toàn bộ tiêu chí (%)'), ('elapsed', 'Thời gian (s)'),
-              ('rmse_cm', 'RMSE bám đường (cm)'), ('goal_cm', 'Sai số cuối (cm)'),
-              ('gap_min_cm', 'Khoảng hở nhỏ nhất (cm)'), ('length_ratio', 'Tỉ số chiều dài'),
-              ('actual_jerk_rms', 'Jerk RMS (m/s³)'), ('cpu_pct', 'CPU controller server (%)'),
-              ('misses', 'Số cảnh báo trễ vòng điều khiển')]
+    fields = [('success', 'Success rate (%)'), ('elapsed', 'Completion time (s)'),
+              ('rmse_cm', 'Path tracking RMSE (cm)'), ('goal_cm', 'Final position error (cm)'),
+              ('gap_min_cm', 'Minimum clearance (cm)'), ('length_ratio', 'Path length ratio'),
+              ('actual_jerk_rms', 'Jerk RMS (m/s³)'), ('cpu_pct', 'Controller server CPU usage (%)'),
+              ('misses', 'Missed control cycles')]
     fig, axes = plt.subplots(3, 3, figsize=(14, 10))
     for ax, (field, title) in zip(axes.flat, fields):
         for i, (mode, color) in enumerate(zip(MODES, COLORS)):
@@ -58,13 +58,13 @@ def figure(root, phase):
         ax.set_xlim(-.55, 2.55)
         ax.set_title(title, loc='left', fontsize=11)
         ax.grid(axis='y', alpha=.18)
-    label = 'Pilot' if phase == 'pilot' else 'Kiểm thử độc lập'
-    fig.suptitle(f'{label}   /   A* và FollowPath   /   {len(rows)} lượt', x=.055, ha='left',
+    label = 'Pilot' if phase == 'pilot' else 'Held-out benchmark'
+    fig.suptitle(f'{label}   /   A* and FollowPath   /   {len(rows)} trials', x=.055, ha='left',
                  fontsize=17, weight='bold')
     for mode, color in zip(MODES, COLORS):
         axes[0, 0].plot([], [], color=color, lw=5, label=mode.upper())
     fig.legend(loc='upper right', ncol=3, frameon=False)
-    fig.text(.05, .01, 'Các chỉ số chuyển động chỉ tính trên lượt đạt. CPU và cảnh báo tính trên mọi lượt.')
+    fig.text(.05, .01, 'Motion metrics include successful trials only. CPU usage and missed cycles include all trials.')
     fig.tight_layout(rect=[.02, .035, .98, .95], h_pad=2)
     fig.savefig(dest/'overview.png', dpi=155)
     plt.close(fig)
@@ -76,7 +76,7 @@ def figure(root, phase):
         values = [counts[m] for m in MODES]
         ax.barh([m.upper() for m in MODES], values, left=offset, label=outcome)
         offset += values
-    ax.set_title('Kết quả từng nhiệm vụ', loc='left')
+    ax.set_title('Trial outcomes by controller', loc='left')
     ax.legend(loc='upper center', bbox_to_anchor=(.5, -.12), ncol=4, frameon=False)
     fig.tight_layout()
     fig.savefig(dest/'outcomes.png', dpi=155)
@@ -108,12 +108,12 @@ def figure(root, phase):
                     ax.scatter(*poses[-1, 1:3], marker='x', color=color, s=50, zorder=7)
         ax.scatter(*path[0], color='#293344', s=32, zorder=6)
         ax.scatter(*path[-1], color='#ffbf29', edgecolor='k', marker='*', s=105, zorder=6)
-        ax.set_title(f'{family.capitalize()}   /   Tuyến {num}', loc='left', fontsize=11)
+        ax.set_title(f'{family.capitalize()}   /   Route {num}', loc='left', fontsize=11)
         ax.set_aspect('equal')
-    fig.suptitle('Quỹ đạo thực trong Gazebo   /   Lần lặp 1', x=.06, ha='left',
+    fig.suptitle('Gazebo trajectories   /   First run', x=.06, ha='left',
                  fontsize=16, weight='bold')
     fig.legend(*axes[0, 0].get_legend_handles_labels(), loc='upper right', ncol=4, frameon=False)
-    fig.text(.06, .012, 'Đơn vị m. Chấm tròn là điểm đầu, ngôi sao là đích. Dấu × là điểm dừng của lượt không đạt.')
+    fig.text(.06, .012, 'Distances in meters. Circles mark starts, stars mark goals, and crosses mark the final positions of failed trials.')
     fig.tight_layout(rect=[.02, .035, .98, .95])
     fig.savefig(dest/'paths.png', dpi=170)
     plt.close(fig)

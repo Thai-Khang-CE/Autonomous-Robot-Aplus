@@ -8,6 +8,8 @@ bash src/robot_aplus_navigation/tools/local_controller/run.sh pilot --root Evalu
 
 Lệnh trên chỉ chạy pilot. Script `campaign.sh` chạy tiếp cả 4.200 lượt chính thức sau khi xác minh pilot. Mỗi bộ kết quả có khóa tiến trình. Công cụ xác minh lại SHA-256 của các đầu vào đã lưu khi tiếp tục. Giữ nguyên phiên bản ROS, package và bridge cho toàn bộ thí nghiệm. Dùng thư mục mới nếu thay đổi cấu hình. Không chạy song song phiên ROS khác trên cùng domain 84.
 
+Sau khi kiểm tra dữ liệu, `report.py` tự tạo báo cáo tiếng Anh tại `<root>/metrics/<phase>/REPORT.md`, kể cả khi dùng `--partial`. Tệp này được tạo lại mỗi lần xuất. Báo cáo phân tích thủ công ở thư mục gốc và dữ liệu gốc vẫn được giữ nguyên. Dùng `figures.py` trong thư mục mã nguồn này để xuất biểu đồ tiếng Anh.
+
 ## Giao thức
 
 1. Đọc các tuyến trong Evaluation_GPL/metrics/routes.csv. Đối chiếu cases.yaml và mã băm ảnh PGM, SDF với worlds.csv. Lưu Xacro đã mở rộng, robot SDF gắn 11 cảm biến tiếp xúc, bản đồ, tệp launch và cấu hình. Mọi lượt dùng vật lý của world gốc. Với thư mục mới, công cụ đối chiếu từng tâm ô của ảnh 0,10 m với các hộp vật cản trong SDF. Bản đồ Nav2 cho cả A* và AMCL được dựng từ chính các hộp đó ở 0,025 m, giữ nguyên gốc tọa độ và kích thước vật lý. Các tệp `<world>.source.yaml` và `<world>.pgm` giữ dữ liệu gốc. Nav2 đọc `<world>.map.yaml` và `<world>.nav.pgm`. Khi tiếp tục bộ cũ, công cụ dùng nguyên bản đồ và cấu hình đã lưu. Đường A* giữa hai độ phân giải có thể khác nhau.

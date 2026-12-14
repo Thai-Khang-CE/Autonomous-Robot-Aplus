@@ -564,43 +564,43 @@ def draw_world(job):
 FIGURES = [
     (
         "01_planning_time",
-        "Thời gian lập đường",
-        "Mỗi điểm là trung vị thời gian máy chủ Nav2 trả về cho một tuyến.",
+        "Planning time",
+        "Each point shows the median planning time reported by the Nav2 server for one route.",
     ),
     (
         "02_path_length",
-        "Chiều dài đường",
-        "Tổng chiều dài các đoạn nối waypoint trong hệ tọa độ map.",
+        "Path length",
+        "Sum of the distances between consecutive waypoints in the map frame.",
     ),
     (
         "03_clearance",
-        "Khoảng hở",
-        "Cận dưới khoảng cách nhỏ nhất từ đường tâm đến ô bị chiếm, ô chưa biết hoặc biên bản đồ.",
+        "Minimum clearance",
+        "Lower bound on the distance from the path centerline to occupied or unknown cells and the map boundary.",
     ),
     (
         "04_valid_path_rate",
-        "Tỷ lệ trả đường hợp lệ",
-        "Tính trên toàn bộ lượt đo của đợt baseline. Đây là phép kiểm tra đường hình học.",
+        "Valid path rate",
+        "Geometric path validation across all measured baseline requests.",
     ),
     (
         "05_path_overlays",
-        "Đường đi trên bản đồ",
-        "Tuyến 10 của world kiểm thử số 00 mỗi nhóm. Đường đi lấy từ cặp baseline hợp lệ đầu tiên có lưới khớp.",
+        "Paths on the map",
+        "Route 10 in test world 00 of each environment. Paths come from the first valid baseline pair with matching grids.",
     ),
     (
         "06_paired_time_change",
-        "Thay đổi thời gian theo tuyến",
-        "Giá trị âm chỉ các tuyến A* nhanh hơn. Tại 0%, trục đứng cho biết tỷ lệ tuyến A* nhanh hơn hoặc bằng Dijkstra.",
+        "Change in planning time by route",
+        "Negative values favor A*. At 0%, the vertical axis shows the fraction of routes where A* was at least as fast as Dijkstra.",
     ),
     (
         "07_expanded_nodes",
-        "Số ô mở rộng",
-        "Mỗi ô được tính một lần trong một yêu cầu, kể cả khi NavFn cập nhật ô đó nhiều lần.",
+        "Expanded cells",
+        "Each request counts a cell once, even when NavFn updates it repeatedly.",
     ),
     (
         "08_search_areas",
-        "Vùng tìm kiếm",
-        "Tuyến 10 của world kiểm thử số 00 trong đợt đếm ô. Vùng màu nhạt biểu diễn ô đã xử lý, đường đậm là đường đi trong cùng lượt.",
+        "Search coverage",
+        "Route 10 in test world 00 during the cell-counting experiment. Light shading marks processed cells. Solid lines show the paths from the same trial.",
     ),
 ]
 
@@ -680,8 +680,9 @@ def gallery(rows, samples, runs):
             )
             parts.append(f"""<tr><td>{title}</td><td>{r[p + "_valid"]}/{runs}</td>{cells}<td>{number(float(r[p + "_expanded_nodes"]))}</td>
             <td>{number(float(r[p + "_cell_visits"]))}</td></tr>""")
-        parts.append(f"""</table></aside><p>Cặp khớp ở đợt gốc {r["baseline_matched"]} · đợt đếm ô {r["expanded_nodes_matched"]} ·
-        Hình thời gian tuyến {j // 2 * 2 + 1:02d}–{min(j // 2 * 2 + 2, len(rows)):02d} &nbsp; {downloads(stem)}</p></article>""")
+        parts.append(f"""</table></aside><p>Matched pairs in the baseline run {r["baseline_matched"]} · cell-counting run {r["expanded_nodes_matched"]} ·
+        Timing plot for routes {j // 2 * 2 + 1:02d}–{min(j // 2 * 2 + 2, len(rows)):02d} &nbsp; {downloads(stem)}</p></article>""")
+
     return "".join(parts) + "</details>"
 
 
@@ -749,8 +750,8 @@ def main():
     print(out / "overview/global_planners.pdf")
 
 
-HEADER = """<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Đánh giá Dijkstra và A* trong Gazebo</title>
+HEADER = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dijkstra and A* in Gazebo</title>
 <style>
 body{margin:auto;padding:3vw 5vw 8vw;max-width:1040px;color:#142c3f;font:16px/1.58 system-ui,sans-serif}
 h1,h2,h3{font-family:Georgia,serif;line-height:1.24}h1{font-size:clamp(31px,4vw,49px);margin:16px 0}
@@ -769,7 +770,7 @@ article p{margin:5px 0}aside{overflow:auto}.d{color:#114D78}.a{color:#ab440a}
 @media print{nav,details:not([open]){display:none}body{font-size:12px}figure{page-break-inside:avoid}}
 </style><body>
 <small>ROBOT APLUS &nbsp; / &nbsp; GAZEBO HARMONIC &nbsp; / &nbsp; NAV2 NAVFN 1.3.14</small>
-<h1>Dijkstra và A* trong ba môi trường</h1>
+<h1>Dijkstra and A* across three environments</h1>
 """
 
 
@@ -785,15 +786,15 @@ def report(root, out, rows, pages, runs):
         raise ValueError("Unexpected number of test routes")
     items = [
         HEADER,
-        f"""<nav><a href="#results">Kết quả</a><a href="#charts">8 hình tổng hợp</a>
-    <a href="#maps">Tra cứu {len(rows)} tuyến</a><a href="#method">Phương pháp</a>
-    <a href="{prefix}overview/global_planners.pdf">Tải bộ hình PDF</a></nav>
-    <h2 id="results">{total["worlds"]} world kiểm thử · {n} tuyến</h2>
-    <p>A* có thời gian lập đường thấp hơn trên <b>{total["AStar_faster"]}/{n} tuyến</b>
-    và mở rộng ít ô hơn trên <b>{total["expanded_nodes_astar_fewer"]}/{n} tuyến</b>.
-    Hai chỉ số được đo trong hai đợt riêng trên cùng bộ Start–Goal.</p>
-    <aside><table><tr><th>Môi trường</th><th>Tuyến</th><th>Dijkstra (ms)</th><th>A* (ms)</th>
-    <th>Δ thời gian</th><th>Dijkstra (ô)</th><th>A* (ô)</th><th>Δ số ô</th></tr>""",
+        f"""<nav><a href="#results">Results</a><a href="#charts">8 overview figures</a>
+    <a href="#maps">Browse {len(rows)} routes</a><a href="#method">Methods</a>
+    <a href="{prefix}overview/global_planners.pdf">Download figures as PDF</a></nav>
+    <h2 id="results">{total["worlds"]} test worlds · {n} routes</h2>
+    <p>A* planned faster on <b>{total["AStar_faster"]}/{n} routes</b>
+    and expanded fewer cells on <b>{total["expanded_nodes_astar_fewer"]}/{n} routes</b>.
+    Separate experiments measured the two metrics on the same start and goal pairs.</p>
+    <aside><table><tr><th>Environment</th><th>Routes</th><th>Dijkstra (ms)</th><th>A* (ms)</th>
+    <th>Δ time</th><th>Dijkstra (cells)</th><th>A* (cells)</th><th>Δ cells</th></tr>""",
     ]
     for s in summaries:
         items.append(f"""<tr><td>{s["family"].title()}</td><td>{s["routes"]}</td>
@@ -801,50 +802,54 @@ def report(root, out, rows, pages, runs):
         <td>{float(s["AStar_change_pct_time_ms"]):+.1f}%</td>
         <td>{number(float(s["Dijkstra_expanded_nodes"]))}</td><td>{number(float(s["AStar_expanded_nodes"]))}</td>
         <td>{-float(s["expanded_nodes_reduction_pct"]):+.1f}%</td></tr>""")
-    items.append("""</table></aside><p>Các cột biểu diễn trung vị giữa các tuyến. Δ được tính theo từng tuyến bằng
-    100 × (A* / Dijkstra − 1) trước khi lấy trung vị. Giá trị âm cho thấy A* dùng ít thời gian hoặc xử lý ít ô hơn.</p><nav>""")
+    items.append("""</table></aside><p>The table shows medians across routes. For each route, we calculate
+    100 × (A* / Dijkstra − 1) before taking the median. Negative values indicate less time or fewer cells for A*.</p><nav>""")
     for name, title in [
-        ("summary", "Tổng hợp"),
-        ("routes", "Từng tuyến"),
-        ("measured", "Từng lượt"),
-        ("excluded_pairs", "Cặp bị loại"),
-        ("world_audit", "Kiểm tra Gazebo"),
+        ("summary", "Summary"),
+        ("routes", "Routes"),
+        ("measured", "Trials"),
+        ("excluded_pairs", "Excluded pairs"),
+        ("world_audit", "Gazebo audit"),
     ]:
         items.append(f'<a href="{metrics}/{name}.csv">{title} CSV</a>')
-    items.append(f"""<a href="{captions}">Chú thích tiếng Anh</a></nav>
-    <h2 id="charts">Tám hình tổng hợp</h2>
-    <p>Hình 1–3 và 7 dùng hộp từ tứ phân vị thứ nhất đến thứ ba. Vạch giữa là trung vị, râu hộp tới quan sát xa nhất trong giới hạn 1,5 lần khoảng tứ phân vị. Mỗi ký hiệu đại diện cho một tuyến.</p>""")
+    items.append(f"""<a href="{captions}">Figure captions</a></nav>
+    <h2 id="charts">Overview figures</h2>
+    <p>In Figures 1–3 and 7, boxes span the first to third quartiles. The center line marks the median.
+    Whiskers extend to the most extreme observations within 1.5 interquartile ranges of the box. Each marker represents one route.</p>""")
     spec = json.loads((root / "raw" / "baseline" / rows[0]["world"] / "manifest.json").read_text())
     jobs = spec.get("jobs", 3)
     warmup = spec["warmup"]
     selected = min(10, len(spec["cases"]))
     for i, (name, title, desc) in enumerate(FIGURES, 1):
-        desc = desc.replace("Tuyến 10", f"Tuyến {selected:02d}")
+        desc = desc.replace("Route 10", f"Route {selected:02d}")
         stem = prefix + "overview/" + name
         items.append(
             f'<figure><h3>{i}. {title}</h3><img src="{stem}_preview.png" alt="{title}"><figcaption>{desc} &nbsp; {downloads(stem)}</figcaption></figure>'
         )
-    items.append("""<h2 id="maps">Tra cứu từng tuyến</h2>
-    <p>Mở một world để xem đường đi, vùng tìm kiếm và bảng chỉ số. Mỗi ảnh dùng cặp khớp lưới đầu tiên của đợt tương ứng. Cột Valid paths tính trên mọi lượt đo đợt gốc. Các chỉ số còn lại là trung vị của các cặp khớp. Tròn là điểm đầu, hình thoi là đích. Tọa độ tính bằng mét.</p>""")
+    items.append("""<h2 id="maps">Route details</h2>
+    <p>Open a world to view paths, search coverage and metrics. Each image uses the first grid-matched pair
+    in its experiment. Valid paths include all baseline measurements. Other metrics use medians of matched pairs.
+    Circles mark starts and diamonds mark goals. Coordinates are in meters.</p>""")
     for split, title in [
-        ("test", "Kiểm thử"),
+        ("test", "Test"),
         ("validation", "Validation"),
-        ("overlap", "Trùng với validation"),
+        ("overlap", "Validation overlap"),
     ]:
         items.append(f"<h3>{title}</h3>")
         for name in sorted({r["world"] for r in rows if r["split"] == split}):
             items.append(pages[name].replace('href="detailed/', f'href="{prefix}detailed/'))
-    items.append(f"""<h2 id="method">Phương pháp và giới hạn</h2>
-    <p>NavFn 1.3.14 chạy trên robot đứng tại gốc trong Gazebo. LiDAR quan sát tại gốc, Start–Goal được truyền trực tiếp vào ComputePathToPose. Không chạy local controller. Kết quả chỉ đánh giá lập đường toàn cục.</p>
-    <p>Mỗi planner chạy một lượt làm nóng và {runs} lượt đo cho mỗi tuyến. Nhóm kiểm thử có {n * runs:,} cặp lượt trong mỗi đợt.
-    Đợt gốc dùng {int(total["baseline_matched_pairs"]):,} cặp có cùng mã băm lưới ROS gần nhất trước yêu cầu. Lưới đó có thể khác lưới nội bộ lúc NavFn xử lý.
-    Đợt đếm ô dùng {int(total["expanded_nodes_matched_pairs"]):,} cặp khớp lưới tại NavFn. Chỉ số tỷ lệ trả đường hợp lệ dùng toàn bộ lượt đo đợt gốc.</p>
-    <p>Thời gian là planning_time của Nav2, phụ thuộc tải máy khi ba phiên chạy đồng thời. Chi phí tích phân xấp xỉ tổng chi phí costmap thô dọc đường theo chiều dài, khác với potential nội bộ của NavFn. Expanded đếm ô phân biệt. Visits tính cả các lần xử lý lặp.</p></body></html>""")
+    items.append(f"""<h2 id="method">Methods and limitations</h2>
+    <p>NavFn 1.3.14 ran with the robot stationary at the Gazebo origin. The LiDAR observed the scene from that point.
+    ComputePathToPose received each start and goal directly. The experiment evaluated global planning only, with no local controller.</p>
+    <p>Each planner ran {warmup} warm-up and {runs} measured requests per route. Each experiment included {n * runs:,} test pairs.
+    The baseline used {int(total["baseline_matched_pairs"]):,} pairs with identical hashes for the latest ROS grid before each request.
+    That grid may differ from the internal grid NavFn used during planning.
+    The cell-counting experiment used {int(total["expanded_nodes_matched_pairs"]):,} pairs with matching internal NavFn grids.
+    The valid path rate includes all measured baseline requests.</p>
+    <p>Timing uses Nav2 planning_time and depends on host load with {jobs} simulation workers.
+    Integrated cost approximates the distance integral of raw costmap values along the path. NavFn uses a separate internal potential.
+    Expanded counts distinct cells. Visits includes repeated processing.</p></body></html>""")
     html = chr(10).join(items)
-    if warmup != 1:
-        html = html.replace("một lượt làm nóng", f"{warmup} lượt làm nóng")
-    if jobs != 3:
-        html = html.replace("ba phiên chạy đồng thời", f"{jobs} phiên mô phỏng")
     (home / "report.html").write_text(html, encoding="utf-8")
     if home == root:
         write_captions(root, rows, runs, total, selected, jobs, warmup)

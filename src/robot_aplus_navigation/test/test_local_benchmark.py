@@ -11,7 +11,7 @@ sys.path.insert(0, str(TOOLS))
 
 from benchmark import plan
 from metrics import clearance, distances, motion
-from report import check, key
+from report import check, key, write_markdown
 
 
 def test_balanced_and_paired_schedule():
@@ -218,3 +218,18 @@ def test_gazebo_pause_waits_for_confirmed_stats(tmp_path, monkeypatch):
     assert service.call_count == 3
     assert '/world/aplus/stats' in service.call_args.args[0]
     assert 'World paused' in (tmp_path / 'pause.log').read_text()
+
+
+def test_english_report_keeps_failed_trials_and_separates_partial_results(tmp_path):
+    rows = [dict(route='r1', repeat=1, world='open', mode=mode, outcome='success',
+                 goal_m=.04, yaw_rad=.07, misses=0, shutdown_warning=False, elapsed=12.5)
+            for mode in ('dwb', 'mppi', 'rpp')]
+    rows.append(dict(rows[0], route='r2', outcome='timeout', elapsed=30))
+    write_markdown(tmp_path, 'pilot', rows, [], 27, [])
+    text = (tmp_path / 'REPORT.md').read_text()
+    assert '3/4 recorded trials passed' in text
+    assert '4 of 27 scheduled trials' in text
+    assert '| DWB | 1/2 | 50.0% | 1/2 | 0 | 1 | 0 |' in text
+    assert '| DWB | 12.50 |' in text
+    assert 'paired.csv' not in text
+    assert text.replace('³', '').replace('°', '').replace('·', '').isascii()

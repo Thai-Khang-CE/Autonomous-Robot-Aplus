@@ -206,9 +206,9 @@ def render_report(directory, output):
                                   (key, status, error, validation, count)) + '</tr>')
         sections.append(f'<section><h2>{html.escape(case)}</h2>'
             f'<p>Start {html.escape(str(specification["start"]))} · Goal {html.escape(str(specification["goal"]))}'
-            f' · Kỳ vọng {html.escape(specification["expected"])}</p>'
-            f'<img src="figures/{name}" alt="Đường của {html.escape(case, quote=True)}">'
-            '<table><tr><th>Planner</th><th>Status</th><th>Mã lỗi</th><th>Lỗi hậu kiểm</th><th>Số lượt</th></tr>'
+            f' · Expected outcome {html.escape(specification["expected"])}</p>'
+            f'<img src="figures/{name}" alt="Paths for {html.escape(case, quote=True)}">'
+            '<table><tr><th>Planner</th><th>Status</th><th>Error code</th><th>Validation error</th><th>Trials</th></tr>'
             + ''.join(error_rows) + '</table></section>')
     for row in summary:
         checked = row['expected_checks']
@@ -220,9 +220,9 @@ def render_report(directory, output):
                   f"{row['valid_paths']}/{row['requests']}",
                   f"{row['footprint_certified']}/{row['requests']}", row['distinct_paths']]
         table.append('<tr>' + ''.join(f'<td>{html.escape(str(v))}</td>' for v in values) + '</tr>')
-    headers = ['Ca', 'Planner', 'Action thành công', 'Đúng kỳ vọng', 'Tính đường TB (ms)',
-               'P95 (ms)', 'Độ trễ TB (ms)', 'Dài TB (m)', 'Khoảng hở thấp nhất (m)',
-               'Cost TB', 'Tâm đường hợp lệ', 'Đạt cận footprint', 'Số đường khác nhau']
+    headers = ['Case', 'Planner', 'Successful actions', 'Expected outcomes', 'Mean planning time (ms)',
+               'P95 (ms)', 'Mean latency (ms)', 'Mean length (m)', 'Minimum clearance (m)',
+               'Mean cost', 'Valid centerlines', 'Footprint bound met', 'Distinct paths']
     warmup = [r for r in rows if r['phase'] == 'warmup']
     first_requests = ''.join('<tr>' + ''.join(f'<td>{html.escape(str(r[k]))}</td>' for k in
                            ('case', 'planner', 'run', 'status', 'time_ms', 'latency_ms')) + '</tr>' for r in warmup)
@@ -349,61 +349,61 @@ def render_report(directory, output):
                   fmt(row['start_err_m_max']), fmt(row['end_err_m_max']),
                   fmt(row['poses_mean']), row['distinct_paths'])
         validation.append('<tr>' + ''.join(f'<td>{html.escape(str(v))}</td>' for v in values) + '</tr>')
-    body = f'''<!doctype html><html lang="vi"><meta charset="utf-8">
-<title>So sánh Dijkstra và A*</title><style>
+    body = f'''<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Dijkstra and A* comparison</title><style>
 body{{font:16px Arial,sans-serif;line-height:1.5;color:#18242e;margin:28px auto;padding:0 24px;max-width:1450px}}
 h1,h2{{color:#155269}}section{{margin:34px 0}}img{{max-width:100%;height:auto}}table{{border-collapse:collapse;width:100%;font-size:13px}}
 th,td{{padding:9px;border:1px solid #cdd7df;text-align:left}}th{{background:#e9f0f4}}.scroll{{overflow-x:auto}}code{{background:#eef2f5;padding:2px 5px}}
-</style><h1>So sánh NavFn Dijkstra và A*</h1>
-<p>NavFn {html.escape(manifest['navfn_version'])} · {manifest['runs']} lượt đo và {manifest['warmup']} lượt warmup mỗi ca/planner · Trạng thái phiên {html.escape(manifest['state'])}.</p>
-<p>Hai planner dùng cùng map, start–goal, cấu hình và grid hậu kiểm. Đơn vị khoảng cách là mét.
-Các lần lỗi được giữ trong bảng kết quả. Thời gian tính chỉ thống kê action thành công có đường;
-độ trễ action gồm mọi kết quả. Độ lệch chuẩn trong summary.csv dùng n−1, để trống khi chỉ có một mẫu.
-Mỗi hình so sánh một chỉ số giữa các ca; các ca không được gộp thành một mẫu chung.
-Boxplot thời gian dùng hộp Q1–Q3, median và râu 1,5 IQR; mọi mẫu kể cả ngoại lệ được vẽ thành chấm.
-Trục thời gian dùng log khi mọi giá trị dương. N/A là thiếu đường thành công, không phải giá trị 0.
-Hình thời gian và chất lượng đường chỉ hiện các ca có ít nhất một đường thành công; nếu cả bộ không có đường, giữ N/A.
-Các lượt lặp cùng start–goal đo độ biến động khi chạy, không thay thế số bài toán độc lập.</p>
-<details><summary>Thống kê đầy đủ theo ca và planner</summary>
+</style><h1>NavFn Dijkstra and A* comparison</h1>
+<p>NavFn {html.escape(manifest['navfn_version'])} · {manifest['runs']} measured runs and {manifest['warmup']} warm-up runs per case and planner · Session status {html.escape(manifest['state'])}.</p>
+<p>Both planners use the same map, start and goal, configuration and validation grid. Distances are in meters.
+The tables retain failures. Planning time includes successful actions that returned a path.
+Action latency covers all outcomes. Standard deviations in summary.csv use n−1 and are blank for single observations.
+Each figure compares one metric across cases without pooling them.
+Timing boxes show Q1–Q3 and the median with 1.5 IQR whiskers. Dots show all observations, including outliers.
+Time axes use a log scale when all values are positive. N/A indicates that no path succeeded.
+Timing and path quality plots include cases with at least one successful path. If none succeed, the plots show N/A.
+Repeated runs on the same start and goal measure runtime variability. They do not add independent planning problems.</p>
+<details><summary>Full statistics by case and planner</summary>
 <div class="scroll"><table><tr>{''.join('<th>'+h+'</th>' for h in headers)}</tr>{''.join(table)}</table></div></details>
-<h2>Kết quả benchmark chính</h2>
-<p>Mọi tiêu đề, trục, chú giải và ghi chú trên hình dùng tiếng Anh. PDF vector nằm cạnh từng PNG trong figures/.</p>
+<h2>Benchmark results</h2>
+<p>The figures directory contains a vector PDF for each PNG.</p>
 <img src="figures/planning_time.png" alt="Planning time distribution">
 <img src="figures/path_length.png" alt="Path length">
 <img src="figures/clearance.png" alt="Conservative minimum obstacle clearance">
 <img src="figures/success_rate.png" alt="Planning success rate">
-<details><summary>Chi tiết giao tiếp, costmap và hậu kiểm endpoint</summary>
+<details><summary>Communication, costmap and endpoint checks</summary>
 <img src="figures/action_latency.png" alt="Action round-trip latency">
 <img src="figures/raw_cost.png" alt="Mean raw cost">
 <img src="figures/cost_integral.png" alt="Integrated raw cost">
-<table><tr><th>Ca</th><th>Planner</th><th>Sai số start lớn nhất (m)</th><th>Sai số goal lớn nhất (m)</th><th>Pose TB</th><th>Số đường khác nhau</th></tr>{''.join(validation)}</table>
+<table><tr><th>Case</th><th>Planner</th><th>Maximum start error (m)</th><th>Maximum goal error (m)</th><th>Mean pose count</th><th>Distinct paths</th></tr>{''.join(validation)}</table>
 </details>
-<h2>Đường trên map</h2><p>Mỗi planner hiển thị đường của lượt đo thành công đầu tiên trong từng ca.
-Ảnh minh họa không đại diện cho mọi đường nếu bảng ghi nhận nhiều path hash khác nhau.</p>
+<h2>Paths on the map</h2><p>For each case, the map shows the first successful measured path from each planner.
+If the table contains multiple path hashes, this example may differ from other runs.</p>
 {''.join(sections)}
-<h2>Cơ sở chọn cách trình bày</h2>
-<p><a href="https://arxiv.org/abs/2203.03092">Hsueh et al., PathBench (2022), mục 6–7 và Hình 7–8</a>
-trình bày các chỉ số hiệu năng riêng và các phân bố/kết hợp chỉ số để thấy đánh đổi.
-<a href="https://www.cs.du.edu/~sturtevant/papers/benchmarks.pdf">Sturtevant (2012), mục III và VI</a>
-nhấn mạnh bộ map/bài toán cụ thể và nhóm theo đặc tính bài toán.
-<a href="https://files.sucan.ro/ioan/files/pubs/benchmarks_iros2012.pdf">Cohen, Şucan và Chitta (2012), mục IV–V</a>
-trình bày thời gian, chất lượng đường và tỷ lệ thành công với thống kê theo môi trường.</p>
-<p>Bố cục một hình/một chỉ số và boxplot ở đây là lựa chọn cho dữ liệu lặp của dự án.
-Khoảng hở của báo cáo là cận dưới nhỏ nhất, khác với khoảng hở trung bình trong PathBench.
-Không dùng độ dài A* hoặc Dijkstra làm ground truth tối ưu; NavFn dùng costmap có inflation và trích xuất đường liên tục.
-Các chỉ số chưa đo như số nút mở rộng và bộ nhớ không được suy ra từ số waypoint.</p>
-<h2>Warmup</h2><p>Các lượt này được loại khỏi thống kê chính. Lượt đầu mỗi ca có thể đã dùng tiến trình được làm nóng bởi ca trước.</p>
-<table><tr><th>Ca</th><th>Planner</th><th>Lượt</th><th>Status</th><th>Tính đường (ms)</th><th>Độ trễ (ms)</th></tr>{first_requests}</table>
-<h2>Cách kiểm và giới hạn</h2>
-<p>Mọi đoạn đường được lấy mẫu cách nhau tối đa resolution/5. Khoảng hở tính tới mặt ô vuông occupied hoặc unknown và biên map,
-trừ resolution/10 để có cận dưới liên tục. Phép chứng nhận footprint dùng vòng tròn bao polygon đã padding,
-bán kính {manifest['footprint_radius_m']:.6f} m. Không đạt cận này nghĩa là chưa chứng nhận được polygon ở mọi hướng.
-Tâm đường được kiểm theo allow_unknown của planner. Cost 253 bị chặn. Bảng cost là hậu kiểm trên raw master costmap,
-không đồng nhất với potential NavFn. Số pose và số đường khác nhau không đại diện cho số nút tìm kiếm đã mở rộng.</p>
-<p>Khác biệt hiệu năng phụ thuộc map, start–goal, inflation và môi trường chạy. Benchmark tính đường hình học;
-các chỉ số bám đường, thời gian di chuyển và va chạm vật lý cần bài thử controller riêng.</p>
+<h2>Reporting rationale</h2>
+<p><a href="https://arxiv.org/abs/2203.03092">Hsueh et al., PathBench (2022), Sections 6–7 and Figures 7–8</a>
+present individual metrics and distributions to show performance trade-offs.
+<a href="https://www.cs.du.edu/~sturtevant/papers/benchmarks.pdf">Sturtevant (2012), Sections III and VI</a>
+emphasizes explicit map and problem sets grouped by problem characteristics.
+<a href="https://files.sucan.ro/ioan/files/pubs/benchmarks_iros2012.pdf">Cohen, Şucan and Chitta (2012), Sections IV–V</a>
+report timing, path quality and success rates by environment.</p>
+<p>This report uses one plot per metric and box plots for repeated measurements.
+Clearance is a conservative minimum bound. PathBench reports mean clearance.
+Neither A* nor Dijkstra path length serves as an optimal reference because NavFn uses an inflated costmap and continuous path extraction.
+Waypoint counts cannot establish node expansions or memory usage.</p>
+<h2>Warm-up runs</h2><p>The main statistics exclude these trials. Earlier cases may have already warmed up the process.</p>
+<table><tr><th>Case</th><th>Planner</th><th>Run</th><th>Status</th><th>Planning time (ms)</th><th>Latency (ms)</th></tr>{first_requests}</table>
+<h2>Validation and limitations</h2>
+<p>Path samples are at most resolution/5 apart. Clearance uses distances to occupied and unknown cell faces and map boundaries.
+Subtracting resolution/10 gives a continuous lower bound. The footprint check uses the circle enclosing the padded polygon,
+with radius {manifest['footprint_radius_m']:.6f} m. A failed bound leaves the polygon unverified for some orientations.
+Centerline checks follow the planner's allow_unknown setting and block cost 253. Cost statistics use the raw master costmap.
+NavFn computes its own potential. Pose and distinct path counts do not measure expanded search nodes.</p>
+<p>Performance depends on the map, endpoints, inflation and runtime conditions. This benchmark evaluates geometric planning.
+Path tracking, travel time and physical collisions require separate controller tests.</p>
 <p>Map SHA256 <code>{manifest['map_sha256']}</code><br>Image SHA256 <code>{manifest['image_sha256']}</code></p>
-<p><a href="metrics.csv">Dữ liệu từng lượt</a> · <a href="paths.csv">Waypoint</a> · <a href="summary.csv">Thống kê đầy đủ</a> · <a href="manifest.json">Cấu hình và metadata</a></p></html>'''
+<p><a href="metrics.csv">Trial data</a> · <a href="paths.csv">Waypoint</a> · <a href="summary.csv">Full statistics</a> · <a href="manifest.json">Configuration and metadata</a></p></html>'''
     (output / 'report.html').write_text(body, encoding='utf-8')
 
 
