@@ -1,0 +1,27 @@
+{
+  "result": "FAIL",
+  "scenario_id": "narrow-validation-01-08",
+  "phase": "stage_c_validation_world_navigation_episode",
+  "native_trace_rows": 9770,
+  "arm_count": 1,
+  "watchdog_expiry_count": 0,
+  "source_rejection_count": 0,
+  "reason": "RuntimeError('readiness/watchdog failed during navigation episode: watchdog_source_stale')",
+  "arm_to_estop_sim_seconds": 93.457,
+  "zero_final_samples": 3624,
+  "armed_accepted_commands": 3022,
+  "source_age_ms": {
+    "median": 1.22144,
+    "p99": 4.03948,
+    "max": 41.4642
+  },
+  "max_previous_age_before_next_accept_ms": 106.574601,
+  "max_supervisor_operation_ms": {
+    "supervisor_spin_once": 53.615946,
+    "final_owner_graph_count": 10.632866,
+    "input_snapshot": 50.56947,
+    "publish_decision": 13.873078,
+    "exclusive_route_check": 1.652553
+  },
+  "source_loss_wheel_zero_latency": "NOT RUN"
+}
