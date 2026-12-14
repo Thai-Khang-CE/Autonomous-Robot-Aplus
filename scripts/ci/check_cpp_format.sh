@@ -22,12 +22,12 @@ if [[ ! -f ".clang-format" ]]; then
   exit 1
 fi
 
-# Include tracked and new untracked C++ files.
-# Exclude ignored files such as build artifacts.
+# Check maintained C++ sources under ROS packages in src/.
+# Keep vendored code and historical evidence outside the formatter's scope.
 mapfile -d '' -t candidates < <(
   git ls-files --cached --others --exclude-standard -z -- \
-    '*.cpp' '*.cc' '*.cxx' \
-    '*.hpp' '*.hh' '*.hxx' '*.h'
+    'src/*.cpp' 'src/*.cc' 'src/*.cxx' \
+    'src/*.hpp' 'src/*.hh' 'src/*.hxx' 'src/*.h'
 )
 
 files=()

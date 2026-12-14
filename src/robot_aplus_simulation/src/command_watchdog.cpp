@@ -1,35 +1,35 @@
 // Simulator-side command lease and independent emergency stop.
+#include <fcntl.h>
+#include <gz/msgs/boolean.pb.h>
+#include <gz/msgs/stringmsg.pb.h>
+#include <gz/msgs/twist.pb.h>
+#include <sys/syscall.h>
+#include <time.h>
+#include <unistd.h>
+
 #include <atomic>
 #include <cerrno>
-#include <chrono>
 #include <charconv>
+#include <chrono>
+#include <cmath>
 #include <condition_variable>
 #include <cstdint>
 #include <cstdlib>
 #include <deque>
 #include <fstream>
-#include <cmath>
-#include <fcntl.h>
-#include <iostream>
-#include <memory>
-#include <sstream>
-#include <mutex>
-#include <string>
-#include <thread>
-#include <sys/syscall.h>
-#include <unistd.h>
-#include <time.h>
-
-#include <gz/msgs/boolean.pb.h>
-#include <gz/msgs/stringmsg.pb.h>
-#include <gz/msgs/twist.pb.h>
 #include <gz/plugin/Register.hh>
 #include <gz/sim/Model.hh>
 #include <gz/sim/System.hh>
 #include <gz/sim/Util.hh>
 #include <gz/sim/components/JointVelocityCmd.hh>
 #include <gz/transport/Node.hh>
+#include <iostream>
+#include <memory>
+#include <mutex>
 #include <sdf/Element.hh>
+#include <sstream>
+#include <string>
+#include <thread>
 
 namespace robot_aplus
 {
@@ -44,9 +44,10 @@ public:
   {
     LifecycleMarker("plugin_destructor_enter");
     StopTrace();
-std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid()
-              << " entity=" << model_ << " wall="
-              << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count()
+    std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid() << " entity=" << model_
+              << " wall="
+              << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+                     .count()
               << std::endl;
     LifecycleMarker("plugin_destructor_body_pre_close");
     CloseLifecycleTrace();
@@ -70,11 +71,14 @@ std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid()
     navigation_qualification_ = sdf->Get<bool>("navigation_qualification", false).first;
     benchmark_navigation_ = sdf->Get<bool>("benchmark_navigation", false).first;
     const unsigned int enabled_modes = static_cast<unsigned int>(qualification_) +
-        static_cast<unsigned int>(navigation_qualification_) +
-        static_cast<unsigned int>(benchmark_navigation_);
-    Trace("qualification_mode", benchmark_navigation_ ? "benchmark_navigation" :
-          navigation_qualification_ ? "navigation_qualification" :
-          qualification_ ? "motion_qualification" : "disarmed_only", 0);
+                                       static_cast<unsigned int>(navigation_qualification_) +
+                                       static_cast<unsigned int>(benchmark_navigation_);
+    Trace("qualification_mode",
+          benchmark_navigation_       ? "benchmark_navigation"
+          : navigation_qualification_ ? "navigation_qualification"
+          : qualification_            ? "motion_qualification"
+                                      : "disarmed_only",
+          0);
     drive_ = node_.Advertise<gz::msgs::Twist>(prefix + "/guarded_cmd_vel");
     status_ = node_.Advertise<gz::msgs::StringMsg>(prefix + "/command_watchdog/status");
     const bool subscribed = node_.Subscribe(prefix + "/cmd_vel", &CommandWatchdog::OnCommand, this);
@@ -83,34 +87,33 @@ std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid()
     const bool armAdvertised = node_.Advertise(prefix + "/command_watchdog/arm_qualification",
                                                &CommandWatchdog::OnArm, this);
     const bool eventAdvertised = node_.Advertise(prefix + "/command_watchdog/stop_event",
-                                                &CommandWatchdog::OnStopEvent, this);
-    const bool deadlineAdvertised = !benchmark_navigation_ ||
-        node_.Advertise(prefix + "/command_watchdog/schedule_stop",
-                       &CommandWatchdog::OnScheduleStop, this);
-    configured_ = enabled_modes <= 1 && deadlineAdvertised &&
-                  subscribed && advertised && armAdvertised && eventAdvertised &&
-                  drive_.Valid() && status_.Valid() &&
+                                                 &CommandWatchdog::OnStopEvent, this);
+    const bool deadlineAdvertised =
+        !benchmark_navigation_ || node_.Advertise(prefix + "/command_watchdog/schedule_stop",
+                                                  &CommandWatchdog::OnScheduleStop, this);
+    configured_ = enabled_modes <= 1 && deadlineAdvertised && subscribed && advertised &&
+                  armAdvertised && eventAdvertised && drive_.Valid() && status_.Valid() &&
                   left_ != gz::sim::kNullEntity && right_ != gz::sim::kNullEntity;
-    std::cerr << "watchdog_lifecycle event=configure pid=" << getpid()
-              << " entity=" << model_ << " configured=" << configured_ << " wall="
-              << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count()
+    std::cerr << "watchdog_lifecycle event=configure pid=" << getpid() << " entity=" << model_
+              << " configured=" << configured_ << " wall="
+              << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+                     .count()
               << std::endl;
-    LifecycleMarker("diagnostic_ready", std::string("\"configured\":") +
-                    (configured_ ? "true" : "false") +
-                    ",\"motion_qualification\":" +
-                    (qualification_ ? "true" : "false") +
-                    ",\"navigation_qualification\":" +
-                    (navigation_qualification_ ? "true" : "false") +
-                    ",\"benchmark_navigation\":" +
-                    (benchmark_navigation_ ? "true" : "false"));
+    LifecycleMarker(
+        "diagnostic_ready",
+        std::string("\"configured\":") + (configured_ ? "true" : "false") +
+            ",\"motion_qualification\":" + (qualification_ ? "true" : "false") +
+            ",\"navigation_qualification\":" + (navigation_qualification_ ? "true" : "false") +
+            ",\"benchmark_navigation\":" + (benchmark_navigation_ ? "true" : "false"));
   }
 
   void Reset(const gz::sim::UpdateInfo& info, gz::sim::EntityComponentManager& ecm) override
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    std::cerr << "watchdog_lifecycle event=reset pid=" << getpid()
-              << " entity=" << model_ << " sim_ns=" << info.simTime.count() << " wall="
-              << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count()
+    std::cerr << "watchdog_lifecycle event=reset pid=" << getpid() << " entity=" << model_
+              << " sim_ns=" << info.simTime.count() << " wall="
+              << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
+                     .count()
               << std::endl;
     ++epoch_;
     sim_ns_.store(info.simTime.count());
@@ -129,24 +132,20 @@ std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid()
     if (info.paused && has_command_ && ever_running_ && latched_.empty()) latched_ = "paused";
     if (has_command_ && ever_running_ && now - last_step_ > timeout_ && latched_.empty()) {
       std::cerr << "watchdog_health event=simulator_stalled pid=" << getpid()
-                << " entity=" << model_ << " wall="
-                << std::chrono::duration<double>(now.time_since_epoch()).count()
-                << " gap_ms="
-                << std::chrono::duration<double, std::milli>(now - last_step_).count()
-                << " sim_ns=" << info.simTime.count()
-                << " paused=" << info.paused << std::endl;
+                << " entity=" << model_
+                << " wall=" << std::chrono::duration<double>(now.time_since_epoch()).count()
+                << " gap_ms=" << std::chrono::duration<double, std::milli>(now - last_step_).count()
+                << " sim_ns=" << info.simTime.count() << " paused=" << info.paused << std::endl;
       latched_ = "simulator_stalled";
     }
     last_step_ = now;
     ever_running_ = ever_running_ || !info.paused;
     if (has_command_ && now - received_ > timeout_ && latched_.empty()) {
-      std::cerr << "watchdog_health event=expired pid=" << getpid()
-                << " entity=" << model_ << " wall="
-                << std::chrono::duration<double>(now.time_since_epoch()).count()
+      std::cerr << "watchdog_health event=expired pid=" << getpid() << " entity=" << model_
+                << " wall=" << std::chrono::duration<double>(now.time_since_epoch()).count()
                 << " command_age_ms="
                 << std::chrono::duration<double, std::milli>(now - received_).count()
-                << " sim_ns=" << info.simTime.count()
-                << " paused=" << info.paused << std::endl;
+                << " sim_ns=" << info.simTime.count() << " paused=" << info.paused << std::endl;
       Trace("watchdog_expired", "expired", info.simTime.count(),
             std::chrono::duration<double, std::milli>(now - received_).count());
       latched_ = "expired";
@@ -174,34 +173,33 @@ std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid()
     }
     bool outside_qualification_boundary = false;
     if (armed_ && latched_.empty()) {
-      const bool invalid_pose = !std::isfinite(pose.Pos().X()) ||
-                                !std::isfinite(pose.Pos().Y()) ||
+      const bool invalid_pose = !std::isfinite(pose.Pos().X()) || !std::isfinite(pose.Pos().Y()) ||
                                 !std::isfinite(pose.Rot().Yaw());
       if (navigation_qualification_) {
-        const double yaw_delta = std::remainder(
-            pose.Rot().Yaw() - navigation_anchor_yaw_, 2.0 * std::acos(-1.0));
-        outside_qualification_boundary =
-            !navigation_anchor_valid_ || now - armed_at_ > std::chrono::seconds(2) ||
-            invalid_pose ||
-            std::hypot(pose.Pos().X() - navigation_anchor_x_,
-                       pose.Pos().Y() - navigation_anchor_y_) > 0.09 ||
-            std::abs(yaw_delta) > 0.12;
+        const double yaw_delta =
+            std::remainder(pose.Rot().Yaw() - navigation_anchor_yaw_, 2.0 * std::acos(-1.0));
+        outside_qualification_boundary = !navigation_anchor_valid_ ||
+                                         now - armed_at_ > std::chrono::seconds(2) ||
+                                         invalid_pose ||
+                                         std::hypot(pose.Pos().X() - navigation_anchor_x_,
+                                                    pose.Pos().Y() - navigation_anchor_y_) > 0.09 ||
+                                         std::abs(yaw_delta) > 0.12;
       } else if (qualification_) {
         outside_qualification_boundary =
             now - armed_at_ > std::chrono::seconds(2) || invalid_pose ||
-            std::hypot(pose.Pos().X(), pose.Pos().Y()) > 0.09 ||
-            std::abs(pose.Rot().Yaw()) > 0.12;
+            std::hypot(pose.Pos().X(), pose.Pos().Y()) > 0.09 || std::abs(pose.Rot().Yaw()) > 0.12;
       }
     }
     if (outside_qualification_boundary) latched_ = "qualification_boundary";
 
-    const char* state = !configured_ ? "configuration_fault" :
-                        !latched_.empty() ? latched_.c_str() :
-                        info.paused ? "paused" :
-                        !has_command_ ? "awaiting_command" :
-                        !armed_ ? "zero_only" : "leased";
-    const bool can_drive = configured_ && latched_.empty() && !info.paused &&
-                           has_command_ && armed_;
+    const char* state = !configured_        ? "configuration_fault"
+                        : !latched_.empty() ? latched_.c_str()
+                        : info.paused       ? "paused"
+                        : !has_command_     ? "awaiting_command"
+                        : !armed_           ? "zero_only"
+                                            : "leased";
+    const bool can_drive =
+        configured_ && latched_.empty() && !info.paused && has_command_ && armed_;
     if (!can_drive || IsZero(command_)) ZeroWheelTargets(ecm);
 
     if (now - last_publish_ >= std::chrono::milliseconds(20)) {
@@ -213,16 +211,14 @@ std::cerr << "watchdog_lifecycle event=destroy pid=" << getpid()
       gz::msgs::StringMsg message;
       const auto sim = std::chrono::duration<double>(info.simTime).count();
       const auto wall = std::chrono::duration<double>(now.time_since_epoch()).count();
-      message.set_data(std::string(state) + (zero ? " wheel_targets_zero=true" :
-                                                   " wheel_targets_zero=false") +
-                       " sim=" + std::to_string(sim) + " wall=" + std::to_string(wall) +
-                       " boot=" + boot_id_ + " epoch=" + std::to_string(epoch_.load()) +
-                       " pid=" + std::to_string(getpid()) +
-                       " x=" + std::to_string(pose.Pos().X()) +
-                       " y=" + std::to_string(pose.Pos().Y()) +
-                       " yaw=" + std::to_string(pose.Rot().Yaw()) +
-                       " stop_event=" + (stop_event_.empty() ? "none" : stop_event_) +
-                       " stop_received_wall=" + std::to_string(stop_received_wall_));
+      message.set_data(
+          std::string(state) + (zero ? " wheel_targets_zero=true" : " wheel_targets_zero=false") +
+          " sim=" + std::to_string(sim) + " wall=" + std::to_string(wall) + " boot=" + boot_id_ +
+          " epoch=" + std::to_string(epoch_.load()) + " pid=" + std::to_string(getpid()) +
+          " x=" + std::to_string(pose.Pos().X()) + " y=" + std::to_string(pose.Pos().Y()) +
+          " yaw=" + std::to_string(pose.Rot().Yaw()) +
+          " stop_event=" + (stop_event_.empty() ? "none" : stop_event_) +
+          " stop_received_wall=" + std::to_string(stop_received_wall_));
       status_.Publish(message);
       last_status_ = now;
     }
@@ -241,8 +237,8 @@ private:
     std::lock_guard<std::mutex> lock(mutex_);
     const auto now = Clock::now();
     if (!latched_.empty()) return;
-    const double previousAge = has_command_ ?
-        std::chrono::duration<double, std::milli>(now - received_).count() : -1.0;
+    const double previousAge =
+        has_command_ ? std::chrono::duration<double, std::milli>(now - received_).count() : -1.0;
     Trace("command_receive", latched_.empty() ? "active" : latched_, sim_ns_.load(), previousAge);
     if (has_command_ && now - received_ > timeout_) {
       Trace("watchdog_expired", "expired", sim_ns_.load(),
@@ -255,10 +251,10 @@ private:
     const double linear = message.linear().x();
     const double angular = message.angular().z();
     const double maximumLinear = benchmark_navigation_ ? 0.25 : 0.03;
-    const double maximumAngular = benchmark_navigation_ ? 0.7 :
-        (qualification_ || navigation_qualification_) ? 0.08 : 0.0;
-    if (!(linear >= 0.0 && linear <= maximumLinear &&
-          std::abs(angular) <= maximumAngular) ||
+    const double maximumAngular = benchmark_navigation_                           ? 0.7
+                                  : (qualification_ || navigation_qualification_) ? 0.08
+                                                                                  : 0.0;
+    if (!(linear >= 0.0 && linear <= maximumLinear && std::abs(angular) <= maximumAngular) ||
         message.linear().y() != 0.0 || message.linear().z() != 0.0 ||
         message.angular().x() != 0.0 || message.angular().y() != 0.0 ||
         (!armed_ && !IsZero(message))) {
@@ -274,10 +270,9 @@ private:
   bool OnArm(const gz::msgs::Boolean& request, gz::msgs::Boolean& response)
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (request.data() &&
-        (qualification_ || navigation_qualification_ || benchmark_navigation_) &&
-        configured_ && has_command_ &&
-        IsZero(command_) && !armed_ && latched_.empty() && Clock::now() - received_ <= timeout_) {
+    if (request.data() && (qualification_ || navigation_qualification_ || benchmark_navigation_) &&
+        configured_ && has_command_ && IsZero(command_) && !armed_ && latched_.empty() &&
+        Clock::now() - received_ <= timeout_) {
       armed_at_ = Clock::now();
       benchmark_started_sim_ns_ = sim_ns_.load();
       armed_ = true;
@@ -290,7 +285,8 @@ private:
   bool OnEmergencyStop(const gz::msgs::Boolean& request, gz::msgs::Boolean& response)
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    Trace("estop_service_enter", request.data() ? "request_stop" : "read_only_probe", sim_ns_.load());
+    Trace("estop_service_enter", request.data() ? "request_stop" : "read_only_probe",
+          sim_ns_.load());
     if (request.data()) {
       Trace("estop_request", "emergency_stop", sim_ns_.load());
       latched_ = "emergency_stop";
@@ -310,7 +306,8 @@ private:
     }
     stop_event_ = request.data();
     Trace("stop_request_received", request.data(), sim_ns_.load(),
-          has_command_ ? std::chrono::duration<double, std::milli>(Clock::now() - received_).count() : -1.0);
+          has_command_ ? std::chrono::duration<double, std::milli>(Clock::now() - received_).count()
+                       : -1.0);
     stop_received_wall_ = std::chrono::duration<double>(Clock::now().time_since_epoch()).count();
     latched_ = "emergency_stop";
     response.set_data(stop_event_);
@@ -324,13 +321,12 @@ private:
     const auto parsed = std::from_chars(input.data(), input.data() + input.size(), deadlineNs);
     std::lock_guard<std::mutex> lock(mutex_);
     const auto now = Clock::now();
-    const auto currentNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
-        now.time_since_epoch()).count();
-    if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size() ||
-        !configured_ || !benchmark_navigation_ || !armed_ || !latched_.empty() ||
-        !has_command_ || !IsZero(command_) || now - received_ > timeout_ ||
-        scheduled_stop_ns_ != 0 || deadlineNs <= currentNs + 50000000LL ||
-        deadlineNs > currentNs + 3000000000LL) {
+    const auto currentNs =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
+    if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size() || !configured_ ||
+        !benchmark_navigation_ || !armed_ || !latched_.empty() || !has_command_ ||
+        !IsZero(command_) || now - received_ > timeout_ || scheduled_stop_ns_ != 0 ||
+        deadlineNs <= currentNs + 50000000LL || deadlineNs > currentNs + 3000000000LL) {
       response.set_data("schedule_rejected");
       return true;
     }
@@ -343,8 +339,8 @@ private:
   void CheckScheduledStop(Clock::time_point now)
   {
     if (scheduled_stop_ns_ == 0 || !latched_.empty()) return;
-    const auto wallNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
-        now.time_since_epoch()).count();
+    const auto wallNs =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
     if (wallNs < scheduled_stop_ns_) return;
     latched_ = "emergency_stop";
     Trace("scheduled_stop_latched", std::to_string(scheduled_stop_ns_), sim_ns_.load());
@@ -359,8 +355,8 @@ private:
     std::getline(boot, boot_id_);
     trace_thread_ = std::thread([this]() {
       writer_tid_.store(static_cast<int64_t>(::syscall(SYS_gettid)));
-      LifecycleMarker("writer_thread_started", "\"writer_tid\":" +
-                      std::to_string(writer_tid_.load()));
+      LifecycleMarker("writer_thread_started",
+                      "\"writer_tid\":" + std::to_string(writer_tid_.load()));
       std::ofstream out(trace_path_, std::ios::app);
       std::unique_lock<std::mutex> lock(trace_mutex_);
       while (true) {
@@ -370,16 +366,15 @@ private:
         const bool stopping = trace_stopping_;
         lock.unlock();
         if (stopping) {
-          LifecycleMarker("writer_stop_observed", "\"batch_size\":" +
-                          std::to_string(batch.size()));
+          LifecycleMarker("writer_stop_observed", "\"batch_size\":" + std::to_string(batch.size()));
         }
-        for (const auto &row : batch) out << row << '\n';
+        for (const auto& row : batch) out << row << '\n';
         if (!batch.empty()) out.flush();
         lock.lock();
         if (stopping) {
           lock.unlock();
-          LifecycleMarker("writer_loop_exit", std::string("\"stream_good\":") +
-                          (out.good() ? "true" : "false"));
+          LifecycleMarker("writer_loop_exit",
+                          std::string("\"stream_good\":") + (out.good() ? "true" : "false"));
           break;
         }
       }
@@ -388,28 +383,26 @@ private:
   void StopTrace()
   {
     if (!trace_thread_.joinable()) return;
-    LifecycleMarker("trace_stop_enter", "\"writer_tid\":" +
-                    std::to_string(writer_tid_.load()));
-    { std::lock_guard<std::mutex> lock(trace_mutex_); trace_stopping_ = true; }
+    LifecycleMarker("trace_stop_enter", "\"writer_tid\":" + std::to_string(writer_tid_.load()));
+    {
+      std::lock_guard<std::mutex> lock(trace_mutex_);
+      trace_stopping_ = true;
+    }
     trace_cv_.notify_one();
-    LifecycleMarker("trace_stop_requested", "\"writer_tid\":" +
-                    std::to_string(writer_tid_.load()));
-    LifecycleMarker("writer_join_begin", "\"writer_tid\":" +
-                    std::to_string(writer_tid_.load()));
+    LifecycleMarker("trace_stop_requested", "\"writer_tid\":" + std::to_string(writer_tid_.load()));
+    LifecycleMarker("writer_join_begin", "\"writer_tid\":" + std::to_string(writer_tid_.load()));
     trace_thread_.join();
-    LifecycleMarker("writer_join_end", "\"writer_tid\":" +
-                    std::to_string(writer_tid_.load()));
+    LifecycleMarker("writer_join_end", "\"writer_tid\":" + std::to_string(writer_tid_.load()));
     LifecycleMarker("summary_write_begin");
     std::ofstream summary(trace_path_ + ".summary.json");
     summary << "{\"pid\":" << getpid() << ",\"boot_id\":\"" << boot_id_
             << "\",\"written_through_sequence\":" << trace_sequence_.load()
-            << ",\"dropped\":" << trace_dropped_.load()
-            << ",\"writer_joined\":true}" << std::endl;
+            << ",\"dropped\":" << trace_dropped_.load() << ",\"writer_joined\":true}" << std::endl;
     summary.close();
-    LifecycleMarker("summary_write_end", std::string("\"summary_good\":") +
-                    (summary.good() ? "true" : "false"));
-    std::cerr << "watchdog_trace_summary pid=" << getpid()
-              << " dropped=" << trace_dropped_.load() << std::endl;
+    LifecycleMarker("summary_write_end",
+                    std::string("\"summary_good\":") + (summary.good() ? "true" : "false"));
+    std::cerr << "watchdog_trace_summary pid=" << getpid() << " dropped=" << trace_dropped_.load()
+              << std::endl;
     LifecycleMarker("trace_stop_return");
   }
 
@@ -440,10 +433,10 @@ private:
     const auto sequence = ++lifecycle_sequence_;
     const int64_t monotonicNs = static_cast<int64_t>(now.tv_sec) * 1000000000LL + now.tv_nsec;
     std::ostringstream row;
-    row << "{\"version\":\"shutdown_diag_v1\",\"sequence\":" << sequence
-        << ",\"event\":\"" << event << "\",\"clock\":\"CLOCK_MONOTONIC\""
-        << ",\"monotonic_ns\":" << monotonicNs << ",\"boot_id\":\"" << boot_id_
-        << "\",\"pid\":" << getpid() << ",\"tid\":" << ::syscall(SYS_gettid);
+    row << "{\"version\":\"shutdown_diag_v1\",\"sequence\":" << sequence << ",\"event\":\"" << event
+        << "\",\"clock\":\"CLOCK_MONOTONIC\"" << ",\"monotonic_ns\":" << monotonicNs
+        << ",\"boot_id\":\"" << boot_id_ << "\",\"pid\":" << getpid()
+        << ",\"tid\":" << ::syscall(SYS_gettid);
     if (!fields.empty()) row << "," << fields;
     row << "}\n";
     const auto line = row.str();
@@ -452,15 +445,15 @@ private:
       const auto result = ::write(lifecycle_fd_, line.data() + written, line.size() - written);
       if (result < 0 && errno == EINTR) continue;
       if (result <= 0) {
-        std::cerr << "watchdog_lifecycle_marker_error event=" << event
-                  << " errno=" << errno << " written=" << written << std::endl;
+        std::cerr << "watchdog_lifecycle_marker_error event=" << event << " errno=" << errno
+                  << " written=" << written << std::endl;
         return;
       }
       written += static_cast<size_t>(result);
     }
     if (std::string(event) == "diagnostic_ready" && ::fdatasync(lifecycle_fd_) != 0) {
-      std::cerr << "watchdog_lifecycle_marker_error event=diagnostic_ready_sync errno="
-                << errno << std::endl;
+      std::cerr << "watchdog_lifecycle_marker_error event=diagnostic_ready_sync errno=" << errno
+                << std::endl;
     }
   }
 
@@ -476,17 +469,20 @@ private:
   {
     if (trace_path_.empty()) return;
     const auto now = Clock::now();
-    const auto wallNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
-        now.time_since_epoch()).count();
+    const auto wallNs =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
     const auto seq = ++trace_sequence_;
     std::ostringstream row;
     row << "{\"event\":\"" << event << "\",\"sequence\":" << seq
-        << ",\"clock\":\"CLOCK_MONOTONIC\",\"monotonic_ns\":" << wallNs
-        << ",\"boot_id\":\"" << boot_id_ << "\",\"pid\":" << getpid()
-        << ",\"epoch\":" << epoch_.load() << ",\"sim_ns\":" << simNs
-        << ",\"state\":\"" << state << "\",\"command_age_ms\":" << ageMs << "}";
+        << ",\"clock\":\"CLOCK_MONOTONIC\",\"monotonic_ns\":" << wallNs << ",\"boot_id\":\""
+        << boot_id_ << "\",\"pid\":" << getpid() << ",\"epoch\":" << epoch_.load()
+        << ",\"sim_ns\":" << simNs << ",\"state\":\"" << state << "\",\"command_age_ms\":" << ageMs
+        << "}";
     std::lock_guard<std::mutex> lock(trace_mutex_);
-    if (trace_queue_.size() >= 4096) { ++trace_dropped_; return; }
+    if (trace_queue_.size() >= 4096) {
+      ++trace_dropped_;
+      return;
+    }
     trace_queue_.push_back(row.str());
     trace_cv_.notify_one();
   }
@@ -553,6 +549,5 @@ private:
 };
 }  // namespace robot_aplus
 
-GZ_ADD_PLUGIN(robot_aplus::CommandWatchdog, gz::sim::System,
-              gz::sim::ISystemConfigure, gz::sim::ISystemConfigurePriority,
-              gz::sim::ISystemPreUpdate, gz::sim::ISystemReset)
+GZ_ADD_PLUGIN(robot_aplus::CommandWatchdog, gz::sim::System, gz::sim::ISystemConfigure,
+              gz::sim::ISystemConfigurePriority, gz::sim::ISystemPreUpdate, gz::sim::ISystemReset)
