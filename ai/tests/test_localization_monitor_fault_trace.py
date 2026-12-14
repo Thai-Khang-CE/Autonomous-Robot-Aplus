@@ -101,3 +101,31 @@ def test_diagnostic_failure_cannot_prevent_the_fault_latch(monkeypatch):
         value._apply_localization_probe_events()
     assert value._localization_restart_required
     assert value._localization_reason == 'localization_monitor_fault:localization monitor heartbeat stale'
+
+
+def test_monitor_enqueues_validated_sample_before_diagnostic(monkeypatch):
+    from collections import deque
+    import json
+    from threading import Lock
+
+    from robot_aplus_rl import localization_monitor as monitor
+
+    reader = monitor.LocalizationInputMonitor.__new__(monitor.LocalizationInputMonitor)
+    sample = {
+        "pid": 42, "boot_id": "boot", "clock": "CLOCK_MONOTONIC",
+        "sequence": 1, "monotonic_ns": 100, "event": "map_odom_transform",
+    }
+    reader.process = SimpleNamespace(pid=42, stdout=[json.dumps(sample)])
+    reader._boot_id = "boot"
+    reader._sequence = 0
+    reader._is_stopping = True
+    reader._pending = deque()
+    reader._lock = Lock()
+    observed = []
+
+    def trace(event, **fields):
+        observed.append((event, fields["source"], list(reader._pending)))
+
+    monkeypatch.setattr(monitor, "trace_event", trace)
+    reader._read()
+    assert observed == [("localization_input_record", sample, [sample])]
