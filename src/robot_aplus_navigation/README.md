@@ -82,15 +82,20 @@ dừng hẳn. Nếu thay đổi dung sai, kiểm tra các ràng buộc sau.
   Gazebo cần được hiệu chỉnh riêng khi có dữ liệu odometry trên robot thật.
 - Với DWB, `FollowPath` chỉ tiến hoặc xoay để hạn chế lùi rồi kẹt khi
   đầu đường nằm sau robot. Hành vi `BackUp` của Nav2 được cấu hình riêng.
+  Sau khi đảo chiều, ngưỡng đặt lại theo góc của `Oscillation` là 0,8 rad.
+  Ngưỡng này hạn chế đảo chiều liên tục khi đường nằm phía sau. Critic vẫn
+  có thể đặt lại theo quãng đường. Giữ nguyên bộ kiểm tra tiến độ.
   DWB dùng cùng ngưỡng XY khi chuyển sang `RotateToGoal`. `BaseObstacle`
   chấm chi phí tâm robot và `ObstacleFootprint` kiểm tra đường bao khi rẽ.
 - MPPI chuyển từ `PathFollowCritic` sang `GoalCritic` ở 0,60 m và bắt đầu
   chấm hướng cuối ở 0,18 m. Giới hạn gia tốc mô hình dùng để dự đoán.
   `velocity_smoother` và Gazebo DiffDrive vẫn giới hạn lệnh thực thi.
-- RPP giữ khoảng nhìn trước cố định 0,60 m và dùng `stateful: false` trong
-  `FollowPath` để kiểm tra lại vị trí khi xoay. Vận tốc xoay mục tiêu
-  0,22 rad/s giảm phần quay thêm khi hãm, đồng thời tăng thời gian xoay
-  cả lúc vào đường và lúc đến đích. Nếu bật chế độ theo vận tốc,
+- RPP giữ khoảng nhìn trước cố định 0,60 m và dùng `stateful: true` trong
+  `FollowPath` để duy trì bước căn góc sau khi vào vùng đích. Cần đo lại
+  sai số XY thực vì robot có thể dịch chuyển trong lúc xoay. Tốc độ xoay
+  0,30 rad/s áp dụng cả lúc vào đường và lúc đến đích. Với giảm tốc
+  0,8 rad/s², góc hãm lý tưởng là 0,056 rad, chưa tính độ trễ.
+  Nếu bật chế độ theo vận tốc,
   giữ `min_lookahead_dist` lớn hơn dung sai XY để tránh xoay về hướng đích
   ngay khi bắt đầu di chuyển trên Nav2 Jazzy.
 

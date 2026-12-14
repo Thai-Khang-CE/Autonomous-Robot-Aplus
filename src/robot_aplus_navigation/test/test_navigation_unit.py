@@ -70,6 +70,21 @@ def test_local_controllers_share_goal_and_timing_constraints():
             assert xy_tolerance < rpp['lookahead_dist']
 
 
+def test_turn_settings_match_progress_and_goal_checkers():
+    config = PKG_ROOT / 'config'
+    nav = yaml.safe_load((config / 'nav2_params.yaml').read_text())
+    server = nav['controller_server']['ros__parameters']
+    dwb = yaml.safe_load((config / 'controllers/dwb.yaml').read_text())
+    rpp = yaml.safe_load((config / 'controllers/rpp.yaml').read_text())
+    # A small yaw reversal must not immediately re-enable the opposite turn.
+    assert 'Oscillation' in dwb['critics']
+    assert (server['progress_checker']['required_movement_angle'] <
+            dwb['Oscillation.oscillation_reset_angle'] < math.pi)
+    assert rpp['use_rotate_to_heading'] and rpp['stateful']
+    assert server['general_goal_checker']['stateful']
+    assert rpp['rotate_to_heading_angular_vel'] <= nav['velocity_smoother']['ros__parameters']['max_velocity'][2]
+
+
 def test_dwb_turn_and_amcl_simulation_constraints():
     config = PKG_ROOT / 'config'
     params = yaml.safe_load((config / 'nav2_params.yaml').read_text())

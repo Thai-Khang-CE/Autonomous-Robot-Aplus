@@ -29,6 +29,8 @@ xy_goal_tolerance: 0.05
 trans_stopped_velocity: 0.02
 stateful: true
 critics: [RotateToGoal, Oscillation, BaseObstacle, ObstacleFootprint, GoalAlign, PathAlign, PathDist, GoalDist]
+# Keep a turn direction through small yaw reversals on paths behind the robot.
+Oscillation.oscillation_reset_angle: 0.8
 BaseObstacle.scale: 0.02
 # Check the polygon at turns while retaining the center cost from inflation.
 ObstacleFootprint.scale: 0.01
