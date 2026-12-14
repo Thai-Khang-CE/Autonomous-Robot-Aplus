@@ -1,0 +1,32 @@
+[INFO] [1796178826.967249979] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796178828.008985256] [command_safety_supervisor]: arm_transition wall=6882.513730528 epoch=0 sim=0.215 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796178828.034758088] [command_safety_supervisor]: arm_transition wall=6882.541259078 epoch=0 sim=0.234 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796178828.062277589] [command_safety_supervisor]: arm_transition wall=6882.568655337 epoch=0 sim=0.252 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796178828.103407683] [command_safety_supervisor]: arm_transition wall=6882.606966369 epoch=0 sim=0.269 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796178828.146084759] [command_safety_supervisor]: arm_transition wall=6882.649008899 epoch=0 sim=0.288 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796178828.179292539] [command_safety_supervisor]: arm_transition wall=6882.684946198 epoch=0 sim=0.306 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796178828.204458835] [command_safety_supervisor]: arm_transition wall=6882.711161080 epoch=0 sim=0.325 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+[INFO] [1796178828.243905560] [command_safety_supervisor]: arm_transition wall=6882.748663925 epoch=0 sim=0.341 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=simulator_stalled accepted=False
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 164, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 153, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+    raise handler.exception()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+    result = coro.send(None)
+             ^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+    call_coroutine = take_from_wait_list(entity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+    msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)

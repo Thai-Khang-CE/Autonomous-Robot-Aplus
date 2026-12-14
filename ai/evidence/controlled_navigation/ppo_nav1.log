@@ -1,0 +1,22 @@
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:33845, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:39455, gz.msgs.Twist
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:39455, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:39455, gz.msgs.Twist
+{"observation_rows": 381}
+data: true
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 431, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 427, in main
+    probe(args)
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 351, in probe
+    metrics = verify_stopping(truth, odometry, fault)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 103, in verify_stopping
+    assert max(wall_truth, wall_odom) <= STOP_TIME
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

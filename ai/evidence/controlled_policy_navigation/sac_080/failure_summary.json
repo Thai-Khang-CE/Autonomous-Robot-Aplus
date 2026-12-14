@@ -1,0 +1,23 @@
+{
+  "phase": "bounded_navigation",
+  "policy": "sac",
+  "pass": false,
+  "gate": "pre_arm_fresh_nonzero_candidate",
+  "motion": "NOT RUN",
+  "stop_latency": "NOT RUN",
+  "goal_result": "NOT RUN",
+  "worker_reasons": [
+    "invalid_clock",
+    "clock_rewound"
+  ],
+  "watchdog_states": {
+    "awaiting_command": 105,
+    "zero_only": 800,
+    "expired": 1071
+  },
+  "max_abs_x_m": 0.0,
+  "max_abs_y_m": 0.0,
+  "max_abs_yaw_rad": 0.0,
+  "correlated_stop_event": "none",
+  "historical_evidence_preserved": true
+}

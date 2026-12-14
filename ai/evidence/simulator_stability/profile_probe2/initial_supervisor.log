@@ -1,0 +1,35 @@
+[WARN] [1796182362.693055674] [command_safety_supervisor]: input_snapshot_health wall=10325.558965483 gazebo_clock_ms=0.006 sample_tf_ms=0.003 ros_graph_ms=0.083 gazebo_graph_ms=1938.336
+[WARN] [1796182362.694238603] [command_safety_supervisor]: supervisor_health wall=10326.026516557 tick_gap_ms=61.713 snapshot_ms=2405.985 epoch=0
+[INFO] [1796182362.696669782] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[WARN] [1796182362.700986465] [command_safety_supervisor]: supervisor_health wall=10326.032411832 tick_gap_ms=2411.439 snapshot_ms=0.441 epoch=0
+[INFO] [1796182362.715802705] [command_safety_supervisor]: arm_transition wall=10326.045196719 epoch=0 sim=4.548 clock_publishers=1 clock_pending=False has_inputs=False has_tf=False downstream=awaiting_command accepted=False
+[INFO] [1796182362.741709633] [command_safety_supervisor]: arm_transition wall=10326.068970031 epoch=0 sim=4.568 clock_publishers=1 clock_pending=False has_inputs=False has_tf=False downstream=zero_only accepted=False
+[INFO] [1796182362.745225002] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796182362.775568512] [command_safety_supervisor]: arm_transition wall=10326.103730169 epoch=0 sim=4.591 clock_publishers=1 clock_pending=False has_inputs=False has_tf=False downstream=zero_only accepted=False
+[INFO] [1796182362.807731747] [command_safety_supervisor]: arm_transition wall=10326.136493249 epoch=0 sim=4.609 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796182362.842985247] [command_safety_supervisor]: command_safety_reason=missing_command
+[INFO] [1796182362.891940402] [command_safety_supervisor]: command_safety_reason=forwarded
+[INFO] [1796182363.333569279] [command_safety_supervisor]: arm_transition wall=10326.664143269 epoch=2 sim=None clock_publishers=1 clock_pending=True has_inputs=False has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182363.436996288] [command_safety_supervisor]: clock_epoch_transition wall=10326.769179387 old=0 new=2 sim=None
+[INFO] [1796182363.445933690] [command_safety_supervisor]: command_safety_reason=clock_fault
+[INFO] [1796182363.466870294] [command_safety_supervisor]: command_safety_reason=disarmed
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 174, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 163, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 789, in _wait_for_ready_callbacks
+    wait_set.wait(timeout_nsec)
+KeyboardInterrupt

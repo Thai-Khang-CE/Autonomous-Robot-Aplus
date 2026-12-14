@@ -1,0 +1,69 @@
+{
+  "batch": 1,
+  "status": "completed",
+  "manifest": "ai/evidence/english_artifact_migration_20261209/doc_translation_batch_1.json",
+  "scope": "First five current_document entries only",
+  "files": [
+    {
+      "path": "ai/docs/prearm_reliability_qualification.md",
+      "status": "translated_full_document",
+      "original_sha256": "3176174b764490d303c0f3b22b444f075585d3824694b795e4b6ae0374ce9fde",
+      "translated_sha256": "39ff03e7bd659d89772220a1db7686b01880b12fabbd90a3961dddc1884d773f",
+      "original_bytes": 32875,
+      "translated_bytes": 33744,
+      "original_words": 4373,
+      "translated_words": 4641,
+      "line_count": 229
+    },
+    {
+      "path": "ai/docs/wsl_clock_rate_remediation.md",
+      "status": "translated_full_document",
+      "original_sha256": "7a2fa9180f3193c85efed7df4b854245bee677f49de1626b53c56f357434d637",
+      "translated_sha256": "a7e8d202e5a1b626a48a1ef99654a8f67cf285c80d20ffdef5e6c31bd7e02be8",
+      "original_bytes": 21263,
+      "translated_bytes": 21012,
+      "original_words": 2714,
+      "translated_words": 2735,
+      "line_count": 143
+    },
+    {
+      "path": "ai/docs/command_delivery_latency_analysis.md",
+      "status": "translated_full_document",
+      "original_sha256": "a49dc5a4ddf9931e3dc22f12f4f6b8496ce48cf815f7a4a0a685fa69c3b08ca2",
+      "translated_sha256": "377d0cb22d881b82264142a9dfe3943ab04ff36bff587e5b2c74f9873d11318a",
+      "original_bytes": 15710,
+      "translated_bytes": 15198,
+      "original_words": 2200,
+      "translated_words": 2111,
+      "line_count": 101
+    },
+    {
+      "path": "ai/docs/command_bridge_isolation_verification.md",
+      "status": "translated_full_document",
+      "original_sha256": "3674a0dd5351b5d8084d6252d08eeaa19b556da0f21462bd6668cfb5bafd56b4",
+      "translated_sha256": "e3f255ef48c437f74d8aadfb346189defa52be236ea6faf1f67ddaeb27492a09",
+      "original_bytes": 15957,
+      "translated_bytes": 15079,
+      "original_words": 2198,
+      "translated_words": 2015,
+      "line_count": 75
+    },
+    {
+      "path": "ai/docs/nav2_stale_stamp_and_overlay_diagnosis_2026-12-09.md",
+      "status": "translated_full_document",
+      "original_sha256": "97b2e792d0b6a51a5a2487013d59222ec34430022c63c02102897c90e80b9745",
+      "translated_sha256": "9b82433ba747cd8d220d6ff445297b1e96c27462eda8c52ff57d68a3cf2aa315",
+      "original_bytes": 12851,
+      "translated_bytes": 12461,
+      "original_words": 1669,
+      "translated_words": 1630,
+      "line_count": 128
+    }
+  ],
+  "validation": {
+    "remaining_vietnamese_prose_lines": 0,
+    "preserved_existing_vietnamese_link_fragments": 1,
+    "automated_tests": "NOT RUN (translation-only scope)"
+  },
+  "issues": []
+}

@@ -1,0 +1,3 @@
+[INFO] [1796183039.653090267] [ros_gz_sim]: Waiting messages on topic [robot_description].
+[INFO] [1796183040.653314514] [ros_gz_sim]: Waiting messages on topic [robot_description].
+[INFO] [1796183041.507373406] [ros_gz_sim]: Entity creation successful.

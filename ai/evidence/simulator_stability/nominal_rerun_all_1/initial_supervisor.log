@@ -1,0 +1,38 @@
+[INFO] [1796182988.841002311] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796182989.471758188] [command_safety_supervisor]: arm_transition wall=10935.568180471 epoch=0 sim=3.87 clock_publishers=0 clock_pending=False has_inputs=False has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182989.485432245] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796182989.676341983] [command_safety_supervisor]: arm_transition wall=10935.772611456 epoch=0 sim=4.074 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182989.878103846] [command_safety_supervisor]: arm_transition wall=10935.975307878 epoch=0 sim=4.276 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182990.081744798] [command_safety_supervisor]: arm_transition wall=10936.178521456 epoch=0 sim=4.473 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182990.284248680] [command_safety_supervisor]: arm_transition wall=10936.381330975 epoch=0 sim=4.676 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182990.487789102] [command_safety_supervisor]: arm_transition wall=10936.584083486 epoch=0 sim=4.876 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182990.691698450] [command_safety_supervisor]: arm_transition wall=10936.787674850 epoch=0 sim=5.079 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182990.894160352] [command_safety_supervisor]: arm_transition wall=10936.990935072 epoch=0 sim=5.282 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182991.098171737] [command_safety_supervisor]: arm_transition wall=10937.193905529 epoch=0 sim=5.485 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796182991.136628943] [command_safety_supervisor]: command_safety_reason=missing_command
+[INFO] [1796182991.186420130] [command_safety_supervisor]: command_safety_reason=forwarded
+[INFO] [1796182991.463100126] [command_safety_supervisor]: arm_transition wall=10937.559540796 epoch=2 sim=None clock_publishers=1 clock_pending=True has_inputs=False has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182991.486853898] [command_safety_supervisor]: clock_epoch_transition wall=10937.583224474 old=0 new=2 sim=None
+[INFO] [1796182991.489767636] [command_safety_supervisor]: command_safety_reason=clock_fault
+[INFO] [1796182991.535110738] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796182991.684805373] [command_safety_supervisor]: command_safety_reason=downstream_stop
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 174, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 163, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 789, in _wait_for_ready_callbacks
+    wait_set.wait(timeout_nsec)
+KeyboardInterrupt

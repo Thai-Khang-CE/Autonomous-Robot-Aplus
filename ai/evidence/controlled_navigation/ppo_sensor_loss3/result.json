@@ -1,0 +1,27 @@
+{
+  "phase": "sensor_loss",
+  "algorithm": "ppo",
+  "pass": true,
+  "checkpoint_sha256": "0c4f66119aa1ad32b08a89e192f206de455d395fc8a3a02cf201c4cb0ba420b5",
+  "fault_wall": 21821.841683811,
+  "first_motion_wall": 21821.672848443,
+  "initial_goal_distance_m": 0.8,
+  "final_goal_distance_m": 0.7978366986252897,
+  "goal_reached": false,
+  "candidate_nonzero_count": 7,
+  "accepted_nonzero_count": 8,
+  "nearest_wall_clearance_m": 0.9178330000000001,
+  "contact_sensor": "NOT RUN",
+  "stop_reasons": [
+    "stale_feedback",
+    "downstream_stop"
+  ],
+  "stop_gazebo_wall_s": 0.11982118900050409,
+  "stop_odom_wall_s": 0.12955601800058503,
+  "post_fault_ground_travel_m": 0.0010330174248288362,
+  "post_fault_odom_travel_m": 0.0012481996277528263,
+  "post_fault_ground_rotation_rad": 0.0023440000000000006,
+  "post_fault_odom_rotation_rad": 0.0027199999968821735,
+  "final_odom_mps": 0.0,
+  "final_odom_radps": 0.0
+}

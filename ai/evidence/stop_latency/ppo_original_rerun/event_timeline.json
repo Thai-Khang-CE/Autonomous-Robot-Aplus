@@ -1,0 +1,17 @@
+{
+  "event_id": "ppo-bounded_navigation-1052",
+  "trigger_monotonic_wall": 764.96225672,
+  "trigger_sim_latest_odom": 9.36,
+  "supervisor_detected_wall": 764.976632058,
+  "zero_published_wall": 764.978175316,
+  "zero_observed_ros_wall": 764.981671408,
+  "downstream_received_wall": 764.967447,
+  "first_deceleration_odom_wall": 764.983599306,
+  "first_deceleration_odom_sim": 9.38,
+  "confirmed_stopped_odom_wall": 765.01312559,
+  "confirmed_stopped_ground_wall": 764.98608,
+  "stop_wall_limit_s": 0.85,
+  "downstream_first_status_sim": 9.384,
+  "confirmed_stopped_ground_sim": 9.384,
+  "confirmed_stopped_odom_sim": 9.4
+}

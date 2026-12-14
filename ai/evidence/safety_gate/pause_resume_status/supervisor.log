@@ -1,0 +1,35 @@
+[INFO] [1796116221.869725250] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796116229.243359144] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796116229.444170236] [command_safety_supervisor]: command_safety_reason=forwarded
+[INFO] [1796116230.042280677] [command_safety_supervisor]: command_safety_reason=downstream_stop
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 134, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 124, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 831, in _wait_for_ready_callbacks
+    handler = self._make_handler(sub, node, self._take_subscription)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 612, in _make_handler
+    task = Task(
+           ^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 230, in __init__
+    super().__init__(executor=executor)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 53, in __init__
+    self._set_executor(executor)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 176, in _set_executor
+    self._executor = weakref.ref(executor)
+                     ^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

@@ -1,0 +1,12 @@
+returncode=0
+stdout=
+Requesting state for world [aplus]...
+
+Available models:
+    - floor
+    - front_wall
+    - rear_wall
+    - left_wall
+    - right_wall
+
+stderr=

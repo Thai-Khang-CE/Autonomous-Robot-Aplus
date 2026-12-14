@@ -1,0 +1,32 @@
+[
+  [
+    "trace_start",
+    7922.818947677,
+    null
+  ],
+  [
+    "launch_first",
+    7922.819352274,
+    15026
+  ],
+  [
+    "reset_requested",
+    7928.820148274,
+    "time_only"
+  ],
+  [
+    "reset_acknowledged",
+    7931.826682632,
+    false
+  ],
+  [
+    "clock_epoch",
+    7932.321066623,
+    2
+  ],
+  [
+    "trace_end",
+    7952.820565569,
+    null
+  ]
+]

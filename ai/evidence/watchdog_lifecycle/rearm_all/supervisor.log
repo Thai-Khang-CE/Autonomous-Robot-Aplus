@@ -1,0 +1,38 @@
+[INFO] [1796180053.856938597] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796180055.925826144] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796180056.429465533] [command_safety_supervisor]: arm_transition wall=8079.518372368 epoch=0 sim=3.757 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796180056.476504588] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796180056.526306809] [command_safety_supervisor]: command_safety_reason=forwarded
+[INFO] [1796180056.757993717] [command_safety_supervisor]: arm_transition wall=8079.848069548 epoch=2 sim=None clock_publishers=1 clock_pending=True has_inputs=False has_tf=True downstream=zero_only accepted=False
+[INFO] [1796180056.883400081] [command_safety_supervisor]: clock_epoch_transition wall=8079.952656836 old=0 new=2 sim=None
+[INFO] [1796180056.896282922] [command_safety_supervisor]: command_safety_reason=clock_fault
+[INFO] [1796180056.902272509] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796180057.075816422] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796180058.227972453] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796180058.801648060] [command_safety_supervisor]: arm_transition wall=8081.890679154 epoch=2 sim=1.557 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796180058.825986971] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796180058.876371062] [command_safety_supervisor]: command_safety_reason=forwarded
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 164, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 153, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 830, in _wait_for_ready_callbacks
+    if sub.callback_group.can_execute(sub):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/callback_groups.py", line 103, in can_execute
+    assert weakref.ref(entity) in self.entities
+           ^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

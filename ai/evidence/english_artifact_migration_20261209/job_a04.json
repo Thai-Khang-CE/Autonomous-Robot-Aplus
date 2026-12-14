@@ -1,0 +1,66 @@
+[
+  {
+    "path": "ai/docs/owner_prearm_acceptance.md",
+    "kind": "current_document",
+    "bytes": 4376,
+    "words": 609,
+    "vietnamese_glyph_count": 170,
+    "original_sha256": "e02a7d8feffb328eca419e7927e320ba858c5f447fdb78a6cc6136b6369bf83c"
+  },
+  {
+    "path": "ai/docs/reset_reliability_verification.md",
+    "kind": "current_document",
+    "bytes": 4736,
+    "words": 569,
+    "vietnamese_glyph_count": 207,
+    "original_sha256": "8d817001afe5f2e95e7649ae930bf11b1ffa454018b68d40b9bf640adcf7855e"
+  },
+  {
+    "path": "ai/docs/controlled_navigation_report.md",
+    "kind": "current_document",
+    "bytes": 4136,
+    "words": 556,
+    "vietnamese_glyph_count": 52,
+    "original_sha256": "e6eac01fa8af4b5ee3b236b205671ec4613baeb548abb16c416cc6c09e659ef0"
+  },
+  {
+    "path": "ai/docs/gazebo_safety_acceptance.md",
+    "kind": "current_document",
+    "bytes": 3227,
+    "words": 485,
+    "vietnamese_glyph_count": 149,
+    "original_sha256": "405ac95ba250df9e991e8e178448a1f08ba31ad8be7e4f3a90bef18592f13025"
+  },
+  {
+    "path": "ai/docs/stop_latency_acceptance.md",
+    "kind": "current_document",
+    "bytes": 2999,
+    "words": 440,
+    "vietnamese_glyph_count": 141,
+    "original_sha256": "7a49771aa7c108fd1539f0a235270d463d13b428f59f4a187fda25ec6d042d33"
+  },
+  {
+    "path": "ai/docs/laser_scan_validation.md",
+    "kind": "current_document",
+    "bytes": 2767,
+    "words": 428,
+    "vietnamese_glyph_count": 175,
+    "original_sha256": "40692795a31505a2b4eb317fc2cb02a50987dae4209baf9ea4deeab9ce9e6706"
+  },
+  {
+    "path": "ai/docs/safety_gate_decision.md",
+    "kind": "current_document",
+    "bytes": 2764,
+    "words": 418,
+    "vietnamese_glyph_count": 154,
+    "original_sha256": "bc0ad727d835f0d43ead9846afd37fd0dcbd9c6748a83774bc90b916d50df4fc"
+  },
+  {
+    "path": "ai/docs/ros_command_path_verification.md",
+    "kind": "current_document",
+    "bytes": 3052,
+    "words": 410,
+    "vietnamese_glyph_count": 149,
+    "original_sha256": "591ac732a26456bf902e1d7d0713b43e6a7a620f1a2f4c24f915cbcf0fbd0fe4"
+  }
+]

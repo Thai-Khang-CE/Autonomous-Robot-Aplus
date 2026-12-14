@@ -1,0 +1,21 @@
+mode,iteration,exit,epoch,initial_arm,post_reset_arm,new_epoch_rearm,nonzero,clock_ros_max,clock_gz_max,watchdog_faults,max_stats_reception_gap_s,max_cpu_pct,max_rss_mib,min_available_mib
+all,1,0,1,True,False,True,0,1,1,watchdog_health event=expired,0.327,203.5,594.2,13833.4
+all,2,0,1,True,False,True,0,1,1,,1.045,235.8,657.5,13750.2
+all,3,0,1,True,False,True,0,1,1,,0.387,220.3,593.9,13489.4
+all,4,0,1,True,False,True,0,1,1,,0.422,217.9,603.5,13503.0
+all,5,0,1,True,False,True,0,1,1,,0.347,223.8,657.6,13579.9
+all,6,0,1,True,False,True,0,1,1,,0.286,214.9,594.2,13542.5
+all,7,0,1,True,False,True,0,1,1,,0.287,252.0,594.7,13579.9
+all,8,0,1,True,False,True,0,1,1,,0.316,204.3,594.3,13637.5
+all,9,0,1,True,False,True,0,1,1,,0.245,218.1,593.6,13539.3
+all,10,0,1,True,False,True,0,1,1,,0.252,225.8,631.7,13495.6
+time_only,1,0,1,True,False,True,0,1,1,,0.401,217.4,619.1,13616.4
+time_only,2,0,1,True,False,True,0,1,1,,0.274,220.3,594.1,13619.3
+time_only,3,0,1,True,False,True,0,1,1,,0.239,211.1,656.7,13574.2
+time_only,4,0,1,True,False,True,0,1,1,,0.321,219.5,594.8,13655.0
+time_only,5,0,1,True,False,True,0,1,1,,0.335,213.7,656.9,13519.3
+time_only,6,0,1,True,False,True,0,1,1,,0.292,209.3,594.6,13629.9
+time_only,7,0,1,True,False,True,0,1,1,,0.26,215.6,609.6,13613.8
+time_only,8,0,1,True,False,True,0,1,1,,0.37,232.4,634.4,13507.4
+time_only,9,0,1,True,False,True,0,1,1,,0.294,210.8,593.8,13536.2
+time_only,10,0,1,True,False,True,0,1,1,,0.262,214.4,642.6,13483.6

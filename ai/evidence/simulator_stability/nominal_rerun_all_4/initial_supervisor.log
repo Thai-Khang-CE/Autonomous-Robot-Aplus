@@ -1,0 +1,40 @@
+[INFO] [1796183065.399621985] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796183065.425772706] [command_safety_supervisor]: arm_transition wall=11009.870419142 epoch=0 sim=3.343 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183065.656670877] [command_safety_supervisor]: arm_transition wall=11010.103505492 epoch=0 sim=3.524 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183065.860412548] [command_safety_supervisor]: arm_transition wall=11010.307881400 epoch=0 sim=3.694 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183066.065048109] [command_safety_supervisor]: arm_transition wall=11010.511974338 epoch=0 sim=3.87 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183066.268262319] [command_safety_supervisor]: arm_transition wall=11010.716238852 epoch=0 sim=4.04 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183066.473644414] [command_safety_supervisor]: arm_transition wall=11010.919468659 epoch=0 sim=4.213 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183066.678896434] [command_safety_supervisor]: arm_transition wall=11011.125224936 epoch=0 sim=4.366 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183066.887214940] [command_safety_supervisor]: arm_transition wall=11011.333398951 epoch=0 sim=4.522 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183067.093866383] [command_safety_supervisor]: arm_transition wall=11011.540535485 epoch=0 sim=4.666 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183067.300194778] [command_safety_supervisor]: arm_transition wall=11011.747601863 epoch=0 sim=4.829 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183067.505756783] [command_safety_supervisor]: arm_transition wall=11011.953741359 epoch=0 sim=4.994 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183067.711505955] [command_safety_supervisor]: arm_transition wall=11012.157183087 epoch=0 sim=5.169 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796183067.721967786] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796183067.772827755] [command_safety_supervisor]: command_safety_reason=forwarded
+[INFO] [1796183068.136542980] [command_safety_supervisor]: arm_transition wall=11012.583100903 epoch=2 sim=None clock_publishers=1 clock_pending=True has_inputs=False has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183068.169541219] [command_safety_supervisor]: clock_epoch_transition wall=11012.618187674 old=0 new=2 sim=None
+[INFO] [1796183068.170214955] [command_safety_supervisor]: command_safety_reason=clock_fault
+[INFO] [1796183068.220883575] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796183068.322081766] [command_safety_supervisor]: command_safety_reason=downstream_stop
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 174, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 163, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 663, in _wait_for_ready_callbacks
+    with self._tasks_lock:
+KeyboardInterrupt

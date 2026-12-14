@@ -1,0 +1,2 @@
+[INFO] [1796119291.614678755] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/robot_aplus/odometry (gz.msgs.Odometry) -> /model/robot_aplus/odometry (nav_msgs/msg/Odometry)] (Lazy 0)
+[INFO] [1796119333.072112956] [rclcpp]: signal_handler(SIGINT/SIGTERM)

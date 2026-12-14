@@ -1,0 +1,74 @@
+{
+  "review": "English artifact migration focused semantic recheck",
+  "status": "PASS",
+  "resolution_file": "ai/evidence/english_artifact_migration_20261209/semantic_review_resolution.json",
+  "semantic_findings_remaining": [],
+  "checks": [
+    {
+      "file": "ai/docs/prearm_reliability_qualification.md",
+      "line": 12,
+      "result": "PASS",
+      "restored_meaning": "Historical errors remain UNRESOLVED and existing FAIL records are not relabeled."
+    },
+    {
+      "file": "ai/docs/prearm_reliability_qualification.md",
+      "line": 19,
+      "result": "PASS",
+      "restored_meaning": "Stop from the update thread is reused for the validation model."
+    },
+    {
+      "file": "ai/docs/prearm_reliability_qualification.md",
+      "line": 95,
+      "result": "PASS",
+      "restored_meaning": "Prefix rejection occurred before ROS/Gazebo and no runtime retry occurred."
+    },
+    {
+      "file": "ai/docs/command_delivery_latency_analysis.md",
+      "line": 84,
+      "result": "PASS",
+      "restored_meaning": "Prefix rejection occurred before ROS/Gazebo and no runtime retry occurred."
+    },
+    {
+      "file": "ai/docs/b1b_completion_review.md",
+      "line": 144,
+      "result": "PASS",
+      "restored_meaning": "The report alone does not establish completed navigation or permission to run Stage C."
+    },
+    {
+      "file": "ai/docs/b1b_completion_review.md",
+      "line": 179,
+      "result": "PASS",
+      "restored_meaning": "The timing cause inside the logger for the first timer occurrence remains undetermined; unsupported initialization/first-run wording is removed."
+    }
+  ],
+  "untranslated_residue_recheck": {
+    "result": "PASS",
+    "locations": [
+      "ai/docs/prearm_reliability_qualification.md:44",
+      "ai/docs/b1b_completion_review.md:55",
+      "ai/docs/b1b_completion_review.md:70",
+      "ai/docs/b1b_completion_review.md:97",
+      "ai/docs/b1b_completion_review.md:137"
+    ]
+  },
+  "historical_fail_labels": {
+    "result": "PASS",
+    "evidence": [
+      "B1b timeout_03 remains FAIL; recovery pre-arm run remains FAIL; bounded PPO run remains FAIL with confirming integration NOT RUN.",
+      "Prearm strict_1, policy_checked_10, run_02 lifecycle failure, cleanup qualification run_01, and trace-queue run_08 remain FAIL.",
+      "Command-delivery run_02 remains FAIL; historical expiry/publish causes remain UNRESOLVED."
+    ],
+    "note": "Failure-to-FAILED/FAILed grammatical translations retain failure classification."
+  },
+  "limitations": [
+    "Focused recheck of the six corrected current passages and five previously reported English residues; the entire five-file audit was not repeated.",
+    "Companion files listed in the resolution were not independently re-audited in this focused recheck.",
+    "No runtime, test suite, ROS/Gazebo, commit, or push commands were executed; only this recheck JSON was written."
+  ],
+  "reviewed_current_sha256": {
+    "ai/docs/b1b_completion_review.md": "f8a5ba0b4256995e9790d368d099b3c439e64d539df7b86ee9f0cd8ec509f90a",
+    "ai/docs/command_delivery_latency_analysis.md": "2cfa5bc6fd93f2e45227a499ee954ad7ad8ea60395b3de37cd4aaf4d00e1b89e",
+    "ai/docs/prearm_reliability_qualification.md": "dc64b5c92c3004d69a4091244069bcdca2d4e7216456a2c7296424f74324525b"
+  },
+  "resolution_sha256": "048b8c63d552e00fc4fa5f11fc910870fa178b7c8a249f19096a9dbc8bb73f96"
+}

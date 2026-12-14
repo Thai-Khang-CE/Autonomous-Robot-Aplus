@@ -1,0 +1,44 @@
+[INFO] [1796183072.327393613] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796183074.588007561] [command_safety_supervisor]: arm_transition wall=11019.035440377 epoch=0 sim=5.539 clock_publishers=1 clock_pending=False has_inputs=False has_tf=False downstream=None accepted=False
+[INFO] [1796183036.254766722] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796183036.374338632] [command_safety_supervisor]: arm_transition wall=11019.240826847 epoch=0 sim=5.713 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796183036.405662716] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796183075.468869678] [command_safety_supervisor]: command_safety_reason=stale_command
+[INFO] [1796183075.519776392] [command_safety_supervisor]: command_safety_reason=forwarded
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 163, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 831, in _wait_for_ready_callbacks
+    handler = self._make_handler(sub, node, self._take_subscription)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 616, in _make_handler
+    self._pending_tasks[task] = TaskData(
+                                ^^^^^^^^^
+  File "<string>", line 2, in __init__
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 174, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 166, in main
+    node._publish(Velocity())
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 155, in _publish
+    self._publisher.publish(message)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/publisher.py", line 70, in publish
+    self.__publisher.publish(msg)
+rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:423
+sys:1: RuntimeWarning: coroutine 'Executor._make_handler.<locals>.handler' was never awaited

@@ -1,0 +1,66 @@
+[
+  {
+    "path": "ai/docs/stage_c_scheduled_stop_verification.md",
+    "kind": "current_document",
+    "bytes": 6668,
+    "words": 938,
+    "vietnamese_glyph_count": 391,
+    "original_sha256": "84dbc33a616e8b8174ff7d64d161fdc9d9bf1f65f2477326db185f60f92af4f8"
+  },
+  {
+    "path": "ai/docs/run_01_evidence_finalization_review.md",
+    "kind": "current_document",
+    "bytes": 7043,
+    "words": 934,
+    "vietnamese_glyph_count": 361,
+    "original_sha256": "da6e8b3a3f8199cb653f5ca3ce6223b57fae934250a59d0649b38624d188c0e1"
+  },
+  {
+    "path": "ai/docs/gazebo_shutdown_lifecycle_analysis.md",
+    "kind": "current_document",
+    "bytes": 6562,
+    "words": 853,
+    "vietnamese_glyph_count": 269,
+    "original_sha256": "cdf331a84ddc5be6e9d8904552398c3c73f8329622c025b0f73fad2544ced547"
+  },
+  {
+    "path": "ai/docs/motion_stop_verification.md",
+    "kind": "current_document",
+    "bytes": 5384,
+    "words": 831,
+    "vietnamese_glyph_count": 379,
+    "original_sha256": "54cbcba36311cf9b1d8c5f51492ca698970782545eaf7ef46788d888b2c10f96"
+  },
+  {
+    "path": "ai/docs/stage_c_nav2_runtime_stability.md",
+    "kind": "current_document",
+    "bytes": 5448,
+    "words": 772,
+    "vietnamese_glyph_count": 368,
+    "original_sha256": "e89b903ebe22b25843c5ec2b9b18594a2758c59db5a27bd94ea699154ba8e997"
+  },
+  {
+    "path": "ai/docs/loopback_motion_acceptance.md",
+    "kind": "current_document",
+    "bytes": 4916,
+    "words": 745,
+    "vietnamese_glyph_count": 355,
+    "original_sha256": "847822a8ecbeacd4e3353eb551106b4545b26b7a0108d16ec9cd479f6ed876e3"
+  },
+  {
+    "path": "ai/docs/cooperative_shutdown_verification.md",
+    "kind": "current_document",
+    "bytes": 4990,
+    "words": 659,
+    "vietnamese_glyph_count": 202,
+    "original_sha256": "888e0e345d437a8c9dbd410f92963b1eee32a9e49d288a9061d4447bb83c657b"
+  },
+  {
+    "path": "ai/docs/command_safety_verification.md",
+    "kind": "current_document",
+    "bytes": 4110,
+    "words": 630,
+    "vietnamese_glyph_count": 249,
+    "original_sha256": "af9f3e0f14f3fb84cc5eb21d7ef0cd1a1daecf95d885edcc2d6aad0b72326c29"
+  }
+]

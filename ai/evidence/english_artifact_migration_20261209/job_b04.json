@@ -1,0 +1,66 @@
+[
+  {
+    "path": "ai/docs/isolated_publish_native_diagnosis.md",
+    "kind": "current_document",
+    "bytes": 4481,
+    "words": 604,
+    "vietnamese_glyph_count": 195,
+    "original_sha256": "a1715abafff7b7748832ef60e2ac311e81e435162f264442691d450b15ac652e"
+  },
+  {
+    "path": "ai/docs/sensor_equivalence_report.md",
+    "kind": "current_document",
+    "bytes": 3640,
+    "words": 598,
+    "vietnamese_glyph_count": 236,
+    "original_sha256": "738591158dab2347aa60ad6f958c6fbfc4eaa652875f76185bf42a1f67056035"
+  },
+  {
+    "path": "ai/docs/controlled_motion_safety.md",
+    "kind": "current_document",
+    "bytes": 4139,
+    "words": 593,
+    "vietnamese_glyph_count": 194,
+    "original_sha256": "8fd0961bb48b5b36733bdbc3a503bf02d66014c6a57a42b1de1b3e3ca72f8ac8"
+  },
+  {
+    "path": "ai/docs/observation_compatibility.md",
+    "kind": "current_document",
+    "bytes": 3459,
+    "words": 537,
+    "vietnamese_glyph_count": 264,
+    "original_sha256": "6de0e2f0255501c8dde9ce8b9de692aef583b4b70a59e2ac67ce5de5aaf135e2"
+  },
+  {
+    "path": "ai/docs/clock_recovery_verification.md",
+    "kind": "current_document",
+    "bytes": 3609,
+    "words": 465,
+    "vietnamese_glyph_count": 175,
+    "original_sha256": "0731d95910754464da3acdb5289bc736396029e8c46ed727bcb248bc7e2440c9"
+  },
+  {
+    "path": "ai/docs/clock_rearm_acceptance.md",
+    "kind": "current_document",
+    "bytes": 3671,
+    "words": 454,
+    "vietnamese_glyph_count": 136,
+    "original_sha256": "3ffdd6ab9c1a2bbd025138531f47566b80c3c006fc07f34de8ff8d0ce7d54b64"
+  },
+  {
+    "path": "ai/docs/clock_epoch_integration.md",
+    "kind": "current_document",
+    "bytes": 2854,
+    "words": 441,
+    "vietnamese_glyph_count": 142,
+    "original_sha256": "e3ae4d8d9d9fd3341104e78c69f56965eb38259a32ebbeaceae7f7d8676b6eff"
+  },
+  {
+    "path": "ai/docs/angular_stop_verification.md",
+    "kind": "current_document",
+    "bytes": 3257,
+    "words": 433,
+    "vietnamese_glyph_count": 143,
+    "original_sha256": "853bda2229cdfa4603332333a92f1401a8cea482ba41fa4caaf09f9594d602c2"
+  }
+]

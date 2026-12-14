@@ -1,0 +1,116 @@
+--- verified SIGSTOP diagnostic
++++ abrupt process death diagnostic
+@@ -1052,22 +1052,18 @@
+                         stack.callback(os.close, target_fd)
+                         fallback_state.update(target=observed_target, expected=expected_target,
+                                               pidfd=target_fd, fault_wall=monotonic())
+-                        def release_suspended_target_on_cleanup():
+-                            if (is_current_process(expected_target["pid"], expected_target)
+-                                    and process_identity_snapshot(expected_target["pid"])["state"] == "T"):
+-                                success, stop_ack = gazebo.request(ESTOP, GazeboBoolean(data=True),
+-                                    GazeboBoolean, GazeboBoolean, 1500)
+-                                if not success or not stop_ack.data:
+-                                    raise RuntimeError("refuse SIGCONT without independent native E-stop acknowledgement")
+-                                signal.pidfd_send_signal(target_fd, signal.SIGCONT)
+-                        stack.callback(release_suspended_target_on_cleanup)
+-                        signal.pidfd_send_signal(target_fd, signal.SIGSTOP)
++                        signal.pidfd_send_signal(target_fd, signal.SIGKILL)
++                        fallback_state["signal_sent_wall"] = monotonic()
++                        death_poll = __import__("select").poll()
++                        death_poll.register(target_fd, __import__("select").POLLIN)
++                        fallback_state["death_poll"] = death_poll
+                         (directory / "fallback_injection.json").write_text(json.dumps({
+-                            "target_kind": args.fallback_target, "signal": "SIGSTOP",
++                            "target_kind": args.fallback_target, "signal": "SIGKILL",
+                             "target": observed_target, "boot_id": expected_process["boot"],
+                             "fault_wall": fallback_state["fault_wall"],
+                             "epoch": armed_epoch, "policy_active_started_wall": policy_active_started,
+-                            "no_resume_until_native_estop_latched": True,
++                            "no_restart_or_resume_permitted": True,
++                            "signal_sent_wall": fallback_state["signal_sent_wall"],
+                         }, indent=2))
+                     return scheduled_stop_done.is_set()
+ 
+@@ -1121,33 +1117,49 @@
+                 assert not any(row[4] in ("simulator_stalled", "invalid_command", "paused",
+                                          "qualification_boundary") for row in truth if row[1] < primary_wall)
+                 assert any(row[4] == "leased" and not row[5] for row in truth if row[1] < fault)
+-                # Resume only after a fresh independently acknowledged native E-stop.
+-                ok, stop_response = gazebo.request(ESTOP, GazeboBoolean(data=True),
+-                                                  GazeboBoolean, GazeboBoolean, 1500)
+-                assert ok and stop_response.data
+-                resume_boundary = monotonic()
+-                assert is_current_process(fallback_state["target"]["pid"], fallback_state["expected"])
+-                signal.pidfd_send_signal(fallback_state["pidfd"], signal.SIGCONT)
+-                resume_sent = monotonic()
++                assert fallback_state["death_poll"].poll(0), "pidfd did not confirm target death"
++                death_observed_wall = monotonic()
++                try:
++                    after_death_identity = process_identity_snapshot(fallback_state["target"]["pid"])
++                except (FileNotFoundError, ProcessLookupError):
++                    after_death_identity = None
++                assert after_death_identity is None or after_death_identity["state"] == "Z"
++                death_receipt = {
++                    "pidfd_exit_readable": True, "observed_wall": death_observed_wall,
++                    "target": fallback_state["target"], "remaining_identity": after_death_identity,
++                    "clock": "CLOCK_MONOTONIC", "boot_id": expected_process["boot"],
++                }
++                (directory / "process_death.json").write_text(json.dumps(death_receipt, indent=2))
++                # The process remains dead; never restart it to make a fixture pass.
+                 recovery_deadline = monotonic() + .7
+                 wait(lambda: monotonic() >= recovery_deadline, 1.0)
+                 assert clock_state["epoch"] == armed_epoch
+                 assert gazebo_clock_snapshot()["epoch"] == armed_gazebo_epoch
+-                assert all(v == w == 0 for wall, v, w in accepted if wall >= resume_boundary)
+                 assert all(row[4] == "emergency_stop" and row[5] for row in ground_truth(status_log)
+-                           if row[1] >= resume_boundary)
++                           if row[1] >= primary_wall)
+                 assert (directory / "supervisor.log").read_text().count("arm_transition ") == 1
+-                assert verify_owner(), "owner changed after fault recovery"
++                final_endpoints = endpoint_snapshot()
++                assert len(final_endpoints["ros_cmd_vel"]) <= 1
++                assert all(item["gid"] == json.loads(identity_file.read_text())["gid"]
++                           for item in final_endpoints["ros_cmd_vel"])
++                if args.fallback_target == "supervisor":
++                    assert supervisor.poll() == -signal.SIGKILL
++                    assert not _group_members(supervisor.pid), "unexpected supervisor descendants/respawn"
++                else:
++                    assert verify_owner(), "live supervisor ownership changed after bridge death"
++                    assert not any(member["comm"] == "parameter_bridg" and COMMAND_BRIDGE_NAME in " ".join(member["argv"])
++                                   for member in _group_members(launch.pid)), "command bridge respawned"
++                (directory / "endpoints_after_death.json").write_text(json.dumps(final_endpoints, indent=2))
+                 assert len(gazebo.service_info(FIXTURE_SHUTDOWN)) == 1
+                 launch._stop_fixture_server = lambda: stop_fixture_server(launch, plugin_identity["process_identity"])
+                 (directory / "fallback_result.json").write_text(json.dumps({
+-                    "result": "PASS", "fault_target": args.fallback_target, "fault_signal": "SIGSTOP",
++                    "result": "PASS", "fault_target": args.fallback_target, "fault_signal": "SIGKILL",
+                     "clock_epoch": armed_epoch, "fault_wall": fault,
+                     "primary_estop_trigger_wall": primary_wall,
+                     "expired_first_status_wall": expired[0][1],
+-                    "native_estop_ack_before_resume": True, "resume_boundary_wall": resume_boundary,
+-                    "resume_signal_sent_wall": resume_sent,
+-                    "no_automatic_rearm": True, "all_final_zero_after_resume": True,
++                    "native_estop_acknowledged": True, "process_death_observed_wall": death_observed_wall,
++                    "target_pid": fallback_state["target"]["pid"],
++                    "no_automatic_rearm": True, "no_restart_or_resume": True,
+                     "stop_limit_s": STOP_TIME, "watchdog_limit_ms": 300,
+                     "policy_active_window_s": primary_wall - policy_active_started,
+                     "fault_after_active_start_s": fault - policy_active_started,
+@@ -1551,7 +1563,7 @@
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("--phase", required=True, choices=PHASES)
++    parser.add_argument("--phase", required=True, choices=("moving_stop",))
+     parser.add_argument("--algorithm", choices=("ppo", "sac"))
+     parser.add_argument("--checkpoint", type=Path)
+     parser.add_argument("--expected-sha256")
+@@ -1562,7 +1574,7 @@
+     parser.add_argument("--zero-arm-observation-seconds", type=float, default=0.0)
+     parser.add_argument("--inspect-abort-latency", action="store_true")
+     parser.add_argument("--verify-scheduled-abort", action="store_true")
+-    parser.add_argument("--fallback-target", choices=("supervisor", "bridge"))
++    parser.add_argument("--fallback-target", required=True, choices=("supervisor", "bridge"))
+     args = parser.parse_args()
+     if args.fallback_target and args.phase != "moving_stop":
+         parser.error("bounded fallback requires synthetic moving_stop fixture")

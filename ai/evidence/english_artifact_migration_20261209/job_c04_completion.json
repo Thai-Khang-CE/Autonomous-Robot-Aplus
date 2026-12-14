@@ -1,0 +1,146 @@
+{
+  "job": "c04",
+  "status": "completed",
+  "translated_file_count": 8,
+  "files": [
+    {
+      "path": "ai/docs/stage_c_protocol/metric_definitions.md",
+      "checks": {
+        "original_sha256_matches": true,
+        "line_count_preserved": true,
+        "blank_lines_preserved": true,
+        "numeric_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "links_preserved": true,
+        "fences_preserved": true,
+        "vietnamese_glyph_scan_clear": true,
+        "status_tokens_preserved": true,
+        "indented_blocks_preserved": true,
+        "prose_paths_preserved": true
+      },
+      "sha256": "f862c03db834c08e767db12b3c44571c3a33ffc876d38f53a2b25b03fb97d8ea"
+    },
+    {
+      "path": "ai/docs/rearm_reverification.md",
+      "checks": {
+        "original_sha256_matches": true,
+        "line_count_preserved": true,
+        "blank_lines_preserved": true,
+        "numeric_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "links_preserved": true,
+        "fences_preserved": true,
+        "vietnamese_glyph_scan_clear": true,
+        "status_tokens_preserved": true,
+        "indented_blocks_preserved": true,
+        "prose_paths_preserved": true
+      },
+      "sha256": "e790f947dd87fbf2e5198e239dccee0ed987fdff995dceb8b29e17dc97911b01"
+    },
+    {
+      "path": "ai/docs/downstream_stop_verification.md",
+      "checks": {
+        "original_sha256_matches": true,
+        "line_count_preserved": true,
+        "blank_lines_preserved": true,
+        "numeric_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "links_preserved": true,
+        "fences_preserved": true,
+        "vietnamese_glyph_scan_clear": true,
+        "status_tokens_preserved": true,
+        "indented_blocks_preserved": true,
+        "prose_paths_preserved": true
+      },
+      "sha256": "6161fb23aca2b209c131da2635888387efc9c2fe6c7adb1cf3df84452ad84814"
+    },
+    {
+      "path": "ai/docs/safety_validation.md",
+      "checks": {
+        "original_sha256_matches": true,
+        "line_count_preserved": true,
+        "blank_lines_preserved": true,
+        "numeric_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "links_preserved": true,
+        "fences_preserved": true,
+        "vietnamese_glyph_scan_clear": true,
+        "status_tokens_preserved": true,
+        "indented_blocks_preserved": true,
+        "prose_paths_preserved": true
+      },
+      "sha256": "55afe7373a2262d4dd40b4bd62f77d37f98c917831eddc587fb26ffdb59c7424"
+    },
+    {
+      "path": "ai/docs/sustained_sensor_health_verification.md",
+      "checks": {
+        "original_sha256_matches": true,
+        "line_count_preserved": true,
+        "blank_lines_preserved": true,
+        "numeric_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "links_preserved": true,
+        "fences_preserved": true,
+        "vietnamese_glyph_scan_clear": true,
+        "status_tokens_preserved": true,
+        "indented_blocks_preserved": true,
+        "prose_paths_preserved": true
+      },
+      "sha256": "2e788925f036970e519f5bd92715407f682abfadb190ce52ae8182eb8b855723"
+    },
+    {
+      "path": "ai/docs/pid_namespace_trace_verification.md",
+      "checks": {
+        "original_sha256_matches": true,
+        "line_count_preserved": true,
+        "blank_lines_preserved": true,
+        "numeric_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "links_preserved": true,
+        "fences_preserved": true,
+        "vietnamese_glyph_scan_clear": true,
+        "status_tokens_preserved": true,
+        "indented_blocks_preserved": true,
+        "prose_paths_preserved": true
+      },
+      "sha256": "18d3802807f93c1a5ccbaa67265b6040a2467b45c7e046c624e19fbf74b10704"
+    },
+    {
+      "path": "ai/docs/subscription_diagnostic_plan.md",
+      "checks": {
+        "original_sha256_matches": true,
+        "line_count_preserved": true,
+        "blank_lines_preserved": true,
+        "numeric_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "links_preserved": true,
+        "fences_preserved": true,
+        "vietnamese_glyph_scan_clear": true,
+        "status_tokens_preserved": true,
+        "indented_blocks_preserved": true,
+        "prose_paths_preserved": true
+      },
+      "sha256": "38b18719332649311cd8caefb4807f247e1c5edacf98bf49b4bcec2ecc5fb83c"
+    },
+    {
+      "path": "ai/docs/gazebo_integration_report.md",
+      "checks": {
+        "original_sha256_matches": true,
+        "line_count_preserved": true,
+        "blank_lines_preserved": true,
+        "numeric_sequence_preserved": true,
+        "inline_code_preserved": true,
+        "links_preserved": true,
+        "fences_preserved": true,
+        "vietnamese_glyph_scan_clear": true,
+        "status_tokens_preserved": true,
+        "indented_blocks_preserved": true,
+        "prose_paths_preserved": true
+      },
+      "sha256": "c0008ae4592f3cd0f7c87cd79c0302dc402e2277a5c9e7ae0da0cce0890fac75"
+    }
+  ],
+  "git_diff_check": "PASS",
+  "runtime_tests": "NOT RUN - translation only",
+  "source_config_raw_evidence_modified": false
+}

@@ -1,0 +1,299 @@
+{
+  "immutable_originals_checked": 2289,
+  "immutable_changed": [],
+  "frozen_configuration_and_world_contents_preserved": 368,
+  "aliases": [
+    {
+      "old": "ai/configs/stage_c",
+      "new": "ai/configs/navigation_benchmark",
+      "kind": "relative directory symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_protocol",
+      "new": "ai/docs/navigation_protocol",
+      "kind": "relative directory symlink"
+    },
+    {
+      "old": "src/robot_aplus_simulation/worlds/stage_c_generated",
+      "new": "src/robot_aplus_simulation/worlds/navigation_scenarios",
+      "kind": "relative directory symlink"
+    },
+    {
+      "old": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2",
+      "new": "src/robot_aplus_simulation/worlds/navigation_scenarios_unique_v2",
+      "kind": "relative directory symlink"
+    },
+    {
+      "old": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3",
+      "new": "src/robot_aplus_simulation/worlds/navigation_scenarios_unique_v3",
+      "kind": "relative directory symlink"
+    },
+    {
+      "old": "ai/src/robot_aplus_rl/stage_c_benchmark_plan.py",
+      "new": "ai/src/robot_aplus_rl/navigation_benchmark_plan.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/src/robot_aplus_rl/stage_c_benchmark_ledger.py",
+      "new": "ai/src/robot_aplus_rl/navigation_benchmark_ledger.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/src/robot_aplus_rl/stage_c_episode.py",
+      "new": "ai/src/robot_aplus_rl/navigation_episode.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/src/robot_aplus_rl/stage_c_localization_contract.py",
+      "new": "ai/src/robot_aplus_rl/localization_feedback_contract.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/src/robot_aplus_rl/stage_c_localization_refresh.py",
+      "new": "ai/src/robot_aplus_rl/localization_feedback_refresh.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/src/robot_aplus_rl/stage_c_readiness.py",
+      "new": "ai/src/robot_aplus_rl/navigation_readiness.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/src/robot_aplus_rl/stage_c_result_ingestion.py",
+      "new": "ai/src/robot_aplus_rl/benchmark_result_ingestion.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/src/robot_aplus_rl/stage_c_source_identity.py",
+      "new": "ai/src/robot_aplus_rl/runtime_source_identity.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/audit_week9.py",
+      "new": "ai/scripts/audit_historical_experiments.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/week10.py",
+      "new": "ai/scripts/experiment_protocol.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/evaluate_week10.py",
+      "new": "ai/scripts/evaluate_frozen_policies.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/plot_week10.py",
+      "new": "ai/scripts/plot_experiment_results.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/report_week10_tables.py",
+      "new": "ai/scripts/generate_experiment_tables.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/verify_week10.py",
+      "new": "ai/scripts/verify_experiment_evidence.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/ingest_stage_c_results.py",
+      "new": "ai/scripts/ingest_navigation_results.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/generate_stage_c_nav2_params.py",
+      "new": "ai/scripts/generate_nav2_parameters.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/verify_stage_c_navigation_prearm.py",
+      "new": "ai/scripts/verify_navigation_safety.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/verify_stage_c_world_readiness.py",
+      "new": "ai/scripts/verify_simulation_readiness.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/stage_c_failure_evidence.py",
+      "new": "ai/scripts/navigation_failure_evidence.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/prepare_stage_c_benchmark.py",
+      "new": "ai/scripts/prepare_navigation_benchmark.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/run_stage_c_benchmark.py",
+      "new": "ai/scripts/run_navigation_benchmark.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/scripts/generate_stage_c_scenarios.py",
+      "new": "ai/scripts/generate_navigation_scenarios.py",
+      "kind": "Python forwarding alias"
+    },
+    {
+      "old": "ai/docs/WEEK10_REPRODUCIBILITY.md",
+      "new": "ai/docs/experiment_reproducibility.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/WEEK9_HANDOFF_AUDIT.md",
+      "new": "ai/docs/historical_experiment_handoff_audit.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/learning_guide_vi.md",
+      "new": "ai/docs/reinforcement_learning_guide.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/b1b_bounded_policy_motion_qualification_2026-12-08.md",
+      "new": "ai/docs/bounded_policy_motion_qualification_2026-12-08.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/b1b_completion_review.md",
+      "new": "ai/docs/policy_integration_completion_review.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/b1b_gate_resolution_2026-12-06.md",
+      "new": "ai/docs/policy_integration_resolution_2026-12-06.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/b1b_gate_status.md",
+      "new": "ai/docs/policy_integration_gate_status.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/b1b_ppo_bounded_stop_harness_correction_2026-12-08.md",
+      "new": "ai/docs/ppo_stop_harness_correction_2026-12-08.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/b1b_timeout_fault_verification.md",
+      "new": "ai/docs/policy_timeout_fault_verification.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/environment_recovery_b87.md",
+      "new": "ai/docs/verification_environment_recovery.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_c3_partial_analysis_2026-12-09.md",
+      "new": "ai/docs/navigation_results_analysis_2026-12-09.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_c4_release_assessment_2026-12-09.md",
+      "new": "ai/docs/simulation_release_assessment_2026-12-09.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_checklist.md",
+      "new": "ai/docs/navigation_benchmark_checklist.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_current_completion_status.md",
+      "new": "ai/docs/navigation_completion_status.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_evidence_ingestion.md",
+      "new": "ai/docs/navigation_evidence_ingestion.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_execution_status.md",
+      "new": "ai/docs/navigation_execution_status.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_nav2_cleanup_and_policy_feedback.md",
+      "new": "ai/docs/nav2_cleanup_and_policy_feedback.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_nav2_composed_pilot.md",
+      "new": "ai/docs/nav2_composed_pilot.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_nav2_runtime_stability.md",
+      "new": "ai/docs/nav2_runtime_stability.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_offline_preparation_report.md",
+      "new": "ai/docs/navigation_benchmark_preparation.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_parameter_recommendation.md",
+      "new": "ai/docs/navigation_protocol_rationale.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_runtime_contract_amendment.md",
+      "new": "ai/docs/navigation_runtime_contract_amendment.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_runtime_freeze.md",
+      "new": "ai/docs/navigation_runtime_freeze.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_runtime_gate_update.md",
+      "new": "ai/docs/navigation_runtime_gate_update.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_runtime_isolation_2026-12-07.md",
+      "new": "ai/docs/navigation_runtime_isolation_2026-12-07.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_scheduled_stop_verification.md",
+      "new": "ai/docs/scheduled_stop_verification.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_scope_inventory.md",
+      "new": "ai/docs/navigation_scope_inventory.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_sensor_timing_profile_2026-12-09.md",
+      "new": "ai/docs/simulation_sensor_timing_profile_2026-12-09.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/docs/stage_c_stop_trigger_ordering.md",
+      "new": "ai/docs/navigation_stop_trigger_ordering.md",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "ai/requirements-week10.txt",
+      "new": "ai/requirements-experiments.txt",
+      "kind": "relative file symlink"
+    },
+    {
+      "old": "src/robot_aplus_simulation/launch/stage_c_nav2.launch.py",
+      "new": "src/robot_aplus_simulation/launch/navigation_stack.launch.py",
+      "kind": "relative file symlink"
+    }
+  ],
+  "new_source_freeze_required": true,
+  "wire_protocol_changed": false
+}

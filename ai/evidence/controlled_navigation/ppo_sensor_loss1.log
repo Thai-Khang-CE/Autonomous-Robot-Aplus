@@ -1,0 +1,20 @@
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:40679, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:45505, gz.msgs.Twist
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:45505, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:45505, gz.msgs.Twist
+{"observation_rows": 701}
+data: true
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 425, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 421, in main
+    probe(args)
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 309, in probe
+    wait(lambda: bool(odometry) and bool(accepted) and (
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 227, in wait
+    raise TimeoutError(f"{args.phase} condition not reached")
+TimeoutError: sensor_loss condition not reached

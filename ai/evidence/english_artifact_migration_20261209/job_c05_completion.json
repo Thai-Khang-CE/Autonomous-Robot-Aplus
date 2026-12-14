@@ -1,0 +1,48 @@
+[
+  {
+    "path": "ai/docs/simulator_readiness_decision.md",
+    "sha256": "dc7043d429045e39df1435bca09a7dd70cf60e518ab90ffab274ef5f2f5c7e67",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/clock_synchronization_analysis.md",
+    "sha256": "bfc400564322eedadfcd6067531a52eeb5a3225f9eba1ba09a5eeb520908bc58",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/interrupted_session_recovery.md",
+    "sha256": "ddd46bee634c564c15df629cf1c2a4d344ba5f805c6ffbe90fc90cf66ad60092",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/controlled_policy_pilot_verification.md",
+    "sha256": "214f0540658002ae9e11e28341d7648ca426422a3561d6997b99d12cf4af1d8d",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/simulator_resource_profile.md",
+    "sha256": "458c69e6d15158abd6007f1c3c4a050154624f11b4acf61c8947403d903320ee",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/policy_prearm_acceptance.md",
+    "sha256": "c459eaa486d775cf2df86bac69e553419c5199e4763507ec561ab3f03a4224ba",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/stage_c_protocol/README.md",
+    "change": "English title only; existing English body unchanged"
+  }
+]

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 536, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 532, in main
+    probe(args)
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 243, in probe
+    assert len(node.get_publishers_info_by_topic("/clock")) == 1, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ROS clock must have exactly one publisher

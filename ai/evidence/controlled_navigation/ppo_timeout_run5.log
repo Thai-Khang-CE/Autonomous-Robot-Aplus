@@ -1,0 +1,11 @@
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:34477, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:45279, gz.msgs.Twist
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:45279, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:45279, gz.msgs.Twist
+{"phase": "timeout", "algorithm": "ppo", "pass": true, "checkpoint_sha256": "0c4f66119aa1ad32b08a89e192f206de455d395fc8a3a02cf201c4cb0ba420b5", "fault_wall": 21371.916076398, "first_motion_wall": 21371.664508763, "initial_goal_distance_m": 0.8, "final_goal_distance_m": 0.7970967172399702, "goal_reached": false, "candidate_nonzero_count": 3, "accepted_nonzero_count": 10, "nearest_wall_clearance_m": 0.9170930000000002, "contact_sensor": "NOT RUN", "stop_reasons": ["stale_command"], "stop_gazebo_wall_s": 0.19020060199909494, "stop_odom_wall_s": 0.23220807799953036, "post_fault_ground_travel_m": 0.0017730341226270857, "post_fault_odom_travel_m": 0.0024119171919002556, "post_fault_ground_rotation_rad": 0.003933000000000001, "post_fault_odom_rotation_rad": 0.005519999993283501, "final_odom_mps": 0.0, "final_odom_radps": 0.0}
+{"observation_rows": 667}
+data: true

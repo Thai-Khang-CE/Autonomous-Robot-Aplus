@@ -1,0 +1,45 @@
+--- before/ai/src/robot_aplus_rl/bounded_motion.py
++++ after/ai/src/robot_aplus_rl/bounded_motion.py
+@@ -6,6 +6,7 @@
+ 
+ MAX_BOUNDED_POLICY_WINDOW_S = 0.8
+ MAX_BOUNDED_SYNTHETIC_PULSE_S = 0.5
++MAX_CONTROLLED_POLICY_PILOT_WINDOW_S = 2.5
+ 
+ 
+ def _is_finite_number(value: object) -> bool:
+@@ -27,6 +28,34 @@
+     )
+     return math.isfinite(duration_s) and 0.0 <= duration_s <= maximum_s
+ 
++
++
++def controlled_policy_pilot_is_valid(
++    duration_s: float, *,
++    is_policy_controlled: bool,
++    is_benchmark_navigation: bool,
++    is_navigation_episode: bool,
++    has_external_abort_guard: bool,
++    pulse_duration_s: float,
++    max_linear_mps: float,
++    max_angular_radps: float,
++) -> bool:
++    """Keep a longer pilot inside the existing deadline and spatial envelope.
++
++    This is a separate, explicitly selected pilot. Original smoke limits,
++    controller limits and the frozen benchmark episode contract do not change.
++    """
++    return (
++        _is_finite_number(duration_s)
++        and MAX_BOUNDED_POLICY_WINDOW_S < duration_s <= MAX_CONTROLLED_POLICY_PILOT_WINDOW_S
++        and is_policy_controlled is True
++        and is_benchmark_navigation is True
++        and is_navigation_episode is False
++        and has_external_abort_guard is True
++        and _is_finite_number(pulse_duration_s) and pulse_duration_s == 0.0
++        and _is_finite_number(max_linear_mps) and 0.0 < max_linear_mps <= 0.02
++        and _is_finite_number(max_angular_radps) and 0.0 < max_angular_radps <= 0.04
++    )
+ 
+ def downstream_zero_latches_by_deadline(
+     samples: Iterable[tuple[float, bool]],

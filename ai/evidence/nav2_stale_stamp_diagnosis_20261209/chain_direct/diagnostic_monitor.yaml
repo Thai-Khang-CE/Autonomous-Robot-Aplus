@@ -1,0 +1,9 @@
+diagnostic_monitor:
+  ros__parameters:
+    use_sim_time: true
+    enable_stamped_cmd_vel: true
+    cmd_vel_in_topic: /diagnostic/monitor_input
+    cmd_vel_out_topic: /diagnostic/monitor_output
+    polygons: []
+    observation_sources: []
+    stop_pub_timeout: 2.0

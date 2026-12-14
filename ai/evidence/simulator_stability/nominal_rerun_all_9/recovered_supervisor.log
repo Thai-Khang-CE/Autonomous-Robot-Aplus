@@ -1,0 +1,28 @@
+[INFO] [1796183164.183076992] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796183166.098791703] [command_safety_supervisor]: arm_transition wall=11107.998464077 epoch=0 sim=4.491 clock_publishers=0 clock_pending=False has_inputs=False has_tf=False downstream=None accepted=False
+[INFO] [1796183166.189238553] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796183166.302588153] [command_safety_supervisor]: arm_transition wall=11108.203277606 epoch=0 sim=4.687 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796183166.506961417] [command_safety_supervisor]: arm_transition wall=11108.406236059 epoch=0 sim=4.877 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796183166.538706501] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796183166.588212294] [command_safety_supervisor]: command_safety_reason=stale_command
+[INFO] [1796183166.639109290] [command_safety_supervisor]: command_safety_reason=forwarded
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 174, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 163, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 789, in _wait_for_ready_callbacks
+    wait_set.wait(timeout_nsec)
+KeyboardInterrupt

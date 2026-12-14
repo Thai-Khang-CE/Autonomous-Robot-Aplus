@@ -1,0 +1,158 @@
+{
+  "job": "b02",
+  "status": "completed",
+  "files": [
+    {
+      "path": "ai/docs/trace_queue_contention_analysis.md",
+      "original_sha256": "2a8ba0c676edc8c968028dae48933998a110b9cc5d9ad31a78817574c74ac100",
+      "current_sha256": "bd8a8375572320d2b4ac1764416a0e729ed34bd27e6b8d7c49e05f344ee9c8de",
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "numeric_tokens_exact_sequence": true,
+        "inline_code_exact_sequence": true,
+        "markdown_destinations_exact_sequence": true,
+        "urls_exact_sequence": true,
+        "blank_line_positions_preserved": true,
+        "line_count_preserved": true,
+        "code_fences_preserved": true,
+        "status_token_counts_preserved": true,
+        "no_vietnamese_diacritics": true
+      },
+      "issues": []
+    },
+    {
+      "path": "ai/docs/shutdown_owner_verification.md",
+      "original_sha256": "f8410139e74b044eeff7d240791c99f394706c4381750e14ecfe781583dc2ea7",
+      "current_sha256": "d9d0cb462c04e1455d6cfd34dfcf9f817e0e2bc78893bfb3b54368f666be05d4",
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "numeric_tokens_exact_sequence": true,
+        "inline_code_exact_sequence": true,
+        "markdown_destinations_exact_sequence": true,
+        "urls_exact_sequence": true,
+        "blank_line_positions_preserved": true,
+        "line_count_preserved": true,
+        "code_fences_preserved": true,
+        "status_token_counts_preserved": true,
+        "no_vietnamese_diacritics": true
+      },
+      "issues": []
+    },
+    {
+      "path": "ai/docs/independent_abort_timing_verification.md",
+      "original_sha256": "5048327b7a3e6ee0f347b29e9e3e52ded04a8bead89f273ca97e1f7b38cb8c2e",
+      "current_sha256": "6a3fbb903a0d3101b7495b3be42305bb05c1677a2e024bbfec41554d858565ca",
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "numeric_tokens_exact_sequence": true,
+        "inline_code_exact_sequence": true,
+        "markdown_destinations_exact_sequence": true,
+        "urls_exact_sequence": true,
+        "blank_line_positions_preserved": true,
+        "line_count_preserved": true,
+        "code_fences_preserved": true,
+        "status_token_counts_preserved": true,
+        "no_vietnamese_diacritics": true
+      },
+      "issues": []
+    },
+    {
+      "path": "ai/docs/shutdown_contract_diagnosis.md",
+      "original_sha256": "e536a8195fbde64160e69be4e38832e6277f35594cc8bfe5aa595a6dd046d42a",
+      "current_sha256": "a02fd04815bb391d11b9de3668806cbe0d14265f8c65a33dd464fa212fbed9bb",
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "numeric_tokens_exact_sequence": true,
+        "inline_code_exact_sequence": true,
+        "markdown_destinations_exact_sequence": true,
+        "urls_exact_sequence": true,
+        "blank_line_positions_preserved": true,
+        "line_count_preserved": true,
+        "code_fences_preserved": true,
+        "status_token_counts_preserved": true,
+        "no_vietnamese_diacritics": true
+      },
+      "issues": []
+    },
+    {
+      "path": "ai/docs/stage_c_scope_inventory.md",
+      "original_sha256": "7ce08cbc2dfa7072b666d8281b7c6e224140bdfec1625eab4ef503d4f5202dd4",
+      "current_sha256": "558c9131a99bbc9381fe6a4015544e5d131f1979dbadd2f4f100c80d101b1ead",
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "numeric_tokens_exact_sequence": true,
+        "inline_code_exact_sequence": true,
+        "markdown_destinations_exact_sequence": true,
+        "urls_exact_sequence": true,
+        "blank_line_positions_preserved": true,
+        "line_count_preserved": true,
+        "code_fences_preserved": true,
+        "status_token_counts_preserved": true,
+        "no_vietnamese_diacritics": true
+      },
+      "issues": []
+    },
+    {
+      "path": "ai/docs/evidence_finalization_verification.md",
+      "original_sha256": "28d4994569185382813fd1fa02201de0cc19daab08bb667be8c3f76a73b7f5ec",
+      "current_sha256": "011febcddd118683ae27e2f26b0f16825bafcb72454312a56c7a65e51a0ba35f",
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "numeric_tokens_exact_sequence": true,
+        "inline_code_exact_sequence": true,
+        "markdown_destinations_exact_sequence": true,
+        "urls_exact_sequence": true,
+        "blank_line_positions_preserved": true,
+        "line_count_preserved": true,
+        "code_fences_preserved": true,
+        "status_token_counts_preserved": true,
+        "no_vietnamese_diacritics": true
+      },
+      "issues": []
+    },
+    {
+      "path": "ai/docs/supervisor_shutdown_verification.md",
+      "original_sha256": "0ebd2ac049a2998e0aeefd82849dde102734055f1ebf1003bc50d3181fe96517",
+      "current_sha256": "bd8e4b5265abacf9f24f26b232ec7fce065844ffe506c8591b859432a765b262",
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "numeric_tokens_exact_sequence": true,
+        "inline_code_exact_sequence": true,
+        "markdown_destinations_exact_sequence": true,
+        "urls_exact_sequence": true,
+        "blank_line_positions_preserved": true,
+        "line_count_preserved": true,
+        "code_fences_preserved": true,
+        "status_token_counts_preserved": true,
+        "no_vietnamese_diacritics": true
+      },
+      "issues": []
+    },
+    {
+      "path": "ai/docs/stage_c_nav2_cleanup_and_policy_feedback.md",
+      "original_sha256": "46542ee9e8fb3f3f7a8a2c001de03268d2f336b0b3a170abe92a7f784e9421ec",
+      "current_sha256": "0690342f5a038ab2c4721bfb92291b7c80081702ff506313ad78cc42cecd2e74",
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "numeric_tokens_exact_sequence": true,
+        "inline_code_exact_sequence": true,
+        "markdown_destinations_exact_sequence": true,
+        "urls_exact_sequence": true,
+        "blank_line_positions_preserved": true,
+        "line_count_preserved": true,
+        "code_fences_preserved": true,
+        "status_token_counts_preserved": true,
+        "no_vietnamese_diacritics": true
+      },
+      "issues": []
+    }
+  ],
+  "anchor_references_to_review": [],
+  "issues": [],
+  "verification_scope": "Document translation and static integrity checks only; no ROS, simulation, tests, commit or push.",
+  "git_diff_check": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+}

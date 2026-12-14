@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 232, in <module>
+    run(args.output)
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 154, in run
+    wait(lambda: len(commands) >= 3 and arm.service_is_ready()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 144, in wait
+    raise TimeoutError(label)
+TimeoutError: supervisor_ready

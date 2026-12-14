@@ -1,0 +1,12 @@
+{
+  "reviewed_files": [
+    "ai/docs/prearm_reliability_qualification.md",
+    "ai/docs/command_bridge_isolation_verification.md",
+    "ai/docs/wsl_clock_rate_remediation.md",
+    "ai/docs/b1b_completion_review.md",
+    "ai/docs/stage_c_execution_status.md",
+    "ai/docs/supervisor_rearm_verification.md",
+    "ai/docs/closed_loop_readiness_decision.md"
+  ],
+  "purpose": "Preserve original decision index, numeric counts, literal path and failure meaning; repair the displayed rclpy name where an old control character split it. No raw record modified."
+}

@@ -1,0 +1,184 @@
+{
+  "job": "job_c03",
+  "status": "COMPLETE",
+  "translation_scope": "Only the eight manifest documents were translated in place; no source/configuration/raw edits, runtime, tests, commit, or push.",
+  "originals_root": "/home/nvviet05/robot_aplus_ws/verification_artifacts/english_artifact_migration_20261209/originals",
+  "files": [
+    {
+      "path": "ai/docs/b1b_ppo_bounded_stop_harness_correction_2026-12-08.md",
+      "status": "PASS",
+      "original_sha256": "f4d58d4e93ddb5fcacdc75a39bee3ad92c22f45e073c4be5206807571e9a5440",
+      "translated_sha256": "e3bec413b85af792566d55bb5b577946e4daf0943734436f7b4c8cc6b3c8c717",
+      "original_line_count": 54,
+      "translated_line_count": 54,
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_tokens_order_and_spelling_preserved": true,
+        "inline_code_preserved": true,
+        "link_targets_preserved": true,
+        "fence_lines_preserved": true,
+        "status_tokens_preserved": true,
+        "vietnamese_glyphs_removed": true,
+        "manual_full_translation_review": true,
+        "uncertainty_and_historical_scope_preserved": true,
+        "git_diff_check_passed": true
+      }
+    },
+    {
+      "path": "ai/docs/stage_c_stop_trigger_ordering.md",
+      "status": "PASS",
+      "original_sha256": "f6486c5c9cceb6f0ad265fc9ec1765fac4325f6089ffceae57011aecb1fda9f7",
+      "translated_sha256": "9fc8508bb772549a74060202f6bfe49b29404274e64ae78a28cba6e7eac16ee9",
+      "original_line_count": 41,
+      "translated_line_count": 41,
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_tokens_order_and_spelling_preserved": true,
+        "inline_code_preserved": true,
+        "link_targets_preserved": true,
+        "fence_lines_preserved": true,
+        "status_tokens_preserved": true,
+        "vietnamese_glyphs_removed": true,
+        "manual_full_translation_review": true,
+        "uncertainty_and_historical_scope_preserved": true,
+        "git_diff_check_passed": true
+      }
+    },
+    {
+      "path": "ai/docs/command_startup_readiness.md",
+      "status": "PASS",
+      "original_sha256": "713f8e342e0db0d3dc81107aa4c14267ada300d6d43f25faaa8769bdcdef3ab0",
+      "translated_sha256": "5a6d81942798f3ae8f26704633a7e12a28094b13971d96a395372ab4ad38c6b5",
+      "original_line_count": 38,
+      "translated_line_count": 38,
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_tokens_order_and_spelling_preserved": true,
+        "inline_code_preserved": true,
+        "link_targets_preserved": true,
+        "fence_lines_preserved": true,
+        "status_tokens_preserved": true,
+        "vietnamese_glyphs_removed": true,
+        "manual_full_translation_review": true,
+        "uncertainty_and_historical_scope_preserved": true,
+        "git_diff_check_passed": true
+      }
+    },
+    {
+      "path": "ai/docs/simulator_stability_analysis.md",
+      "status": "PASS",
+      "original_sha256": "9187052baf8ca7a2e6e3bed16b918c4c0a2bb96c21aad85359393121119a7e0f",
+      "translated_sha256": "8bf9a369c27715b8de12dc5282b32b68201918caad5afd7a396d7048e14b6b16",
+      "original_line_count": 27,
+      "translated_line_count": 27,
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_tokens_order_and_spelling_preserved": true,
+        "inline_code_preserved": true,
+        "link_targets_preserved": true,
+        "fence_lines_preserved": true,
+        "status_tokens_preserved": true,
+        "vietnamese_glyphs_removed": true,
+        "manual_full_translation_review": true,
+        "uncertainty_and_historical_scope_preserved": true,
+        "git_diff_check_passed": true
+      }
+    },
+    {
+      "path": "ai/docs/ros_subscription_failure_analysis.md",
+      "status": "PASS",
+      "original_sha256": "12486edd5bc478aed99262eab9d3a9faa04e832f7c5946f195b7ef3b29f80cce",
+      "translated_sha256": "63f0791f0dffba67099525f66e3ca637ad0420030dbbb1b55940ac0e9d3f7842",
+      "original_line_count": 34,
+      "translated_line_count": 34,
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_tokens_order_and_spelling_preserved": true,
+        "inline_code_preserved": true,
+        "link_targets_preserved": true,
+        "fence_lines_preserved": true,
+        "status_tokens_preserved": true,
+        "vietnamese_glyphs_removed": true,
+        "manual_full_translation_review": true,
+        "uncertainty_and_historical_scope_preserved": true,
+        "git_diff_check_passed": true
+      }
+    },
+    {
+      "path": "ai/docs/stage_c_c3_partial_analysis_2026-12-09.md",
+      "status": "PASS",
+      "original_sha256": "23952d1e22a768f1c73a775c824d8d1fd6a1eeb0a016c7d41fa08d71aaedab44",
+      "translated_sha256": "77c8c90fb62bd64cea59b7c9edf9dcce08d3839f02d0d4ab8e31eff035b72bee",
+      "original_line_count": 48,
+      "translated_line_count": 48,
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_tokens_order_and_spelling_preserved": true,
+        "inline_code_preserved": true,
+        "link_targets_preserved": true,
+        "fence_lines_preserved": true,
+        "status_tokens_preserved": true,
+        "vietnamese_glyphs_removed": true,
+        "manual_full_translation_review": true,
+        "uncertainty_and_historical_scope_preserved": true,
+        "git_diff_check_passed": true
+      }
+    },
+    {
+      "path": "ai/docs/b1b_gate_status.md",
+      "status": "PASS",
+      "original_sha256": "439b547c669a4f85e6b9d55142c7a7ec8baf6daa0d637a2eeaeb000303b24f92",
+      "translated_sha256": "81596a8f214580e993d436ddc57d855b5bccdbe4918e2b622c81e3d0db548c86",
+      "original_line_count": 41,
+      "translated_line_count": 41,
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_tokens_order_and_spelling_preserved": true,
+        "inline_code_preserved": true,
+        "link_targets_preserved": true,
+        "fence_lines_preserved": true,
+        "status_tokens_preserved": true,
+        "vietnamese_glyphs_removed": true,
+        "manual_full_translation_review": true,
+        "uncertainty_and_historical_scope_preserved": true,
+        "git_diff_check_passed": true
+      }
+    },
+    {
+      "path": "ai/docs/stage_c_offline_preparation_report.md",
+      "status": "PASS",
+      "original_sha256": "2843b9e3d9959421ef81be1d957c7eb392b565559c2ac28784a0939e3bf2742c",
+      "translated_sha256": "dfb958cf6045b0d02ef903e867b6f01352095fe801df5db5a627fe6bb5579f7f",
+      "original_line_count": 39,
+      "translated_line_count": 39,
+      "checks": {
+        "original_sha256_matches_manifest": true,
+        "line_count_preserved": true,
+        "blank_line_positions_preserved": true,
+        "numeric_tokens_order_and_spelling_preserved": true,
+        "inline_code_preserved": true,
+        "link_targets_preserved": true,
+        "fence_lines_preserved": true,
+        "status_tokens_preserved": true,
+        "vietnamese_glyphs_removed": true,
+        "manual_full_translation_review": true,
+        "uncertainty_and_historical_scope_preserved": true,
+        "git_diff_check_passed": true
+      }
+    }
+  ]
+}

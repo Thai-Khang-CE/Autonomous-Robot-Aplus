@@ -1,0 +1,298 @@
+[
+  {
+    "path": "ai/docs/stage_c_parameter_recommendation.md",
+    "kind": "current_document",
+    "bytes": 24586,
+    "words": 3562,
+    "vietnamese_glyph_count": 1545,
+    "original_sha256": "af15e25dc65141c16abaf9ed7fde1673abf74adcd5afbe2d40ff8ba289d4019b"
+  },
+  {
+    "path": "ai/docs/runtime_latency_analysis.md",
+    "kind": "current_document",
+    "bytes": 24869,
+    "words": 3357,
+    "vietnamese_glyph_count": 1130,
+    "original_sha256": "ea84ad604c63c83a9d2b2d9ba14f2876d315a83645225e54b7378927355ce8a2"
+  },
+  {
+    "path": "ai/docs/shutdown_runtime_verification.md",
+    "kind": "current_document",
+    "bytes": 18466,
+    "words": 2519,
+    "vietnamese_glyph_count": 661,
+    "original_sha256": "1c2c4e4721d094d20b57b9529ec0634c8f5ec943e177b149a96ba1e5518233b7"
+  },
+  {
+    "path": "ai/docs/stage_c_checklist.md",
+    "kind": "current_document",
+    "bytes": 14301,
+    "words": 2123,
+    "vietnamese_glyph_count": 820,
+    "original_sha256": "9dc25a3b34f0dbc8b652a5ad7fdddf174194b5b1d1336795c7bdd70978847c04"
+  },
+  {
+    "path": "ai/docs/prearm_10_run_qualification.md",
+    "kind": "current_document",
+    "bytes": 12385,
+    "words": 1655,
+    "vietnamese_glyph_count": 513,
+    "original_sha256": "19b3ff790c160740928852078602115a72f3ac33711d636eb55887ac9a61b010"
+  },
+  {
+    "path": "ai/docs/estop_probe_recovery.md",
+    "kind": "current_document",
+    "bytes": 9857,
+    "words": 1363,
+    "vietnamese_glyph_count": 497,
+    "original_sha256": "572721e8a1e7481a5f9908bb2abc3c25331f523b1fdc20bd3938a980a17eeb40"
+  },
+  {
+    "path": "ai/docs/stage_c_c4_release_assessment_2026-12-09.md",
+    "kind": "current_document",
+    "bytes": 9720,
+    "words": 1339,
+    "vietnamese_glyph_count": 447,
+    "original_sha256": "002277452a93e52ca8b092a819d70646de41f135892611a40397715d543d1004"
+  },
+  {
+    "path": "ai/docs/b1b_gate_resolution_2026-12-06.md",
+    "kind": "current_document",
+    "bytes": 8038,
+    "words": 1252,
+    "vietnamese_glyph_count": 570,
+    "original_sha256": "3d5151615249e0cc9b41abd29f194c0ade0fa3ba4ce4d2c4665ace796b5a24b6"
+  },
+  {
+    "path": "ai/docs/b1b_bounded_policy_motion_qualification_2026-12-08.md",
+    "kind": "current_document",
+    "bytes": 8866,
+    "words": 1218,
+    "vietnamese_glyph_count": 56,
+    "original_sha256": "ee72e486ccc181994b3a2fe56643bbf63fc6bf4cda257091ecab1e260dd98759"
+  },
+  {
+    "path": "ai/docs/prearm_qualification_decision.md",
+    "kind": "current_document",
+    "bytes": 8681,
+    "words": 1184,
+    "vietnamese_glyph_count": 366,
+    "original_sha256": "d319c35b826053a1156210c6b2db9bb85f1b7199b13c40a6cc0696ef437baa4c"
+  },
+  {
+    "path": "ai/docs/focused_scheduling_diagnosis.md",
+    "kind": "current_document",
+    "bytes": 7628,
+    "words": 1064,
+    "vietnamese_glyph_count": 368,
+    "original_sha256": "97cf933464be225fd16809186da0c5fda6f4ab1bb24a4ede7884c087271e7d3e"
+  },
+  {
+    "path": "ai/docs/candidate_recovery_root_cause.md",
+    "kind": "current_document",
+    "bytes": 7566,
+    "words": 1028,
+    "vietnamese_glyph_count": 385,
+    "original_sha256": "13e771a1a7bb21eb1e3d56e920f0ec48ccf69f1402eeba152c2e076b1de29c03"
+  },
+  {
+    "path": "ai/docs/fastdds_loopback_remediation.md",
+    "kind": "current_document",
+    "bytes": 7478,
+    "words": 1019,
+    "vietnamese_glyph_count": 510,
+    "original_sha256": "595f2bb6cc94841a398c7aedc9715e403ade03ec04715a60983c7a8a6a150b9b"
+  },
+  {
+    "path": "ai/docs/b1b_ppo_bounded_stop_harness_correction_2026-12-08.md",
+    "kind": "current_document",
+    "bytes": 6861,
+    "words": 968,
+    "vietnamese_glyph_count": 353,
+    "original_sha256": "f4d58d4e93ddb5fcacdc75a39bee3ad92c22f45e073c4be5206807571e9a5440"
+  },
+  {
+    "path": "ai/docs/closed_loop_readiness_decision.md",
+    "kind": "current_document",
+    "bytes": 6454,
+    "words": 908,
+    "vietnamese_glyph_count": 262,
+    "original_sha256": "aae679a5728f96962de69e8cc72503fad305b667f730f0e77be41d3dfe8475d5"
+  },
+  {
+    "path": "ai/docs/stage_c_stop_trigger_ordering.md",
+    "kind": "current_document",
+    "bytes": 6471,
+    "words": 884,
+    "vietnamese_glyph_count": 435,
+    "original_sha256": "f6486c5c9cceb6f0ad265fc9ec1765fac4325f6089ffceae57011aecb1fda9f7"
+  },
+  {
+    "path": "ai/docs/command_startup_readiness.md",
+    "kind": "current_document",
+    "bytes": 5904,
+    "words": 830,
+    "vietnamese_glyph_count": 331,
+    "original_sha256": "713f8e342e0db0d3dc81107aa4c14267ada300d6d43f25faaa8769bdcdef3ab0"
+  },
+  {
+    "path": "ai/docs/simulator_stability_analysis.md",
+    "kind": "current_document",
+    "bytes": 5259,
+    "words": 747,
+    "vietnamese_glyph_count": 307,
+    "original_sha256": "9187052baf8ca7a2e6e3bed16b918c4c0a2bb96c21aad85359393121119a7e0f"
+  },
+  {
+    "path": "ai/docs/ros_subscription_failure_analysis.md",
+    "kind": "current_document",
+    "bytes": 5428,
+    "words": 684,
+    "vietnamese_glyph_count": 236,
+    "original_sha256": "12486edd5bc478aed99262eab9d3a9faa04e832f7c5946f195b7ef3b29f80cce"
+  },
+  {
+    "path": "ai/docs/stage_c_c3_partial_analysis_2026-12-09.md",
+    "kind": "current_document",
+    "bytes": 5067,
+    "words": 672,
+    "vietnamese_glyph_count": 264,
+    "original_sha256": "23952d1e22a768f1c73a775c824d8d1fd6a1eeb0a016c7d41fa08d71aaedab44"
+  },
+  {
+    "path": "ai/docs/b1b_gate_status.md",
+    "kind": "current_document",
+    "bytes": 5229,
+    "words": 653,
+    "vietnamese_glyph_count": 234,
+    "original_sha256": "439b547c669a4f85e6b9d55142c7a7ec8baf6daa0d637a2eeaeb000303b24f92"
+  },
+  {
+    "path": "ai/docs/stage_c_offline_preparation_report.md",
+    "kind": "current_document",
+    "bytes": 4571,
+    "words": 624,
+    "vietnamese_glyph_count": 255,
+    "original_sha256": "2843b9e3d9959421ef81be1d957c7eb392b565559c2ac28784a0939e3bf2742c"
+  },
+  {
+    "path": "ai/docs/stage_c_protocol/metric_definitions.md",
+    "kind": "current_document",
+    "bytes": 4423,
+    "words": 602,
+    "vietnamese_glyph_count": 11,
+    "original_sha256": "91e0f804fb2ada4d77e3e3f363dcd578cc1bf4e7c1306fa3f0b72e410e433e1f"
+  },
+  {
+    "path": "ai/docs/rearm_reverification.md",
+    "kind": "current_document",
+    "bytes": 4627,
+    "words": 573,
+    "vietnamese_glyph_count": 180,
+    "original_sha256": "e20e7698ac0eeb58ee63cfd00d9f7ee3aa84851b01904dca253c3fd83896dd54"
+  },
+  {
+    "path": "ai/docs/downstream_stop_verification.md",
+    "kind": "current_document",
+    "bytes": 3614,
+    "words": 552,
+    "vietnamese_glyph_count": 235,
+    "original_sha256": "b583da79db13ba4a60d6ee0967ec1febb1994ec71baca0cfdeade0cde45d1fdf"
+  },
+  {
+    "path": "ai/docs/safety_validation.md",
+    "kind": "current_document",
+    "bytes": 3280,
+    "words": 518,
+    "vietnamese_glyph_count": 256,
+    "original_sha256": "c20b7105ce8f4c8d67048404daade4c0f43ea8401f8364441683b8b76b261d0b"
+  },
+  {
+    "path": "ai/docs/sustained_sensor_health_verification.md",
+    "kind": "current_document",
+    "bytes": 3051,
+    "words": 444,
+    "vietnamese_glyph_count": 111,
+    "original_sha256": "a83d067dd76b4c3f4aa7f0cc94812e56d63cd5046e02d9aae54d2fb40b0be6a0"
+  },
+  {
+    "path": "ai/docs/pid_namespace_trace_verification.md",
+    "kind": "current_document",
+    "bytes": 3159,
+    "words": 438,
+    "vietnamese_glyph_count": 146,
+    "original_sha256": "dcbf1c8940f240fad93eaa4aaec69cdc95a5f9b57a9ad8a521ce192595d4d510"
+  },
+  {
+    "path": "ai/docs/subscription_diagnostic_plan.md",
+    "kind": "current_document",
+    "bytes": 3141,
+    "words": 427,
+    "vietnamese_glyph_count": 172,
+    "original_sha256": "3757b28db9944115a9991810403f420a6ed9adc59e6ff27b32bd65d7863a7ae2"
+  },
+  {
+    "path": "ai/docs/gazebo_integration_report.md",
+    "kind": "current_document",
+    "bytes": 2919,
+    "words": 417,
+    "vietnamese_glyph_count": 145,
+    "original_sha256": "1fb5b2c81ff706009b953e0f70ea963e897fc7b23ca3696c8978342f2065c579"
+  },
+  {
+    "path": "ai/docs/simulator_readiness_decision.md",
+    "kind": "current_document",
+    "bytes": 2805,
+    "words": 409,
+    "vietnamese_glyph_count": 163,
+    "original_sha256": "5d7d9122aac414756e1ef318f15d65b78ad2f96eff86c8cb82f78d01ec53aa35"
+  },
+  {
+    "path": "ai/docs/clock_synchronization_analysis.md",
+    "kind": "current_document",
+    "bytes": 2578,
+    "words": 384,
+    "vietnamese_glyph_count": 147,
+    "original_sha256": "a50ee04d62301b9f1650d6f5135d5aaf23d193783c831e3e2c5133d17ec7733d"
+  },
+  {
+    "path": "ai/docs/interrupted_session_recovery.md",
+    "kind": "current_document",
+    "bytes": 2606,
+    "words": 380,
+    "vietnamese_glyph_count": 147,
+    "original_sha256": "da443a32368f8770edf8c4c0c978b5427957422be15927a76c87361d4cb29060"
+  },
+  {
+    "path": "ai/docs/controlled_policy_pilot_verification.md",
+    "kind": "current_document",
+    "bytes": 2325,
+    "words": 360,
+    "vietnamese_glyph_count": 126,
+    "original_sha256": "da929b2b8a76208a5f5aafd1bb4105a11983fb5bff40d1c161598a22cb53c8dd"
+  },
+  {
+    "path": "ai/docs/simulator_resource_profile.md",
+    "kind": "current_document",
+    "bytes": 2498,
+    "words": 359,
+    "vietnamese_glyph_count": 143,
+    "original_sha256": "061732d38c8e4ad42c996a9eb4db9328faea2e3d3e754aeacbbadf96255ec9fc"
+  },
+  {
+    "path": "ai/docs/stage_c_protocol/README.md",
+    "kind": "current_document",
+    "bytes": 2564,
+    "words": 311,
+    "vietnamese_glyph_count": 1,
+    "original_sha256": "03fcd44d9d70c50c102c94fdd081106eea095389feccaf19eb5fb11e1d3e6afd"
+  },
+  {
+    "path": "ai/docs/policy_prearm_acceptance.md",
+    "kind": "current_document",
+    "bytes": 1837,
+    "words": 295,
+    "vietnamese_glyph_count": 113,
+    "original_sha256": "fff908983eb963a6d9d63326c6d067796a8ceecf7df40725f8060a1bbc390795"
+  }
+]

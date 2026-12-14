@@ -1,0 +1,90 @@
+manifest_version: 2
+manifest_status: controlled_straight_goal_pilot_excluded_from_benchmark
+generated_by: ai/scripts/generate_stage_c_scenarios.py
+protocol: ai/configs/stage_c/experiment_protocol.yaml
+package_world_directory: stage_c_generated_unique_v3
+world_bounds_m:
+  x:
+  - -5.0
+  - 5.0
+  y:
+  - -4.0
+  - 4.0
+robot_radius_m: 0.209
+planning_margin_m: 0.05
+grid_resolution_m: 0.1
+layout_counts:
+  validation: 1
+  held_out_test: 0
+scenario_counts:
+  validation: 1
+  held_out_test: 0
+layouts:
+- layout_id: open-controlled-straight-goal-pilot
+  category: open
+  split: validation
+  layout_seed: 41000
+  world_file: worlds/stage_c_generated_unique_v3/open_validation_00_physics2ms_candidate.sdf
+  world_sha256: 7e39d451ece6400192ac73caaec6256acf27e2af5a9c2bd7651c8aa77259785e
+  map_image: worlds/stage_c_generated_unique_v3/open_validation_00.pgm
+  map_image_sha256: 6ef8b4c52bc68a2138760861342822f1d33b49c14ff29f425edd9a0860c65c18
+  map_yaml: worlds/stage_c_generated_unique_v3/open_validation_00.map.yaml
+  map_yaml_sha256: 80a6c637a891d0fed3e66d1c4867be26dafd8bed188e8a3e2f38f2438eba8c2b
+  robot_geometry_sha256: 25c00179e6e4920c7f004ab4c02c02f11444e38c6e3927e7f6fc450064a638ff
+  physical_model_sha256: 5c3d56a640a102b1a6373e341cf332e598bec2a5e5d2dd645442fb170f7aab5a
+scenarios:
+- scenario_id: open-controlled-straight-goal-pilot
+  layout_id: open-controlled-straight-goal-pilot
+  category: open
+  split: validation
+  world_sha256: 7e39d451ece6400192ac73caaec6256acf27e2af5a9c2bd7651c8aa77259785e
+  world_file: worlds/stage_c_generated_unique_v3/open_validation_00_physics2ms_candidate.sdf
+  map_yaml: worlds/stage_c_generated_unique_v3/open_validation_00.map.yaml
+  map_yaml_sha256: 80a6c637a891d0fed3e66d1c4867be26dafd8bed188e8a3e2f38f2438eba8c2b
+  robot_geometry_sha256: 25c00179e6e4920c7f004ab4c02c02f11444e38c6e3927e7f6fc450064a638ff
+  scenario_seed: 1000000
+  start_pose:
+    x: -0.85
+    y: -0.15
+    yaw: 2.1353657204629966
+  goal_pose:
+    x: -1.171031248710607
+    y: 0.356891445332537
+  feasible_reference_path_m: 0.6
+  goal_tolerance_m: 0.25
+  timeout_sim_s: 120.0
+  path_reference_method: straight collision-free pilot segment, not benchmark grid-reference
+    SPL
+  physical_model_sha256: 5c3d56a640a102b1a6373e341cf332e598bec2a5e5d2dd645442fb170f7aab5a
+  pilot_only: true
+  included_in_benchmark: false
+  reason: verify a complete point-goal contract before final benchmark; no inference
+    about general navigation effectiveness
+frozen_date: '2026-12-08'
+scenario_list_hash_algorithm: SHA-256 of canonical UTF-8 JSON for held-out scenario
+  records in manifest order, with sort_keys=true and separators=(',', ':')
+held_out_test_frozen_before_validation_tuning: true
+held_out_test_tuning_runs: 0
+held_out_test_motion_runs: 0
+supersedes_manifest: ai/configs/stage_c/scenario_manifest.unique_v3.yaml
+supersession_reason: Record current qualified model source and conservative rounded-up
+  footprint; correct grid algorithm name; retain every scenario/world/map/start/goal/seed.
+  Historical source-hash physical equivalence is not established.
+unique_held_out_world_hashes_by_category:
+  open: 10
+  indoor: 10
+  narrow: 10
+package_share_world_path_format: worlds/<generated_world_directory>/<world_file>
+runtime_contract: ai/configs/stage_c/runtime_contract.v4.yaml
+original_manifest_sha256: 5011dbfc3057899088b3475b3d2b5487b613b5a54b15b4daaa8dc6ef28e625e6
+geometry_hash_semantics: SHA-256 of concatenated description and simulation Xacro
+  source bytes, including safety plugin configuration; physical_model_sha256 separately
+  covers canonical collision/inertial/joint XML
+candidate_change:
+  max_step_size_s:
+  - 0.001
+  - 0.002
+  lidar_hz: 20
+  all_geometry_goals_seeds_maps_unchanged: true
+  purpose: test headroom for wall-time sensor freshness; original world/manifest preserved
+  not_a_claim_of_historical_root_cause_resolution: true

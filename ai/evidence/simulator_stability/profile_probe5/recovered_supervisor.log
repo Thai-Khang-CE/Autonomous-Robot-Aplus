@@ -1,0 +1,40 @@
+[INFO] [1796182829.774434230] [command_safety_supervisor]: arm_transition wall=10780.275073760 epoch=0 sim=6.58 clock_publishers=0 clock_pending=False has_inputs=False has_tf=False downstream=zero_only accepted=False
+[WARN] [1796182829.777339174] [command_safety_supervisor]: supervisor_health wall=10780.359742382 tick_gap_ms=444.165 snapshot_ms=0.176 epoch=0
+[INFO] [1796182829.778283238] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796182829.980408733] [command_safety_supervisor]: arm_transition wall=10780.562287016 epoch=0 sim=6.807 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182830.183628154] [command_safety_supervisor]: arm_transition wall=10780.766501238 epoch=0 sim=6.953 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182830.389030431] [command_safety_supervisor]: arm_transition wall=10780.971389110 epoch=0 sim=7.108 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182830.596841555] [command_safety_supervisor]: arm_transition wall=10781.179571775 epoch=0 sim=7.272 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182830.803261645] [command_safety_supervisor]: arm_transition wall=10781.383938938 epoch=0 sim=7.436 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182831.007154544] [command_safety_supervisor]: arm_transition wall=10781.590029584 epoch=0 sim=7.61 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182831.211284910] [command_safety_supervisor]: arm_transition wall=10781.793706436 epoch=0 sim=7.781 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182831.416157166] [command_safety_supervisor]: arm_transition wall=10781.998693763 epoch=0 sim=7.948 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182831.623863007] [command_safety_supervisor]: arm_transition wall=10782.204974935 epoch=0 sim=8.115 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796182831.669514982] [command_safety_supervisor]: command_safety_reason=stale_feedback
+[INFO] [1796182831.768927231] [command_safety_supervisor]: command_safety_reason=stale_command
+[INFO] [1796182831.819764981] [command_safety_supervisor]: command_safety_reason=forwarded
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 174, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 163, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 924, in _spin_once_impl
+    handler()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 270, in __call__
+    self._execute_coroutine_step(self._handler)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+    result = coro.send(None)
+             ^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+    call_coroutine = take_from_wait_list(entity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+    msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

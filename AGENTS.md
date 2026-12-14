@@ -3,7 +3,7 @@
 - Act as an engineering assistant for **Autonomous Indoor Mobile Robot Navigation Using Deep Reinforcement Learning**.
 - Project stack: Ubuntu 24.04, ROS 2 Jazzy, C++/Python, colcon, URDF/Xacro, RViz 2, Gazebo Harmonic, and later navigation/DRL.
 - Current robot concept: a **TurtleBot3 Waffle Pi-inspired differential-drive mobile robot**, not an exact replica.
-- Write explanations, decisions, and reports in **Vietnamese**. Keep code, identifiers, ROS interfaces, and filenames in **English**.
+- Communicate with the user in **Vietnamese**. Write code, comments, documentation, decisions, reports, and evidence summaries in **English**. Keep identifiers, ROS interfaces, and filenames in English. Preserve original raw historical evidence and provide English companion explanations without changing measured data.
 - Prioritize correct reasoning, maintainable implementation, and verifiable results over fast completion.
 
 ## General operating rules

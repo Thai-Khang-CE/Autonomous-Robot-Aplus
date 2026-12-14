@@ -1,0 +1,33 @@
+[INFO] [1796182891.846460161] [command_safety_supervisor]: command_safety_reason=downstream_stop
+[INFO] [1796182893.750274818] [command_safety_supervisor]: arm_transition wall=10842.274966363 epoch=0 sim=3.996 clock_publishers=0 clock_pending=False has_inputs=False has_tf=False downstream=None accepted=False
+[INFO] [1796182893.845381403] [command_safety_supervisor]: command_safety_reason=disarmed
+[INFO] [1796182893.954194387] [command_safety_supervisor]: arm_transition wall=10842.478903723 epoch=0 sim=4.2 clock_publishers=0 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182894.159609849] [command_safety_supervisor]: arm_transition wall=10842.682871929 epoch=0 sim=4.4030000000000005 clock_publishers=1 clock_pending=False has_inputs=True has_tf=True downstream=zero_only accepted=True
+[INFO] [1796182894.196348198] [command_safety_supervisor]: command_safety_reason=forwarded
+[INFO] [1796182894.515992445] [command_safety_supervisor]: arm_transition wall=10843.040858527 epoch=2 sim=None clock_publishers=1 clock_pending=True has_inputs=False has_tf=True downstream=zero_only accepted=False
+[INFO] [1796182894.544913670] [command_safety_supervisor]: clock_epoch_transition wall=10843.070594808 old=0 new=2 sim=None
+[INFO] [1796182894.545512028] [command_safety_supervisor]: command_safety_reason=clock_fault
+[INFO] [1796182894.596477483] [command_safety_supervisor]: command_safety_reason=disarmed
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 174, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 163, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+    raise handler.exception()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+    result = coro.send(None)
+             ^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 592, in handler
+    call_coroutine = take_from_wait_list(entity)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 478, in _take_subscription
+    msg_info = sub.handle.take_message(sub.msg_type, sub.raw)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to convert call argument '0' to Python object (#define PYBIND11_DETAILED_ERROR_MESSAGES or compile in debug mode for details)

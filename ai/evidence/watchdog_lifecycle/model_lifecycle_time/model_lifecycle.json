@@ -1,0 +1,14 @@
+{
+  "before": {
+    "returncode": 0,
+    "stdout": "\nRequesting state for world [aplus]...\n\nAvailable models:\n    - floor\n    - front_wall\n    - rear_wall\n    - left_wall\n    - right_wall\n    - robot_aplus\n",
+    "stderr": "\u001b[1;33mWarning [Utils.cc:132]\u001b[0m [/sdf/model[@name=\"robot_aplus\"]/link[@name=\"base_footprint\"]/sensor[@name=\"lidar\"]/gz_frame_id:<data-string>:L302]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].\n",
+    "wall": 7928.237032888
+  },
+  "after": {
+    "returncode": 0,
+    "stdout": "\nRequesting state for world [aplus]...\n\nAvailable models:\n    - floor\n    - front_wall\n    - rear_wall\n    - left_wall\n    - right_wall\n",
+    "stderr": "",
+    "wall": 7932.79782182
+  }
+}

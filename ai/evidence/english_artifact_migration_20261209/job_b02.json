@@ -1,0 +1,66 @@
+[
+  {
+    "path": "ai/docs/trace_queue_contention_analysis.md",
+    "kind": "current_document",
+    "bytes": 10948,
+    "words": 1444,
+    "vietnamese_glyph_count": 453,
+    "original_sha256": "2a8ba0c676edc8c968028dae48933998a110b9cc5d9ad31a78817574c74ac100"
+  },
+  {
+    "path": "ai/docs/shutdown_owner_verification.md",
+    "kind": "current_document",
+    "bytes": 10056,
+    "words": 1359,
+    "vietnamese_glyph_count": 371,
+    "original_sha256": "f8410139e74b044eeff7d240791c99f394706c4381750e14ecfe781583dc2ea7"
+  },
+  {
+    "path": "ai/docs/independent_abort_timing_verification.md",
+    "kind": "current_document",
+    "bytes": 9275,
+    "words": 1312,
+    "vietnamese_glyph_count": 524,
+    "original_sha256": "5048327b7a3e6ee0f347b29e9e3e52ded04a8bead89f273ca97e1f7b38cb8c2e"
+  },
+  {
+    "path": "ai/docs/shutdown_contract_diagnosis.md",
+    "kind": "current_document",
+    "bytes": 8752,
+    "words": 1252,
+    "vietnamese_glyph_count": 395,
+    "original_sha256": "e536a8195fbde64160e69be4e38832e6277f35594cc8bfe5aa595a6dd046d42a"
+  },
+  {
+    "path": "ai/docs/stage_c_scope_inventory.md",
+    "kind": "current_document",
+    "bytes": 8148,
+    "words": 1189,
+    "vietnamese_glyph_count": 581,
+    "original_sha256": "7ce08cbc2dfa7072b666d8281b7c6e224140bdfec1625eab4ef503d4f5202dd4"
+  },
+  {
+    "path": "ai/docs/evidence_finalization_verification.md",
+    "kind": "current_document",
+    "bytes": 8111,
+    "words": 1130,
+    "vietnamese_glyph_count": 329,
+    "original_sha256": "28d4994569185382813fd1fa02201de0cc19daab08bb667be8c3f76a73b7f5ec"
+  },
+  {
+    "path": "ai/docs/supervisor_shutdown_verification.md",
+    "kind": "current_document",
+    "bytes": 7839,
+    "words": 1021,
+    "vietnamese_glyph_count": 323,
+    "original_sha256": "0ebd2ac049a2998e0aeefd82849dde102734055f1ebf1003bc50d3181fe96517"
+  },
+  {
+    "path": "ai/docs/stage_c_nav2_cleanup_and_policy_feedback.md",
+    "kind": "current_document",
+    "bytes": 8904,
+    "words": 1013,
+    "vietnamese_glyph_count": 362,
+    "original_sha256": "46542ee9e8fb3f3f7a8a2c001de03268d2f336b0b3a170abe92a7f784e9421ec"
+  }
+]

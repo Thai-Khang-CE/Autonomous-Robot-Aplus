@@ -1,0 +1,12 @@
+{"fixture_front_m": 1.1000672578811646, "expected_m": 1.1000421196747967, "scan_count": 360, "front_ray_rad": 0.008750930428504944, "scan_mae_m": 0.0016053144109432877, "scan_max_error_m": 0.0057907425142635915}
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:33153, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:37085, gz.msgs.Twist
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:37085, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:37085, gz.msgs.Twist
+
+{"phase": "pause_resume", "pass": true, "fault_wall": 18572.272623759, "pre_fault_odom_mps": 0.022979999998457793, "pre_fault_gazebo_mps": 0.024857142857144035, "stop_gazebo_wall_s": 0.00712924099934753, "stop_odom_wall_s": 0.14470107899978757, "post_fault_ground_travel_m": 0.00018100000000000017, "post_fault_odom_travel_m": 0.000566600000445954, "final_odom_mps": 9.107298248878237e-16, "status": "paused", "latched_pause_wall": 18572.279753, "pause_latch_from_fault_wall_s": 0.00712924099934753, "pause_wall_min_s": 0.0944500000005064, "pause_wall_max_s": 0.11470600000029663, "pause_duration_sim_s": 0.01100000000000012, "pause_fault_to_settled_odom_total_wall_s": 0.2116330390017538, "pause_fault_to_settled_odom_active_wall_min_s": 0.09692703900145716, "pause_fault_to_settled_odom_active_wall_max_s": 0.11718303900124738, "latched_pause_to_settled_odom_wall_s": 0.20450379800240626, "pause_wall_deadline_met": true, "pause_active_wall_deadline_met": true, "pause_sim_to_settled_odom_s": 0.03699999999999992, "latched_pause_ground_travel_m": 2.3000000000000017e-05, "first_resume_odom_mps": 2.249632771733623e-12, "next_resume_odom_mps": 2.2178005959494485e-12, "observed_resumed_sim_s": 0.33999999999999986}
+data: true

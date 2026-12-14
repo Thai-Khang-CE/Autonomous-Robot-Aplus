@@ -1,0 +1,250 @@
+{
+  "purpose": "Artifact-language migration verification, not new robot safety qualification",
+  "current_documents": 118,
+  "english_historical_companions": 43,
+  "immutable_records": 51,
+  "immutable_changed": [],
+  "untranslated_prose_findings": [
+    {
+      "path": "ai/evidence/b1b_navigation_gate_current_20261208/b1b_completion_review.before_handoff_update.en.md",
+      "line": 179,
+      "text": "assert 'C\u1eadp nh\u1eadt hi\u1ec7n h\u00e0nh (2026-12-08)' not in text"
+    },
+    {
+      "path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/pid_namespace_trace_verification.en.md",
+      "line": 3,
+      "text": "# PID/TID namespace v\u00e0 ftrace"
+    },
+    {
+      "path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/pid_namespace_trace_verification.en.md",
+      "line": 15,
+      "text": "## Supervisor v\u00e0 bridge mapping c\u00f2n BLOCKED"
+    }
+  ],
+  "verbatim_data_exceptions": [
+    {
+      "path": "ai/evidence/b1b_navigation_gate_current_20261208/b1b_completion_review.before_handoff_update.en.md",
+      "line": 176,
+      "reason": "Verbatim historical Python string identifier; explanatory English comment retained."
+    }
+  ],
+  "unexpected_tracked_changes": [],
+  "runtime_source_changed": false,
+  "companions": [
+    {
+      "path": "ai/evidence/b1b_navigation_gate_current_20261208/b1b_completion_review.before_handoff_update.en.md",
+      "sha256": "53d8061ba045dab4f78ecb07d9f62f1c58f4fbffa128469cb54e372668ec34d7",
+      "original_path": "ai/evidence/b1b_navigation_gate_current_20261208/b1b_completion_review.before_handoff_update.md"
+    },
+    {
+      "path": "ai/evidence/native_publish_wait_probe/moving_stop_peer_review.en.md",
+      "sha256": "505aafe3a0fe2e327c162532ac07f17cec98373d32fdf1549c34f15234f9086e",
+      "original_path": "ai/evidence/native_publish_wait_probe/moving_stop_peer_review.md"
+    },
+    {
+      "path": "ai/evidence/nav2_controller_review_20261209/rpp_candidate_design.en.md",
+      "sha256": "16ab968df4cf8f80ad6153e092480913e1bfea3790ec53780f48d1c9379df18d",
+      "original_path": "ai/evidence/nav2_controller_review_20261209/rpp_candidate_design.md"
+    },
+    {
+      "path": "ai/evidence/navigation_policy_pilots_20261208/phase_audit_correction.en.md",
+      "sha256": "0cf9a82794a35c9d656f92e68c7fe5ff54f2711298bcc0f02b1b92eaa0a633da",
+      "original_path": "ai/evidence/navigation_policy_pilots_20261208/phase_audit_correction.md"
+    },
+    {
+      "path": "ai/evidence/prearm_qualification/validator_correction.en.md",
+      "sha256": "20d7556a137f78dd3ec8306235370ed582108b2ac52bdda5df2fd2991a3fce4e",
+      "original_path": "ai/evidence/prearm_qualification/validator_correction.md"
+    },
+    {
+      "path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/b1b_completion_review.en.md",
+      "sha256": "e8b7820755a3c549b2100ae5bb9a757ffe46bda6eaaee550f9a553e456f896c7",
+      "original_path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/b1b_completion_review.md"
+    },
+    {
+      "path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/pid_namespace_trace_verification.en.md",
+      "sha256": "2dd436e01d6cc74c487d4f3cbc54f214dd1b1d6f34a425189d4418a186efbea6",
+      "original_path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/pid_namespace_trace_verification.md"
+    },
+    {
+      "path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/prearm_handoff_latency_remediation.en.md",
+      "sha256": "d09004b2f2921a6cba296df5d44206e6faec6f858cd26504ed1bd6e5f3820758",
+      "original_path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/prearm_handoff_latency_remediation.md"
+    },
+    {
+      "path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/prearm_reliability_qualification.en.md",
+      "sha256": "924694444b99b3ddf96a2c0a8ba64bf703764ca14f2e9060cb8e6c48adfe8a9e",
+      "original_path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/prearm_reliability_qualification.md"
+    },
+    {
+      "path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/runtime_latency_analysis.en.md",
+      "sha256": "0f412e286f333558a2657f4f78dd3b4fec9e6acbbc9753f05dd794cc289d8c41",
+      "original_path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/runtime_latency_analysis.md"
+    },
+    {
+      "path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/stage_c_current_completion_status.en.md",
+      "sha256": "2f24320adbfb07fb1369cfc7c88212493590265fa6cff4783371fba4254019a5",
+      "original_path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/stage_c_current_completion_status.md"
+    },
+    {
+      "path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/stage_c_execution_status.en.md",
+      "sha256": "279629b767c4b622199d736f40c2545c65aec95a86dd272577d68b439d79e481",
+      "original_path": "ai/evidence/runtime_prearm_stall_20261208/reports_before/stage_c_execution_status.md"
+    },
+    {
+      "path": "ai/evidence/safety_gate/README.en.md",
+      "sha256": "f1cec912ab669f2ce023ddc95d07463b767684976bdaf2db8092855351bd84b4",
+      "original_path": "ai/evidence/safety_gate/README.md"
+    },
+    {
+      "path": "ai/evidence/safety_gate/run_commands.en.md",
+      "sha256": "71b62749cfe6e1706dca323f21a9ced876447ba03f18d490c11688a4be4b0741",
+      "original_path": "ai/evidence/safety_gate/run_commands.md"
+    },
+    {
+      "path": "ai/evidence/stage_c_orderly_shutdown_20261207_01/chatgpt_progress_update.en.md",
+      "sha256": "8e3fc4e24958e19fc209d77c9541c4f0c57626b37a63e8081487d8fa160719f2",
+      "original_path": "ai/evidence/stage_c_orderly_shutdown_20261207_01/chatgpt_progress_update.md"
+    },
+    {
+      "path": "ai/evidence/stage_c_runtime_gate_update_20261207_01/commands_and_exit_codes.en.md",
+      "sha256": "40fb07f58db148ac1a3a9013f9f889485887992da1fa4c11984065b6f11df0f6",
+      "original_path": "ai/evidence/stage_c_runtime_gate_update_20261207_01/commands_and_exit_codes.md"
+    },
+    {
+      "path": "ai/evidence/subscription_recovery/bridge_delivery/README.en.md",
+      "sha256": "7aeceb75646d2748de7795de4f45248064c3aa565cfbfebab38e06dbd56a7584",
+      "original_path": "ai/evidence/subscription_recovery/bridge_delivery/README.md"
+    },
+    {
+      "path": "ai/evidence/supervisor_candidate_recovery/native_stack_fixture/offline_review.en.md",
+      "sha256": "3ef809ca99f87bc4394ac777675fe5ea87e24f39e0968e90a735f27682db513e",
+      "original_path": "ai/evidence/supervisor_candidate_recovery/native_stack_fixture/offline_review.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/chatgpt_review_disposition.en.md",
+      "sha256": "9286059cf21bf2efb26efa8a7ca695c0b05bec162f80c20366be0b6c0c00c6aa",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/chatgpt_review_disposition.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/old_command_delivery_latency_analysis.en.md",
+      "sha256": "c2ecc66b34d75ed7e6064089eac449a6231fa4ffe941b9f3b9fd986a0b303866",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/old_command_delivery_latency_analysis.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/old_prearm_reliability_decision.en.md",
+      "sha256": "c56c777d19e794ec2b3d59aa05b3e63c61fc07885a521713c4e826e5bca8efcb",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/old_prearm_reliability_decision.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/old_watchdog_refresh_verification.en.md",
+      "sha256": "814be98ec5d0dc40d6b523abd97981ad1bfb9629b341faabf2a79cae83d43694",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/old_watchdog_refresh_verification.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/remediation_report_before_fallback.en.md",
+      "sha256": "63bbea8780dcc87146a232799b3cff67e5fc79c75e6d928d7774d33b617ac535",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/remediation_report_before_fallback.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/b1b_completion_review.en.md",
+      "sha256": "53d2f253c9928664eb8463fd5b06fac0b1b1475b05d4c535145056c4f76aabc1",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/b1b_completion_review.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/prearm_reliability_qualification.en.md",
+      "sha256": "4bfc77e79aeaea8b41d5d017dd7a1ce62841435a9d730176b479ed765e1b2345",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/prearm_reliability_qualification.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/runtime_latency_analysis.en.md",
+      "sha256": "bd553d716604a702b1309fba76ae9feaf22920f1512329ec6cb58ed62c7a630c",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/runtime_latency_analysis.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/runtime_prearm_stall_analysis.en.md",
+      "sha256": "18934d98a4facb18fcecbbe9a10ead6a12d9cee1e29fef35180d474d9df3febf",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/runtime_prearm_stall_analysis.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/stage_c_current_completion_status.en.md",
+      "sha256": "b53584a7540608aa988d08e767b58bc8cf4c6df65d4d01087358badc24b0be67",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/stage_c_current_completion_status.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/stage_c_execution_status.en.md",
+      "sha256": "60c80a8432745385ef7b505e99bf3632fa0616b0c9d510703d80c180ce0af888",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before/stage_c_execution_status.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/b1b_completion_review.en.md",
+      "sha256": "b2a6160bc9360cb122e5f506bd092f40e0c7d4a48fd00d0be40e56daf2a1665e",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/b1b_completion_review.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/prearm_reliability_qualification.en.md",
+      "sha256": "df2737c5a8f91a526958e7fafe2fa6b2428f97e7756ae97610fbc8b07133ff80",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/prearm_reliability_qualification.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/runtime_latency_analysis.en.md",
+      "sha256": "a773319885a2da9ceb95e91d2e4051e74cdde2c6536c47b76e6efac94e264437",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/runtime_latency_analysis.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/runtime_prearm_stall_analysis.en.md",
+      "sha256": "ff9ee0e67258132955a07ec8c40ee07a1e60dc4e16cc538e8b4c05fda58d9cc5",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/runtime_prearm_stall_analysis.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/stage_c_current_completion_status.en.md",
+      "sha256": "a1620fcbd14b6694f7f0ae3bae62d6dc45dcf09a81ac5e7146e0697c2c0ec5f6",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/stage_c_current_completion_status.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/stage_c_execution_status.en.md",
+      "sha256": "cf797bcf8086d59eef085369184a64fed33cb6d6266de54b14ff0b26fb8ea041",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/report_snapshots_before_fallback_update/stage_c_execution_status.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/b1b_completion_review.en.md",
+      "sha256": "82fdeca16d95709f5f95eec1bd19feaaa0dc25290a2e869cde19690f5c6ae948",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/b1b_completion_review.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/closed_loop_readiness_decision.en.md",
+      "sha256": "0eea5311ec0ce70a241e50879422b5953ecddf9b3796f6d0621dac9205f4d22b",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/closed_loop_readiness_decision.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/controlled_navigation_acceptance.en.md",
+      "sha256": "d996989b8ca347973e5fc7ade352b5266a52c11334f28597b5348a8161a610c7",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/controlled_navigation_acceptance.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/policy_navigation_evaluation.en.md",
+      "sha256": "1d480441e01b10f5fe06d8e9fa2044fc0751a464b67a5e9eb77968112c0a7243",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/policy_navigation_evaluation.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/prearm_reliability_qualification.en.md",
+      "sha256": "8b986feb6c5c9b05e79081f5be0df31177465623ff6908a6b81ad5d2f12a51bd",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/prearm_reliability_qualification.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/runtime_latency_analysis.en.md",
+      "sha256": "7bcbfc1259412dd6d9928bf76c8a02926b1c1463c1a7337f9064c59329b15005",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/runtime_latency_analysis.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/stage_c_current_completion_status.en.md",
+      "sha256": "66afc75176570ef5e15a8dcf7dd6ed779254c9a3d83e764d72cb934497e0eaa2",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/stage_c_current_completion_status.md"
+    },
+    {
+      "path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/stage_c_execution_status.en.md",
+      "sha256": "f9e4d8ffef061575dd50f27db2368349209154482c43fa983d4da8f6eec84521",
+      "original_path": "ai/evidence/wsl_clock_rate_recovery_20261208/reports_before_gate_closure/stage_c_execution_status.md"
+    }
+  ]
+}

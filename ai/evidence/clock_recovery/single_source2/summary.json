@@ -1,0 +1,13 @@
+{
+  "duplicate_launch": false,
+  "clock_samples": {
+    "gz:/clock": 6615,
+    "gz:/world/aplus/clock": 6616,
+    "ros:/clock": 6606,
+    "watchdog": 568
+  },
+  "backward_or_invalid": [],
+  "clock_publishers_max": 1,
+  "nonzero_command_owner": false,
+  "watchdog_status_count": 568
+}

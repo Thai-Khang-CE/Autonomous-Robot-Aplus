@@ -1,0 +1,213 @@
+{
+  "job": "job_b03",
+  "status": "PASS",
+  "assigned_files": 8,
+  "completed_files": 8,
+  "scope": "Faithful in-place Vietnamese-to-English documentation translation only. No source, configuration, raw data, Overleaf, ROS, simulation, tests, commit or push actions.",
+  "backup_root": "/home/nvviet05/robot_aplus_ws/verification_artifacts/english_artifact_migration_20261209/originals",
+  "files": [
+    {
+      "path": "ai/docs/stage_c_scheduled_stop_verification.md",
+      "status": "PASS",
+      "original_sha256": "84dbc33a616e8b8174ff7d64d161fdc9d9bf1f65f2477326db185f60f92af4f8",
+      "translated_sha256": "ab58c3c71c280351fd4b107944f653845cd2c44e33791d8879255f268a1ddefd",
+      "original_lines": 37,
+      "translated_lines": 37,
+      "remaining_vietnamese_glyphs": 0,
+      "checks": {
+        "numeric_tokens": true,
+        "markdown_link_destinations": true,
+        "urls": true,
+        "inline_code": true,
+        "status_tokens": true,
+        "hashes": true,
+        "paths": true,
+        "backup_hash_matches_manifest": true,
+        "no_vietnamese_diacritics": true,
+        "line_count": true,
+        "blank_line_positions": true,
+        "code_fence_lines": true,
+        "existing_english_only_lines": true
+      }
+    },
+    {
+      "path": "ai/docs/run_01_evidence_finalization_review.md",
+      "status": "PASS",
+      "original_sha256": "da6e8b3a3f8199cb653f5ca3ce6223b57fae934250a59d0649b38624d188c0e1",
+      "translated_sha256": "bc345baf2958b65ed71c8e1ebabde115a635bec1e7336600ef8123131f63ca2e",
+      "original_lines": 44,
+      "translated_lines": 44,
+      "remaining_vietnamese_glyphs": 0,
+      "checks": {
+        "numeric_tokens": true,
+        "markdown_link_destinations": true,
+        "urls": true,
+        "inline_code": true,
+        "status_tokens": true,
+        "hashes": true,
+        "paths": true,
+        "backup_hash_matches_manifest": true,
+        "no_vietnamese_diacritics": true,
+        "line_count": true,
+        "blank_line_positions": true,
+        "code_fence_lines": true,
+        "existing_english_only_lines": true
+      }
+    },
+    {
+      "path": "ai/docs/gazebo_shutdown_lifecycle_analysis.md",
+      "status": "PASS",
+      "original_sha256": "cdf331a84ddc5be6e9d8904552398c3c73f8329622c025b0f73fad2544ced547",
+      "translated_sha256": "a992060efe6e150589bce25eeaf27e40ac3aaf7396132d901b6c669223bebcd6",
+      "original_lines": 60,
+      "translated_lines": 60,
+      "remaining_vietnamese_glyphs": 0,
+      "checks": {
+        "numeric_tokens": true,
+        "markdown_link_destinations": true,
+        "urls": true,
+        "inline_code": true,
+        "status_tokens": true,
+        "hashes": true,
+        "paths": true,
+        "backup_hash_matches_manifest": true,
+        "no_vietnamese_diacritics": true,
+        "line_count": true,
+        "blank_line_positions": true,
+        "code_fence_lines": true,
+        "existing_english_only_lines": true
+      }
+    },
+    {
+      "path": "ai/docs/motion_stop_verification.md",
+      "status": "PASS",
+      "original_sha256": "54cbcba36311cf9b1d8c5f51492ca698970782545eaf7ef46788d888b2c10f96",
+      "translated_sha256": "4278e80a09e4c27977cdbdeb9c47b3f68a6de5297c15b9e0b70a6923339b5d95",
+      "original_lines": 34,
+      "translated_lines": 34,
+      "remaining_vietnamese_glyphs": 0,
+      "checks": {
+        "numeric_tokens": true,
+        "markdown_link_destinations": true,
+        "urls": true,
+        "inline_code": true,
+        "status_tokens": true,
+        "hashes": true,
+        "paths": true,
+        "backup_hash_matches_manifest": true,
+        "no_vietnamese_diacritics": true,
+        "line_count": true,
+        "blank_line_positions": true,
+        "code_fence_lines": true,
+        "existing_english_only_lines": true
+      }
+    },
+    {
+      "path": "ai/docs/stage_c_nav2_runtime_stability.md",
+      "status": "PASS",
+      "original_sha256": "e89b903ebe22b25843c5ec2b9b18594a2758c59db5a27bd94ea699154ba8e997",
+      "translated_sha256": "ad552e7c40b68be8ded4d4b2ef424e859ff6e257aa533ac3030e0f90901be811",
+      "original_lines": 35,
+      "translated_lines": 35,
+      "remaining_vietnamese_glyphs": 0,
+      "checks": {
+        "numeric_tokens": true,
+        "markdown_link_destinations": true,
+        "urls": true,
+        "inline_code": true,
+        "status_tokens": true,
+        "hashes": true,
+        "paths": true,
+        "backup_hash_matches_manifest": true,
+        "no_vietnamese_diacritics": true,
+        "line_count": true,
+        "blank_line_positions": true,
+        "code_fence_lines": true,
+        "existing_english_only_lines": true
+      }
+    },
+    {
+      "path": "ai/docs/loopback_motion_acceptance.md",
+      "status": "PASS",
+      "original_sha256": "847822a8ecbeacd4e3353eb551106b4545b26b7a0108d16ec9cd479f6ed876e3",
+      "translated_sha256": "5ec2666d9d9e4b6d550c8ee5fc5207dee8c025bdd1fbddb5a847d0aff2bf4899",
+      "original_lines": 38,
+      "translated_lines": 38,
+      "remaining_vietnamese_glyphs": 0,
+      "checks": {
+        "numeric_tokens": true,
+        "markdown_link_destinations": true,
+        "urls": true,
+        "inline_code": true,
+        "status_tokens": true,
+        "hashes": true,
+        "paths": true,
+        "backup_hash_matches_manifest": true,
+        "no_vietnamese_diacritics": true,
+        "line_count": true,
+        "blank_line_positions": true,
+        "code_fence_lines": true,
+        "existing_english_only_lines": true
+      }
+    },
+    {
+      "path": "ai/docs/cooperative_shutdown_verification.md",
+      "status": "PASS",
+      "original_sha256": "888e0e345d437a8c9dbd410f92963b1eee32a9e49d288a9061d4447bb83c657b",
+      "translated_sha256": "86ad809f585f790339de6f64a5704151c9db3dafb1c375719d995ff0f62a423b",
+      "original_lines": 49,
+      "translated_lines": 49,
+      "remaining_vietnamese_glyphs": 0,
+      "checks": {
+        "numeric_tokens": true,
+        "markdown_link_destinations": true,
+        "urls": true,
+        "inline_code": true,
+        "status_tokens": true,
+        "hashes": true,
+        "paths": true,
+        "backup_hash_matches_manifest": true,
+        "no_vietnamese_diacritics": true,
+        "line_count": true,
+        "blank_line_positions": true,
+        "code_fence_lines": true,
+        "existing_english_only_lines": true
+      }
+    },
+    {
+      "path": "ai/docs/command_safety_verification.md",
+      "status": "PASS",
+      "original_sha256": "af9f3e0f14f3fb84cc5eb21d7ef0cd1a1daecf95d885edcc2d6aad0b72326c29",
+      "translated_sha256": "2bf9d75410addc131edb035b3879a4121ea1d4ca9952fb25bd016f172b09ad4f",
+      "original_lines": 26,
+      "translated_lines": 26,
+      "remaining_vietnamese_glyphs": 0,
+      "checks": {
+        "numeric_tokens": true,
+        "markdown_link_destinations": true,
+        "urls": true,
+        "inline_code": true,
+        "status_tokens": true,
+        "hashes": true,
+        "paths": true,
+        "backup_hash_matches_manifest": true,
+        "no_vietnamese_diacritics": true,
+        "line_count": true,
+        "blank_line_positions": true,
+        "code_fence_lines": true,
+        "existing_english_only_lines": true
+      }
+    }
+  ],
+  "git_diff_check": {
+    "status": "PASS",
+    "exit_code": 0,
+    "output": ""
+  },
+  "validation_notes": [
+    "All original English-only lines retained. The ASCII Vietnamese heading fragment sau was translated to after.",
+    "All numeric-token spellings and order, link destinations, URLs, inline code, status tokens, hashes, identified machine paths, line counts, blank-line positions and code-fence lines match the originals.",
+    "Vietnamese prose reviewed line by line; chronology, uncertainty, proposals and acceptance status retained."
+  ],
+  "issues": []
+}

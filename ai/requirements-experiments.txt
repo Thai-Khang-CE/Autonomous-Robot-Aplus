@@ -1,0 +1,4 @@
+-r requirements-lock.txt
+# Experiment search and explicit file locking
+optuna==5.1.0
+filelock==4.2.4

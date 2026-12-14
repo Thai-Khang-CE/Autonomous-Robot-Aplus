@@ -1,0 +1,538 @@
+{
+  "ros_gz_bridge": {
+    "origin_local_path": "/home/nvviet05/robot_aplus_ws/bridge_diagnostic/ros_gz_bridge",
+    "files": [
+      {
+        "path": "CHANGELOG.rst",
+        "sha256": "cc0b787ca95cd9ce30d60655ee6b00c2ef18d3a9aab4d2bd52e229044e31d1af"
+      },
+      {
+        "path": "CMakeLists.txt",
+        "sha256": "aee4724a2ea6a8505908db8a286f5dacce8a5fd23f6f264497c3c58c5ad0c8f1"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "path": "README.md",
+        "sha256": "91b3d69a3f7f33a68e6d905e037cbc1b944030b96599402444e9d9d62091eaa8"
+      },
+      {
+        "path": "bin/ros_gz_bridge_generate_factories",
+        "sha256": "347d4481a6b0000140bad694e78fdd6c82729504cda874cbcb8d91a915efce61"
+      },
+      {
+        "path": "bin/ros_gz_bridge_generate_tests",
+        "sha256": "b1fdefe508e4d4a81422136261b76fe9da599c6987a15f8d015680cb0f56bdac"
+      },
+      {
+        "path": "bin/ros_gz_bridge_markdown_table",
+        "sha256": "9dd53c57b478583a6d7d94ec8f8dff9e2264c0c986ccec65d8810413b0ac69b3"
+      },
+      {
+        "path": "images/bridge_image_exchange.png",
+        "sha256": "d144788f3c96b548609aebf9da29c69681401f50ad2aac3dbf792650538a9117"
+      },
+      {
+        "path": "include/ros_gz_bridge/bridge_config.hpp",
+        "sha256": "6d52e80593e040e0bbb696e822aef54b6cac0140db3e6abeabc9d883a71ad855"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/actuator_msgs.hpp",
+        "sha256": "1c01751cee0dc054e690dbe2485c4ca71f95af1599be362455da4414c348e6ca"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/builtin_interfaces.hpp",
+        "sha256": "f983bcc1f400cb709eed7e7cc3ad0c3e262f652269d82b9276cb4ca0a27ee513"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/geometry_msgs.hpp",
+        "sha256": "fab239c585d7388f4317d4eb5c5f23701fd968329143ad3a9d9fb5622d61c6d0"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/gps_msgs.hpp",
+        "sha256": "e2b59cf65cefb064c4edf89cc355db66f1c97599bef93b9e086918201900b211"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/marine_acoustic_msgs.hpp",
+        "sha256": "85746ff0819386b0f56874819ef6fefbb84e7da1017d411736db626b12564f68"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/nav_msgs.hpp",
+        "sha256": "f6448152bd9fcb0e79c4abfeff9963c094ed49229b609c7e499df5088a72e92d"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/rcl_interfaces.hpp",
+        "sha256": "b62951b58dc7eee37cb09895245f7ab673d8962108e49aa70de64767dfe06645"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/ros_gz_interfaces.hpp",
+        "sha256": "33cc43d49226f590a40fc390f6fc1ff2fdc349b6dac5138e8de512390e2de447"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/rosgraph_msgs.hpp",
+        "sha256": "70f8f267225c5346a252dc47bfef3e5d0868156f734c30aa2188bf693250c702"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/sensor_msgs.hpp",
+        "sha256": "5e1e848405b60205efbce49909caeeabe75fb1e98b91f64b40deb255a5fd7783"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/std_msgs.hpp",
+        "sha256": "c72a37dd04d6fb4bd91ae76ac5754d9fa4267d172661e3cf9ee5393b39c3c818"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/tf2_msgs.hpp",
+        "sha256": "03a94e09232426eb818da6607e8ef481884e844f5d5de63a01a6f06f5ba6a9cf"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/trajectory_msgs.hpp",
+        "sha256": "2f84754eec3ba64b442a665f982510d44cb91af5297c6c529c13fe413fc79add"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert/vision_msgs.hpp",
+        "sha256": "b117332b7656921aac2d7ad3e0b33462d99c28ddf2c5565acbbd7b39aabc1748"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert.hpp",
+        "sha256": "daa0a4e16ba94cd12dab2c08b4d89a8b17449ccade1a4cf70b3a71350c598f77"
+      },
+      {
+        "path": "include/ros_gz_bridge/convert_decl.hpp",
+        "sha256": "14063556510d4e904280b5aa790d0972231d80135a86e5c79788412ac8c64708"
+      },
+      {
+        "path": "include/ros_gz_bridge/ros_gz_bridge.hpp",
+        "sha256": "8b9ed721313433a5d1c799d24b2216b91f8144db4b1d3499cddbe5c74166440e"
+      },
+      {
+        "path": "launch/clock_bridge.launch",
+        "sha256": "6f9cf83b641ecacb606ed8a40e057b1fbc3c5bdbc0d444ee3e249dbb39576481"
+      },
+      {
+        "path": "launch/ros_gz_bridge.launch",
+        "sha256": "a296a4f655e64b7d521ead54b679940c02dcf09ea22741a237a11983b99e51c3"
+      },
+      {
+        "path": "launch/ros_gz_bridge.launch.py",
+        "sha256": "ffc354371c4f734106ed656fcced61e796a3e5acf690f8f8bea25a228fc15575"
+      },
+      {
+        "path": "package.xml",
+        "sha256": "be80cb1abab88fa4ac4b3b09b2996d6b0dc4fb43579a515d7018d52153e8f3b4"
+      },
+      {
+        "path": "resource/get_factory.cpp.em",
+        "sha256": "84c6a86835017f5e965fb409f38dd042004dbd45350f2fe26dcf7ac1dcebcbe5"
+      },
+      {
+        "path": "resource/get_mappings.cpp.em",
+        "sha256": "0f8a38a978f54095a3bed9ee19c8d9c5582bdf1c0d202c5644ccf32947fd0d8c"
+      },
+      {
+        "path": "resource/pkg_factories.cpp.em",
+        "sha256": "fa167cbb216191177c86050bdd30e5fa95e94cf992690b2eb50287bc069c0c9e"
+      },
+      {
+        "path": "resource/pkg_factories.hpp.em",
+        "sha256": "5f39559457c077ab55267eb2009c6c2a007037fbdfd83c2ed9a6cce2ace8f172"
+      },
+      {
+        "path": "resource/ros_gz_bridge",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "ros_gz_bridge/__init__.py",
+        "sha256": "bee7b1c0d2486eb386e18943af906465da532ee333f63fbe32736b9699c1c11e"
+      },
+      {
+        "path": "ros_gz_bridge/actions/__init__.py",
+        "sha256": "1dc01ca73a1803532edd43e4f7b5183350958d30e093db8fe7457d230be4369d"
+      },
+      {
+        "path": "ros_gz_bridge/actions/ros_gz_bridge.py",
+        "sha256": "bfda05893c15e1e3eee06a931ac4696368ca40fb08edc7300dfc39ee0a581b54"
+      },
+      {
+        "path": "ros_gz_bridge/mappings.py",
+        "sha256": "e567ad91689da6708b7ef07b8c984e7b522f041deb763450df212be23a9afb23"
+      },
+      {
+        "path": "setup.cfg",
+        "sha256": "6e20d436d3bf6deb72569cfa5d337a6fb09eb640ab432713fb53506e7f9d784e"
+      },
+      {
+        "path": "src/bridge_config.cpp",
+        "sha256": "0f300e56260438210239e467dcdbcaef4e6c9456b72209ee21d6a814a895a3d2"
+      },
+      {
+        "path": "src/bridge_handle.cpp",
+        "sha256": "db7ace763c852575580f0f37246d61387150f953a0bcb81c7e2b5966d1b6965f"
+      },
+      {
+        "path": "src/bridge_handle.hpp",
+        "sha256": "28dcac8c4e0336c08a62749b73fc4e0a528ff2dcba89709fbc5d1d22e7943d3a"
+      },
+      {
+        "path": "src/bridge_handle_gz_to_ros.cpp",
+        "sha256": "fad25926006c0d015aa557f70a27a6220fb5782cb1a9728588f292865bfdb4f7"
+      },
+      {
+        "path": "src/bridge_handle_gz_to_ros.hpp",
+        "sha256": "8bd71e8ce8d58ad2ea157463e67b84ed144d9e9ede9e893ee3c0e6f941574358"
+      },
+      {
+        "path": "src/bridge_handle_gz_to_ros_parameters.hpp",
+        "sha256": "09ba169c4a4e93a2111eaa374d7e4ecf38982567b4d6f68454c5ddd3c50ffe44"
+      },
+      {
+        "path": "src/bridge_handle_ros_to_gz.cpp",
+        "sha256": "6367b1828b62c9e23448119b0c23ce514ecf5574f6ddabf3ba0ffef18a08b5f2"
+      },
+      {
+        "path": "src/bridge_handle_ros_to_gz.hpp",
+        "sha256": "dd463edc765521aeec0f78f7cd6433a6eda1fcf91dabf5f878d228780a6def9e"
+      },
+      {
+        "path": "src/bridge_types.cpp",
+        "sha256": "247efe3a5a8fd7302b46812cc4a35acaf6b74f838e629f5e40d84157db48ba9c"
+      },
+      {
+        "path": "src/convert/actuator_msgs.cpp",
+        "sha256": "f84a857f59b0d9cad4d3008d8338d4b3e631b04447aac42875d1fb86759f6a20"
+      },
+      {
+        "path": "src/convert/builtin_interfaces.cpp",
+        "sha256": "54d1cfa39e25c94726d02a3a41f6e4398195f169b2c9d02872ca35b381b80414"
+      },
+      {
+        "path": "src/convert/geometry_msgs.cpp",
+        "sha256": "70e8c37b45af45f4b58991dfd9f7cdeb993864c46845a983779c7bf27525ca80"
+      },
+      {
+        "path": "src/convert/gps_msgs.cpp",
+        "sha256": "0144a38dc6e55f20818f9f56fd76656b64c2eccaa1e32e5162ef63a6562c1382"
+      },
+      {
+        "path": "src/convert/marine_acoustic_msgs.cpp",
+        "sha256": "2c5aac54063295466a09669e08b940b35c07415e262ae664efa0ee599edf19bc"
+      },
+      {
+        "path": "src/convert/nav_msgs.cpp",
+        "sha256": "f6b59f9ccf99a008f594be69cf5ef6adbf9a705acccc5ddf769ef52f22656e2b"
+      },
+      {
+        "path": "src/convert/rcl_interfaces.cpp",
+        "sha256": "dc768c9e86ed95df98f37015db42b673f13c43f051535794e3386add624b637a"
+      },
+      {
+        "path": "src/convert/rcl_interfaces_TEST.cpp",
+        "sha256": "8f4410ab601ef8b01281fbe26e41b1a4c6f7c72bf4cfe1087199bec09213dfc2"
+      },
+      {
+        "path": "src/convert/ros_gz_interfaces.cpp",
+        "sha256": "989df81eb84b0c8b4151b5b8631d880a4cc7b71dbd254e2ea3df88e0472bffbf"
+      },
+      {
+        "path": "src/convert/ros_gz_interfaces_TEST.cpp",
+        "sha256": "7fcf7591257c5b4788a4094802825191dbd58e8e4f9d0dd1b791135382267a51"
+      },
+      {
+        "path": "src/convert/rosgraph_msgs.cpp",
+        "sha256": "bc95978bb106fb3c4acbb4e3d26a600738b9f78995c9961e551c5de635b9f1ea"
+      },
+      {
+        "path": "src/convert/sensor_msgs.cpp",
+        "sha256": "cf6653658f483062a70b1b0e881f3880a47d430736323b4c8d8e726249664024"
+      },
+      {
+        "path": "src/convert/sensor_msgs_TEST.cpp",
+        "sha256": "883f9327ffaaa333b6f9a66684881044e638d53c73d3e457d2804c0fdcf40f83"
+      },
+      {
+        "path": "src/convert/std_msgs.cpp",
+        "sha256": "5173124e5e5d015a9b6e6ad8af7db40dc1cfee25b0c95b8726febd1118941534"
+      },
+      {
+        "path": "src/convert/tf2_msgs.cpp",
+        "sha256": "ba7e81bc7276368434c99f3f6857eab3a4fb76e94ea2f93f9b559a187b03f754"
+      },
+      {
+        "path": "src/convert/trajectory_msgs.cpp",
+        "sha256": "d4b51ade0977efa8adbe7fe14614119723365be56d61590f4efbc1bbc1e480b0"
+      },
+      {
+        "path": "src/convert/utils.cpp",
+        "sha256": "2092bea046af6c50c9ad8b31145dec165ce4a1f677d93c899fc0c1374489602f"
+      },
+      {
+        "path": "src/convert/utils.hpp",
+        "sha256": "7c8663378722f94e9156b00298afae35db3b96a3200b2effb784c9edf89693de"
+      },
+      {
+        "path": "src/convert/vision_msgs.cpp",
+        "sha256": "2572002809ab630c7fcf03fb8aa15d49540d8110da0ef29dfa60b063f299e6b8"
+      },
+      {
+        "path": "src/delivery_trace.hpp",
+        "sha256": "b54d7b9596a7690b576e0517ef19306b9cc2976c60d8f904bdd5e2d7baac4c8b"
+      },
+      {
+        "path": "src/factory.hpp",
+        "sha256": "f3a28c2097df3bfd5de1c8cea7eddf0ce4426ae7e53eb01106c73e7be3f2fd34"
+      },
+      {
+        "path": "src/factory_interface.cpp",
+        "sha256": "4f81959d78a74cc83d29d049d32ec06c3fffe4da7c003304fe7145f1312cbc93"
+      },
+      {
+        "path": "src/factory_interface.hpp",
+        "sha256": "b1a5f2ca9ea6426dd154f3220c1ea7c20eb634a0f4a01d7d38fe2c6193c18bb4"
+      },
+      {
+        "path": "src/get_factory.hpp",
+        "sha256": "65cc7b9dbb5b4305cee8828586fe350c759ba4e35da06d7a6f08f713adea87bc"
+      },
+      {
+        "path": "src/get_mappings.hpp",
+        "sha256": "0cfccf3d0d3d02a5d60e87f068e7ce3d8cc026594664f6eb9fe2216bb1736e65"
+      },
+      {
+        "path": "src/parameter_bridge.cpp",
+        "sha256": "5ea7a567e6c734f586dadfdcfff8d70b44524e2a95c4ff39dd34f5e5f407d705"
+      },
+      {
+        "path": "src/ros_gz_bridge.cpp",
+        "sha256": "a0fe0872ae36c1037ce287f3c04cc108682086e63142b75b53b74074097c4168"
+      },
+      {
+        "path": "src/service_factories/ros_gz_interfaces.cpp",
+        "sha256": "6e83ac5ff6eeb525cd2f14ffe47d028447309e5c14625caf42c4dad63849416f"
+      },
+      {
+        "path": "src/service_factories/ros_gz_interfaces.hpp",
+        "sha256": "84f149a49fdec718961f362f784cc90cedfc5e2a44defee77830795aea367e7e"
+      },
+      {
+        "path": "src/service_factory.hpp",
+        "sha256": "e548af3c25b7f663e5d95b278fa2e0eb8d9f81ae417a95e3220be3fe0b946952"
+      },
+      {
+        "path": "src/service_factory_interface.cpp",
+        "sha256": "36f124c5cfe1d8a57bc5beef4d09980444090efabaf2655df2673aa8b9f29634"
+      },
+      {
+        "path": "src/service_factory_interface.hpp",
+        "sha256": "7cbdc41c9ff56d50a9665f86e6f28260af812d55bf088408d6d2746bf91045da"
+      },
+      {
+        "path": "src/static_bridge.cpp",
+        "sha256": "1006c30694851e373d167c71e6bb32ce66cc0f47c768e2ab24cb331cb596f264"
+      },
+      {
+        "path": "test/bridge_config.cpp",
+        "sha256": "270f1f12c277d43f94e52533a7f047431e71963ee0e2af301ff0c777c9d488a2"
+      },
+      {
+        "path": "test/config/empty.yaml",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "test/config/frame_id.yaml",
+        "sha256": "2b6820d601ee7027cf879b0754213da261f26197c70c4fb03fa5449b1734046a"
+      },
+      {
+        "path": "test/config/full.yaml",
+        "sha256": "82edfb0675f77d548ddb2a1d09365f258026d44dc510fdccf003820087926a4b"
+      },
+      {
+        "path": "test/config/invalid.yaml",
+        "sha256": "2c6e1a90793b3a5b82d492f7994ac95bc9c0a7a2863fef6338c81e90de6ad6f3"
+      },
+      {
+        "path": "test/config/invalid_qos.yaml",
+        "sha256": "361dbd199954a72098224703376b5728399d673313515bff71b02dd5f7f52c66"
+      },
+      {
+        "path": "test/config/minimum.yaml",
+        "sha256": "1be0f7a8a5ba3a7680ad47c07da182583a995c88801352c50353f42f09a72049"
+      },
+      {
+        "path": "test/config/qos.yaml",
+        "sha256": "dbe1c51c075a86b3f80f394dd59b41c6eb0d6d820cf9292ef57f8c489601527e"
+      },
+      {
+        "path": "test/config/test-config.yaml",
+        "sha256": "653431adb325e2208550362be5c084e37ee50be06a673cd33304f65f15b24b30"
+      },
+      {
+        "path": "test/launch/test_gz_server.launch.py",
+        "sha256": "ad38dcda402653bc2f41a6fb2032ec6f1a5bc3bf3a9c9936d4860ae2720678cf"
+      },
+      {
+        "path": "test/launch/test_gz_subscriber.launch.py",
+        "sha256": "8fa22f15ec0d0f32dc7ee2f38e80eb6f54eec8af1ac8b24881520e665b050870"
+      },
+      {
+        "path": "test/launch/test_launch_action.launch",
+        "sha256": "dbb7b95228319815182e28295432712b1829b7f775259e2b32b6e9e83d3adac5"
+      },
+      {
+        "path": "test/launch/test_launch_action.launch.py",
+        "sha256": "3805045f324e4c77fa6c2cee58656d03cd1060befd4b8948ae337250ba01c975"
+      },
+      {
+        "path": "test/launch/test_launch_action_classic.launch",
+        "sha256": "555ffa50295a7472e3b6af41f3f546013cb14389cbc5010033e0ccc4fd0c306a"
+      },
+      {
+        "path": "test/launch/test_launch_action_classic.launch.py",
+        "sha256": "c1a36d87d900cfe423648781327579693a20837dae0e28fa60b3cb4ecb528605"
+      },
+      {
+        "path": "test/launch/test_ros_subscriber.launch.py",
+        "sha256": "bf48be65cc170c89888a7cf34cfde5a52be1888d5f768558b6fc8737b9ae5cd3"
+      },
+      {
+        "path": "test/resource/gz_publisher.cpp.em",
+        "sha256": "59fd177682922a49f311d390babdb7782e3d6fe75c4587ac4040d40853ed8026"
+      },
+      {
+        "path": "test/resource/gz_subscriber.cpp.em",
+        "sha256": "3ab832ea2c41860d193182c6983ae6ee61171a5ce9445c832f3ab3b8396a592e"
+      },
+      {
+        "path": "test/resource/ros_pkg_subscriber.cpp.em",
+        "sha256": "60f2447ee2f25bd78180ce5a9489df66e94ae05c80b64e1fb0abf68a176a8ca2"
+      },
+      {
+        "path": "test/resource/ros_publisher.cpp.em",
+        "sha256": "535080a9706f8cfe64c4ffb687afe994c0ec69327d19aecce9ac8eb94d9973a2"
+      },
+      {
+        "path": "test/serverclient/gz_server.cpp",
+        "sha256": "e8f7c9cf45b3e6e634b5121014281d802ca558b154cc469234e867cfed860045"
+      },
+      {
+        "path": "test/serverclient/ros_client.cpp",
+        "sha256": "bb8f9985a8296f68adfd06d4678e659812ff5328bce68d511e9d07f80fad9fc0"
+      },
+      {
+        "path": "test/subscribers/launch_action_subscriber.cpp",
+        "sha256": "2faf2382d0def4aee912ea6e5b56adecb658f419907354843401924da131dced"
+      },
+      {
+        "path": "test/subscribers/ros_subscriber/ros_gz_interfaces_subscriber.cpp",
+        "sha256": "c14ec5cc7e9e2b203855b8db64648f2ac2eaf1dc050570b71d1db59f2ced6b84"
+      },
+      {
+        "path": "test/subscribers/ros_subscriber.cpp",
+        "sha256": "a006bc3dce734eb49bb3d4e6316661f34970830f57f10b1d9b203ed95a7a92c1"
+      },
+      {
+        "path": "test/subscribers/ros_subscriber.hpp",
+        "sha256": "7365dbf37e5ac43756b39b2e3aa5c7fc0e53ca03a046d3f75ab039ccbd3c2a01"
+      },
+      {
+        "path": "test/test_gid_filtering.cpp",
+        "sha256": "ed019ff4eda1959ed614890db14ea407b2ab1baff67860f6582b1acfeb71c5c4"
+      },
+      {
+        "path": "test/utils/gz_test_msg.cpp",
+        "sha256": "1517511140e97903c684fffd93b60dd565619cdb83ab3918798c44e48bfd67f1"
+      },
+      {
+        "path": "test/utils/gz_test_msg.hpp",
+        "sha256": "015ec704c6a5cfcad5273bfc59ce8df6fee14ab654b33acdb685f59115f80741"
+      },
+      {
+        "path": "test/utils/ros_test_msg.cpp",
+        "sha256": "42b28d872a323a3998733ff80009656be36a8e2242efc4efc1aaa3a5432fcc2c"
+      },
+      {
+        "path": "test/utils/ros_test_msg.hpp",
+        "sha256": "d671ead755fee3bc6924489e19d664bd2a90f486e9e0c02df23ebda959fb469d"
+      },
+      {
+        "path": "test/utils/test_utils.hpp",
+        "sha256": "6a07ad9c64a674793d8ec44240864722bf2f70062387c467d6a37785dd94bf51"
+      }
+    ],
+    "license": "Apache-2.0; original source headers preserved"
+  },
+  "nav2_lifecycle_manager": {
+    "origin_local_path": "/home/nvviet05/robot_aplus_ws/verification_artifacts/stage_c_nav2_lifecycle_fix_20261207_01/src/nav2_lifecycle_manager",
+    "files": [
+      {
+        "path": "CHANGELOG.rst",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "CMakeLists.txt",
+        "sha256": "40b47100f6ad15231500fb058db4bdb2d788a58bc1ee413152f5bf6736e1c072"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "path": "README.md",
+        "sha256": "703dcee6e2f38d29ab42fc28d627fbdd267687d1057c7300495bb349df884ea6"
+      },
+      {
+        "path": "doc/diagram_lifecycle_manager.JPG",
+        "sha256": "10720dba88fcdcc48555b295dc05e084eff96e0fe6055ea683b9c5e178e49ef8"
+      },
+      {
+        "path": "doc/uml_lifecycle_manager.JPG",
+        "sha256": "9d78620a3b7b5386d4fa907726900aba0c28b721477fec5a301df9a8fca3ea44"
+      },
+      {
+        "path": "include/nav2_lifecycle_manager/lifecycle_manager.hpp",
+        "sha256": "8dd3ca4fd667b86c3df7fa0ea1038fb583accf1e1cf7588cc71cc7f7a1175c83"
+      },
+      {
+        "path": "include/nav2_lifecycle_manager/lifecycle_manager_client.hpp",
+        "sha256": "98a0bcc0fa9e8bae0186a69db31402d88ecac8b5fed47cfcad0f301236872399"
+      },
+      {
+        "path": "package.xml",
+        "sha256": "a8a522e93e4621a49987a78ed839f872865f833487e3f28969346f27d1ec2a93"
+      },
+      {
+        "path": "src/lifecycle_manager.cpp",
+        "sha256": "b1e5de048982ebb4796114c9c82630277193d80e4ed98220c65460f26abc4a3a"
+      },
+      {
+        "path": "src/lifecycle_manager_client.cpp",
+        "sha256": "c2669e2e8d7bcf119b0a1956b15fb1eba6d1cf0b7a96b15af309f60987ed5c2a"
+      },
+      {
+        "path": "src/main.cpp",
+        "sha256": "1ddf78b83090bf7e2bff3d9b6caf48cba3797c6401e1719ee574bf6190d501b2"
+      },
+      {
+        "path": "test/CMakeLists.txt",
+        "sha256": "9da0cbecb0794b2d93ad39fc6ec9084327a9c1c352f3fbc02cb1969e8036a775"
+      },
+      {
+        "path": "test/launch_bond_test.py",
+        "sha256": "cb2d4974479711bfd73b4b9236abe74c523a9b5545cd25ed44fbc975808563ed"
+      },
+      {
+        "path": "test/launch_lifecycle_test.py",
+        "sha256": "3db49dcaacaf596fd0ed6b35206cee3ad709d5d63afe09a7f2271b6acd11dfdd"
+      },
+      {
+        "path": "test/test_bond.cpp",
+        "sha256": "767131c3692de0e69c9c6b16de84b18f08b288097f6fe718e13db342161e6eb6"
+      },
+      {
+        "path": "test/test_lifecycle_manager.cpp",
+        "sha256": "63d19bbcc095a5264e272243d89110afe221ea553ac9e7391fac8e07d034d258"
+      }
+    ],
+    "license": "Apache-2.0; original source headers preserved"
+  }
+}

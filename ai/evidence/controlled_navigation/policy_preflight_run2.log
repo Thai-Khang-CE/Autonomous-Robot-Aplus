@@ -1,0 +1,9 @@
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:40843, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:33513, gz.msgs.Twist
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:33513, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:33513, gz.msgs.Twist
+{"phase": "preflight", "pass": true, "scan_count": 360}

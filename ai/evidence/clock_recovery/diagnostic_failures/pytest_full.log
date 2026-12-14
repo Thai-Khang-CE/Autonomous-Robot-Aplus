@@ -1,0 +1,480 @@
+
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.5.5 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+Traceback (most recent call last):  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/lib/python3/dist-packages/pytest/__main__.py", line 5, in <module>
+    raise SystemExit(pytest.console_main())
+  File "/usr/lib/python3/dist-packages/_pytest/config/__init__.py", line 192, in console_main
+    code = main()
+  File "/usr/lib/python3/dist-packages/_pytest/config/__init__.py", line 169, in main
+    ret: Union[ExitCode, int] = config.hook.pytest_cmdline_main(
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 318, in pytest_cmdline_main
+    return wrap_session(config, _main)
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 271, in wrap_session
+    session.exitstatus = doit(config, session) or 0
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 324, in _main
+    config.hook.pytest_collection(session=session)
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 335, in pytest_collection
+    session.perform_collect()
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 656, in perform_collect
+    rep = collect_one_node(self)
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 547, in collect_one_node
+    rep: CollectReport = ihook.pytest_make_collect_report(collector=collector)
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 372, in pytest_make_collect_report
+    call = CallInfo.from_call(lambda: list(collector.collect()), "collect")
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 341, in from_call
+    result: Optional[TResult] = func()
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 372, in <lambda>
+    call = CallInfo.from_call(lambda: list(collector.collect()), "collect")
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 749, in collect
+    for x in self._collectfile(path):
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 602, in _collectfile
+    return ihook.pytest_collect_file(file_path=fspath, parent=self)  # type: ignore[no-any-return]
+  File "/usr/lib/python3/dist-packages/_pytest/config/compat.py", line 66, in fixed_hook
+    return hook(**kw)
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/usr/lib/python3/dist-packages/_pytest/python.py", line 215, in pytest_collect_file
+    module: Module = ihook.pytest_pycollect_makemodule(
+  File "/usr/lib/python3/dist-packages/_pytest/config/compat.py", line 66, in fixed_hook
+    return hook(**kw)
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/launch_testing/pytest/hooks.py", line 229, in pytest_pycollect_makemodule
+    return _pytest_pycollect_makemodule(path, parent)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/launch_testing/pytest/hooks.py", line 233, in _pytest_pycollect_makemodule
+    entrypoint = find_launch_test_entrypoint(path)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/launch_testing/pytest/hooks.py", line 193, in find_launch_test_entrypoint
+    module = import_path(path_obj, root=None)
+  File "/usr/lib/python3/dist-packages/_pytest/pathlib.py", line 567, in import_path
+    importlib.import_module(module_name)
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "/usr/lib/python3/dist-packages/_pytest/assertion/rewrite.py", line 186, in exec_module
+    exec(co, module.__dict__)
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/tests/test_navigation_env.py", line 7, in <module>
+    from stable_baselines3.common.env_checker import check_env as sb3_check_env
+  File "/home/nvviet05/robot_aplus_env/ai-venv/lib/python3.12/site-packages/stable_baselines3/__init__.py", line 3, in <module>
+    from stable_baselines3.a2c import A2C
+  File "/home/nvviet05/robot_aplus_env/ai-venv/lib/python3.12/site-packages/stable_baselines3/a2c/__init__.py", line 1, in <module>
+    from stable_baselines3.a2c.a2c import A2C
+  File "/home/nvviet05/robot_aplus_env/ai-venv/lib/python3.12/site-packages/stable_baselines3/a2c/a2c.py", line 8, in <module>
+    from stable_baselines3.common.on_policy_algorithm import OnPolicyAlgorithm
+  File "/home/nvviet05/robot_aplus_env/ai-venv/lib/python3.12/site-packages/stable_baselines3/common/on_policy_algorithm.py", line 10, in <module>
+    from stable_baselines3.common.base_class import BaseAlgorithm
+  File "/home/nvviet05/robot_aplus_env/ai-venv/lib/python3.12/site-packages/stable_baselines3/common/base_class.py", line 19, in <module>
+    from stable_baselines3.common.env_util import is_wrapped
+  File "/home/nvviet05/robot_aplus_env/ai-venv/lib/python3.12/site-packages/stable_baselines3/common/env_util.py", line 7, in <module>
+    from stable_baselines3.common.atari_wrappers import AtariWrapper
+  File "/home/nvviet05/robot_aplus_env/ai-venv/lib/python3.12/site-packages/stable_baselines3/common/atari_wrappers.py", line 10, in <module>
+    import cv2
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_env/ai-venv/lib/python3.12/site-packages/numpy/core/_multiarray_umath.py", line 46, in __getattr__
+    raise ImportError(msg)
+ImportError: 
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.5.5 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+
+....................................................................F... [ 49%]
+......................................................................EE [ 99%]
+E                                                                        [100%]
+==================================== ERRORS ====================================
+___________ ERROR at setup of test_frozen_holdout_detects_tampering ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b165843ffb0>
+
+    @pytest.fixture
+    def week10(monkeypatch):
+        from pathlib import Path
+        monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+>       return import_module("week10")
+
+ai/tests/test_week10_protocol.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+ai/scripts/week10.py:24: in <module>
+    from robot_aplus_rl.evaluation import evaluate_on_scenarios, summarise
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Episode-level evaluation on fixed scenario lists and metric aggregation.
+    
+    Metrics (computed only from recorded episodes):
+        success_rate   SR = N_success / N
+        collision_rate CR = N_collision / N
+        timeout_rate   N_timeout / N
+        spl_approx     mean_i S_i * L_i / max(P_i, L_i), with L_i the APPROXIMATE shortest
+                       collision-free path length from robot_aplus_rl.planning.reference_path
+    """
+    
+    from __future__ import annotations
+    
+    import json
+    import math
+    from pathlib import Path
+    
+    import numpy as np
+>   import pandas as pd
+E   ModuleNotFoundError: No module named 'pandas'
+
+ai/src/robot_aplus_rl/evaluation.py:18: ModuleNotFoundError
+______________ ERROR at setup of test_budget_and_safety_objective ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b1658295730>
+
+    @pytest.fixture
+    def week10(monkeypatch):
+        from pathlib import Path
+        monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+>       return import_module("week10")
+
+ai/tests/test_week10_protocol.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+ai/scripts/week10.py:24: in <module>
+    from robot_aplus_rl.evaluation import evaluate_on_scenarios, summarise
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Episode-level evaluation on fixed scenario lists and metric aggregation.
+    
+    Metrics (computed only from recorded episodes):
+        success_rate   SR = N_success / N
+        collision_rate CR = N_collision / N
+        timeout_rate   N_timeout / N
+        spl_approx     mean_i S_i * L_i / max(P_i, L_i), with L_i the APPROXIMATE shortest
+                       collision-free path length from robot_aplus_rl.planning.reference_path
+    """
+    
+    from __future__ import annotations
+    
+    import json
+    import math
+    from pathlib import Path
+    
+    import numpy as np
+>   import pandas as pd
+E   ModuleNotFoundError: No module named 'pandas'
+
+ai/src/robot_aplus_rl/evaluation.py:18: ModuleNotFoundError
+___________ ERROR at setup of test_invalid_approximate_path_excluded ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b16bf3e87d0>
+
+    @pytest.fixture
+    def week10(monkeypatch):
+        from pathlib import Path
+        monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+>       return import_module("week10")
+
+ai/tests/test_week10_protocol.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap>:488: in _call_with_frames_removed
+    ???
+ai/scripts/week10.py:24: in <module>
+    from robot_aplus_rl.evaluation import evaluate_on_scenarios, summarise
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """Episode-level evaluation on fixed scenario lists and metric aggregation.
+    
+    Metrics (computed only from recorded episodes):
+        success_rate   SR = N_success / N
+        collision_rate CR = N_collision / N
+        timeout_rate   N_timeout / N
+        spl_approx     mean_i S_i * L_i / max(P_i, L_i), with L_i the APPROXIMATE shortest
+                       collision-free path length from robot_aplus_rl.planning.reference_path
+    """
+    
+    from __future__ import annotations
+    
+    import json
+    import math
+    from pathlib import Path
+    
+    import numpy as np
+>   import pandas as pd
+E   ModuleNotFoundError: No module named 'pandas'
+
+ai/src/robot_aplus_rl/evaluation.py:18: ModuleNotFoundError
+=================================== FAILURES ===================================
+____________________________ test_render_rgb_array _____________________________
+
+cfg = EnvConfig(robot_radius=0.18, max_linear_velocity=0.35, max_angular_velocity=1.5, world_size=6.0, goal_tolerance=0.25, ...min_start_goal_distance=2.0, start_clearance=0.15, goal_clearance=0.05, planning_resolution=0.05, planning_margin=0.03)
+
+    def test_render_rgb_array(cfg):
+        env = Navigation2DEnv(cfg, render_mode="rgb_array")
+        env.reset(seed=1)
+        env.step(FORWARD)
+>       img = env.render()
+
+ai/tests/test_navigation_env.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ai/src/robot_aplus_rl/navigation_env.py:192: in render
+    from robot_aplus_rl.visualization import render_rgb
+ai/src/robot_aplus_rl/visualization.py:5: in <module>
+    import matplotlib
+/usr/lib/python3/dist-packages/matplotlib/__init__.py:113: in <module>
+    from . import _api, _version, cbook, _docstring, rcsetup
+/usr/lib/python3/dist-packages/matplotlib/rcsetup.py:27: in <module>
+    from matplotlib.colors import Colormap, is_color_like
+/usr/lib/python3/dist-packages/matplotlib/colors.py:56: in <module>
+    from matplotlib import _api, _cm, cbook, scale
+/usr/lib/python3/dist-packages/matplotlib/scale.py:22: in <module>
+    from matplotlib.ticker import (
+/usr/lib/python3/dist-packages/matplotlib/ticker.py:138: in <module>
+    from matplotlib import transforms as mtransforms
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    """
+    Matplotlib includes a framework for arbitrary geometric
+    transformations that is used determine the final position of all
+    elements drawn on the canvas.
+    
+    Transforms are composed into trees of `TransformNode` objects
+    whose actual value depends on their children.  When the contents of
+    children change, their parents are automatically invalidated.  The
+    next time an invalidated transform is accessed, it is recomputed to
+    reflect those changes.  This invalidation/caching approach prevents
+    unnecessary recomputations of transforms, and contributes to better
+    interactive performance.
+    
+    For example, here is a graph of the transform tree used to plot data
+    to the graph:
+    
+    .. image:: ../_static/transforms.png
+    
+    The framework can be used for both affine and non-affine
+    transformations.  However, for speed, we want to use the backend
+    renderers to perform affine transformations whenever possible.
+    Therefore, it is possible to perform just the affine or non-affine
+    part of a transformation on a set of data.  The affine is always
+    assumed to occur after the non-affine.  For any transform::
+    
+      full transform == non-affine part + affine part
+    
+    The backends are not expected to handle non-affine transformations
+    themselves.
+    
+    See the tutorial :doc:`/tutorials/advanced/transforms_tutorial` for examples
+    of how to use transforms.
+    """
+    
+    # Note: There are a number of places in the code where we use `np.min` or
+    # `np.minimum` instead of the builtin `min`, and likewise for `max`.  This is
+    # done so that `nan`s are propagated, instead of being silently dropped.
+    
+    import copy
+    import functools
+    import textwrap
+    import weakref
+    import math
+    
+    import numpy as np
+    from numpy.linalg import inv
+    
+    from matplotlib import _api
+>   from matplotlib._path import (
+        affine_transform, count_bboxes_overlapping_bbox, update_path_extents)
+E   ImportError: numpy.core.multiarray failed to import
+
+/usr/lib/python3/dist-packages/matplotlib/transforms.py:49: ImportError
+----------------------------- Captured stderr call -----------------------------
+
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.5.5 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+Traceback (most recent call last):  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/lib/python3/dist-packages/pytest/__main__.py", line 5, in <module>
+    raise SystemExit(pytest.console_main())
+  File "/usr/lib/python3/dist-packages/_pytest/config/__init__.py", line 192, in console_main
+    code = main()
+  File "/usr/lib/python3/dist-packages/_pytest/config/__init__.py", line 169, in main
+    ret: Union[ExitCode, int] = config.hook.pytest_cmdline_main(
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 318, in pytest_cmdline_main
+    return wrap_session(config, _main)
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 271, in wrap_session
+    session.exitstatus = doit(config, session) or 0
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 325, in _main
+    config.hook.pytest_runtestloop(session=session)
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 350, in pytest_runtestloop
+    item.config.hook.pytest_runtest_protocol(item=item, nextitem=nextitem)
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 114, in pytest_runtest_protocol
+    runtestprotocol(item, nextitem=nextitem)
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 133, in runtestprotocol
+    reports.append(call_and_report(item, "call", log))
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 222, in call_and_report
+    call = call_runtest_hook(item, when, **kwds)
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 261, in call_runtest_hook
+    return CallInfo.from_call(
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 341, in from_call
+    result: Optional[TResult] = func()
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 262, in <lambda>
+    lambda: ihook(item=item, **kwds), when=when, reraise=reraise
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 169, in pytest_runtest_call
+    item.runtest()
+  File "/usr/lib/python3/dist-packages/_pytest/python.py", line 1792, in runtest
+    self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+  File "/usr/lib/python3/dist-packages/_pytest/python.py", line 194, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/tests/test_navigation_env.py", line 191, in test_render_rgb_array
+    img = env.render()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/navigation_env.py", line 192, in render
+    from robot_aplus_rl.visualization import render_rgb
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/visualization.py", line 5, in <module>
+    import matplotlib
+  File "/usr/lib/python3/dist-packages/matplotlib/__init__.py", line 113, in <module>
+    from . import _api, _version, cbook, _docstring, rcsetup
+  File "/usr/lib/python3/dist-packages/matplotlib/rcsetup.py", line 27, in <module>
+    from matplotlib.colors import Colormap, is_color_like
+  File "/usr/lib/python3/dist-packages/matplotlib/colors.py", line 56, in <module>
+    from matplotlib import _api, _cm, cbook, scale
+  File "/usr/lib/python3/dist-packages/matplotlib/scale.py", line 22, in <module>
+    from matplotlib.ticker import (
+  File "/usr/lib/python3/dist-packages/matplotlib/ticker.py", line 138, in <module>
+    from matplotlib import transforms as mtransforms
+  File "/usr/lib/python3/dist-packages/matplotlib/transforms.py", line 49, in <module>
+    from matplotlib._path import (
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_env/ai-venv/lib/python3.12/site-packages/numpy/core/_multiarray_umath.py", line 46, in __getattr__
+    raise ImportError(msg)
+ImportError: 
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.5.5 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+
+=============================== warnings summary ===============================
+<frozen importlib._bootstrap>:488
+  Warning: Type google.protobuf.pyext._message.ScalarMapContainer uses PyType_Spec with a metaclass that has custom tp_new. This is deprecated and will no longer be allowed in Python 3.14.
+
+<frozen importlib._bootstrap>:488
+  Warning: Type google.protobuf.pyext._message.MessageMapContainer uses PyType_Spec with a metaclass that has custom tp_new. This is deprecated and will no longer be allowed in Python 3.14.
+
+../../../../usr/lib/python3/dist-packages/google/protobuf/internal/well_known_types.py:91
+  Warning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ai/tests/test_navigation_env.py::test_render_rgb_array - ImportError: ...
+ERROR ai/tests/test_week10_protocol.py::test_frozen_holdout_detects_tampering
+ERROR ai/tests/test_week10_protocol.py::test_budget_and_safety_objective - Mo...
+ERROR ai/tests/test_week10_protocol.py::test_invalid_approximate_path_excluded

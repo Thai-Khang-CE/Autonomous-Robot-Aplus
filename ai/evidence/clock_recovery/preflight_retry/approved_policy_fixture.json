@@ -1,0 +1,8 @@
+{
+  "libcommand_watchdog.so": "3a74845f4f40a43bfe1a27c32fe1da8f24e59e38aa9392cf037904c645c38078",
+  "motion_safety_fixture.sdf": "a4e2b49bf9a2ca840c86d9663ef9e3754864718484b4ac1544ecbf4ad8c3f380",
+  "simulation.urdf.xacro": "bb3e0ec660076331f615d2c604045d0913e7fb8e3ea17d46c16624d8f6b8c869",
+  "bridge.yaml": "ced6c7f006298060edbc88426362aaea2632b7f43b4dbb765ea800025248069c",
+  "bridge_policy_isolated.yaml": "530347d18d1a0f81fada81b3231e0ba8bcf22f41d5cf20cdf354dcbbec84df62",
+  "ros_policy_worker.py": "3b5845811044cf8e8b3d27fe0a609b2638837684094736ca9b628ef6daeaeb7a"
+}

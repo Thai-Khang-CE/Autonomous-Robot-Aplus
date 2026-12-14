@@ -1,0 +1,20 @@
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:39249, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:34587, gz.msgs.Twist
+Publishers [Address, Message Type]:
+  tcp://172.21.130.75:34587, gz.msgs.Twist
+Subscribers [Address, Message Type]:
+  tcp://172.21.130.75:34587, gz.msgs.Twist
+{"observation_rows": 834}
+data: true
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 412, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 408, in main
+    probe(args)
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 296, in probe
+    wait(lambda: bool(odometry) and bool(accepted) and (
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_policy_navigation.py", line 217, in wait
+    raise TimeoutError(f"{args.phase} condition not reached")
+TimeoutError: timeout condition not reached

@@ -1,0 +1,27 @@
+{
+  "phase": "timeout",
+  "algorithm": "sac",
+  "pass": true,
+  "checkpoint_sha256": "9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54",
+  "fault_wall": 21478.850700028,
+  "first_motion_wall": 21478.663025872,
+  "initial_goal_distance_m": 0.8,
+  "final_goal_distance_m": 0.7996932801201253,
+  "goal_reached": false,
+  "candidate_nonzero_count": 6,
+  "accepted_nonzero_count": 4,
+  "nearest_wall_clearance_m": 0.9196930000000001,
+  "contact_sensor": "NOT RUN",
+  "stop_reasons": [
+    "stale_feedback",
+    "stale_command"
+  ],
+  "stop_gazebo_wall_s": 0.05852097200113349,
+  "stop_odom_wall_s": 0.010806817997945473,
+  "post_fault_ground_travel_m": 0.0,
+  "post_fault_odom_travel_m": 4.5349302372974367e-14,
+  "post_fault_ground_rotation_rad": 0.0,
+  "post_fault_odom_rotation_rad": 3.447762908503904e-17,
+  "final_odom_mps": 5.421010862427522e-18,
+  "final_odom_radps": -3.738628180984497e-17
+}

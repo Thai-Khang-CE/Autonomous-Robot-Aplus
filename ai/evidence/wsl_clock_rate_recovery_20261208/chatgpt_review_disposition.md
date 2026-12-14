@@ -1,0 +1,7 @@
+# Phản biện tham khảo sau clock remediation
+
+Đã gửi/đọc trong conversation do người dùng chỉ định, Chrome profile Viet / nvviet05@gmail.com đã được xác minh từ Local State và Google account UI. Raw accessibility snapshot được giữ tại chatgpt_review_snapshot.json. Lần type-text nhiều dòng ban đầu timeout/gửi một phần; đã bổ sung đầy đủ context có marker CLOCK-FIX-20261208 bằng paste và xác minh marker nằm trong submitted user message, composer trở lại empty, response đã hoàn thành. Không coi một action success chưa kiểm tra UI là bằng chứng đã gửi.
+
+Nhận xét tham khảo: startup/pre-arm defect được khắc phục trong tested boot/configuration; bounded motion/fault containment được chứng minh; không tự công nhận full B1b hoặc benchmark. Điểm cần xem trước pilot dài: clock health sau suspend/reboot/profile change, abrupt process death theo hợp đồng hiện hữu, absolute pilot deadline/abort, profile equivalence. SIGSTOP chưa chứng minh launch-manager/respawn behavior sau SIGKILL. Trace-overhead A/B và reboot campaign không tự trở thành mandatory mới chỉ vì lời khuyên của ChatGPT.
+
+Kết luận của tác vụ căn cứ raw repo evidence, không dùng ChatGPT làm source of truth hoặc cơ quan cấp quyền. Nhận xét của ChatGPT về permission không thay thế quyền Gazebo đã được người dùng cấp trong phiên; tiếp tục tuân thủ mọi safety gate và giới hạn. Historical304.510ms/318.592ms/rclpy vẫn UNRESOLVED. Không có việc push/merge, đổi threshold hoặc mở benchmark do lời khuyên này.

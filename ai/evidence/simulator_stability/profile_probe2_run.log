@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 422, in <module>
+    run(args.output, args.reset_mode)
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 355, in run
+    recovered_supervisor = start_supervisor("recovered")
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 283, in start_supervisor
+    wait(lambda: len(commands) >= command_count + 3
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/verify_clock_rearm.py", line 230, in wait
+    raise TimeoutError(label)
+TimeoutError: recovered_supervisor_ready

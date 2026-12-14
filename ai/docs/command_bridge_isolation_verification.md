@@ -1,0 +1,75 @@
+# Command-Bridge Isolation and B1b Reverification
+
+The harness applies this configuration only in `motion_safety_fixture`. A new command bridge runs separately and forwards only `/cmd_vel` from ROS to `/model/robot_aplus/cmd_vel` over Fast DDS UDPv4 loopback. Feedback and LiDAR retain separate bridges. The watchdog remains the sole publisher to the controller, via `/model/robot_aplus/guarded_cmd_vel`. The gate checks that the bridge process belongs to the launch, node name, ROS endpoint GID, loopback socket, and absence of SHM in both command-path processes. The fingerprint includes the installed bridge executable, both bridge configurations, watchdog, supervisor, and fixture.
+
+## Two distinct gaps on the previous configuration
+
+- The SAC recovery startup run recorded watchdog expiry at **300,092 ms**. Six supervisor publish calls returned during a **315,653 ms** bridge-callback gap. The trace locates the interval between publish return and bridge callback. DDS arrival and executor scheduling could not be distinguished in that run. [Preserved timeline](../evidence/b1b_fault_closure/with_recovery/timeout/causal_timeline.json)
+- An LTTng diagnostic run with a disarmed worker recorded expiry at **300,580 ms**, about **300,507 ms** after the last refresh and nearly 20 seconds before the worker teardown request. During this interval there was no publish return, successful command-subscription `rmw_take`, or bridge callback. Supervisor timer 509 lasted **382,028 ms**, with about **377,627 ms** before publish spent in snapshot and warning. Publish 511 took **0,252 ms** after the gap. This is a sender-side gap in that diagnostic session. LTTng was broadly enabled, and the worker also had a NumPy/Gazebo initialization error in the same session, so the data is insufficient to attribute the cause to one function or explain historical failures. [Raw trace](../evidence/b1b_command_bridge_isolation/original_bridge_ust/) · [Aligned timestamps](../evidence/b1b_command_bridge_isolation/original_ust_timing.csv)
+
+CTF uses a 1 GHz monotonic clock. Matching `rmw_take` for the exact handle and PID against the bridge callback in the same process showed a minimum discrepancy of **8,9 µs** in the window. PID, boot ID, and simulation time are recorded separately. Zero Twist carries no unique ID, so the analysis uses intervals and counts and retains the per-command matching limitation.
+
+## New failure found and corrected based on evidence
+
+1. **First strict preflight FAIL after bridge isolation.** Zero arm was accepted and the watchdog did not expire. Maximum lease age was **142,351 ms**. After the first valid new feedback pair, ticks 145–146 found the scan stale at **302,44–329,71 ms** by wall time. Corresponding odometry was only **72,91–60,22 ms** old. Scan simulation time was only **97–100 ms** old even though real time exceeded the limit. The supervisor reported `stale_feedback`; all outputs remained zero. The criterion requires fresh feedback throughout the armed window, so the result was FAIL. [Trace and validator](../evidence/b1b_command_bridge_isolation/strict_qualification/run_01/)
+2. Increase fixture LiDAR from 10 to **20 Hz in simulation time** to sustain the wall-time budget at low RTF. Default worlds remain at 10 Hz. Scan retains 360 rays, with unchanged geometry and range configuration. Retain timeout **300 ms**, stopping threshold **0,85 s**, and command limits.
+3. The worker could not load the Gazebo binding compiled with NumPy 1.x while using NumPy 2.5.4 from the venv. System NumPy 1.26.4 was selected separately through a symlink containing only the NumPy package in the verification workspace, outside the repository. Existing Python 3.12, Gymnasium 1.4.0, SB3 2.9.2, and environment were reused. A smoke import of binding `gz.transport13` returned 0. [Import log](../evidence/b1b_command_bridge_isolation/worker_import_numpy_abi.log)
+4. The worker startup test checked watchdog, owner, epoch, and final zero command in an unarmed window. When the worker exited, the harness recorded an immediate error. Valid completion uses the same correlated stop and Gazebo shutdown on the update thread as preflight.
+
+## Checkpoint and Gazebo-binding load environment
+
+The first unarmed run stopped with `ModuleNotFoundError: numpy._core.numeric` when NumPy 1.26.4 was used to read a SAC checkpoint saved with NumPy 2. An offline shim attempt then encountered a PCG64 random-generator serialization difference. The experimental shim was not applied to runtime. The watchdog expired **301,119 ms** after supervisor teardown had started about **313,185 ms** earlier. No arm occurred in that test. [Worker and teardown failure](../evidence/b1b_command_bridge_isolation/readiness_sac/)
+
+The original venv's NumPy 2.5.4 was reused, and binding `gz.transport13` was initialized before SB3 in the worker CLI entrypoint. An import probe in that exact order verified that the Gazebo binding initialized and SB3 loaded in the same process. The system OpenCV warning about NumPy 1.x ABI still appears from an optional SB3 import. SHA-256 checks, policy contract, clock, and epoch checks were retained. [Import probe](../evidence/b1b_command_bridge_isolation/worker_numpy2_import_order.log)
+
+Full-repository regression uses venv NumPy 2 because pandas in the historical test suite requires NumPy 2 APIs. The NumPy 1 experimental environment had **207 PASS, 3 ERROR** due to pandas. The regression before changing import order had **210 PASS**, both ROS packages built successfully, xacro 20/10 Hz matched scope, and `git diff --check` PASSed. [NumPy 1 log](../evidence/b1b_command_bridge_isolation/regression/pytest.log) · [NumPy 2 regression log](../evidence/b1b_command_bridge_isolation/regression_native_numpy/pytest.log)
+
+During the LTTng run, elapsed wall time from timer 509 entry to publish 511 was 367,327 ms, and supervisor-thread CPU accumulated 360,607 ms. The logger separately recorded 117,650 ms for sample/TF acquisition. This window had substantial CPU execution, unlike the 315,653 ms bridge gap in the earlier run. The available trace lacks a call stack for the remaining CPU time.
+
+## Preflight on the final fingerprint
+
+- **PASS 10/10.** Each fixture used a separate domain and partition. All runs had correct ownership, explicit arm, at least 1 second of zero observation, correlated stop, and clean teardown. Maximum lease age was **136,481 ms**. Maximum downstream status age at arm was **22,917 ms**. [Per-run outcomes](../evidence/b1b_command_bridge_isolation/strict_worker_runtime_summary.json)
+- **PASS: SAC and PPO remained unarmed.** Both workers loaded the original checkpoint and each sent 17 candidates. SAC maximum lease age was **137,543 ms**, PPO **118,258 ms**. All final commands and wheel targets were zero. A correlated stop request was sent before teardown. [SAC](../evidence/b1b_command_bridge_isolation/worker_runtime_readiness_sac/strict_pass.json) · [PPO](../evidence/b1b_command_bridge_isolation/worker_runtime_readiness_ppo/strict_pass.json)
+
+## Stop-request boundaries and DDS checks
+
+The arc and SAC sessions on this configuration PASSed. The next PPO session **FAILed** a harness assertion about command ordering after stop. The negative results are retained. The run sequence stopped before the two pending fault-injection tests.
+
+In the PPO session, relative to the stop request, the watchdog received the request after **1,384 ms**, the supervisor detected it after **6,150 ms**, and recorded a zero publish after **10,179 ms**. The last nonzero publish at the source ended **4,640 ms** after the request, before the supervisor detected it. The watchdog had latched and did not refresh the lease after receipt. The observer read a nonzero command **0,380 ms** after the source zero-publish timestamp and before the observer received its first zero. These are two boundaries in separate processes with separate queues. The evidence establishes event ordering; the limitation on matching individual Twist messages still applies. [PPO FAIL timeline](../evidence/b1b_command_bridge_isolation/ppo_failed_observer_timeline.json) · [Raw log](../evidence/b1b_command_bridge_isolation/worker_runtime_motion/ppo/)
+
+The harness and validator were updated to check together: the actual source does not publish nonzero after detecting stop; the source publishes zero; the observer switches to zero within threshold and reads no later nonzero after the transition; the downstream system does not refresh the lease after latch; and wheels continue targeting zero. Gazebo pose and odometry must still meet the 0.85 s stop criterion. Regression tests retain both the case where an already-published message remains queued and reject cases where the actual source publishes nonzero late, observer reads nonzero after reading zero, or source zero-publish evidence is missing.
+
+## Expiration at the first timer and logging initialization isolation
+
+The second zero-only run after the harness fix had watchdog age **302,002 ms**, just before timer 2. Watchdog refreshed only once. The timer 1 to timer 2 interval was **314,945 ms**, and there was no second publish during the lease interval. Publish 1 returned after **0,452 ms**, bridge callback completed after **0,364 ms**, then watchdog received and refreshed it. Supervisor rejected arm because downstream state was `expired`; wheels remained zero. [Failed run](../evidence/b1b_command_bridge_isolation/strict_qualification_stop_boundary/run_02/)
+
+The `_tick()` path records timer-end before the first synchronous logger call. The first INFO log about the reason appeared near timer 2. Jazzy rclpy collects frame information, resolves paths, and calls native handlers synchronously. This failed run does not contain per-operation timing. Logger initialization was moved before publisher/timer creation to take first-use cost outside the lease window. After a correlated stop request, the supervisor clears candidates, applies the latch, and publishes zero before writing two log messages. Detection and publication timestamps are captured before logging.
+
+**Final result: PASS** for 10 strict preflights, two unarmed worker-startup runs, and five motion or fault-recovery tests. Logger initialization took 25,476–52,148 ms and always completed before the first publish. See [B1b closure report](policy_integration_completion_review.md#kết-quả-mới-nhất-và-quyết-định-đóng-b1b).
+
+
+## Additional offline audit: 315,653 ms callback gap
+
+Direct re-analysis of binary `bridge-79998.bin` from `with_recovery/timeout` (SHA-256 `f7185952837f2ef36cccc2c06d9a50001d3ac2cdb691cb2b4e596d7936fbd0f0`) clarifies the previous callback boundary:
+
+- Callback sequence 1983 began; Gazebo `Publish()` returned `true` at +0,246576 ms; callback ended at +0,255352 ms.
+- The next callback, sequence 1989, began at +315,653171 ms from the previous entry. Callback-exit to next-entry interval was 315,397819 ms.
+- During the interval between entries, supervisor `publish()` returned 6 times; each call took at most 0,370584 ms. The final messages were all zero. Gazebo `/clock` continued with 174 samples.
+- All callback and supervisor events in the comparison use `CLOCK_MONOTONIC` and the same boot ID `ea28c212-0d30-44cc-b9fd-3ed571f00fdf`. There was no arm transition; this is an offline audit and emitted no commands.
+
+This rules out the hypothesis that callback 1983 remained inside conversion or Gazebo publish for the entire gap. It **does not** distinguish DDS messages not yet reaching the DataReader, wait-set/executor not dispatching, delayed RMW take, or message loss: the binary has no availability, `rmw_wait`, or `rmw_take` events. `Publish() == true` is not evidence of a specific watchdog refresh; zero Twist has no ID to match individual messages. Readable details are in [callback_gap_offline_audit.json](../evidence/b1b_fault_closure/with_recovery/timeout/callback_gap_offline_audit.json).
+
+**Decision:** cause of the historical watchdog expiry at 300,092 ms remains **UNRESOLVED**; B1b Gate 1 remains **BLOCKED**. No QoS/executor changes, new preflight, or motion were performed in this audit. The missing causal measurement is message readiness/take at the bridge's exact subscription in the same session, separated from callback dispatch; any readiness hook must have its overhead verified before use in zero-only diagnostics.
+
+## Additional LTTng comparison: one lease expiry from pre-publish processing
+
+A separate offline audit of `ai/evidence/b1b_command_bridge_isolation/original_bridge_ust/` shows a mechanism established in **another run**:
+
+- The trace maps the bridge `/cmd_vel` subscription, PID 81361, to RMW handle `0x5D8F76ED9970`. At the end of the pre-failure window there was `rmw_take=True` at 98011.676356481; bridge callback traversed events 3057–3062 and `gz_pub.Publish()` returned true. The watchdog recorded the command at 98011.685608113 and refreshed the lease at 98011.685747763. These events show the command path working before the gap; they do not match each zero Twist by identity.
+- Last refresh before expiry was sequence 1021; watchdog expiry sequence 1022 occurred at 98011.986254622, i.e. **300,506859 ms** after refresh. The first status sample showing `expired` was at 98012.002625 and confirmed wheel targets remained zero.
+- Supervisor timer sequence 509 began at 98011.701928411. Publish-call sequence 511 appeared only at 98012.069255038: **367,326627 ms** after timer start and **83,000416 ms after expiry**. Thread CPU increased by **360,607321 ms** during this interval. The actual publish call took about **0,252 ms**.
+- `supervisor.log` recorded `snapshot_ms=377.627` at monotonic wall time 98012.065184633. This metric was assigned during the runtime session to the snapshot interval before decision/publish. Another component trace recorded sample/TF at 117,650 ms; this metric has a narrower boundary and does not explain the full interval. The old session's source snapshot was not preserved exactly, so 377,627 ms cannot be attributed to a specific sub-call.
+
+Thread CPU was close to elapsed wall time, so scheduler waiting is not the primary explanation for **this run**. Evidence attributes this expiry to a prolonged pre-publish processing interval; the code/hook consuming CPU remains unidentified, and LTTng overhead was not measured. `run_config.json` records an old source SHA different from the current file SHA, so it cannot be said that current source fixed this mechanism. Run config says algorithm SAC but worker log is empty, all 2.142 supervisor publish calls were zero, and watchdog kept wheels zero: this was not SAC motion.
+
+This is a separate failure in the LTTng diagnostic run; it does **not** retrospectively explain the historical 304,510 ms expiry or the callback gap in the 300,092 ms run. Details/calculations/input SHA are in [snapshot_expiry_offline_audit.json](../evidence/b1b_command_bridge_isolation/original_bridge_ust/snapshot_expiry_offline_audit.json). The audit did not edit code, run a new simulation, or change thresholds; Gate 1 remains **BLOCKED**.

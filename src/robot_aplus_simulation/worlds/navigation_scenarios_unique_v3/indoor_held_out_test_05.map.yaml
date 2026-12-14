@@ -1,0 +1,10 @@
+image: indoor_held_out_test_05.pgm
+mode: trinary
+resolution: 0.1
+origin:
+- -5.0
+- -4.0
+- 0.0
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

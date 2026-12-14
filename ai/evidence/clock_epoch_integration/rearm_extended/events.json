@@ -1,0 +1,32 @@
+[
+  [
+    "launch",
+    6473.066827003,
+    10972,
+    0
+  ],
+  [
+    "supervisor_start",
+    6473.72132358,
+    10987,
+    0
+  ],
+  [
+    "watchdog_state",
+    6480.598956375,
+    "awaiting_command",
+    0
+  ],
+  [
+    "watchdog_state",
+    6481.796766986,
+    "simulator_stalled",
+    0
+  ],
+  [
+    "sim_ready",
+    6482.922220414,
+    0.195,
+    0
+  ]
+]

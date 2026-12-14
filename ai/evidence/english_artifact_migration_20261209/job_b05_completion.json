@@ -1,0 +1,58 @@
+[
+  {
+    "path": "ai/docs/prearm_runtime_acceptance.md",
+    "sha256": "798f14cb9f7f4a3be75ce85761eca544e1b815e917e1713351014ba297ac288e",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/prelive_integration_report.md",
+    "sha256": "e8295fdc879f086902e33894ca94a0718fb4270e7ee7d48b680f88a69f344051",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/command_ownership_reverification.md",
+    "sha256": "84e0dafe7a327fde2d8fb9822ebf29d79dc7e774a0d2d4f416ca80e6a261a0df",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/watchdog_lifecycle_analysis.md",
+    "sha256": "520df1872311cf7beecd49948be8d7888bb5579bd4b79ac6b8d19666c8277283",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/controlled_goal_navigation_verification.md",
+    "sha256": "72b42aeb251bd4e5e17dd79da8fcf2783b04aa48882d41f6edd4546c0e41c699",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/emergency_stop_remediation.md",
+    "sha256": "24008ba2b1684778edb597046bd1e7f554194491e17d1d5116c646abc1b337da",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/stage_c_runtime_freeze.md",
+    "sha256": "4ca32d5cf050129b89c4af7877d762d0ec3ffaa517cab1083afdd80201f5ff1b",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  },
+  {
+    "path": "ai/docs/environment_recovery_b87.md",
+    "sha256": "27ed61834558442e457a3e65af250bde70546aec5a5439e83a21919b201906de",
+    "numeric_order_equal": true,
+    "line_count_equal": true,
+    "links_equal": true
+  }
+]

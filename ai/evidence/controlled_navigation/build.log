@@ -1,0 +1,7 @@
+Starting >>> robot_aplus_description
+Finished <<< robot_aplus_description [10.8s]
+Starting >>> robot_aplus_simulation
+[Processing: robot_aplus_simulation]
+Finished <<< robot_aplus_simulation [50.1s]
+
+Summary: 2 packages finished [1min 1s]

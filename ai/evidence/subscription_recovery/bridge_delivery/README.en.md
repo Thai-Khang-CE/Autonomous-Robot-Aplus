@@ -1,0 +1,13 @@
+<!-- English translation; original record unchanged. Source: ai/evidence/subscription_recovery/bridge_delivery/README.md; SHA256: 497b59b20a702c12ed0db410f4f349fbc83c6bf50e9bf353a0fa09848faf61f7 -->
+
+# Measurement on the actual ROS–Gazebo bridge
+
+Darwin/Windows host time is not used in the calculation. Each run has a separate ROS domain, Gazebo partition and result directory. Source was read at tag 1.0.25 (b87d7523400a695a10d47ca7b8cb5fa86d5b8d9d). The system bridge is version 1.0.25-1noble.20261105.093704. The diagnostic overlay is built separately from upstream. Source changes are in bridge_source.patch and delivery_trace.hpp. diagnostic.patch is a project-checkout diff because the first build selected the wrong directory after WSL lost the temporary checkout; that attempt did not create an overlay.
+
+In bridge-PID.bin, each row contains four little-endian uint64 values: sequence starting at 1, CLOCK_MONOTONIC ns, TID and event code. Unused rows contain four zero values. A private MAP_SHARED region is created and prefaulted during initialization. The callback only reads the clock, obtains TID and writes preallocated memory. Capacity is 65536 rows. The file remains readable after abrupt process exit. A missing terminal row means insufficient shutdown evidence.
+
+Code 1 marks publisher-creation start, 2 subscription created, 3 ROS callback entry, 4/5 before/after conversion, 6 Gazebo Publish call, 7 Publish returned true, 8 callback end, 9 handle destruction and 11 Publish returned false. PID comes from the filename and is checked against launch.log. Tracing is enabled only on /cmd_vel. Callback-entry time includes earlier executor waiting in the publisher-to-callback interval. Publish true records call success, not remote acknowledgement.
+
+analyze.py creates monotonic CSV within each boot; timestamps from different runs are never subtracted. Sequences are process-local. Events 3–8 belong to one callback. No identifier traverses Twist. clock_cost.cpp compares 1000 empty iterations with 1000 six-marker writes after initialization. clock_cost.log retains nanosecond results. Mean six-marker cost across eight batches is about 1.56–3.41 µs/callback on this machine. This excludes whole-pipeline scheduling and endpoint initialization cost.
+
+The final version uses code 12 for rclcpp on_shutdown. Code 9 depends on whether the destructor runs. PID and launch log confirm process exit. build_instructions.sh rebuilds the overlay using bridge_source_final.patch. preflight.sh arguments used were probe 71 (PATH failure before supervisor), probe_verified 72 (missing shutdown event), probe_lifecycle 73 (PASS) and strict 74 (PASS). pytest/build use regression.sh. Zero-only approved_policy_fixture.json files do not authorize motion.

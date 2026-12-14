@@ -1,0 +1,66 @@
+[
+  {
+    "path": "ai/docs/b1b_ppo_bounded_stop_harness_correction_2026-12-08.md",
+    "kind": "current_document",
+    "bytes": 6861,
+    "words": 968,
+    "vietnamese_glyph_count": 353,
+    "original_sha256": "f4d58d4e93ddb5fcacdc75a39bee3ad92c22f45e073c4be5206807571e9a5440"
+  },
+  {
+    "path": "ai/docs/stage_c_stop_trigger_ordering.md",
+    "kind": "current_document",
+    "bytes": 6471,
+    "words": 884,
+    "vietnamese_glyph_count": 435,
+    "original_sha256": "f6486c5c9cceb6f0ad265fc9ec1765fac4325f6089ffceae57011aecb1fda9f7"
+  },
+  {
+    "path": "ai/docs/command_startup_readiness.md",
+    "kind": "current_document",
+    "bytes": 5904,
+    "words": 830,
+    "vietnamese_glyph_count": 331,
+    "original_sha256": "713f8e342e0db0d3dc81107aa4c14267ada300d6d43f25faaa8769bdcdef3ab0"
+  },
+  {
+    "path": "ai/docs/simulator_stability_analysis.md",
+    "kind": "current_document",
+    "bytes": 5259,
+    "words": 747,
+    "vietnamese_glyph_count": 307,
+    "original_sha256": "9187052baf8ca7a2e6e3bed16b918c4c0a2bb96c21aad85359393121119a7e0f"
+  },
+  {
+    "path": "ai/docs/ros_subscription_failure_analysis.md",
+    "kind": "current_document",
+    "bytes": 5428,
+    "words": 684,
+    "vietnamese_glyph_count": 236,
+    "original_sha256": "12486edd5bc478aed99262eab9d3a9faa04e832f7c5946f195b7ef3b29f80cce"
+  },
+  {
+    "path": "ai/docs/stage_c_c3_partial_analysis_2026-12-09.md",
+    "kind": "current_document",
+    "bytes": 5067,
+    "words": 672,
+    "vietnamese_glyph_count": 264,
+    "original_sha256": "23952d1e22a768f1c73a775c824d8d1fd6a1eeb0a016c7d41fa08d71aaedab44"
+  },
+  {
+    "path": "ai/docs/b1b_gate_status.md",
+    "kind": "current_document",
+    "bytes": 5229,
+    "words": 653,
+    "vietnamese_glyph_count": 234,
+    "original_sha256": "439b547c669a4f85e6b9d55142c7a7ec8baf6daa0d637a2eeaeb000303b24f92"
+  },
+  {
+    "path": "ai/docs/stage_c_offline_preparation_report.md",
+    "kind": "current_document",
+    "bytes": 4571,
+    "words": 624,
+    "vietnamese_glyph_count": 255,
+    "original_sha256": "2843b9e3d9959421ef81be1d957c7eb392b565559c2ac28784a0939e3bf2742c"
+  }
+]

@@ -1,0 +1,1588 @@
+[
+  {
+    "wall": 7659.558359384,
+    "clock_publishers": [],
+    "gz_process": null,
+    "gz_clock_sources": [],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "gz_root_clock_publishers": 0,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 0,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 0,
+    "ros_odom_publishers": 0,
+    "clock_epoch": 0,
+    "clock_recovery_pending": true,
+    "clock_source_count": 0
+  },
+  {
+    "wall": 7660.063715884,
+    "clock_publishers": [],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "gz_root_clock_publishers": 0,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 0,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 0,
+    "ros_odom_publishers": 0,
+    "clock_epoch": 0,
+    "clock_recovery_pending": true,
+    "clock_source_count": 0
+  },
+  {
+    "wall": 7660.572342516,
+    "clock_publishers": [],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "gz_root_clock_publishers": 0,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 0,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 0,
+    "ros_odom_publishers": 0,
+    "clock_epoch": 0,
+    "clock_recovery_pending": true,
+    "clock_source_count": 0
+  },
+  {
+    "wall": 7661.080946952,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "gz_root_clock_publishers": 0,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 0,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 0,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": true,
+    "clock_source_count": 0
+  },
+  {
+    "wall": 7661.587439442,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "gz_root_clock_publishers": 0,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 0,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 0,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": true,
+    "clock_source_count": 0
+  },
+  {
+    "wall": 7662.097724353,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 0,
+    "gz_root_clock_publishers": 0,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 0,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 0,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": true,
+    "clock_source_count": 0
+  },
+  {
+    "wall": 7662.607130571,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571aef3530>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 1,
+    "gz_guarded_publishers": 1,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 1,
+    "ros_scan_publishers": 0,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": true,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7663.107636414,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x725718185bb0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 1,
+    "gz_guarded_publishers": 1,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 1,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7663.608526775,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571819f2b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 1,
+    "gz_guarded_publishers": 1,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 1,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7664.10855376,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571018b170>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 1,
+    "gz_guarded_publishers": 1,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 1,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7664.60900824,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571004ff70>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 1,
+    "gz_guarded_publishers": 1,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 1,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7665.109059538,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x725710047970>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 1,
+    "gz_guarded_publishers": 1,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 1,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7668.550290337,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257181be5b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 0,
+    "clock_recovery_pending": true,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7669.050482413,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x725718186f70>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": true,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7669.550839284,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257101a6f70>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7670.051116796,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x725718173fb0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7670.551180146,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571aff3830>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7671.052285936,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257181ce330>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7671.553068054,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257181c3170>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7672.053076605,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x725704337af0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7672.55309604,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257101f2830>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7673.053458336,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257043e2830>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7673.553855588,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257101f2830>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7674.054632,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257042f2830>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7674.554739271,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257101f2830>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7675.055537845,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571013b8f0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7675.555622712,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257181eb9f0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7676.056482205,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571014b430>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7676.556653137,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x725710076f70>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7677.056784331,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257100f6f70>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7677.556845734,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257101570b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7678.057058758,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7256e35ef5b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7678.557240916,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7256e35a7af0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7679.057421779,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257181bf9b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7679.557468224,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x725710013230>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7680.057471636,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257182468b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7680.557498632,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257043af2f0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7681.057701845,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257181de570>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7681.558492683,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x725718186f70>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7682.058615615,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x725710076f70>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7682.5586307,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571015e530>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7683.060322104,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257100f7bb0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7683.560380348,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257181eb4b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7684.061458451,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7256e34ef8f0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7684.562041171,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257045a39b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7685.062435645,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7256e324fcf0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7685.562479154,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72574611f0f0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7686.063504648,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7257181eb7b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7686.563947135,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7256e32e7af0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7687.064537466,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571819b5b0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7687.564539376,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72571019eef0>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7688.064663904,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7256e33bef70>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7688.564675301,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x72574525c830>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  },
+  {
+    "wall": 7689.065079147,
+    "clock_publishers": [
+      {
+        "node": "ros_gz_bridge",
+        "namespace": "/",
+        "gid": "010ffb461e37b0dc0000000000001903"
+      }
+    ],
+    "gz_process": {
+      "pid": 14108,
+      "alive": true,
+      "start_ticks": 765991
+    },
+    "gz_clock_sources": [
+      "<gz.transport13._transport.MessagePublisher object at 0x7256e2cafd30>"
+    ],
+    "cmd_vel_publishers": [],
+    "gz_world_clock_publishers": 1,
+    "gz_root_clock_publishers": 1,
+    "gz_watchdog_publishers": 0,
+    "gz_guarded_publishers": 0,
+    "gz_lidar_publishers": 1,
+    "gz_odom_publishers": 0,
+    "ros_scan_publishers": 1,
+    "ros_odom_publishers": 1,
+    "clock_epoch": 2,
+    "clock_recovery_pending": false,
+    "clock_source_count": 1
+  }
+]

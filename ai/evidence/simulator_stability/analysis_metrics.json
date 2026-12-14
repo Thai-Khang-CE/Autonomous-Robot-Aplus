@@ -1,0 +1,32 @@
+{
+  "run_count": 20,
+  "all_pass": 10,
+  "time_only_pass": 10,
+  "max_startup_stats_gap": {
+    "run": "nominal_rerun_all_2",
+    "gap_s": 1.0447333420015639,
+    "sim_delta_s": 0.001000000000000112,
+    "wall_start": 10960.810537057
+  },
+  "max_active_stats_reception_gap": {
+    "run": "nominal_rerun_time_only_4",
+    "gap_s": 0.32143597600042995,
+    "sim_delta_s": 0.09499999999999975,
+    "wall_start": 11207.70713847
+  },
+  "max_active_command_reception_gap": {
+    "run": "nominal_rerun_time_only_5",
+    "gap_s": 0.10626330900049652,
+    "wall_start": 11220.060500152
+  },
+  "active_rtf_median": 0.7970987785166174,
+  "active_rtf_p05": 0.4095228812719453,
+  "active_watchdog_faults": [],
+  "post_trace_watchdog_faults": [
+    {
+      "run": "nominal_rerun_all_1",
+      "wall": 10944.3,
+      "line": "[gz-1] watchdog_health event=expired pid=22875 entity=55 wall=10944.3 command_age_ms=301.268 sim_ns=4522000000 paused=0"
+    }
+  ]
+}

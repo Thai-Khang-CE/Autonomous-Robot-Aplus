@@ -1,0 +1,45 @@
+{
+  "completed": [
+    {
+      "path": "ai/docs/closed_loop_readiness_decision.md",
+      "original_sha256": "aae679a5728f96962de69e8cc72503fad305b667f730f0e77be41d3dfe8475d5",
+      "translated_sha256": "0f3b38828727157eedee006b649ca414cd87080203699b0574d90a4edfdc7521",
+      "method": "exact original-paragraph reuse only; no guessed translation"
+    },
+    {
+      "path": "ai/docs/controlled_navigation_acceptance.md",
+      "original_sha256": "28f0f0a7ffa24c5740375c0da37bb92701ccb0dcd5dfadc77923817b0b66409c",
+      "translated_sha256": "d55ee6368165a7188fa06d497468efc81964620833736cd8cceb46fa728e8afb",
+      "method": "exact original-paragraph reuse only; no guessed translation"
+    },
+    {
+      "path": "ai/docs/policy_navigation_evaluation.md",
+      "original_sha256": "a84dc62ddc5db134ca8420ab3e2a3d718ac9ac0299a5cad0de0dffdf07cc06fb",
+      "translated_sha256": "a0eb85db3cd490007f04563daf39663c5e3ecf04e74d758646fa5a578a925a80",
+      "method": "exact original-paragraph reuse only; no guessed translation"
+    }
+  ],
+  "reserved_paths_not_modified": [
+    "ai/docs/command_owner_identity_analysis.md",
+    "ai/docs/evidence_finalization_verification.md",
+    "ai/docs/independent_abort_timing_verification.md",
+    "ai/docs/integration_readiness_report.md",
+    "ai/docs/native_publish_wait_diagnosis.md",
+    "ai/docs/navigation_policy_pilot_results.md",
+    "ai/docs/owner_gate_integration_verification.md",
+    "ai/docs/pause_resume_timing_report.md",
+    "ai/docs/prearm_10_run_qualification.md",
+    "ai/docs/prearm_reliability_decision.md",
+    "ai/docs/runtime_latency_analysis.md",
+    "ai/docs/shutdown_contract_diagnosis.md",
+    "ai/docs/shutdown_owner_verification.md",
+    "ai/docs/shutdown_runtime_verification.md",
+    "ai/docs/stage_c_checklist.md",
+    "ai/docs/stage_c_nav2_cleanup_and_policy_feedback.md",
+    "ai/docs/stage_c_parameter_recommendation.md",
+    "ai/docs/stage_c_scope_inventory.md",
+    "ai/docs/supervisor_downstream_arm_race.md",
+    "ai/docs/supervisor_shutdown_verification.md",
+    "ai/docs/trace_queue_contention_analysis.md"
+  ]
+}

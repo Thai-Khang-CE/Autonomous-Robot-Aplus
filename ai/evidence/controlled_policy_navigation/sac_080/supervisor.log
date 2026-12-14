@@ -1,0 +1,36 @@
+[INFO] [1796134662.277636051] [command_safety_supervisor]: command_safety_reason=disarmed
+Traceback (most recent call last):
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 137, in main
+    rclpy.spin(node)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+    executor.spin_once()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 936, in spin_once
+    self._exit_spin()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 236, in _exit_spin
+    self._spin_done.set()
+  File "/usr/lib/python3.12/threading.py", line 625, in set
+    self._cond.notify_all()
+  File "/usr/lib/python3.12/threading.py", line 431, in notify_all
+    self.notify(len(self._waiters))
+  File "/usr/lib/python3.12/threading.py", line 404, in notify
+    if not self._is_owned():
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/threading.py", line 317, in _is_owned
+    if self._lock.acquire(False):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 147, in <module>
+    main()
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 140, in main
+    node._publish(Velocity())
+  File "/home/nvviet05/robot_aplus_ws/repo/ai/src/robot_aplus_rl/ros_command_supervisor.py", line 129, in _publish
+    self._publisher.publish(message)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/publisher.py", line 70, in publish
+    self.__publisher.publish(msg)
+rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:423

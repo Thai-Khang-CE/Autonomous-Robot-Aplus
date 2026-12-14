@@ -94,8 +94,10 @@ See `docs/experiments.md` for the protocol, the measured results and their inter
 * `docs/implementation_notes.md` – model, geometry, sensor, reward, scenarios, metrics.
 * `docs/experiments.md` – budgets, protocol, results, limitations.
 * `docs/integration_contract.md` – ROS 2 / Gazebo interface (not implemented yet).
-* `docs/learning_guide_vi.md` – Vietnamese learning guide based on this code.
+* `docs/learning_guide_vi.md` – English learning guide based on this code (historical filename retained for compatibility).
 
 ## Week 10
 
-For the frozen tuning protocol and reproduction commands, see [Week 10 hyperparameter optimization](docs/WEEK10_REPRODUCIBILITY.md). The [handoff audit](docs/WEEK9_HANDOFF_AUDIT.md) records the historical checkpoint and baseline checks.
+For the frozen tuning protocol and reproduction commands, see [Week 10 hyperparameter optimization](docs/experiment_reproducibility.md). The [handoff audit](docs/historical_experiment_handoff_audit.md) records the historical checkpoint and baseline checks.
+
+See the [functional naming guide](docs/functional_naming.md) for current module, command, configuration and documentation names and their legacy aliases.
