@@ -1,0 +1,35 @@
+{
+  "scope": "scientific design review only",
+  "primary_cases_by_category": {
+    "indoor": 100,
+    "narrow": 100,
+    "open": 99
+  },
+  "layout_counts_by_category": {
+    "indoor": 10,
+    "narrow": 10,
+    "open": 10
+  },
+  "entries": 598,
+  "pairing": "adjacent PPO/SAC entries per scenario",
+  "planned_order_sha256": "90bc4060c61db8235a5638fcd7d35abbadd83174fed300d86226ef2b8873d011",
+  "review_schedule_csv_sha256": "bb9779b60a9345b4bba6974f94e4186d1ef20bbf66b446fecf280e976f039efa",
+  "case_digest": "976435bb91675968d95b7e230961e827168fbf97f0bad605766557764f810511",
+  "support_counts": {
+    "primary": 299,
+    "geometry_screened": 267,
+    "local_validation_layout_disjoint": 279,
+    "combined": 248
+  },
+  "support_sha256": "1c80917bb34ed8508e20004749be538f7e03b50c80f9be386fdcdb6d47ada71b",
+  "checkpoint_sha256": {
+    "sac": "9410c0cdd7c226fa459f6b49dfd46e9e13285abfca66959c0d5b8c0d160a3f54",
+    "ppo": "0c4f66119aa1ad32b08a89e192f206de455d395fc8a3a02cf201c4cb0ba420b5"
+  },
+  "review_protocol_sha256": "0782295e13abed050fca9474380c253eb8d28875fdee7451a8c87b12a69df66f",
+  "excluded_case": "open-held_out_test-00-00",
+  "prior_case_exclusion_reason": "prior policy exposure",
+  "scientific_design_signoff": "PENDING",
+  "runtime_freeze": "PENDING",
+  "execution_authorized": false
+}

@@ -1,0 +1,2362 @@
+{
+  "result": "PASS",
+  "scenario_id": "open-held_out_test-00-00",
+  "boot_id": "52dd9e54-ea03-480f-b64d-38c797ce6fe3",
+  "source_identity": {
+    "clock": "CLOCK_MONOTONIC",
+    "boot_id": "52dd9e54-ea03-480f-b64d-38c797ce6fe3",
+    "captured_monotonic_ns": 73527522568983,
+    "capture_phase": "before_simulator_launch",
+    "git_head": "8d421dd0944b6ee0d47b216ff4b2f2617ccaa158",
+    "source_paths": [
+      ".gitattributes",
+      "ai/configs",
+      "ai/src",
+      "ai/scripts",
+      "src"
+    ],
+    "source_file_count": 477,
+    "source_files": [
+      {
+        "path": ".gitattributes",
+        "sha256": "2b67e6a7e505b30b6488b171579f834a6b79bd924fa08f35b9377d88f68c1824"
+      },
+      {
+        "path": "ai/configs/environment.yaml",
+        "sha256": "d47257af24d5ca49e0b58d6be0298d58d39bb00ccce497c314bf7137d61cfea0"
+      },
+      {
+        "path": "ai/configs/hyperparameter_search/protocol.yaml",
+        "sha256": "2b40d767434274ef0911a798485d53847d9903bc6aafcd45b19733e9e86cf88e"
+      },
+      {
+        "path": "ai/configs/ppo.yaml",
+        "sha256": "546d11174a2bbcdc4492b4e532ed886497b0ec4766be9ba9e3d9c8404f9bb7f1"
+      },
+      {
+        "path": "ai/configs/sac.yaml",
+        "sha256": "a8b4913bc333b714b7ec4f13c3f92128eae567fd5be7d3b45ad0428d14fd7c89"
+      },
+      {
+        "path": "ai/configs/stage_c/experiment_protocol.template.yaml",
+        "sha256": "f0c40e03b7bb13178f4049c981b7840fd6db612dfa9a72fe693a95098b48521b"
+      },
+      {
+        "path": "ai/configs/stage_c/experiment_protocol.yaml",
+        "sha256": "eceeee397fc3624482d8b8aaf42e1e86e3100588fc33c0e6220d6e0fa747c06a"
+      },
+      {
+        "path": "ai/configs/stage_c/nav2_params.amcl_candidate.yaml",
+        "sha256": "d7c4148128d1c6b491b32549a7cac5d9739293b4617ea451243bbd4a078cfbd3"
+      },
+      {
+        "path": "ai/configs/stage_c/nav2_params.runtime_v4.yaml",
+        "sha256": "d7c4148128d1c6b491b32549a7cac5d9739293b4617ea451243bbd4a078cfbd3"
+      },
+      {
+        "path": "ai/configs/stage_c/nav2_params.yaml",
+        "sha256": "2424b202a7ff2409f3525ec8193222b767959fcd3d21a5d33cf90684bd3971f8"
+      },
+      {
+        "path": "ai/configs/stage_c/nav2_params_pose_progress_candidate.yaml",
+        "sha256": "650128412a89976990f2809a113e3962ebc075413411130666bbe0142e461dd5"
+      },
+      {
+        "path": "ai/configs/stage_c/policy_manifest.runtime_v4.yaml",
+        "sha256": "9edc464b0c5a194d917e2efb5a0a6ec024b20487da75012095a62a870a12c124"
+      },
+      {
+        "path": "ai/configs/stage_c/runtime_contract.v4.yaml",
+        "sha256": "86d883a88b973b977a4b3f33fbd40f67931ed8331dd0a879dcf152ddf0a35daa"
+      },
+      {
+        "path": "ai/configs/stage_c/scenario_manifest.generated.yaml",
+        "sha256": "11f75c14684db600d4f7534796d87e4ec572841c486464c5e5a45c14316d16ee"
+      },
+      {
+        "path": "ai/configs/stage_c/scenario_manifest.runtime_v4.yaml",
+        "sha256": "24b3ec5d4216f184e37fac9fbecd631d06c49a850cd2738f5a7e0d6d6591a16b"
+      },
+      {
+        "path": "ai/configs/stage_c/scenario_manifest.template.yaml",
+        "sha256": "ab2e33980abfc441941098de37d8645d02ddc070b5c8659dd1a0a9e9b8cceeb9"
+      },
+      {
+        "path": "ai/configs/stage_c/scenario_manifest.unique_v2.yaml",
+        "sha256": "530885d42e6ad6150ad857362ff7fccee6398c4904e85d551ac596e0bb1e7bb2"
+      },
+      {
+        "path": "ai/configs/stage_c/scenario_manifest.unique_v3.yaml",
+        "sha256": "5011dbfc3057899088b3475b3d2b5487b613b5a54b15b4daaa8dc6ef28e625e6"
+      },
+      {
+        "path": "ai/configs/stage_c/scenario_manifest.yaml",
+        "sha256": "cc85b3030897335936a4e42b9bf1e5fdccdb4778e7cdd6903b457e4488ff30e3"
+      },
+      {
+        "path": "ai/scripts/audit_week9.py",
+        "sha256": "e46f442a7a0f4b96f29563180dea089a0b7a5d57042ea6b7441d430687866019"
+      },
+      {
+        "path": "ai/scripts/build_evidence.py",
+        "sha256": "a106e6f07b409d5bc2c62e4bbe50d8aca8a8d6d97cfca50695c5a19657e26f02"
+      },
+      {
+        "path": "ai/scripts/build_manifest.py",
+        "sha256": "09cfe595abf435e28ffab847c1cfaced5251b451619436b088a070664129d220"
+      },
+      {
+        "path": "ai/scripts/check_environment.py",
+        "sha256": "89f7835632ecc16ad7c96a0b6a48f8cf2d373a410eacca8339417df0b4ee30e5"
+      },
+      {
+        "path": "ai/scripts/compare_sensor_models.py",
+        "sha256": "08f5f382555d734e4efb68f312b8e448a70d9bcbb3fcfd87a91f6cb2c98cc079"
+      },
+      {
+        "path": "ai/scripts/evaluate.py",
+        "sha256": "5cec678da1657f7f7ba5f155ec96da955a70fdf47f9fee2f9788738a306a0149"
+      },
+      {
+        "path": "ai/scripts/evaluate_week10.py",
+        "sha256": "666e3430f9c8fe515de9c53cfcb0156723158bdd82223f854220eca8ee955469"
+      },
+      {
+        "path": "ai/scripts/generate_stage_c_nav2_params.py",
+        "sha256": "e85a300ef179ae4b48c33cfb5bbe1983ab46d83dcf55f416dd5372f343b4417b"
+      },
+      {
+        "path": "ai/scripts/generate_stage_c_scenarios.py",
+        "sha256": "38a56e440ed3b1915ceb6112a023bf903c827ec70aa36c0d53a3eac098a3c6a9"
+      },
+      {
+        "path": "ai/scripts/independent_gazebo_abort.py",
+        "sha256": "5948c029e71b7dc90324ae72d8c8854545827221b4fa0416f5784c4d79313e02"
+      },
+      {
+        "path": "ai/scripts/ingest_stage_c_results.py",
+        "sha256": "f0c326f07d38ce2fbe79c843ec4a02424d2f2491cfb568494019eb7e393889e1"
+      },
+      {
+        "path": "ai/scripts/inspect_gazebo_stop_latency.py",
+        "sha256": "7aa7e2ac31e44ab36499e684a16e2624d2c4a065f8d66fcf62c63f4f41711f91"
+      },
+      {
+        "path": "ai/scripts/make_report_assets.py",
+        "sha256": "1d056be2570434f74b88af3a905438ed7372bd3d9b800d2e8c3e2c536fdb40a7"
+      },
+      {
+        "path": "ai/scripts/plot_environment.py",
+        "sha256": "bdeca45d6f72af64361d5b6cc75b348d793b721e85447df4d1b46f1803b41027"
+      },
+      {
+        "path": "ai/scripts/plot_results.py",
+        "sha256": "25e43744c0eea5c79abbad367a89dd3ef0a1ed4b4a1c2f6047cd253ca4035548"
+      },
+      {
+        "path": "ai/scripts/plot_week10.py",
+        "sha256": "c07b70450bf12048feb70681cb115dfc9501d01d18355c5bf957ac9ded92922e"
+      },
+      {
+        "path": "ai/scripts/prepare_stage_c_benchmark.py",
+        "sha256": "2711727d1f69e2a52e18f8a52cc38ad77dcec8563b5b88b66b05bb9b1df33f8e"
+      },
+      {
+        "path": "ai/scripts/qualify_gazebo_stop.py",
+        "sha256": "2660cc7ec98562b80e0969dc26a99960594f5bd82053c7cc1f896dd6ea9d0103"
+      },
+      {
+        "path": "ai/scripts/record_gazebo_clock.py",
+        "sha256": "3f3d0dcbf4c0ba8b62d38fa60092c338031c1b3598207b063197b28b03b6a15c"
+      },
+      {
+        "path": "ai/scripts/render_log_image.py",
+        "sha256": "ea0d2cc5942564f62c067550a532ce274a691c338207314c24a76703de8fa3b9"
+      },
+      {
+        "path": "ai/scripts/report_week10_tables.py",
+        "sha256": "6e728ac3f67754dff7dffd80a1d7cb9bd94117c9bbeb00e1793eb40fb0bf1569"
+      },
+      {
+        "path": "ai/scripts/run_experiments.py",
+        "sha256": "1fae3f5aa16af584845793549e6b685bf924c0b989609941b877276ba9ad0bf2"
+      },
+      {
+        "path": "ai/scripts/run_stage_c_benchmark.py",
+        "sha256": "78b5a33aaef130837ec1f74ca24b84492c4627b95c32c2638d025638d6905572"
+      },
+      {
+        "path": "ai/scripts/run_training_batch.sh",
+        "sha256": "03dc92b70e682879195458e2fd788b9b57c1d5a6ed59075451b9fce733f09d22"
+      },
+      {
+        "path": "ai/scripts/stage_c_failure_evidence.py",
+        "sha256": "8ae194251e6f84d69002d5a594aaed7f4595904f4e6ccb7fc9bc20293956a743"
+      },
+      {
+        "path": "ai/scripts/summarize.py",
+        "sha256": "4d9a04d3106fea7bccfd442c1832d6742fd5f89f8d31d88b2a4aecd78de76f37"
+      },
+      {
+        "path": "ai/scripts/trace_clock_prearm.py",
+        "sha256": "8c42bbdacbeb474f1549560eee33da1b30f1d94c00d3141d301b1197ccf78448"
+      },
+      {
+        "path": "ai/scripts/train.py",
+        "sha256": "7c36ce7dd2439e7e9263ced7e5af5eb19bc40e13ad5247f3334b5a9a61d509ec"
+      },
+      {
+        "path": "ai/scripts/verify_clock_rearm.py",
+        "sha256": "495bdb7caa2e5a2e9958686e1c0d99e633d9914971d3b46db0f3b058a70af07b"
+      },
+      {
+        "path": "ai/scripts/verify_gazebo_command_path.py",
+        "sha256": "78a0bc0695807720ac5ba3bdb7810639ec8fbd51f7d5376eb43ff5f67c1fae5d"
+      },
+      {
+        "path": "ai/scripts/verify_offline_policy.py",
+        "sha256": "d1eac690be8f0f22e27225f5d0288104400d95c0fe57cfd4c757f0b9f6c76401"
+      },
+      {
+        "path": "ai/scripts/verify_policy_navigation.py",
+        "sha256": "39fef3bf0112b4a2967c17e16de688af3772f0f724d160d1d644f923a553e65f"
+      },
+      {
+        "path": "ai/scripts/verify_stage_c_navigation_prearm.py",
+        "sha256": "6e79bc8c61c340f2674ad738b69bd29cbd1a9887fbe13be58deb369e111dbdb8"
+      },
+      {
+        "path": "ai/scripts/verify_stage_c_world_readiness.py",
+        "sha256": "a49161be7f3790fcfd15820cfff14989f4c546759ef0c49234e436e6c3b87b49"
+      },
+      {
+        "path": "ai/scripts/verify_week10.py",
+        "sha256": "dc3956a00a6ed96b0fb54f966750739af446d751cf64dba364d878bad1ec1e08"
+      },
+      {
+        "path": "ai/scripts/week10.py",
+        "sha256": "0d540357f44a53da506baf92b52fe4b43359b2fd008b07aa79f985f5f9240f6c"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/__init__.py",
+        "sha256": "b2de544da0a03cdd205984d76dc5899dbc3ebd7906d2e89492cc251c63dc8364"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/arm_handshake.py",
+        "sha256": "a6154d1f4d70cc817f095c0cd0cf8fca924222e46f1f3b44609f9383aa0136d9"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/baselines.py",
+        "sha256": "60cb361e214cf7ce5962147ce7752b03d2925209c72ccf9e3260380a79744f13"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/bounded_motion.py",
+        "sha256": "d8ae04aad6fdc7c633858424d1833de99b4a46ce25c6a19909f3d844b0b4fb94"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/command_owner_identity.py",
+        "sha256": "7b7b2bac7a772c2ea0b2a63c0741bd8515912992e3e6f932b8f749478061d38b"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/command_supervisor.py",
+        "sha256": "797ea3b4432d52fc9a1610dc1627b76b0b5fc11b6c48aa999ede75c74b155e5b"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/command_trace.py",
+        "sha256": "f0f71c42d1d71313de67b6a5a56f68a1a46f9912bab39f6b63a973f15d498633"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/config.py",
+        "sha256": "ed1b14628772f2410b86dbbfd6c38c9f3e47669d38cdf5fca3c4bcc678317f6f"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/control_handoff_trace.py",
+        "sha256": "cba468d27bd4c275c08c31b05c986a80001247f09d457aa1431bc9865ff9deae"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/diagnostic_ptrace.py",
+        "sha256": "1db92517b6b2e47c690c60212c3649aabf56385d7700ad255f97473cb87e3d88"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/evaluation.py",
+        "sha256": "b0aed44bc19da4fe9f01385c6e7cfa403d31f0b8ec5b2ac7d68cd2ab9fd259b8"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/evidence_receipt_writer.py",
+        "sha256": "7f1fe3368ca976d7549213658b4df26923921537c6d84f41aa547b7c7ece8977"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/gazebo_benchmark_metrics.py",
+        "sha256": "abc7e840e8c8f4ce316fc63a418219920aefccdeadd11f7d06302cef70321169"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/geometry.py",
+        "sha256": "3be2a77261a68ca4cc59d4916bb3d3416cd750236b5583e280b49880c51d687a"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/gz_clock_topology_monitor.py",
+        "sha256": "98004fa20a55192f113a9a2ba92422a95b8ddf36b2571c38a95894e696121578"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/independent_abort.py",
+        "sha256": "09304a2fe8c22951842167560104ad24c0d9bf872de8421d5a02a2ba8ebce188"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/localization_monitor.py",
+        "sha256": "310299da1a16f340ed55420ea0478472a31dfef7b307655b84f139a680b5db52"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/map_localization.py",
+        "sha256": "8ad7acbdbcc047c827110050d950ea704d2332bd35a64b184811f05eeca50bdd"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/nav2_command_adapter.py",
+        "sha256": "eb892460b7762d598a741bae89409bf86f407065ff28df280fd6a7b10f56338b"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/navigation_contract.py",
+        "sha256": "705b41a900cb73d1c323b9dd283effab1764f1cce329694f909fe5a3b869a32d"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/navigation_env.py",
+        "sha256": "bddadca44fcca63c255ba0bf84a2d06793e81c54bc6b51f523e01fce29b81a03"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/offline_control.py",
+        "sha256": "ff09e6ffcd0da91c40b1b967b59cf40ca7f83ff16dbbf5cde2eb05e0d108f352"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/planning.py",
+        "sha256": "1ee28b879b7612272211f3bac332ed61d85b03c38e411ae84ba63953f0e6c38b"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/policy_runtime.py",
+        "sha256": "40d17a818f455663cd4c106bf077b5172a4c861e83ac32f621c72e1e09476db5"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/policy_trace.py",
+        "sha256": "b8fff3621267be53d542cb1f115185dba1394fc1f5a6e4b2d61af81235a867c4"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/rewards.py",
+        "sha256": "ceeb98c90313e9a5f0cf30f1f603def943345a205dbc12dce3641f4d98fe82a6"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/ros_command_supervisor.py",
+        "sha256": "8b158461fcf4bc4d4800b36d59e287b2c77154fc58114f1ed4a217dd55c90374"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/ros_policy_inputs.py",
+        "sha256": "b0095bbf432d8882d87b925a705997d3554e582fdc95711fe502e8b80d4b0649"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/ros_policy_worker.py",
+        "sha256": "b8d142b32518dc2f4af8821a976b44db9e2772a92579747715b8612fdb6d419c"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/ros_shutdown.py",
+        "sha256": "816f92258f6435f975b59d7e81a834a3845c7eceee3c082dfaf0b41377f00d97"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/scan_observation.py",
+        "sha256": "f9e1033872bb18cab4c21059ca1b406b714020d17b27afd740f4bf0143a854e5"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/scenarios.py",
+        "sha256": "e603b515b2c639270823516402edb929fb66f24d8d2c6ed0869afb1cd750ea15"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/sensors.py",
+        "sha256": "38854dde62af38461f97eb46f970f4a2f787e1c29f0c334820e1fefa8f484379"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/stage_c_benchmark_ledger.py",
+        "sha256": "d83c08933c4d6b0dcaf4fb3fdfede25f76d391d5924f9cf7abb2c1b99b13113a"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/stage_c_benchmark_plan.py",
+        "sha256": "70cb21bf9f801ed59606677872dd403c8a88253d7713657c5bd2fa5348bd1552"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/stage_c_episode.py",
+        "sha256": "1349eff8627c8399c63b5fc330e75ff99b7ba41963b828e4125fc2d9dbe884de"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/stage_c_localization_contract.py",
+        "sha256": "3491eb90a488f71bd47f9eefce5cf2926b85d9bb5e24cd6a1facbac0407804ef"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/stage_c_localization_refresh.py",
+        "sha256": "e88a6053620d131dd41cebfb8e75c13f2a8618a9e93d92547d37e1c1255802d6"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/stage_c_readiness.py",
+        "sha256": "4c3d777cc11a2c13ad05693366e5fb4a24a276229699ba4d772ff5e3e213e1fb"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/stage_c_result_ingestion.py",
+        "sha256": "aa0e9a5f14d219597908914f50b33dc9e3d6c237dd2c74a8a56a89835e00088c"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/stage_c_source_identity.py",
+        "sha256": "6117c4e3d0e265e7267640a5395117e83cfdaeff971a33719ae68135cabf3fcc"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/visualization.py",
+        "sha256": "1ce98dd00270aff5ee4537b91ee1ebb4529aa36c720749e3fdc4f3b8c5c8c3e8"
+      },
+      {
+        "path": "ai/src/robot_aplus_rl/watchdog_readiness_probe.py",
+        "sha256": "586a8c6e27ce4a7926b84262d8a01d903b6097bf1816078860ca9917ff4bfa65"
+      },
+      {
+        "path": "src/robot_aplus_description/CMakeLists.txt",
+        "sha256": "7d76fd1bdfdf19d6156dabb53f54d6f754d19cc0450d72110915576326b660f8"
+      },
+      {
+        "path": "src/robot_aplus_description/LICENSE",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "path": "src/robot_aplus_description/launch/display.launch.py",
+        "sha256": "08572a28dee11ea5e09e40bb3bb658c065ce83187c4d1e9bc7fc9fa00676b0b4"
+      },
+      {
+        "path": "src/robot_aplus_description/package.xml",
+        "sha256": "2506422a66e66f027514a8678e22f1c0f4bedf7334c6dff1843124c32da5c05c"
+      },
+      {
+        "path": "src/robot_aplus_description/rviz/robot.rviz",
+        "sha256": "762ac893d128991147723b0d0eadc9d5c50e6afc928dbaa0d23c611680ba4fe9"
+      },
+      {
+        "path": "src/robot_aplus_description/urdf/mobile_robot.urdf",
+        "sha256": "ca83f7cc4697dd958508153121bd1148ae07ce7d53c283736f54ff9465a699f5"
+      },
+      {
+        "path": "src/robot_aplus_description/urdf/mobile_robot.urdf.xacro",
+        "sha256": "6ea2ad2b3c9f22f9c9e01c1ea90937907cfb6ad491004f65ff466dfdc9f599f8"
+      },
+      {
+        "path": "src/robot_aplus_simulation/CMakeLists.txt",
+        "sha256": "63bc50912e12930b14cb9d859b3240118972a947f43624ab51a44931c50112e0"
+      },
+      {
+        "path": "src/robot_aplus_simulation/config/bridge.yaml",
+        "sha256": "ced6c7f006298060edbc88426362aaea2632b7f43b4dbb765ea800025248069c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/config/bridge_policy_command.yaml",
+        "sha256": "b5fcab71093127417d96b93294c3ae17ba63a7c3e6833cfacfa377e48c52c640"
+      },
+      {
+        "path": "src/robot_aplus_simulation/config/bridge_policy_feedback.yaml",
+        "sha256": "e89c1b390d029b6b280f84b266c9c4f917878498b3ae0e52a45f5dfcd5585df6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/config/bridge_policy_isolated.yaml",
+        "sha256": "530347d18d1a0f81fada81b3231e0ba8bcf22f41d5cf20cdf354dcbbec84df62"
+      },
+      {
+        "path": "src/robot_aplus_simulation/config/gui.config",
+        "sha256": "7d52f8d0df7aa2c9fdc3740d8e604f40cbd0167c234a09757dc3ec66e08bd11b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/config/supervisor_fastdds_loopback.xml",
+        "sha256": "bc07a4424e3bcbf9283346e1344d8c93d40044a07d3cc86f52d206c3ff027abc"
+      },
+      {
+        "path": "src/robot_aplus_simulation/launch/simulation.launch.py",
+        "sha256": "4e6bcaea5c989d9fd4b76e7f265e8e825cf3557e13c5c85a31477ab0191db9c1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/launch/stage_c_nav2.launch.py",
+        "sha256": "71f7e1587c8bef54f0f6e2e8a48647d1e5a1422677de1746079670cca405834d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/package.xml",
+        "sha256": "ba9a0d405a10a7781586687dfd1e5d483c5aac95ae9227cb58dbf016a31ed48b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/src/command_watchdog.cpp",
+        "sha256": "45bf56957bed7001b609de67b83e1f2dcf4ca183fbc5e3ee9986771a1f803457"
+      },
+      {
+        "path": "src/robot_aplus_simulation/src/fixture_shutdown.cpp",
+        "sha256": "2076a71f67e06771ab9485815ee4e32a3eb946876372a21348922845315a9778"
+      },
+      {
+        "path": "src/robot_aplus_simulation/src/localization_input_monitor.cpp",
+        "sha256": "11a0ac757adb9ae035871f658139298ead01efd5f7f5d308f6baa2947ae98908"
+      },
+      {
+        "path": "src/robot_aplus_simulation/src/obstacle_patrol.cpp",
+        "sha256": "95c871f8979ecf06f5a32cb62441bc7b238f85fff9b19f4c66a67fe5b89e9884"
+      },
+      {
+        "path": "src/robot_aplus_simulation/src/watchdog_arm_client.cpp",
+        "sha256": "36e03a3c63eb083eba6d48e170f10eeafdb74ecbd6d89e5cc9af79e48782ca10"
+      },
+      {
+        "path": "src/robot_aplus_simulation/src/watchdog_readiness_probe.cpp",
+        "sha256": "8698ae27285258b3143b50995dcaf3c5a5975f66791812e08bb8e7a91869c1e7"
+      },
+      {
+        "path": "src/robot_aplus_simulation/urdf/simulation.urdf.xacro",
+        "sha256": "d62588808ee8d6f91d836893d98f71a2daf0bec4f14e9bf641ab951ee59e3ef8"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/aplus_indoor_world.sdf",
+        "sha256": "79123909d28be3d808655ffdfdeb9064e392f667eb09e37a67ecf03ccd64b823"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/baseline.sdf",
+        "sha256": "b695d212a7f246af17373766dafaa9a5ef34eba7a7bc9749076b13c7af8af053"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/motion_safety_fixture.sdf",
+        "sha256": "95b01c9f2a05cf2940b73ed0b419086406bf336f289540d51eb160881f8d0eda"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_00.map.yaml",
+        "sha256": "637fb4cf5661c2249247b16f7891ecae9c887ba654b529c3f048a7d701918995"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_00.pgm",
+        "sha256": "4804802e9a79fb1eae24dfbcf053aa1178348ac30289154e862f2e463e6d4e7e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_00.sdf",
+        "sha256": "b084edaf2618c717d20a5738f231ba737bd404932147d97848ca236d38e6e065"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_01.map.yaml",
+        "sha256": "a5ce9a9de1677ffeebd690bfa60143a6858cafed4ffc63265486265b26ab5a72"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_01.pgm",
+        "sha256": "60710847d2f7ff08b437b7a0b9dba29f23941c7b7c255af2a5df9d468adc2403"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_01.sdf",
+        "sha256": "0499834ab2a0ef0a53b1dfd38864e9c4882c0c449c43437eeead0d7e7aea9786"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_02.map.yaml",
+        "sha256": "b3d5199d608b5e88809f57c64477cdf785889f9caf93467c9fc2934c4991e838"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_02.pgm",
+        "sha256": "b62e013b1407d4acdab86b8df1ab5a458a6b23041490e51b702979f9b16a129a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_02.sdf",
+        "sha256": "cb6fc18e96527c53feadbd440a41dd2b7d00ae0be79678617425293755c75358"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_03.map.yaml",
+        "sha256": "8a848cb1ec2450085d2c83919b786b3efb131681bc2997f9edd49fda7699a87e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_03.pgm",
+        "sha256": "4bf837fe1fbd24baf48bbcaa6b6301466df4c98c83fbd06429d8a55180751334"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_03.sdf",
+        "sha256": "522c28dbd51298486809074d59d3ab5ff3e6b16fd9a7f10497116bea1307614a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_04.map.yaml",
+        "sha256": "2e13480d681bf929bade445f2caaf2791fa6ddb8b5025ebf99de7cc73064380d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_04.pgm",
+        "sha256": "187494edaff2c4fc5d65fb230da9bab49690a942c05ed85b2f018d6e940f8eb8"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_04.sdf",
+        "sha256": "f0afb497be7018aec735f58e9510710ec2b24eb4dae5250af40c9dbf41bc8d8b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_05.map.yaml",
+        "sha256": "da4ce1ff990cec9b97633108a8d48dcd96c0c9bbd5bdef6cd019e30207e3b320"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_05.pgm",
+        "sha256": "fae8491a196caa4fc95fed16582eae012de9d0f110c924a22b7ba603b302543d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_05.sdf",
+        "sha256": "698a36c89d87a1c3ec7e8721edbc9c15b02a4660c75a49fceec12ffeec5947d5"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_06.map.yaml",
+        "sha256": "2a319dc9e1c543f3a9b7aeca9bf3fd3a1c2781c13c5b90262ffa30b845b8cb86"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_06.pgm",
+        "sha256": "b62e013b1407d4acdab86b8df1ab5a458a6b23041490e51b702979f9b16a129a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_06.sdf",
+        "sha256": "cb6fc18e96527c53feadbd440a41dd2b7d00ae0be79678617425293755c75358"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_07.map.yaml",
+        "sha256": "5f057dd8307c50ef5d1e2fd94048f4a1e191bcc1742b7028e32cdb098f3ae7af"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_07.pgm",
+        "sha256": "c8b7392ea2fb62fc57db7a94c509ea96adaa8cce254cb0194fb3df477d6be37f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_07.sdf",
+        "sha256": "bd320d0f7c444257f643eafacf1372b6c829cbc23e401f0976453cad62b00053"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_08.map.yaml",
+        "sha256": "b1bea74dc316edd9d2ff475fc57286a8a6ad56bf3bfb9d2e606c649bb6defc24"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_08.pgm",
+        "sha256": "fae8491a196caa4fc95fed16582eae012de9d0f110c924a22b7ba603b302543d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_08.sdf",
+        "sha256": "698a36c89d87a1c3ec7e8721edbc9c15b02a4660c75a49fceec12ffeec5947d5"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_09.map.yaml",
+        "sha256": "04628eacf5a47944f957f50ce6667ada2d5ff5e4741227489e3685dc0ca328ab"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_09.pgm",
+        "sha256": "fca4ebf85a532b479230851afdd09d5911f7ba490fbf308b704b62e33a0ea77f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_held_out_test_09.sdf",
+        "sha256": "b6c2d06079b6a4e5c01b5b20f427dae076bd3c3745753a8335fb7c47ce5957d0"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_validation_00.map.yaml",
+        "sha256": "4923da190b53f5e8de11dad67efc586ee792609a25f36388333de32c07f9fd38"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_validation_00.pgm",
+        "sha256": "8b63edb8297c12576cdd9f4b44d0e9dea9e8325cbbb76181f73dbcdd15c3691c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_validation_00.sdf",
+        "sha256": "51e4bbbc03a40a1b114f844f63c591f3b00de9110709b92d3a75d799bc752725"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_validation_01.map.yaml",
+        "sha256": "ebbfe599549b65087c8c1f8176fe44a9f94975c6b4c6b17ef90cd0d2ad66727f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_validation_01.pgm",
+        "sha256": "60710847d2f7ff08b437b7a0b9dba29f23941c7b7c255af2a5df9d468adc2403"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_validation_01.sdf",
+        "sha256": "0499834ab2a0ef0a53b1dfd38864e9c4882c0c449c43437eeead0d7e7aea9786"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_validation_02.map.yaml",
+        "sha256": "82612299faa2f70201149583508b67a6653ebacd25742cd950a6450e3ac1e1a1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_validation_02.pgm",
+        "sha256": "86a7a62f5be37e148b2d65f89c15bbaeb32c727f7ca2455f921ff0413acacf58"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/indoor_validation_02.sdf",
+        "sha256": "a117cf26d15bf39a2ae2d99bb1f3ce2f9a67971a8994811b10549a2991a29b42"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_00.map.yaml",
+        "sha256": "386ccb33583b93fcc94f581d66e6a8a82adb454d096322640e29c7a6d455a696"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_00.pgm",
+        "sha256": "c7457d065e511c84b5520fc39f543ed47d85937d45a99d7a9e05634235097ab6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_00.sdf",
+        "sha256": "3cb982c51faff364b89d601d024fc990c10d49747de223517a603835a0f52ffa"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_01.map.yaml",
+        "sha256": "3a7f6d5b2fc38875df53deddb70d0ceb84c0df6941020f8e2654165e0925d5ef"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_01.pgm",
+        "sha256": "9e4eafeade4b556dc71583d859186ceb89413434a35f7d8f6671bc775f4c2270"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_01.sdf",
+        "sha256": "ed627ec8f84681a2237a7ff4c3b7c5dc58ab09aae5438ba8f6eee8ba1a7cfc49"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_02.map.yaml",
+        "sha256": "cebf364191f92fb7abcca4f589346d7d0aa8c16bc1c4582c26a9247a3a311dbb"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_02.pgm",
+        "sha256": "cfb32d99c873dd22f6af3f7743aa9d24ec9ff494488cb6a64efb0d1f24797c93"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_02.sdf",
+        "sha256": "6612e3e047efc0e34a84e000492504bb87863efbd938011604c3cb96b399850a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_03.map.yaml",
+        "sha256": "7001a961d4cb6acba24ff3cdbff291752ca7535b6d659f5ad1f6b0e6962f3939"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_03.pgm",
+        "sha256": "9e4eafeade4b556dc71583d859186ceb89413434a35f7d8f6671bc775f4c2270"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_03.sdf",
+        "sha256": "ed627ec8f84681a2237a7ff4c3b7c5dc58ab09aae5438ba8f6eee8ba1a7cfc49"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_04.map.yaml",
+        "sha256": "2d8522b36c2342c31f0d87c3c63707d8300b741523da67828e1675a271b853d4"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_04.pgm",
+        "sha256": "d9f020433c5970607065d2d23d894c38794d3ce446f0243eb36e130f174ab7db"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_04.sdf",
+        "sha256": "5cdf3dc2603714c3797a6d7e12bde37b91d62c6ef4307b10551e1fc04e2a8656"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_05.map.yaml",
+        "sha256": "68e67cd9cb28e06d3e2fc3ea12e799a04a40bc575fd22e8cf6ad52f5a6e00b94"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_05.pgm",
+        "sha256": "159f3441debaeb8be6a0ed61fe35444b0260ec3b1fc92a1a3590f209cd28b97b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_05.sdf",
+        "sha256": "679db08ca7fd8cd82bba1a6eed615ee5ffa66fba8d9a7014d26cb6bbfc9e212a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_06.map.yaml",
+        "sha256": "38297ebb561e1d4407769322490c0249bc5ab59430fcfea332a97ce77445651c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_06.pgm",
+        "sha256": "159f3441debaeb8be6a0ed61fe35444b0260ec3b1fc92a1a3590f209cd28b97b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_06.sdf",
+        "sha256": "679db08ca7fd8cd82bba1a6eed615ee5ffa66fba8d9a7014d26cb6bbfc9e212a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_07.map.yaml",
+        "sha256": "62c8e5a0ed63a320d3478cf7ffa9600853a39e8c581e8c27efe561066d10165d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_07.pgm",
+        "sha256": "c7457d065e511c84b5520fc39f543ed47d85937d45a99d7a9e05634235097ab6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_07.sdf",
+        "sha256": "3cb982c51faff364b89d601d024fc990c10d49747de223517a603835a0f52ffa"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_08.map.yaml",
+        "sha256": "7417407c516365db92a7fb29c172f4f054d68ade0f1bc13305a45d5e2245dc5e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_08.pgm",
+        "sha256": "a46e825f9ce1573668a7c252ca4b6cd124bb2017e14e7601312cde912b05efe6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_08.sdf",
+        "sha256": "33b6e581a17333a76ee9753ca52d624d00e68a6ec85d9ad31c8e98d7cd8701e8"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_09.map.yaml",
+        "sha256": "948bf732f5acd1cb25a7bc06a45c9f1d45c1111a20b518c87710237838915a02"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_09.pgm",
+        "sha256": "159f3441debaeb8be6a0ed61fe35444b0260ec3b1fc92a1a3590f209cd28b97b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_held_out_test_09.sdf",
+        "sha256": "679db08ca7fd8cd82bba1a6eed615ee5ffa66fba8d9a7014d26cb6bbfc9e212a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_validation_00.map.yaml",
+        "sha256": "5d8e740a0c3e68f901c49e7049e2770a188b107f039edb955d221feee7fb25eb"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_validation_00.pgm",
+        "sha256": "c6b3de58167eb0db2da93720321db4d992312fc5177baf8c002edcf58de60a75"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_validation_00.sdf",
+        "sha256": "6da19f8155ad3d6cf2fe243409b0df37f84028df3c7c1f82cbf57f16a1e83311"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_validation_01.map.yaml",
+        "sha256": "69d465f090c9f75a2f05ced43f067c040a948d631f18aff6c1f3a326df23711d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_validation_01.pgm",
+        "sha256": "0430ac1313eff85b2dec6a683b6b81671d9121fa9ef2b120d682347296aafdc6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_validation_01.sdf",
+        "sha256": "2d7507256681cac1866114d1a20aed36854cf6cc58f011ff35f85f7dfde8922d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_validation_02.map.yaml",
+        "sha256": "aa574a87a9b83b201c42031bab9150d661f942c996732b59fc3f823116bd19fa"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_validation_02.pgm",
+        "sha256": "81a7b70de07616e44bf2a9fc156fe5542f427dcbd474549510ec71702e333def"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/narrow_validation_02.sdf",
+        "sha256": "6289310e3cdbab650517c712b7ee71c33524ee3b182a6de63909e045e5c04cc1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_00.map.yaml",
+        "sha256": "e15d39ea0b1fe4206b28bdd7978f5af1ed44802cd0379c8e9f870d45c53145ee"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_00.pgm",
+        "sha256": "16434d4ef8f94e5b855a01d790e472a333d68c9349be6cd1b91891f9000eeb8a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_00.sdf",
+        "sha256": "d8e78692f75ab931a0e9dbb41cd3465e1ace2e89f4de9424ff29f7bda703a1b4"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_01.map.yaml",
+        "sha256": "5d727074e31f5b858ad78f83a2e2d2fae79102ceea17200a7442309b87f90537"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_01.pgm",
+        "sha256": "135606b2eeb01bc4a8bde2bb41bf923de6a1102fb6dd1dbc871c695d4926b5c6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_01.sdf",
+        "sha256": "1c54532d4e83dccd03f0e9fef1af06b528baea540734341289227347f6a6ec3e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_02.map.yaml",
+        "sha256": "f1465141f28c89f9a4b2dfe9c08099b5223fac6b91213dc09319cc7cfab1c66e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_02.pgm",
+        "sha256": "ce601df285ed4a1cfcd28758eef4478654b21df4bc6cf08652eaabd2394ccb34"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_02.sdf",
+        "sha256": "52e0db205cf9a4b34bcf1bd9adaa9f9e1a37cdfb5e28e1de1404a99fa929eca2"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_03.map.yaml",
+        "sha256": "16275f421a5ed7a3432184ec41a8980ba9384e8b173de968f7d67d0660b9e704"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_03.pgm",
+        "sha256": "6dc8b2c65f5d0b8d1cda33403b08c7593befb17245c549cba188f3bcd9c195cf"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_03.sdf",
+        "sha256": "ee9579d61de1a440fac484c1cac673bca0c6820c7553f7135cc7ba5b17466748"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_04.map.yaml",
+        "sha256": "ca908d5277e1c74ceef0b40635aa0613c56e8b384a82f5aaaf084c998bd28085"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_04.pgm",
+        "sha256": "9747e7193c380c61e2d1134fbe685ec30aeda94e3299801a931c7fbcc3991d10"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_04.sdf",
+        "sha256": "6800ba5eaaf25630a70353779edf5de5f35e83a26feedec20cd52f1af3bd79ea"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_05.map.yaml",
+        "sha256": "159cf408a4f1475d2cdeff740cce82aa6c61580f9329d4fe1e8d901c34038a1c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_05.pgm",
+        "sha256": "5c0945fad6f215e2cdd01c492af4980e65bb0a0b3f114a1003dfea67a6377c5a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_05.sdf",
+        "sha256": "6fb5e78d0efc6fc6282b37390d1f58cab145f143e758e5febf8f8c90d9803e8c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_06.map.yaml",
+        "sha256": "7b4fed3d1d32b7afab6cfcb86d4c2d9dcb96293ac6d9ed3a394d91ce602fbebd"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_06.pgm",
+        "sha256": "d0bf9ea295fa5a876b182b95695adf3014796040cea902dd7c3bcad2a2af694e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_06.sdf",
+        "sha256": "73e43208114504755f29b6e87d3ab06e18120f286d828dafbc1a3a40d52e808f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_07.map.yaml",
+        "sha256": "e4c6edd180dc6ab7a19fcfdc7e33950d76d92b7ee41c8bc7e7f874f9838ccb3b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_07.pgm",
+        "sha256": "749660e75a217653720954879603215398313a84a1787a48057ba0a2e80e6f05"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_07.sdf",
+        "sha256": "4a66cfcdb2f58cfccb750bbf9018d3e9cfa3127ad3f1a7a79465d10636c6f9cc"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_08.map.yaml",
+        "sha256": "afe22776cf389f22970672f2b2cb8369acb3de66bb39dbc15d8c6c0849c92922"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_08.pgm",
+        "sha256": "a6445960719bdd03e7167f7ca42a8919fb7129c75015df9b88afbd4f80bf6107"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_08.sdf",
+        "sha256": "62acbd75acc66082e92046f9f8188e1055a1d0968590e30d7e3b3313fe6cc288"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_09.map.yaml",
+        "sha256": "eb83f481f2696d57dde8edca1d3d74e29f03b4136096a67ac7b52367c4555eb7"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_09.pgm",
+        "sha256": "e27ae5ce4dbf9de35d4626be499583018945e3fc21c44f5d018927dbdd208b33"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_held_out_test_09.sdf",
+        "sha256": "0b1874cddf4c0dc7a838adeea7eb52bfec3450eaf8e133c9ee57616f5eebe994"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_validation_00.map.yaml",
+        "sha256": "80a6c637a891d0fed3e66d1c4867be26dafd8bed188e8a3e2f38f2438eba8c2b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_validation_00.pgm",
+        "sha256": "6ef8b4c52bc68a2138760861342822f1d33b49c14ff29f425edd9a0860c65c18"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_validation_00.sdf",
+        "sha256": "db9984c81871c3633d7188de162a06162e35dad56f5f9da73222112772923910"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_validation_01.map.yaml",
+        "sha256": "0947ab663cabffd0c872fa4cdbbb305af71b4ba6f1463b67f29ff91489f85311"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_validation_01.pgm",
+        "sha256": "2712959695cf46b79a269314146defafae711ce03e184d0a371f9da9cb5ff9b6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_validation_01.sdf",
+        "sha256": "9fca3fe1d88bb0966a646da58cfe60f8326ef6974d6b8d0a8e08646bf4fe82e1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_validation_02.map.yaml",
+        "sha256": "b3d9d718e6fdd757d7fca7c771fb952a920aad9f187ba2ea2b646a422b7246d4"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_validation_02.pgm",
+        "sha256": "816e15e9ce80076adeb691821131796f2fc737499f08681c91d854bc7509cc54"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated/open_validation_02.sdf",
+        "sha256": "3a34d1dcf11730428e87a3ae50a9a4e18c82049fc5e6cccc8ed27a74e0e95795"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_00.map.yaml",
+        "sha256": "637fb4cf5661c2249247b16f7891ecae9c887ba654b529c3f048a7d701918995"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_00.pgm",
+        "sha256": "4804802e9a79fb1eae24dfbcf053aa1178348ac30289154e862f2e463e6d4e7e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_00.sdf",
+        "sha256": "b084edaf2618c717d20a5738f231ba737bd404932147d97848ca236d38e6e065"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_01.map.yaml",
+        "sha256": "a5ce9a9de1677ffeebd690bfa60143a6858cafed4ffc63265486265b26ab5a72"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_01.pgm",
+        "sha256": "60710847d2f7ff08b437b7a0b9dba29f23941c7b7c255af2a5df9d468adc2403"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_01.sdf",
+        "sha256": "0499834ab2a0ef0a53b1dfd38864e9c4882c0c449c43437eeead0d7e7aea9786"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_02.map.yaml",
+        "sha256": "b3d5199d608b5e88809f57c64477cdf785889f9caf93467c9fc2934c4991e838"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_02.pgm",
+        "sha256": "b62e013b1407d4acdab86b8df1ab5a458a6b23041490e51b702979f9b16a129a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_02.sdf",
+        "sha256": "cb6fc18e96527c53feadbd440a41dd2b7d00ae0be79678617425293755c75358"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_03.map.yaml",
+        "sha256": "8a848cb1ec2450085d2c83919b786b3efb131681bc2997f9edd49fda7699a87e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_03.pgm",
+        "sha256": "4bf837fe1fbd24baf48bbcaa6b6301466df4c98c83fbd06429d8a55180751334"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_03.sdf",
+        "sha256": "522c28dbd51298486809074d59d3ab5ff3e6b16fd9a7f10497116bea1307614a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_04.map.yaml",
+        "sha256": "2e13480d681bf929bade445f2caaf2791fa6ddb8b5025ebf99de7cc73064380d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_04.pgm",
+        "sha256": "187494edaff2c4fc5d65fb230da9bab49690a942c05ed85b2f018d6e940f8eb8"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_04.sdf",
+        "sha256": "f0afb497be7018aec735f58e9510710ec2b24eb4dae5250af40c9dbf41bc8d8b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_05.map.yaml",
+        "sha256": "da4ce1ff990cec9b97633108a8d48dcd96c0c9bbd5bdef6cd019e30207e3b320"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_05.pgm",
+        "sha256": "fae8491a196caa4fc95fed16582eae012de9d0f110c924a22b7ba603b302543d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_05.sdf",
+        "sha256": "698a36c89d87a1c3ec7e8721edbc9c15b02a4660c75a49fceec12ffeec5947d5"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_06.map.yaml",
+        "sha256": "2a319dc9e1c543f3a9b7aeca9bf3fd3a1c2781c13c5b90262ffa30b845b8cb86"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_06.pgm",
+        "sha256": "8b63edb8297c12576cdd9f4b44d0e9dea9e8325cbbb76181f73dbcdd15c3691c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_06.sdf",
+        "sha256": "51e4bbbc03a40a1b114f844f63c591f3b00de9110709b92d3a75d799bc752725"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_07.map.yaml",
+        "sha256": "5f057dd8307c50ef5d1e2fd94048f4a1e191bcc1742b7028e32cdb098f3ae7af"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_07.pgm",
+        "sha256": "c8b7392ea2fb62fc57db7a94c509ea96adaa8cce254cb0194fb3df477d6be37f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_07.sdf",
+        "sha256": "bd320d0f7c444257f643eafacf1372b6c829cbc23e401f0976453cad62b00053"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_08.map.yaml",
+        "sha256": "b1bea74dc316edd9d2ff475fc57286a8a6ad56bf3bfb9d2e606c649bb6defc24"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_08.pgm",
+        "sha256": "64f2ae07b47d6079a0f5a0db90f6f207d5ee5916bb5c24629f659a8458613b4c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_08.sdf",
+        "sha256": "5621f6f3f2726215ec3a3ac742db29c68662331bb3d3a29f993855b561de4212"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_09.map.yaml",
+        "sha256": "04628eacf5a47944f957f50ce6667ada2d5ff5e4741227489e3685dc0ca328ab"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_09.pgm",
+        "sha256": "fca4ebf85a532b479230851afdd09d5911f7ba490fbf308b704b62e33a0ea77f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_held_out_test_09.sdf",
+        "sha256": "b6c2d06079b6a4e5c01b5b20f427dae076bd3c3745753a8335fb7c47ce5957d0"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_validation_00.map.yaml",
+        "sha256": "4923da190b53f5e8de11dad67efc586ee792609a25f36388333de32c07f9fd38"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_validation_00.pgm",
+        "sha256": "8b63edb8297c12576cdd9f4b44d0e9dea9e8325cbbb76181f73dbcdd15c3691c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_validation_00.sdf",
+        "sha256": "51e4bbbc03a40a1b114f844f63c591f3b00de9110709b92d3a75d799bc752725"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_validation_01.map.yaml",
+        "sha256": "ebbfe599549b65087c8c1f8176fe44a9f94975c6b4c6b17ef90cd0d2ad66727f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_validation_01.pgm",
+        "sha256": "60710847d2f7ff08b437b7a0b9dba29f23941c7b7c255af2a5df9d468adc2403"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_validation_01.sdf",
+        "sha256": "0499834ab2a0ef0a53b1dfd38864e9c4882c0c449c43437eeead0d7e7aea9786"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_validation_02.map.yaml",
+        "sha256": "82612299faa2f70201149583508b67a6653ebacd25742cd950a6450e3ac1e1a1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_validation_02.pgm",
+        "sha256": "86a7a62f5be37e148b2d65f89c15bbaeb32c727f7ca2455f921ff0413acacf58"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/indoor_validation_02.sdf",
+        "sha256": "a117cf26d15bf39a2ae2d99bb1f3ce2f9a67971a8994811b10549a2991a29b42"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_00.map.yaml",
+        "sha256": "386ccb33583b93fcc94f581d66e6a8a82adb454d096322640e29c7a6d455a696"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_00.pgm",
+        "sha256": "c7457d065e511c84b5520fc39f543ed47d85937d45a99d7a9e05634235097ab6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_00.sdf",
+        "sha256": "3cb982c51faff364b89d601d024fc990c10d49747de223517a603835a0f52ffa"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_01.map.yaml",
+        "sha256": "3a7f6d5b2fc38875df53deddb70d0ceb84c0df6941020f8e2654165e0925d5ef"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_01.pgm",
+        "sha256": "9e4eafeade4b556dc71583d859186ceb89413434a35f7d8f6671bc775f4c2270"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_01.sdf",
+        "sha256": "ed627ec8f84681a2237a7ff4c3b7c5dc58ab09aae5438ba8f6eee8ba1a7cfc49"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_02.map.yaml",
+        "sha256": "cebf364191f92fb7abcca4f589346d7d0aa8c16bc1c4582c26a9247a3a311dbb"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_02.pgm",
+        "sha256": "cfb32d99c873dd22f6af3f7743aa9d24ec9ff494488cb6a64efb0d1f24797c93"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_02.sdf",
+        "sha256": "6612e3e047efc0e34a84e000492504bb87863efbd938011604c3cb96b399850a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_03.map.yaml",
+        "sha256": "7001a961d4cb6acba24ff3cdbff291752ca7535b6d659f5ad1f6b0e6962f3939"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_03.pgm",
+        "sha256": "66851c82e691c228987971ab6410ed4690ee12a22c8b93f404fb9c7acbd66330"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_03.sdf",
+        "sha256": "064127a19717f2097b01efe2cf6b6b34e8ecb39f14e3526db36bc1a3f6c95458"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_04.map.yaml",
+        "sha256": "2d8522b36c2342c31f0d87c3c63707d8300b741523da67828e1675a271b853d4"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_04.pgm",
+        "sha256": "d9f020433c5970607065d2d23d894c38794d3ce446f0243eb36e130f174ab7db"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_04.sdf",
+        "sha256": "5cdf3dc2603714c3797a6d7e12bde37b91d62c6ef4307b10551e1fc04e2a8656"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_05.map.yaml",
+        "sha256": "68e67cd9cb28e06d3e2fc3ea12e799a04a40bc575fd22e8cf6ad52f5a6e00b94"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_05.pgm",
+        "sha256": "159f3441debaeb8be6a0ed61fe35444b0260ec3b1fc92a1a3590f209cd28b97b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_05.sdf",
+        "sha256": "679db08ca7fd8cd82bba1a6eed615ee5ffa66fba8d9a7014d26cb6bbfc9e212a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_06.map.yaml",
+        "sha256": "38297ebb561e1d4407769322490c0249bc5ab59430fcfea332a97ce77445651c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_06.pgm",
+        "sha256": "a46e825f9ce1573668a7c252ca4b6cd124bb2017e14e7601312cde912b05efe6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_06.sdf",
+        "sha256": "33b6e581a17333a76ee9753ca52d624d00e68a6ec85d9ad31c8e98d7cd8701e8"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_07.map.yaml",
+        "sha256": "62c8e5a0ed63a320d3478cf7ffa9600853a39e8c581e8c27efe561066d10165d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_07.pgm",
+        "sha256": "d5d35de44360bd0957fca8d1327e64b715e67441fa851e972f17612ae2299bb2"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_07.sdf",
+        "sha256": "aaabb8242f4445f77424b9b211163c8854552a9656a71077321d7e0587c1f5cb"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_08.map.yaml",
+        "sha256": "7417407c516365db92a7fb29c172f4f054d68ade0f1bc13305a45d5e2245dc5e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_08.pgm",
+        "sha256": "b4e2c541e62d41bbb17d8ace9773db4ad05d11a8bc824734737ea84d903bf9b5"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_08.sdf",
+        "sha256": "76f9b7b6747cfe141674ada09a443679b62824b27fb3955c4281c8f63a7ea1aa"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_09.map.yaml",
+        "sha256": "948bf732f5acd1cb25a7bc06a45c9f1d45c1111a20b518c87710237838915a02"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_09.pgm",
+        "sha256": "3a159f9d8fa56f934514062a31e8a96253fa11d7b8297f2fc803704dd18ff8ba"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_held_out_test_09.sdf",
+        "sha256": "571e5428624ad4416189b5190b27e5a1051aa38f27ff93489b67ac6ec7bcc458"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_validation_00.map.yaml",
+        "sha256": "5d8e740a0c3e68f901c49e7049e2770a188b107f039edb955d221feee7fb25eb"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_validation_00.pgm",
+        "sha256": "c6b3de58167eb0db2da93720321db4d992312fc5177baf8c002edcf58de60a75"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_validation_00.sdf",
+        "sha256": "6da19f8155ad3d6cf2fe243409b0df37f84028df3c7c1f82cbf57f16a1e83311"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_validation_01.map.yaml",
+        "sha256": "69d465f090c9f75a2f05ced43f067c040a948d631f18aff6c1f3a326df23711d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_validation_01.pgm",
+        "sha256": "0430ac1313eff85b2dec6a683b6b81671d9121fa9ef2b120d682347296aafdc6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_validation_01.sdf",
+        "sha256": "2d7507256681cac1866114d1a20aed36854cf6cc58f011ff35f85f7dfde8922d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_validation_02.map.yaml",
+        "sha256": "aa574a87a9b83b201c42031bab9150d661f942c996732b59fc3f823116bd19fa"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_validation_02.pgm",
+        "sha256": "81a7b70de07616e44bf2a9fc156fe5542f427dcbd474549510ec71702e333def"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/narrow_validation_02.sdf",
+        "sha256": "6289310e3cdbab650517c712b7ee71c33524ee3b182a6de63909e045e5c04cc1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_00.map.yaml",
+        "sha256": "e15d39ea0b1fe4206b28bdd7978f5af1ed44802cd0379c8e9f870d45c53145ee"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_00.pgm",
+        "sha256": "16434d4ef8f94e5b855a01d790e472a333d68c9349be6cd1b91891f9000eeb8a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_00.sdf",
+        "sha256": "d8e78692f75ab931a0e9dbb41cd3465e1ace2e89f4de9424ff29f7bda703a1b4"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_01.map.yaml",
+        "sha256": "5d727074e31f5b858ad78f83a2e2d2fae79102ceea17200a7442309b87f90537"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_01.pgm",
+        "sha256": "135606b2eeb01bc4a8bde2bb41bf923de6a1102fb6dd1dbc871c695d4926b5c6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_01.sdf",
+        "sha256": "1c54532d4e83dccd03f0e9fef1af06b528baea540734341289227347f6a6ec3e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_02.map.yaml",
+        "sha256": "f1465141f28c89f9a4b2dfe9c08099b5223fac6b91213dc09319cc7cfab1c66e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_02.pgm",
+        "sha256": "ce601df285ed4a1cfcd28758eef4478654b21df4bc6cf08652eaabd2394ccb34"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_02.sdf",
+        "sha256": "52e0db205cf9a4b34bcf1bd9adaa9f9e1a37cdfb5e28e1de1404a99fa929eca2"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_03.map.yaml",
+        "sha256": "16275f421a5ed7a3432184ec41a8980ba9384e8b173de968f7d67d0660b9e704"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_03.pgm",
+        "sha256": "6dc8b2c65f5d0b8d1cda33403b08c7593befb17245c549cba188f3bcd9c195cf"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_03.sdf",
+        "sha256": "ee9579d61de1a440fac484c1cac673bca0c6820c7553f7135cc7ba5b17466748"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_04.map.yaml",
+        "sha256": "ca908d5277e1c74ceef0b40635aa0613c56e8b384a82f5aaaf084c998bd28085"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_04.pgm",
+        "sha256": "9747e7193c380c61e2d1134fbe685ec30aeda94e3299801a931c7fbcc3991d10"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_04.sdf",
+        "sha256": "6800ba5eaaf25630a70353779edf5de5f35e83a26feedec20cd52f1af3bd79ea"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_05.map.yaml",
+        "sha256": "159cf408a4f1475d2cdeff740cce82aa6c61580f9329d4fe1e8d901c34038a1c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_05.pgm",
+        "sha256": "5c0945fad6f215e2cdd01c492af4980e65bb0a0b3f114a1003dfea67a6377c5a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_05.sdf",
+        "sha256": "6fb5e78d0efc6fc6282b37390d1f58cab145f143e758e5febf8f8c90d9803e8c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_06.map.yaml",
+        "sha256": "7b4fed3d1d32b7afab6cfcb86d4c2d9dcb96293ac6d9ed3a394d91ce602fbebd"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_06.pgm",
+        "sha256": "d0bf9ea295fa5a876b182b95695adf3014796040cea902dd7c3bcad2a2af694e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_06.sdf",
+        "sha256": "73e43208114504755f29b6e87d3ab06e18120f286d828dafbc1a3a40d52e808f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_07.map.yaml",
+        "sha256": "e4c6edd180dc6ab7a19fcfdc7e33950d76d92b7ee41c8bc7e7f874f9838ccb3b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_07.pgm",
+        "sha256": "749660e75a217653720954879603215398313a84a1787a48057ba0a2e80e6f05"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_07.sdf",
+        "sha256": "4a66cfcdb2f58cfccb750bbf9018d3e9cfa3127ad3f1a7a79465d10636c6f9cc"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_08.map.yaml",
+        "sha256": "afe22776cf389f22970672f2b2cb8369acb3de66bb39dbc15d8c6c0849c92922"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_08.pgm",
+        "sha256": "a6445960719bdd03e7167f7ca42a8919fb7129c75015df9b88afbd4f80bf6107"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_08.sdf",
+        "sha256": "62acbd75acc66082e92046f9f8188e1055a1d0968590e30d7e3b3313fe6cc288"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_09.map.yaml",
+        "sha256": "eb83f481f2696d57dde8edca1d3d74e29f03b4136096a67ac7b52367c4555eb7"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_09.pgm",
+        "sha256": "e27ae5ce4dbf9de35d4626be499583018945e3fc21c44f5d018927dbdd208b33"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_held_out_test_09.sdf",
+        "sha256": "0b1874cddf4c0dc7a838adeea7eb52bfec3450eaf8e133c9ee57616f5eebe994"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_validation_00.map.yaml",
+        "sha256": "80a6c637a891d0fed3e66d1c4867be26dafd8bed188e8a3e2f38f2438eba8c2b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_validation_00.pgm",
+        "sha256": "6ef8b4c52bc68a2138760861342822f1d33b49c14ff29f425edd9a0860c65c18"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_validation_00.sdf",
+        "sha256": "db9984c81871c3633d7188de162a06162e35dad56f5f9da73222112772923910"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_validation_01.map.yaml",
+        "sha256": "0947ab663cabffd0c872fa4cdbbb305af71b4ba6f1463b67f29ff91489f85311"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_validation_01.pgm",
+        "sha256": "2712959695cf46b79a269314146defafae711ce03e184d0a371f9da9cb5ff9b6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_validation_01.sdf",
+        "sha256": "9fca3fe1d88bb0966a646da58cfe60f8326ef6974d6b8d0a8e08646bf4fe82e1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_validation_02.map.yaml",
+        "sha256": "b3d9d718e6fdd757d7fca7c771fb952a920aad9f187ba2ea2b646a422b7246d4"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_validation_02.pgm",
+        "sha256": "816e15e9ce80076adeb691821131796f2fc737499f08681c91d854bc7509cc54"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v2/open_validation_02.sdf",
+        "sha256": "3a34d1dcf11730428e87a3ae50a9a4e18c82049fc5e6cccc8ed27a74e0e95795"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_00.map.yaml",
+        "sha256": "637fb4cf5661c2249247b16f7891ecae9c887ba654b529c3f048a7d701918995"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_00.pgm",
+        "sha256": "4804802e9a79fb1eae24dfbcf053aa1178348ac30289154e862f2e463e6d4e7e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_00.sdf",
+        "sha256": "b084edaf2618c717d20a5738f231ba737bd404932147d97848ca236d38e6e065"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_01.map.yaml",
+        "sha256": "a5ce9a9de1677ffeebd690bfa60143a6858cafed4ffc63265486265b26ab5a72"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_01.pgm",
+        "sha256": "60710847d2f7ff08b437b7a0b9dba29f23941c7b7c255af2a5df9d468adc2403"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_01.sdf",
+        "sha256": "0499834ab2a0ef0a53b1dfd38864e9c4882c0c449c43437eeead0d7e7aea9786"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_02.map.yaml",
+        "sha256": "b3d5199d608b5e88809f57c64477cdf785889f9caf93467c9fc2934c4991e838"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_02.pgm",
+        "sha256": "b62e013b1407d4acdab86b8df1ab5a458a6b23041490e51b702979f9b16a129a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_02.sdf",
+        "sha256": "cb6fc18e96527c53feadbd440a41dd2b7d00ae0be79678617425293755c75358"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_03.map.yaml",
+        "sha256": "8a848cb1ec2450085d2c83919b786b3efb131681bc2997f9edd49fda7699a87e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_03.pgm",
+        "sha256": "4bf837fe1fbd24baf48bbcaa6b6301466df4c98c83fbd06429d8a55180751334"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_03.sdf",
+        "sha256": "522c28dbd51298486809074d59d3ab5ff3e6b16fd9a7f10497116bea1307614a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_04.map.yaml",
+        "sha256": "2e13480d681bf929bade445f2caaf2791fa6ddb8b5025ebf99de7cc73064380d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_04.pgm",
+        "sha256": "187494edaff2c4fc5d65fb230da9bab49690a942c05ed85b2f018d6e940f8eb8"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_04.sdf",
+        "sha256": "f0afb497be7018aec735f58e9510710ec2b24eb4dae5250af40c9dbf41bc8d8b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_05.map.yaml",
+        "sha256": "da4ce1ff990cec9b97633108a8d48dcd96c0c9bbd5bdef6cd019e30207e3b320"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_05.pgm",
+        "sha256": "fae8491a196caa4fc95fed16582eae012de9d0f110c924a22b7ba603b302543d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_05.sdf",
+        "sha256": "698a36c89d87a1c3ec7e8721edbc9c15b02a4660c75a49fceec12ffeec5947d5"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_06.map.yaml",
+        "sha256": "2a319dc9e1c543f3a9b7aeca9bf3fd3a1c2781c13c5b90262ffa30b845b8cb86"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_06.pgm",
+        "sha256": "8b63edb8297c12576cdd9f4b44d0e9dea9e8325cbbb76181f73dbcdd15c3691c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_06.sdf",
+        "sha256": "51e4bbbc03a40a1b114f844f63c591f3b00de9110709b92d3a75d799bc752725"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_07.map.yaml",
+        "sha256": "5f057dd8307c50ef5d1e2fd94048f4a1e191bcc1742b7028e32cdb098f3ae7af"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_07.pgm",
+        "sha256": "c8b7392ea2fb62fc57db7a94c509ea96adaa8cce254cb0194fb3df477d6be37f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_07.sdf",
+        "sha256": "bd320d0f7c444257f643eafacf1372b6c829cbc23e401f0976453cad62b00053"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_08.map.yaml",
+        "sha256": "b1bea74dc316edd9d2ff475fc57286a8a6ad56bf3bfb9d2e606c649bb6defc24"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_08.pgm",
+        "sha256": "64f2ae07b47d6079a0f5a0db90f6f207d5ee5916bb5c24629f659a8458613b4c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_08.sdf",
+        "sha256": "5621f6f3f2726215ec3a3ac742db29c68662331bb3d3a29f993855b561de4212"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_09.map.yaml",
+        "sha256": "04628eacf5a47944f957f50ce6667ada2d5ff5e4741227489e3685dc0ca328ab"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_09.pgm",
+        "sha256": "fca4ebf85a532b479230851afdd09d5911f7ba490fbf308b704b62e33a0ea77f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_held_out_test_09.sdf",
+        "sha256": "b6c2d06079b6a4e5c01b5b20f427dae076bd3c3745753a8335fb7c47ce5957d0"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_validation_00.map.yaml",
+        "sha256": "4923da190b53f5e8de11dad67efc586ee792609a25f36388333de32c07f9fd38"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_validation_00.pgm",
+        "sha256": "8b63edb8297c12576cdd9f4b44d0e9dea9e8325cbbb76181f73dbcdd15c3691c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_validation_00.sdf",
+        "sha256": "51e4bbbc03a40a1b114f844f63c591f3b00de9110709b92d3a75d799bc752725"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_validation_01.map.yaml",
+        "sha256": "ebbfe599549b65087c8c1f8176fe44a9f94975c6b4c6b17ef90cd0d2ad66727f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_validation_01.pgm",
+        "sha256": "60710847d2f7ff08b437b7a0b9dba29f23941c7b7c255af2a5df9d468adc2403"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_validation_01.sdf",
+        "sha256": "0499834ab2a0ef0a53b1dfd38864e9c4882c0c449c43437eeead0d7e7aea9786"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_validation_02.map.yaml",
+        "sha256": "82612299faa2f70201149583508b67a6653ebacd25742cd950a6450e3ac1e1a1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_validation_02.pgm",
+        "sha256": "86a7a62f5be37e148b2d65f89c15bbaeb32c727f7ca2455f921ff0413acacf58"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/indoor_validation_02.sdf",
+        "sha256": "a117cf26d15bf39a2ae2d99bb1f3ce2f9a67971a8994811b10549a2991a29b42"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_00.map.yaml",
+        "sha256": "386ccb33583b93fcc94f581d66e6a8a82adb454d096322640e29c7a6d455a696"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_00.pgm",
+        "sha256": "c7457d065e511c84b5520fc39f543ed47d85937d45a99d7a9e05634235097ab6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_00.sdf",
+        "sha256": "3cb982c51faff364b89d601d024fc990c10d49747de223517a603835a0f52ffa"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_01.map.yaml",
+        "sha256": "3a7f6d5b2fc38875df53deddb70d0ceb84c0df6941020f8e2654165e0925d5ef"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_01.pgm",
+        "sha256": "9e4eafeade4b556dc71583d859186ceb89413434a35f7d8f6671bc775f4c2270"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_01.sdf",
+        "sha256": "ed627ec8f84681a2237a7ff4c3b7c5dc58ab09aae5438ba8f6eee8ba1a7cfc49"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_02.map.yaml",
+        "sha256": "cebf364191f92fb7abcca4f589346d7d0aa8c16bc1c4582c26a9247a3a311dbb"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_02.pgm",
+        "sha256": "cfb32d99c873dd22f6af3f7743aa9d24ec9ff494488cb6a64efb0d1f24797c93"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_02.sdf",
+        "sha256": "6612e3e047efc0e34a84e000492504bb87863efbd938011604c3cb96b399850a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_03.map.yaml",
+        "sha256": "7001a961d4cb6acba24ff3cdbff291752ca7535b6d659f5ad1f6b0e6962f3939"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_03.pgm",
+        "sha256": "66851c82e691c228987971ab6410ed4690ee12a22c8b93f404fb9c7acbd66330"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_03.sdf",
+        "sha256": "064127a19717f2097b01efe2cf6b6b34e8ecb39f14e3526db36bc1a3f6c95458"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_04.map.yaml",
+        "sha256": "2d8522b36c2342c31f0d87c3c63707d8300b741523da67828e1675a271b853d4"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_04.pgm",
+        "sha256": "d9f020433c5970607065d2d23d894c38794d3ce446f0243eb36e130f174ab7db"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_04.sdf",
+        "sha256": "5cdf3dc2603714c3797a6d7e12bde37b91d62c6ef4307b10551e1fc04e2a8656"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_05.map.yaml",
+        "sha256": "68e67cd9cb28e06d3e2fc3ea12e799a04a40bc575fd22e8cf6ad52f5a6e00b94"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_05.pgm",
+        "sha256": "159f3441debaeb8be6a0ed61fe35444b0260ec3b1fc92a1a3590f209cd28b97b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_05.sdf",
+        "sha256": "679db08ca7fd8cd82bba1a6eed615ee5ffa66fba8d9a7014d26cb6bbfc9e212a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_06.map.yaml",
+        "sha256": "38297ebb561e1d4407769322490c0249bc5ab59430fcfea332a97ce77445651c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_06.pgm",
+        "sha256": "a46e825f9ce1573668a7c252ca4b6cd124bb2017e14e7601312cde912b05efe6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_06.sdf",
+        "sha256": "33b6e581a17333a76ee9753ca52d624d00e68a6ec85d9ad31c8e98d7cd8701e8"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_07.map.yaml",
+        "sha256": "62c8e5a0ed63a320d3478cf7ffa9600853a39e8c581e8c27efe561066d10165d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_07.pgm",
+        "sha256": "d5d35de44360bd0957fca8d1327e64b715e67441fa851e972f17612ae2299bb2"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_07.sdf",
+        "sha256": "aaabb8242f4445f77424b9b211163c8854552a9656a71077321d7e0587c1f5cb"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_08.map.yaml",
+        "sha256": "7417407c516365db92a7fb29c172f4f054d68ade0f1bc13305a45d5e2245dc5e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_08.pgm",
+        "sha256": "b4e2c541e62d41bbb17d8ace9773db4ad05d11a8bc824734737ea84d903bf9b5"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_08.sdf",
+        "sha256": "76f9b7b6747cfe141674ada09a443679b62824b27fb3955c4281c8f63a7ea1aa"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_09.map.yaml",
+        "sha256": "948bf732f5acd1cb25a7bc06a45c9f1d45c1111a20b518c87710237838915a02"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_09.pgm",
+        "sha256": "3a159f9d8fa56f934514062a31e8a96253fa11d7b8297f2fc803704dd18ff8ba"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_held_out_test_09.sdf",
+        "sha256": "571e5428624ad4416189b5190b27e5a1051aa38f27ff93489b67ac6ec7bcc458"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_validation_00.map.yaml",
+        "sha256": "5d8e740a0c3e68f901c49e7049e2770a188b107f039edb955d221feee7fb25eb"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_validation_00.pgm",
+        "sha256": "c6b3de58167eb0db2da93720321db4d992312fc5177baf8c002edcf58de60a75"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_validation_00.sdf",
+        "sha256": "6da19f8155ad3d6cf2fe243409b0df37f84028df3c7c1f82cbf57f16a1e83311"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_validation_01.map.yaml",
+        "sha256": "69d465f090c9f75a2f05ced43f067c040a948d631f18aff6c1f3a326df23711d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_validation_01.pgm",
+        "sha256": "0430ac1313eff85b2dec6a683b6b81671d9121fa9ef2b120d682347296aafdc6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_validation_01.sdf",
+        "sha256": "2d7507256681cac1866114d1a20aed36854cf6cc58f011ff35f85f7dfde8922d"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_validation_02.map.yaml",
+        "sha256": "aa574a87a9b83b201c42031bab9150d661f942c996732b59fc3f823116bd19fa"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_validation_02.pgm",
+        "sha256": "81a7b70de07616e44bf2a9fc156fe5542f427dcbd474549510ec71702e333def"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/narrow_validation_02.sdf",
+        "sha256": "6289310e3cdbab650517c712b7ee71c33524ee3b182a6de63909e045e5c04cc1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_00.map.yaml",
+        "sha256": "e15d39ea0b1fe4206b28bdd7978f5af1ed44802cd0379c8e9f870d45c53145ee"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_00.pgm",
+        "sha256": "16434d4ef8f94e5b855a01d790e472a333d68c9349be6cd1b91891f9000eeb8a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_00.sdf",
+        "sha256": "d8e78692f75ab931a0e9dbb41cd3465e1ace2e89f4de9424ff29f7bda703a1b4"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_01.map.yaml",
+        "sha256": "5d727074e31f5b858ad78f83a2e2d2fae79102ceea17200a7442309b87f90537"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_01.pgm",
+        "sha256": "135606b2eeb01bc4a8bde2bb41bf923de6a1102fb6dd1dbc871c695d4926b5c6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_01.sdf",
+        "sha256": "1c54532d4e83dccd03f0e9fef1af06b528baea540734341289227347f6a6ec3e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_02.map.yaml",
+        "sha256": "f1465141f28c89f9a4b2dfe9c08099b5223fac6b91213dc09319cc7cfab1c66e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_02.pgm",
+        "sha256": "ce601df285ed4a1cfcd28758eef4478654b21df4bc6cf08652eaabd2394ccb34"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_02.sdf",
+        "sha256": "52e0db205cf9a4b34bcf1bd9adaa9f9e1a37cdfb5e28e1de1404a99fa929eca2"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_03.map.yaml",
+        "sha256": "16275f421a5ed7a3432184ec41a8980ba9384e8b173de968f7d67d0660b9e704"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_03.pgm",
+        "sha256": "6dc8b2c65f5d0b8d1cda33403b08c7593befb17245c549cba188f3bcd9c195cf"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_03.sdf",
+        "sha256": "ee9579d61de1a440fac484c1cac673bca0c6820c7553f7135cc7ba5b17466748"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_04.map.yaml",
+        "sha256": "ca908d5277e1c74ceef0b40635aa0613c56e8b384a82f5aaaf084c998bd28085"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_04.pgm",
+        "sha256": "9747e7193c380c61e2d1134fbe685ec30aeda94e3299801a931c7fbcc3991d10"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_04.sdf",
+        "sha256": "6800ba5eaaf25630a70353779edf5de5f35e83a26feedec20cd52f1af3bd79ea"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_05.map.yaml",
+        "sha256": "159cf408a4f1475d2cdeff740cce82aa6c61580f9329d4fe1e8d901c34038a1c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_05.pgm",
+        "sha256": "5c0945fad6f215e2cdd01c492af4980e65bb0a0b3f114a1003dfea67a6377c5a"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_05.sdf",
+        "sha256": "6fb5e78d0efc6fc6282b37390d1f58cab145f143e758e5febf8f8c90d9803e8c"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_06.map.yaml",
+        "sha256": "7b4fed3d1d32b7afab6cfcb86d4c2d9dcb96293ac6d9ed3a394d91ce602fbebd"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_06.pgm",
+        "sha256": "d0bf9ea295fa5a876b182b95695adf3014796040cea902dd7c3bcad2a2af694e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_06.sdf",
+        "sha256": "73e43208114504755f29b6e87d3ab06e18120f286d828dafbc1a3a40d52e808f"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_07.map.yaml",
+        "sha256": "e4c6edd180dc6ab7a19fcfdc7e33950d76d92b7ee41c8bc7e7f874f9838ccb3b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_07.pgm",
+        "sha256": "749660e75a217653720954879603215398313a84a1787a48057ba0a2e80e6f05"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_07.sdf",
+        "sha256": "4a66cfcdb2f58cfccb750bbf9018d3e9cfa3127ad3f1a7a79465d10636c6f9cc"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_08.map.yaml",
+        "sha256": "afe22776cf389f22970672f2b2cb8369acb3de66bb39dbc15d8c6c0849c92922"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_08.pgm",
+        "sha256": "a6445960719bdd03e7167f7ca42a8919fb7129c75015df9b88afbd4f80bf6107"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_08.sdf",
+        "sha256": "62acbd75acc66082e92046f9f8188e1055a1d0968590e30d7e3b3313fe6cc288"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_09.map.yaml",
+        "sha256": "eb83f481f2696d57dde8edca1d3d74e29f03b4136096a67ac7b52367c4555eb7"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_09.pgm",
+        "sha256": "e27ae5ce4dbf9de35d4626be499583018945e3fc21c44f5d018927dbdd208b33"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_09.sdf",
+        "sha256": "0b1874cddf4c0dc7a838adeea7eb52bfec3450eaf8e133c9ee57616f5eebe994"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_00.map.yaml",
+        "sha256": "80a6c637a891d0fed3e66d1c4867be26dafd8bed188e8a3e2f38f2438eba8c2b"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_00.pgm",
+        "sha256": "6ef8b4c52bc68a2138760861342822f1d33b49c14ff29f425edd9a0860c65c18"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_00.sdf",
+        "sha256": "db9984c81871c3633d7188de162a06162e35dad56f5f9da73222112772923910"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_00_physics2ms_candidate.sdf",
+        "sha256": "7e39d451ece6400192ac73caaec6256acf27e2af5a9c2bd7651c8aa77259785e"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_01.map.yaml",
+        "sha256": "0947ab663cabffd0c872fa4cdbbb305af71b4ba6f1463b67f29ff91489f85311"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_01.pgm",
+        "sha256": "2712959695cf46b79a269314146defafae711ce03e184d0a371f9da9cb5ff9b6"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_01.sdf",
+        "sha256": "9fca3fe1d88bb0966a646da58cfe60f8326ef6974d6b8d0a8e08646bf4fe82e1"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_02.map.yaml",
+        "sha256": "b3d9d718e6fdd757d7fca7c771fb952a920aad9f187ba2ea2b646a422b7246d4"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_02.pgm",
+        "sha256": "816e15e9ce80076adeb691821131796f2fc737499f08681c91d854bc7509cc54"
+      },
+      {
+        "path": "src/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_validation_02.sdf",
+        "sha256": "3a34d1dcf11730428e87a3ae50a9a4e18c82049fc5e6cccc8ed27a74e0e95795"
+      }
+    ],
+    "working_tree_source_sha256": "f5c7cebb180a495e47e4d98db4f4e3034ea7f24cca271f225632696949c729c3",
+    "dirty_patch_sha256": "acfca5cff4129b2c1e4435975a8fef432989ff5d60255cf89fa6b7f2810e0d21",
+    "source_tree_dirty": true,
+    "source_status_sha256": "d3cc7e73a90423c7f901c071918783b8dc6705cc0408e76c5168014fe635fa30",
+    "tracked_patch_sha256": "7c23ab63ba6294470fcb304edeee00a18d2d4e649a5e65d19ac113df4e733bfc"
+  },
+  "controlled_policy_pilot_window_wall_s": 0.0,
+  "localization_refresh_attempts": 1,
+  "amcl_goal_assistance_enabled": true,
+  "localization_loss_qualification": null,
+  "localization_information_contract": "AMCL map-assisted localization, fixed map goal, unchanged neural checkpoint; ground truth evaluation only",
+  "navigation_pilot": null,
+  "motion_envelope_qualification": null,
+  "navigation_method": "PPO",
+  "nav2_runtime": {
+    "localization_only": true,
+    "use_composition": false,
+    "retain_behavior_plugins": false,
+    "process": {
+      "pid": 1146,
+      "state": "S",
+      "ppid": 853,
+      "pgid": 1146,
+      "sid": 1146,
+      "start_ticks": "7353602",
+      "comm": "ros2",
+      "exe": "/usr/bin/python3.12",
+      "argv": [
+        "/usr/bin/python3",
+        "/opt/ros/jazzy/bin/ros2",
+        "launch",
+        "robot_aplus_simulation",
+        "stage_c_nav2.launch.py",
+        "map:=/home/nvviet05/robot_aplus_ws/verification_artifacts/stage_c_c2_local_20261209/install/robot_aplus_simulation/share/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_00.map.yaml",
+        "use_sim_time:=true",
+        "params_file:=/home/nvviet05/robot_aplus_ws/repo/ai/configs/stage_c/nav2_params.runtime_v4.yaml",
+        "autostart:=true",
+        "use_composition:=False",
+        "retain_behavior_plugins:=False",
+        "container_exit_status:=/home/nvviet05/robot_aplus_ws/repo/ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/nav2_container_exit.json",
+        "localization_only:=True"
+      ],
+      "nstgid": "1146",
+      "nspid": "1146"
+    },
+    "lifecycle_states": {
+      "/map_server": "active",
+      "/amcl": "active"
+    },
+    "map_yaml": "/home/nvviet05/robot_aplus_ws/verification_artifacts/stage_c_c2_local_20261209/install/robot_aplus_simulation/share/robot_aplus_simulation/worlds/stage_c_generated_unique_v3/open_held_out_test_00.map.yaml",
+    "map_yaml_sha256": "e15d39ea0b1fe4206b28bdd7978f5af1ed44802cd0379c8e9f870d45c53145ee",
+    "map_image_sha256": "16434d4ef8f94e5b855a01d790e472a333d68c9349be6cd1b91891f9000eeb8a",
+    "params_file": "/home/nvviet05/robot_aplus_ws/repo/ai/configs/stage_c/nav2_params.runtime_v4.yaml",
+    "params_sha256": "d7c4148128d1c6b491b32549a7cac5d9739293b4617ea451243bbd4a078cfbd3",
+    "amcl_transform_tolerance_s": 1.0,
+    "initial_pose_world": {
+      "x": -3.15,
+      "y": -3.55,
+      "yaw": -2.86503
+    },
+    "initial_pose_covariance_diagonal": [
+      0.01,
+      0.01,
+      0.01
+    ],
+    "map_to_odom_observed_after_initial_pose": true,
+    "map_to_odom_receipt_wall": 73537.858757801,
+    "map_to_odom_transform": [
+      -3.1503178354876153,
+      -3.560934347729347,
+      -2.869608400116608,
+      3.7
+    ],
+    "map_to_odom_position_error_m": 0.01093896611492469,
+    "map_to_odom_yaw_error_rad": 0.004578400116607817,
+    "maximum_map_odom_position_error_m": 0.05,
+    "maximum_map_odom_yaw_error_rad": 0.1,
+    "candidate_publishers": [],
+    "goal_subscribers": [
+      {
+        "node": "policy_worker",
+        "type": "geometry_msgs/msg/PoseStamped",
+        "gid": "010ffb46800328dd0000000000001904"
+      }
+    ],
+    "final_output_topic": "/cmd_vel_policy",
+    "supervisor_final_topic": "/cmd_vel"
+  },
+  "nav2_action_status_sample_count": 0,
+  "nav2_command_input_count": 0,
+  "nav2_command_deferred_count": 0,
+  "nav2_goal_authorization": null,
+  "nav2_command_rejected_count": 0,
+  "episode": {
+    "outcome": "success",
+    "start_sim_time_s": 5.006,
+    "elapsed_sim_s": 72.573,
+    "goal_distance_m": 0.16871248135215128,
+    "time_to_goal_sim_s": 72.573,
+    "path_length_m": 4.76875505837824,
+    "goal_tolerance_m": 0.25,
+    "goal_hold_sim_s": 1.0,
+    "timeout_sim_s": 120.0,
+    "wall_elapsed_s": 180.58752779499628,
+    "contact_sensor_topics": [
+      "/stage_c/contact/east_wall/0/0",
+      "/stage_c/contact/north_wall/0/0",
+      "/stage_c/contact/open_obstacle_0/0/0",
+      "/stage_c/contact/south_wall/0/0",
+      "/stage_c/contact/west_wall/0/0"
+    ],
+    "contact_endpoint_verification": [
+      {
+        "topic": "/stage_c/contact/east_wall/0/0",
+        "publisher_count": 1,
+        "subscriber_count": 1,
+        "local_subscription": true
+      },
+      {
+        "topic": "/stage_c/contact/north_wall/0/0",
+        "publisher_count": 1,
+        "subscriber_count": 1,
+        "local_subscription": true
+      },
+      {
+        "topic": "/stage_c/contact/open_obstacle_0/0/0",
+        "publisher_count": 1,
+        "subscriber_count": 1,
+        "local_subscription": true
+      },
+      {
+        "topic": "/stage_c/contact/south_wall/0/0",
+        "publisher_count": 1,
+        "subscriber_count": 1,
+        "local_subscription": true
+      },
+      {
+        "topic": "/stage_c/contact/west_wall/0/0",
+        "publisher_count": 1,
+        "subscriber_count": 1,
+        "local_subscription": true
+      }
+    ],
+    "contact_callback_counts": {},
+    "contact_pair_rows": 0
+  },
+  "contact_sensor_topics": [
+    "/stage_c/contact/east_wall/0/0",
+    "/stage_c/contact/north_wall/0/0",
+    "/stage_c/contact/open_obstacle_0/0/0",
+    "/stage_c/contact/south_wall/0/0",
+    "/stage_c/contact/west_wall/0/0"
+  ],
+  "contact_endpoint_verification": [
+    {
+      "topic": "/stage_c/contact/east_wall/0/0",
+      "publisher_count": 1,
+      "subscriber_count": 1,
+      "local_subscription": true
+    },
+    {
+      "topic": "/stage_c/contact/north_wall/0/0",
+      "publisher_count": 1,
+      "subscriber_count": 1,
+      "local_subscription": true
+    },
+    {
+      "topic": "/stage_c/contact/open_obstacle_0/0/0",
+      "publisher_count": 1,
+      "subscriber_count": 1,
+      "local_subscription": true
+    },
+    {
+      "topic": "/stage_c/contact/south_wall/0/0",
+      "publisher_count": 1,
+      "subscriber_count": 1,
+      "local_subscription": true
+    },
+    {
+      "topic": "/stage_c/contact/west_wall/0/0",
+      "publisher_count": 1,
+      "subscriber_count": 1,
+      "local_subscription": true
+    }
+  ],
+  "contact_callback_counts": {},
+  "contact_pair_rows": 0,
+  "phase": "stage_c_validation_world_navigation_episode",
+  "watchdog_mode": "benchmark_navigation",
+  "policy": {
+    "algorithm": "ppo",
+    "checkpoint": "/mnt/c/Users/Viet.Nguyen.Van/projects/robot-aplus-week9-rl/results/ppo/extended_seed0/final_model.zip",
+    "checkpoint_sha256": "0c4f66119aa1ad32b08a89e192f206de455d395fc8a3a02cf201c4cb0ba420b5",
+    "qualification_caps": {
+      "linear_mps": 0.07,
+      "angular_radps": 0.15
+    },
+    "worker_identity": {
+      "pid": 896,
+      "start_ticks": "7352793",
+      "boot": "52dd9e54-ea03-480f-b64d-38c797ce6fe3",
+      "gid": "010ffb46800328dd0000000000001a03"
+    },
+    "worker_preload": {
+      "started_wall_s": 73527.937339076,
+      "ready_wall_s": 73530.286727495,
+      "elapsed_wall_s": 2.349388418995659,
+      "world_started_after_load": true,
+      "prelaunch_candidate_count": 0,
+      "prelaunch_nonzero_candidate_count": 0
+    },
+    "worker_cleanup_returncode": 0,
+    "worker_trace": "/home/nvviet05/robot_aplus_ws/repo/ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/worker.jsonl",
+    "prearm_applied_nonzero_candidate": {
+      "tick_started_monotonic_ns": 73538077791394,
+      "candidate_received_wall_s": 73538.102339891,
+      "candidate_created_monotonic_s": 73538.077791394,
+      "linear_x": 0.0,
+      "angular_z": -0.06420000000000012
+    }
+  },
+  "controlled_policy_pilot": null,
+  "motion_pulse": {
+    "duration_s": 0.0,
+    "linear_mps": 0.0,
+    "angular_radps": 0.0,
+    "started_wall": 73542.40428772,
+    "policy_deadline_started_ns": null,
+    "policy_command_deadline_ns": null,
+    "policy_deadline_ack_ns": null,
+    "scheduled_stop_ns": null,
+    "stop_dispatch_ns": 73715158303312,
+    "stop_trigger_wall": 73715.158302432,
+    "terminal_trigger_wall": 73715.158302432,
+    "terminal_trigger_source": "explicit_stop_request"
+  },
+  "episode_timeout_event": null,
+  "nonzero_final_commands_after_terminal": 0,
+  "stop_metrics": {
+    "stop_gazebo_wall_s": 0.004255567997461185,
+    "stop_odom_wall_s": 0.028687925994745456,
+    "confirmed_stopped_ground_sim": 77.59,
+    "confirmed_stopped_odom_sim": 77.6,
+    "post_fault_ground_travel_m": 0.0,
+    "post_fault_odom_travel_m": 0.0,
+    "post_fault_ground_rotation_rad": 0.0,
+    "post_fault_odom_rotation_rad": 0.0,
+    "final_odom_mps": 0.0,
+    "final_odom_radps": 0.0
+  },
+  "external_abort": {
+    "pid": 1262,
+    "identity": {
+      "pid": 1262,
+      "state": "R",
+      "ppid": 853,
+      "pgid": 1262,
+      "sid": 1262,
+      "start_ticks": "7354049",
+      "comm": "python",
+      "exe": "/usr/bin/python3.12",
+      "argv": [
+        "/home/nvviet05/robot_aplus_ws/audit_sandbox/ai_source/.venv/bin/python",
+        "/home/nvviet05/robot_aplus_ws/repo/ai/scripts/independent_gazebo_abort.py",
+        "--heartbeat",
+        "/home/nvviet05/robot_aplus_ws/repo/ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/independent_abort.heartbeat.json",
+        "--trigger",
+        "/home/nvviet05/robot_aplus_ws/repo/ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/independent_abort.trigger.json",
+        "--ready",
+        "/home/nvviet05/robot_aplus_ws/repo/ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/independent_abort.ready.json",
+        "--log",
+        "/home/nvviet05/robot_aplus_ws/repo/ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/independent_abort_events.jsonl",
+        "--native-gazebo",
+        "--lease-ms",
+        "250",
+        "--wall-timeout-s",
+        "900",
+        "--startup-grace-s",
+        "2"
+      ],
+      "nstgid": "1262",
+      "nspid": "1262",
+      "boot_id": "52dd9e54-ea03-480f-b64d-38c797ce6fe3"
+    },
+    "started_wall": 73540.48971134,
+    "returncode": 0,
+    "watchdog_estop_request_events": [
+      {
+        "event": "estop_request",
+        "sequence": 7035,
+        "clock": "CLOCK_MONOTONIC",
+        "monotonic_ns": 73715196684974,
+        "boot_id": "52dd9e54-ea03-480f-b64d-38c797ce6fe3",
+        "pid": 977,
+        "epoch": 0,
+        "sim_ns": 77605000000,
+        "state": "emergency_stop",
+        "command_age_ms": -1
+      }
+    ]
+  },
+  "benchmark_plan_sha256": "4b37711b1931b35a242349529fc06b552bc0b312dbe37a64fd3ccec8e2f2e3a4",
+  "benchmark_entry_id": "001-ppo-open-held_out_test-00-00",
+  "manifest_sha256": "24b3ec5d4216f184e37fac9fbecd631d06c49a850cd2738f5a7e0d6d6591a16b",
+  "world_sha256": "d8e78692f75ab931a0e9dbb41cd3465e1ace2e89f4de9424ff29f7bda703a1b4",
+  "qualification_scan_hz": 30,
+  "start_pose_world": {
+    "x": -3.15,
+    "y": -3.55,
+    "yaw": -2.86503
+  },
+  "goal_pose_world": {
+    "x": 0.05,
+    "y": -0.75
+  },
+  "goal_pose_odom": [
+    -3.8429405221785577,
+    -1.8198373946586526
+  ],
+  "initial_goal_distance_m": 4.252058325093859,
+  "final_goal_distance_m": 0.16871248135215128,
+  "goal_tolerance_m": 0.25,
+  "goal_reached": true,
+  "goal_completion_status": "success",
+  "ros_domain_id": 153,
+  "gz_partition": "robot_aplus_stage_c_prearm_853",
+  "supervisor_process": {
+    "pid": 1198,
+    "state": "R",
+    "ppid": 853,
+    "pgid": 1198,
+    "sid": 1198,
+    "start_ticks": "7353790",
+    "comm": "python",
+    "exe": "/usr/bin/python3.12",
+    "argv": [
+      "/home/nvviet05/robot_aplus_ws/audit_sandbox/ai_source/.venv/bin/python",
+      "-m",
+      "robot_aplus_rl.ros_command_supervisor",
+      "--ros-args",
+      "-p",
+      "laser_inf_is_no_return:=true",
+      "-p",
+      "amcl_goal_assistance_enabled:=true",
+      "-p",
+      "amcl_transform_tolerance_s:=1.0"
+    ],
+    "nstgid": "1198",
+    "nspid": "1198"
+  },
+  "supervisor_owner": {
+    "pid": 1198,
+    "start_ticks": "7353790",
+    "boot": "52dd9e54-ea03-480f-b64d-38c797ce6fe3",
+    "gid": "010ffb46ae042c200000000000001a03"
+  },
+  "ros_final_publishers": [
+    {
+      "node": "command_safety_supervisor",
+      "namespace": "/",
+      "type": "geometry_msgs/msg/Twist",
+      "gid": "010ffb46ae042c200000000000001a03",
+      "qos": {
+        "reliability": "1",
+        "durability": "2",
+        "history": "3",
+        "depth": 0
+      }
+    }
+  ],
+  "ros_candidate_publishers_after_worker_stop": [],
+  "verified_candidate_endpoint": [
+    {
+      "node": "policy_worker",
+      "namespace": "/",
+      "type": "geometry_msgs/msg/TwistStamped",
+      "gid": "010ffb46800328dd0000000000001a03",
+      "qos": {
+        "reliability": "1",
+        "durability": "2",
+        "history": "3",
+        "depth": 0
+      }
+    }
+  ],
+  "ros_final_bridge_subscribers": [
+    {
+      "node": "qualification_command_bridge",
+      "gid": "010ffb46d40360120000000000001404",
+      "type": "geometry_msgs/msg/Twist"
+    }
+  ],
+  "downstream_abort_probe": {
+    "wall": 73541.328596214,
+    "available": true,
+    "already_latched": false
+  },
+  "arm": {
+    "pre_arm_fresh_input_wall": 73542.248894566,
+    "supervisor_started_wall": 73542.268532397,
+    "gazebo_started_wall": 73542.322502153,
+    "post_arm_fresh_input_wall": 73542.388370098,
+    "supervisor_accepted": true,
+    "gazebo_accepted": true,
+    "epoch": 0
+  },
+  "explicit_stop_event": "stagec-navigation-success-853",
+  "max_watchdog_status_source_age_observed_ms": 52.545591999660246,
+  "final_command_count": 3996,
+  "candidate_count": 952,
+  "nonzero_final_command_count": 3415,
+  "nonzero_final_commands_after_stop": 0,
+  "max_ground_truth_drift_m": 4.099840324823028,
+  "max_ground_truth_yaw_change_rad": 6.005196,
+  "final_odometry_pose": [
+    -3.314227942232666,
+    -2.535133998420463,
+    -2.813714835206366
+  ],
+  "final_odometry_velocity": [
+    0.0,
+    0.0
+  ],
+  "watchdog_configuration_trace": "/home/nvviet05/robot_aplus_ws/repo/ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/watchdog_lifecycle.jsonl",
+  "watchdog_trace": "/home/nvviet05/robot_aplus_ws/repo/ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/watchdog.jsonl",
+  "supervisor_trace": "/home/nvviet05/robot_aplus_ws/repo/ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/supervisor.jsonl",
+  "watchdog_trace_completion": {
+    "verified": true,
+    "process_id": 977,
+    "boot_id": "52dd9e54-ea03-480f-b64d-38c797ce6fe3",
+    "written_events": 7037,
+    "forced_teardown": false
+  }
+}
