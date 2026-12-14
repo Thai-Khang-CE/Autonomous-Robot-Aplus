@@ -1,0 +1,228 @@
+\section{Results and Discussion}
+Both learned policies perform well in open numerical scenes. Narrow passages expose a trade-off between collisions and timeouts. In Gazebo, the experiments establish point-goal completion on one shared open case and stopping behavior on specific runtime profiles.
+
+\subsection{Experimental Overview}
+The main numerical cohort contains three extended training seeds per algorithm, each evaluated deterministically on the same 150 scenarios: 50 open, 50 indoor and 50 narrow. This gives 450 episodes per method, but only 150 shared scenario identities. A subsequent configuration-selection study uses a new test cohort and shorter matched training budgets. Its results are reported separately.
+
+The retained training logs contain 13,899 completed episodes and 120 validation checkpoints across the six extended runs. Each validation checkpoint contains 30 fixed scenarios. CSV outcomes, pose trajectories and scenario identities were reconciled across all 900 final-policy test episodes. The evidence index records the reconstruction inputs. Gazebo pilots and qualification trials retain their original runtime configurations.
+
+\subsection{Robot and Gazebo Validation}
+Source inspection establishes the robot model and interface configuration. The subsections below distinguish model checks from measured motion and sensor validation.
+
+\subsubsection{Xacro and Model Checks}
+\input{Contributors/Dat/model_validation_results}
+
+\subsubsection{Robot Motion and Sensor Validation}
+\input{Contributors/Dat/motion_sensor_results}
+
+\subsection{Numerical Navigation Performance}
+The numerical test cohort contains 50 open, 50 indoor and 50 narrow scenarios. The three extended-training seeds of each learned method contribute 900 episodes on those same 150 scenario identities. One evaluation of each reference baseline adds 300 episodes on the shared cohort. Table~\ref{tab:overall-outcomes} reports the mean of the three learned seed-level rates and their population standard deviation. A baseline has one retained run, so its across-run variation is not estimated.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{Images/Results/verified_numerical_outcomes.pdf}
+\caption[Overall and category-level numerical outcomes]{Overall episode outcomes and goal success by scenario category. Error bars show population standard deviation across three training-seed rates for PPO and SAC. The random and goal-heuristic baselines each have one retained evaluation; no baseline error bars are estimated.}
+\label{fig:numerical-outcomes}
+\end{figure}
+
+Across all scenarios, PPO succeeds in $69.1\%\pm2.6$ of episodes, below the retained goal-heuristic result of $72.0\%$. SAC reaches $76.0\%\pm1.4$, with a lower collision rate than the heuristic ($5.6\%\pm1.7$ versus $8.7\%$) and a slightly lower timeout rate ($18.4\%\pm1.4$ versus $19.3\%$). These are descriptive comparisons: the policy statistics summarize three training seeds, whereas each baseline is represented by one run and the episodes repeat the same scenario geometries.
+
+Difficulty changes the outcome pattern. Both learned methods reach $95.3\%$ mean success in open scenes. In indoor scenes, PPO averages $76.7\%\pm6.6$ and SAC $82.0\%\pm2.8$. Narrow-scene success falls to $35.3\%\pm0.9$ for PPO and $50.7\%\pm1.9$ for SAC. The corresponding narrow timeout rates are $32.7\%$ and $44.0\%$, while collisions are $32.0\%$ and $5.3\%$. SAC's lower narrow collision rate therefore coexists with more timeouts; it does not by itself establish that the narrow-passage problem is solved. The retained trajectories support behavioral description, but do not record the policy actions or observations needed to identify a specific mechanism.
+
+\input{Images/generated_overall_outcomes.tex}
+\input{Images/generated_per_seed_outcomes.tex}
+\input{Images/generated_path_time_spl.tex}
+
+
+\subsubsection{Matched Scenario Comparison}
+We matched the retained PPO, SAC and deterministic goal-heuristic outcomes by scenario identity. The comparison used 20,000 bootstrap replicates that resampled whole scenarios, retaining the repeated checkpoint outcomes and the single heuristic outcome together. Overall replicates preserved the balance of 50 scenarios per category. The intervals in Table~\ref{tab:matched-numerical-success} quantify variation across scenarios conditional on these retained evaluations.
+
+\begin{table}[htbp]
+\centering
+\caption[Matched numerical success differences]{Matched numerical success differences in percentage points with 95\% scenario-bootstrap intervals. Category comparisons are exploratory.}
+\label{tab:matched-numerical-success}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Cohort & SAC $-$ PPO & PPO $-$ heuristic & SAC $-$ heuristic \\
+\midrule
+Overall & $+6.89\ [2.00,11.78]$ & $-2.89\ [-8.22,2.44]$ & $+4.00\ [-1.11,9.33]$ \\
+Open & $0.00\ [-5.33,4.67]$ & $-4.67\ [-10.00,-0.67]$ & $-4.67\ [-9.33,-1.33]$ \\
+Indoor & $+5.33\ [-5.33,16.00]$ & $+0.67\ [-10.00,12.00]$ & $+6.00\ [-4.67,17.33]$ \\
+Narrow & $+15.33\ [6.67,24.00]$ & $-4.67\ [-14.67,6.00]$ & $+10.67\ [0.67,20.67]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both overall comparisons against the heuristic include zero. The open-cohort results favor the heuristic, while the largest observed advantage for SAC is in narrow scenes. Of the narrow runs in which PPO collided, SAC reached the goal in 20 matched pairs and timed out in 23. Among the 280 matched pairs where both learned policies reached the goal, SAC's path was shorter by a median of 0.082 m and its goal time was longer by a median of 0.4 s. These conditional comparisons characterize successful runs in the retained numerical cohort. The analysis receipts are indexed in Appendix~\ref{app:matched-numerical-repro}.
+
+The path and time measures in Table~\ref{tab:path-time-spl} require separate interpretation. Mean path length includes failed episodes, so an early collision may produce a short path without efficient navigation. Successful goal time is computed only among successes and averaged across seed-level means for PPO and SAC. The reported SPL is approximate because its reference route comes from an inflated grid search and geometric shortcut routine rather than a proven continuous shortest path.
+
+The six extended runs contain 13,899 completed training-episode records and 120 validation checkpoints, each evaluated on 30 fixed scenarios. Figures~\ref{fig:ppo-learning} and~\ref{fig:sac-learning} show a clear rise in the trailing 100-episode return means, followed by continued fluctuation. The final-window means range from 33.78 to 37.40 for PPO and from 34.90 to 42.67 for SAC. The runs do not provide a stable plateau across all seeds, so these curves support learning progress but do not establish convergence.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{Images/Results/ppo_training_curves.pdf}
+\caption[PPO training curves]{PPO training across three seeds. Lines are trailing means over 100 completed episodes at the recorded global transition count; the first incomplete window is omitted.}
+\label{fig:ppo-learning}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{Images/Results/sac_training_curves.pdf}
+\caption[SAC training curves]{SAC training across three seeds, using the same plotting rule. A 100-episode window spans different transition counts across runs, so visual smoothness is not a controlled stability comparison.}
+\label{fig:sac-learning}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{Images/Results/validation_learning_curves.pdf}
+\caption[Validation learning curves]{Deterministic validation on 30 fixed numerical scenarios at 10,000-transition intervals. Validation guides model development and is distinct from the held-out test cohort.}
+\label{fig:validation-learning}
+\end{figure}
+
+Final validation success averages $67.8\%$ for PPO and $83.3\%$ for SAC; final test success is $69.1\%$ and $76.0\%$, respectively. The differences ($+1.3$ and $-7.3$ percentage points) compare different scenario cohorts and do not establish overfitting. The final PPO archive contains 200,704 transitions versus SAC's 200,000, a $0.352\%$ difference relative to 200,000; this makes the sample budgets close, but does not make update counts or compute identical.
+
+\subsection{Week 10 Configuration Study}
+The Week 10 tuning screen was a separate, shorter experiment from the extended-training cohort above. It screened five named candidates per algorithm on 30 validation scenarios with 8,192 transitions per candidate. Its selection score was success rate minus one half of collision rate. The recorded rule selected the highest-scoring non-baseline candidate, breaking ties by lower collision rate and then trial number; it was a predefined candidate screen, not an exhaustive or broad Bayesian search.
+
+\input{Images/generated_search_trials.tex}
+
+The selected PPO candidate changed the rollout length to 128 steps per environment and the batch size to 128. The selected SAC candidate used $\tau=0.01$ and automatic entropy coefficient initialization at 0.2. On the separate 150-scenario confirmation cohort, each baseline and selected policy received 16,384 transitions for each of three matched seeds. Mean success increased from $57.3\%$ to $61.6\%$ for PPO and from $61.8\%$ to $66.9\%$ for SAC. These gains describe selected-versus-baseline settings under a short-budget protocol on a separate cohort; they do not extend the long-run comparison or establish Gazebo transfer.
+
+\input{Images/generated_matched_confirmation.tex}
+
+The matched confirmation records also show why aggregate changes need seed-level context. SAC's collision rate changed by $-6$, $+10$ and $-10$ percentage points for seeds 201, 202 and 203, respectively. The mean reduction therefore masks a deterioration for one seed. The retained trial, selection and aggregate confirmation files support this table; the full external Week 10 model and per-episode bundle was not found at the checked locations, limiting independent episode-level reanalysis.
+
+\subsection{Policy Behavior and Failure Analysis}
+The aggregate results establish where the policies succeed or fail; matched pose traces help describe how selected failures unfold. These records contain $(x,y,\theta)$ at the initial state and after each 0.2 s numerical step. They do not contain per-step actions, observations or reward components. Consequently, the analyses below quantify motion and goal-distance change but do not assign an unobserved internal cause to a trajectory.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.88\linewidth]{Images/Results/matched_narrow_trajectories.pdf}
+\caption[Matched narrow-scene trajectories]{Seed-0 PPO and SAC pose trajectories in the same three narrow scenarios, arranged by shared scenario ID. The start is a dark circle and the goal is a star with its 0.25 m tolerance ring; the terminal marker and title identify success, collision or timeout. Paths connect saved poses rounded to four decimal places; no actions or observations are implied.}
+\label{fig:matched-narrow-trajectories}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{Images/Results/matched_narrow_progress.pdf}
+\caption[Matched narrow-scene progress traces]{Goal distance and accumulated path derived from the same matched pose series. Time is step index multiplied by the fixed 0.2 s interval; timestamps, actions, observations and reward components were not recorded in these trajectory files.}
+\label{fig:matched-narrow-progress}
+\end{figure}
+
+On narrow-2000000, both seed-0 policies succeed: PPO travels 5.464 m in 18.0 derived seconds, while SAC travels 5.804 m in 21.0 seconds. On narrow-2000001, PPO collides and SAC times out; on narrow-2000003, PPO times out and SAC collides. The last-ten-second pose window for the PPO timeout has no observable XY displacement at the saved coordinate precision. SAC travels approximately 0.0212 m in its final ten seconds and remains more than 1.5 m from the goal. These traces document progress and terminal outcomes, but pose-only records cannot distinguish whether slow progress came from reward trade-offs, sensing limits, angular behavior or another policy mechanism.
+
+\clearpage
+\subsection{Simulation Transfer and Safety Evaluation}
+The integrated system supports frozen-policy inference, scan preprocessing and supervised command routing. Transfer must nevertheless be judged from feedback and episode outcomes. The same observation dimension can conceal differences in sensor origins, range aggregation and geometry, while tighter velocity limits change the time available to reach a goal.
+
+\subsubsection{Observation Parity Tests}
+The compatibility report records a deterministic test comparing all eleven components between a generated 360-ray scan and the numerical environment with absolute error $10^{-7}$. Cases include reversed scan order, mounting yaw, seam ties, invalid data and mismatched frames. It also records an 800-step stream across reset seeds 0--4 with action RNG seed 22 matching between the original and feature environments, and a valid Gazebo scan replay on which both checkpoints predict. These tests are retained compatibility evidence, not proof of equal observation distributions or real-time end-to-end control in Gazebo.
+
+\subsubsection{Historical Point-Goal Trials}
+Separate December 8 exploratory pilots completed their configured 0.6~m point-goal task. PPO and SAC recorded final distances of 0.2479 and 0.2484~m and stopped holds of 1.020 and 1.012~simulation seconds. The robot was already stopped at the goal acceptance event. These were functional goal completions.
+
+Historical plans 07 and 09 reference the same original PPO and SAC results on \texttt{open-held\_out\_test-00-00}. The historical configurations recorded success labels, which we preserve. A subsequent offline metric replay on the retained episode data found final distances of 0.1687 and 0.1759~m, but stopped holds of only 0.995 and 0.997~simulation seconds, respectively. Both replay outcomes remain unclassified under the 1.000~s rule. The independent attempt to revalidate the whole plan-v9 runtime was refused because its frozen pre-arm source was unavailable. The earlier records do not enter the prospective roster or the shared validation cohort.
+
+In a later full SAC trial, the robot moved approximately 0.667~m before the map-to-odometry receipt age exceeded the 300~ms freshness limit. A zero final command was observed after 3.47~ms and zero wheel targets after 17~ms. The stopped dwell and goal outcome both remained unverified. A subsequent attempt ended before arming when localization activation failed. These failures remain distinct from the successful validation pilots below.
+
+\subsubsection{Shared Gazebo Point-Goal Validation}
+PPO, SAC and Nav2 Regulated Pure Pursuit (RPP) each completed one run of \texttt{open-validation-00-00}. The runs used the same robot, world, start, goal and runtime-source snapshot (\texttt{5284885c}). Independent Gazebo poses supplied goal distance and path length. Each method was scored at the same 0.25~m radius and 1.000~s stopped hold. PPO and SAC used frozen seed-0 checkpoints and a 0.15~m internal approach target. The Nav2 candidate used NavFn with RPP, a 0.20~m internal approach tolerance, and a 0.15~s velocity-smoother input timeout. Nav2 retained map-based planning, and the learned policies received goal-relative features.
+
+\begin{table}[H]
+\centering
+\caption[Shared open Gazebo validation results]{Ground-truth results for one functional run per method. Elapsed time and hold use the simulation clock.}
+\label{tab:shared-gazebo-validation}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & Goal distance (m) & Hold (s) & Elapsed (s) & Path (m)\\
+\midrule
+PPO & 0.150 & 1.000 & 54.683 & 3.679\\
+SAC & 0.177 & 1.011 & 54.762 & 3.733\\
+Nav2 RPP/NavFn & 0.223 & 1.002 & 59.075 & 3.392\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The recorded world hash matches the runtime-v5 SDF, which sets a maximum physics step of 1~ms and a target real-time factor of 1.0. Across the three archived clock traces, simulation time advanced at 0.477--0.482 times wall time over the full observed spans. These spans include pre-navigation and post-navigation samples. The timing estimate for the proposed benchmark uses active-navigation measurements and separate overhead assumptions. The Nav2 parameter digest and launch log identify RPP/NavFn for the completed pilot.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Images/Results/gazebo_validation_goal_progress.pdf}
+\caption[Shared Gazebo validation trajectories]{Ground-truth trajectories (a), goal-distance histories (b) and stopped-goal holds (c) for the three methods. Terminal dots mark scored completion. The disk in (a) and horizontal threshold in (b) represent the same 0.25~m goal region. Zero on the relative time axis in (c) marks completion of the required one-second stopped hold.}
+\label{fig:shared-gazebo-validation}
+\end{figure}
+
+Figure~\ref{fig:shared-gazebo-validation} shows that the methods followed distinct paths while all three satisfied the stopped-goal criterion. On this scenario, RPP recorded the shortest path and PPO reached the stopped-goal criterion first. A shorter path and earlier completion need not coincide because rotation, forward speed and endpoint settling all consume time. The terminal commands contained no nonzero samples after the stop trigger, and no watchdog lease expired. The contact logs contain no recorded contacts, with transport completeness unverified. These three trials used a scenario available for integration validation. They supply no held-out success rate or estimate of method superiority.
+
+\subsubsection{Stationary Reliability and Scheduled Stop}
+\label{sec:stationary-scheduled-results}
+The isolated 20~Hz profile (source \texttt{c1a12604}) passed ten consecutive stationary Gazebo sessions of 120~simulation seconds. The native watchdog recorded no expiry across 45,897 lease refreshes. A preceding series on the same source stopped on session two when the map-to-odometry receipt exceeded its 300~ms freshness limit. A separate localization-enabled profile (\texttt{b9350f6e}) passed ten stationary sessions and demonstrated scheduled stopping in short bounded motions. The longest observed stop among its two 1.5~s arcs was 151.035~ms. The qualification results apply to their respective profiles.
+
+A positive rotation on the isolated 20~Hz profile produced 28 nonzero commands within the 0.15~rad/s limit. The first stationary samples followed the scheduled trigger by 18.775~ms in Gazebo and 36.053~ms in odometry. Both streams completed the 0.20~simulation-second hold by 502.991~ms of wall time. Figure~\ref{fig:scheduled-spin-stop} separates the first observed stop from completion of that hold.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\linewidth]{Images/Results/scheduled_spin_stop_20hz.pdf}
+\caption[Scheduled rotation stop response]{Positive-rotation control on the isolated 20~Hz profile. Time zero (dashed) is the native scheduled trigger. The dotted line marks observed completion of the stopped hold in both streams. Gazebo poses use native timestamps. Command and odometry times are receipt times. Relative yaw is measured from each stream's last pre-trigger sample.}
+\label{fig:scheduled-spin-stop}
+\end{figure}
+
+The separate powered fixed-chassis trial observed 2,270 driven wheel samples. After scheduled drain, zero wheel targets were first observed at 32.372~\textmu s and wheel stopping was first observed at 217.131~\textmu s. The exact instant of the effective wheel-target write was not recorded. The 200~simulation-ms wheel dwell spanned the scheduled fallback, so first-response attribution and dwell attribution differ. Chassis motion was mechanically restrained. The trial supports a powered wheel response under its fixed-chassis scope.
+
+\subsubsection{Pivot and Fault-Containment Readiness}
+Three controls on the guarded pivot with drive disabled isolated the native deadline, independent heartbeat expiry and native command-lease expiry. Each recorded 16,000 zero motor writes and 200~simulation ms of stopped observation. A separate armed trial on the drive-capable watchdog admitted 359 steps with zero commands. The independent abort latched 4.832~ms after the 250~ms heartbeat lease expired. Rearm was refused, and 200~simulation ms of dwell were observed before fallback without guard intervention.
+
+Passive pivot tests show why independent pose remains necessary: chassis rotation was observed with both wheel targets at zero, while wheel-derived odometry reported zero yaw rate. A separate bridge replay verified observation of passive settling. Powered pivot characterization remains incomplete. In the preserved moving bridge-fault attempt, the angular-rate plateau was first established in both streams at 848.468~ms, beyond the 600~ms eligibility window. The moving fault was therefore not injected.
+
+\subsubsection{Localization Error and Disarmed Recovery}
+Table~\ref{tab:localization-comparison} compares wheel odometry and AMCL-corrected pose against Gazebo ground truth in the three shared open validation runs. Wheel odometry was aligned once at spawn. The corrected pose uses the most recent eligible map-to-odometry transform at each evaluation sample and interpolated wheel odometry. The replay permits a transform receipt age of at most 300~ms and an odometry interpolation bracket of at most 40~ms. All 16,909 eligible ground-truth samples matched. The corrected pose is reconstructed from the observed transforms and is distinct from a direct AMCL pose measurement or the transform selected at each policy tick.
+
+\begin{table}[htbp]
+\centering
+\caption[Validation localization error]{Ground-truth XY position error in one open validation run per method. Values are in metres.}
+\label{tab:localization-comparison}
+\begin{tabular}{lrrr}
+\toprule
+Method & Wheel odom RMSE & Corrected RMSE & Corrected terminal error\\
+\midrule
+PPO & 0.226 & 0.055 & 0.054\\
+SAC & 0.224 & 0.073 & 0.084\\
+Nav2 RPP & 0.220 & 0.069 & 0.068\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In a separate disarmed narrow-scene SAC startup test, the verifier delayed the return of the first AMCL refresh receipt by 0.601~wall seconds. The worker refused a 703~ms-old pose. The verifier requested a second no-motion update, and the worker became ready with an 88~ms-old pose against the 300~ms limit. The trace recorded zero arm attempts and 172 zero final commands. This exercise establishes recovery during disarmed startup on the tested profile. Moving-fault qualification remains open.
+\subsection{Nav2 Comparison}
+\input{Contributors/Shared/nav2_drl_comparison}
+
+The historical plan-v9 Nav2 attempt failed after arm when the adapter rejected a stale producer timestamp. It has no scored task outcome. A separate MPPI/NavFn attempt on the localization-enabled profile ended on a stale ROS scan after 66.454~simulation seconds and 0.0081~m of travel. The independent stop was acknowledged. Stopped-state dwell was not verified. Neither attempt supports a method-level performance estimate.
+
+The 598-entry PPO/SAC study remains prospective. Two stationary Narrow observations took 246.4 and 280.6 wall seconds for 120~simulation seconds. Using the slower observation for Narrow and reusing the measured Open startup, motion and teardown assumptions gives an estimated 25.6--49.4 serial hours for the proposed study, with 37.5 hours in the mixed-duration case. A separate six-hour analysis allowance excludes runtime qualification and failure recovery. Scaling the largest retained raw capture to 598 entries projects 51.04~GB, against 62.89~GB free on the measured Windows backing volume. A 4.89~GB archive-plus-working-copy projection assumes verified archival with one raw copy at a time. Current publication retains raw data. Both figures are planning estimates from historical captures.
+
+\subsection{Discussion and Research Findings}
+\paragraph{The internal goal decision needs margin for localization disagreement.}
+In two archived open SAC runs using the default approach target, the supervisor first commanded zero for an internal goal decision while the preceding Gazebo sample placed the robot 0.257~m and 0.266~m from the goal. Both runs timed out without entering the 0.25~m evaluation radius. Three archived runs with a 0.15~m internal target succeeded under the same evaluator radius. The closest cross-profile SAC pair used the same checkpoint and world but different source snapshots. This comparison motivates validating the candidate target on the final runtime and cannot isolate the effect of that target. The independent scoring radius and stopped hold continue to govern navigation success.
+
+\paragraph{The retained comparison does not show a uniform learning advantage.}
+On the shared 150-scenario numerical cohort, the random baseline succeeds in 4/150 episodes (2.7\%), collides in 145/150 (96.7\%) and times out once. This is a single stochastic realization because its invocation seed is unavailable and the evaluator's \texttt{deterministic} flag is ignored. The goal heuristic succeeds in 108/150 episodes (72.0\%), while PPO averages 69.1\% and SAC 76.0\% across three training seeds. Thus PPO is 2.89 percentage points below the heuristic and SAC is 4.00 points above it. In the three matched SAC evaluations, SAC records 14--16 successes that the heuristic misses, while the heuristic records 8--11 successes that SAC misses. This is a descriptive, cohort-specific comparison: each baseline has one retained evaluation with no run-level variance estimate, learned-policy variation reflects only three training seeds, and all methods reuse the same 150 scenario identities.
+
+A matched bootstrap resampled scenarios within the three categories, keeping all three checkpoint outcomes and the heuristic outcome together on every sampled scenario. In 20,000 replicates, the overall PPO-minus-heuristic difference of $-2.89$ percentage points had a 95\% percentile interval of $[-8.22, 2.44]$, while SAC's $+4.00$ points had an interval of $[-1.11, 9.33]$. In narrow scenes, SAC gained $+10.67$ points with an interval of $[0.67, 21.33]$. The intervals describe scenario variation conditional on the retained checkpoints and heuristic run. The narrow result is a category-level finding, and retraining variability remains outside this analysis. The numerical archive and calculation are provided with the report.
+
+The heuristic directly uses goal bearing and local front/side clearance, then applies hand-coded steering without learning. Category outcomes sharpen the comparison: it succeeds in 100\% of open, 76\% of indoor and 40\% of narrow scenes, compared with learned means of 95.3\%, 76.7\% and 35.3\% for PPO and 95.3\%, 82.0\% and 50.7\% for SAC. SAC's aggregate advantage is concentrated in indoor and narrow scenes, whereas the heuristic remains stronger in open scenes; this alignment with the controller's design does not establish a causal mechanism. SAC's lower overall collision rate (5.56\% versus 8.67\%) and stronger indoor/narrow success coexist with a longer mean successful goal time (15.32 s versus 14.75 s). PPO's shorter successful time (12.82 s) is conditional on success and coexists with lower overall success and a higher collision rate than the heuristic.
+
+\paragraph{Narrow passages expose a collision--completion trade-off.}
+Across the three-seed means, SAC records 50.7\% success, 5.3\% collision and 44.0\% timeout in narrow scenes, compared with 35.3\%, 32.0\% and 32.7\% for PPO. The SAC-minus-PPO differences are +15.33, $-26.67$ and +11.33 percentage points, respectively: fewer recorded collisions coincide with more successes but also more timeouts, so the outcome shift does not establish a safer policy. Across all narrow timeouts, the median final-ten-second translational path and net displacement are zero at the stored coordinate precision for PPO (49 episodes); for SAC (66 episodes), median path is 0.0757 m and median goal-distance reduction is 0.0188 m. These pose-derived summaries indicate little late translational progress in the timeout subsets but do not identify why an episode timed out.
+
+\emph{Candidate mechanisms (hypotheses, not identified causes):} eight sparse rays may leave angular gaps; a feed-forward policy has no memory of a previously seen opening; forward-only motion may constrain recovery; and a necessary detour may temporarily increase goal distance under the progress-shaped reward. These possibilities follow from the task and observation design, but pose-only trajectories contain no per-step actions, observations or reward components and cannot determine whether any one contributed to an outcome. SAC's lower collision share and higher timeout share are compatible with a more conservative pattern, but do not establish it as the learned mechanism.
+
+\paragraph{Action limits and horizon alter transfer feasibility.}
+The numerical velocity cap of 0.35~m/s and the 50~s horizon permit up to 17.5~m of straight-line travel. The proposed Gazebo task caps forward speed at 0.07~m/s. Within its 120~s horizon, the prespecified screen reserves the final second for the goal hold and allows up to 0.003~m/s during that second. Ignoring acceleration and braking gives a ceiling of 8.333~m. Applying the configured symmetric 0.12~m/s$^2$ command ramps from rest and down to the stopped threshold lowers the idealized budget to 8.294~m.
+
+Figure~\ref{fig:review-route-budget} describes the 299 PPO/SAC scenarios under review. For 32 cases, the Euclidean distance to the boundary of the 0.25~m goal region already exceeds 8.333~m (6 open, 4 indoor, 22 narrow). Accounting for the ramps flags the same cases. These cases remain in the primary roster, yielding a conditional ceiling of $267/299$ (89.3\%) if the stated motion caps apply. Approximate grid routes exceed 8.333~m for 130 cases, including 90 narrow cases. These grid lengths may overestimate the continuous shortest path. The earlier 300-case analysis reported 131 approximate routes over its own budget.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{Images/Results/gazebo_route_budget.pdf}
+\caption[Travel budget and route lengths]{Cumulative distributions for the 299 proposed PPO/SAC cases, split by category. The left panel shows the Euclidean lower bound to the 0.25~m goal region. The right panel shows the approximate grid reference length. The common vertical line is the 8.333~m travel budget. Cases beyond it remain in the primary roster.}
+\label{fig:review-route-budget}
+\end{figure}
+
+\paragraph{Research questions.}
+RQ1 and RQ2 describe numerical behavior on the shared cohort and variation across the retained seeds. RQ3 is supported by the three completed open-scene runs in Table~\ref{tab:shared-gazebo-validation}. RQ4 requires the held-out comparison.

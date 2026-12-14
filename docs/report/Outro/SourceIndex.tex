@@ -1,0 +1,22 @@
+\subsection{Implementation Evidence Index}\label{sec:sourceindex}
+Table~\ref{tab:implementation-evidence-index} identifies the source
+families used in Chapter~4. The companion evidence index records
+exact artifact locations, source identities where available, and
+whether each artifact accompanies the PDF.
+
+\begin{table}[htbp]
+\centering
+\caption{Implementation evidence used in the system description.}
+\label{tab:implementation-evidence-index}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+ID & Artifact and scope\\
+\midrule
+N1--N7 & Numerical environment, scenario generator, reachability planner, kinematics, ray casting, rewards and baselines.\\
+T1--T3 & Training entry point, six run records and checkpoint architecture inspection.\\
+R1--R3 & Frozen-policy inference, observation preprocessing and candidate publication.\\
+R4--R6 & Command supervisor, native watchdog and independent episode measurement.\\
+R7--R9 & Gazebo verifier, benchmark planner and result ingestion.\\
+\bottomrule
+\end{tabularx}
+\end{table}

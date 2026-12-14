@@ -1,0 +1,30 @@
+{
+  "status": "PASS_DERIVED_FROM_AUDITED_NUMERICAL_DATA",
+  "python": "3.12.3",
+  "matplotlib": "3.6.3",
+  "inputs": {
+    "supporting_evidence/numerical_audit/numerical_inventory_aggregate.csv": "f7f6335eca09ec04c263515bc8cb1fc62bf675f3e4bfa91edbe3972a526c1d14",
+    "supporting_evidence/numerical_audit/numerical_inventory_geometry_checks.csv": "38c87b70b1d89ebc31477cdfecd9e485d808681678e9fd70fcc928f64fd07c2d",
+    "supporting_evidence/numerical_audit/numerical_inventory_matched_confirmation.csv": "9c39f3d8ea778897f65381ff4ab9fb6b236441f8c0eed883afaefc38d36239a6",
+    "supporting_evidence/numerical_audit/numerical_inventory_matched_trajectories.csv": "7642c8d7f366189fb7434f23416c173faa7f521b55e04c482a300fe9057d553e",
+    "supporting_evidence/numerical_audit/numerical_inventory_per_seed.csv": "37d8a34c860a19f8ec1f10fa1d531c4975fcbb1c8436ab6f4b6b7e4d6ede23e7",
+    "supporting_evidence/numerical_audit/numerical_inventory_search_trials.csv": "04b83fd2eb3410022bb42b7fa4b4041393168420f2aca6d85be1bc63615e94b2",
+    "supporting_evidence/numerical_audit/test_set_50_per_category.json": "5a404ca895f3f37bc677e0b0bdcda5216b06fd51e79e416259ad3e161ad886fb"
+  },
+  "outputs": {
+    "overleaf_team_draft/Images/Results/verified_numerical_outcomes.pdf": "45fe1a4402d576b8dd902ac35c2092a991e7c7efde4b4d50f2cb4bf7d8e98b9c",
+    "overleaf_team_draft/Images/Results/matched_narrow_trajectories.pdf": "eddcdada5fbf407f4146c5c901d5f9bfe4a7de010075804b6903cec65e99e617",
+    "overleaf_team_draft/Images/Results/matched_narrow_progress.pdf": "c6bfb618e436d105268ebf511aabf8b9cacc6fbd55fa5c7b9b78e9188b28fdc6",
+    "overleaf_team_draft/Images/generated_results_tables.tex": "223dee475ae3d6f696256aacc41cfa8439ce049cfa20c2b4396f637f9a55e124"
+  },
+  "episodes_audited": 1200,
+  "shared_scenarios": 150,
+  "matched_trajectory_scenarios": [
+    "narrow-2000000",
+    "narrow-2000001",
+    "narrow-2000003"
+  ],
+  "trajectory_time_basis": "saved step index * 0.2 s; no timestamps, actions, observations or rewards inferred",
+  "baseline_error_bars": "not estimated; one retained evaluation per baseline",
+  "learned_error_bars": "population standard deviation across three training-seed rates"
+}

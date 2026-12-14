@@ -1,0 +1,19 @@
+Table~\ref{tab:requirements-traceability} links the system requirements to implemented mechanisms, research questions and observed evaluation scope.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Traceability from requirements to implementation and evidence.}
+\label{tab:requirements-traceability}
+\begin{tabularx}{\linewidth}{@{}p{.12\linewidth}XX@{}}
+\toprule
+ID & Implementation and check & Evidence and remaining scope\\
+\midrule
+F1 / RQ3 & Assemble valid 11D observations and bounded native-unit candidates from identified frozen checkpoints. Check frames, freshness and epoch at the adapter (Section~\ref{sec:adapter}). & Adapter and six disarmed pre-arm observations. Loaded navigation across the validation matrix remains open.\\
+F2 / RQ1, RQ3 & Select one final-command owner. Verify command expiry and independent abort with measured wheel, pose and odometry evidence (Section~\ref{sec:safety}). & Source-specific stationary, scheduled moving-stop and fixed-chassis tests support limited scopes. Loaded pivot and moving bridge-fault qualification remain open.\\
+F3 / RQ1 & Observe the goal region, stopped hold and contact independently of the commanded velocity (Section~\ref{sec:measurement}). & Three matched open validation pilots met the stopped-goal rule. This one scenario leaves broader Gazebo qualification open.\\
+N1 / RQ2 & Preserve the scenario, checkpoints, training seeds and analysis protocol (Section~\ref{sec:training}). & Retained numerical curves and evaluations document three seeds per method. The separate configuration study uses its own confirmation cohort.\\
+N2 / RQ4 & Compare methods on common start/goal cases with recorded information access, outcomes and attempted/valid denominators (Table~\ref{tab:experiment-cohorts}). & A prospective 299-case PPO/SAC review and an earlier three-method proposal are distinct. Neither establishes a common held-out Nav2 comparison.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+

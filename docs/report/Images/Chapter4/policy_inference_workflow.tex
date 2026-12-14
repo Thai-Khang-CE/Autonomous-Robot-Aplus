@@ -1,0 +1,36 @@
+\setstretch{1.0}
+\begin{tikzpicture}[
+  >=stealth,font=\small,
+  stage/.style={draw,rounded corners=2pt,align=center,text width=7.1cm,
+    minimum height=.73cm,inner sep=3pt,fill=blue!6},
+  result/.style={stage,fill=green!9},
+  fault/.style={draw,rounded corners=2pt,align=center,text width=4.5cm,
+    minimum height=1.05cm,inner sep=4pt,fill=red!7},
+  absent/.style={fault,fill=orange!12},
+  normal/.style={->,thick},
+  handled/.style={->,dashed,thick,red!65!black},
+  unavailable/.style={->,dashed,thick,orange!70!black}
+]
+\node[stage] (inputs) at (0,0) {Scan, odometry, TF, goal and simulation clock};
+\node[stage] (check) at (0,-1.17) {Validate epoch, timestamps and frames};
+\node[stage] (obs) at (0,-2.34) {Build the 11-value observation from scan and goal};
+\node[stage] (infer) at (0,-3.51) {Stamp before frozen inference and validate the action};
+\node[result] (decode) at (0,-4.68) {Decode and apply velocity and slew limits};
+\node[result] (pub) at (0,-6.16) {Publish private \texttt{TwistStamped} on \texttt{/cmd\_vel\_policy}};
+\node[stage,fill=gray!10] (sup) at (0,-7.64)
+  {Independent supervisor checks freshness and authorization\\and alone publishes \texttt{/cmd\_vel}};
+\node[fault] (zero) at (7.3,-2.34) {Handled input or prediction failure\\Select zero candidate};
+\node[absent] (missing) at (7.3,-7.64) {Worker hangs or exits\\No fresh candidate};
+\draw[normal] (inputs.south)--(check.north);
+\draw[normal] (check.south)--(obs.north);
+\draw[normal] (obs.south)--(infer.north);
+\draw[normal] (infer.south)--(decode.north);
+\draw[normal] (decode.south)--(pub.north);
+\draw[normal] (pub.south)--(sup.north);
+\draw[handled] (check.east)--++(.62,0)|-(zero.north west);
+\draw[handled] (infer.east)--++(.62,0)|-(zero.south west);
+\draw[handled] (zero.east)--++(.45,0)|-node[pos=.75,above,fill=white,inner sep=1pt,font=\scriptsize]
+  {worker active} (pub.east);
+\draw[unavailable] (missing.west)--node[midway,below,font=\scriptsize]
+  {stale input} (sup.east);
+\end{tikzpicture}

@@ -1,0 +1,36 @@
+{
+  "purpose": "Paired visualization of retained seed-0 PPO/SAC pose trajectories in the same three narrow scenarios.",
+  "source_root": "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round3_20261211/supporting_evidence/report_trajectory_analysis_20261211",
+  "scenario_ids": [
+    "narrow-2000000",
+    "narrow-2000001",
+    "narrow-2000003"
+  ],
+  "methods": [
+    "PPO",
+    "SAC"
+  ],
+  "training_seed": 0,
+  "pose_interval_simulation_seconds": 0.2,
+  "pose_schema": [
+    "x_m",
+    "y_m",
+    "yaw_rad"
+  ],
+  "unavailable_fields": [
+    "per-step action",
+    "observation",
+    "reward",
+    "wall-clock timestamp"
+  ],
+  "inputs": {
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round3_20261211/supporting_evidence/report_trajectory_analysis_20261211/inputs/results/evaluation/test_set_50_per_category.json": "5a404ca895f3f37bc677e0b0bdcda5216b06fd51e79e416259ad3e161ad886fb",
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round3_20261211/supporting_evidence/report_trajectory_analysis_20261211/selected_examples.csv": "8e193187a6abf0a92d44497f081762ff94d0661863d404d890b65f1a17ccc0c5",
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round3_20261211/supporting_evidence/report_trajectory_analysis_20261211/inputs/results/evaluation/trajectories/ppo_extended_seed0_final.json": "aec154efd82e2744a76ea1b76c19ef5b9ecbb231832d97a08be8dab77e8c5737",
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round3_20261211/supporting_evidence/report_trajectory_analysis_20261211/inputs/results/evaluation/trajectories/sac_extended_seed0_final.json": "e535beb48177f62bb5d5f301cd9c188097f71ff9c7ae830ceac13e04f1e40439"
+  },
+  "outputs": {
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round4_20261211/source_package_round4/Images/Results/matched_narrow_trajectories.pdf": "98b485b644ac9aa28561cc60ff750b7d4318943369a62bd593ce9800c48f8dc9",
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round4_20261211/source_package_round4/Images/Results/matched_narrow_trajectories.png": "b5d6ba4a97a593d1c449be2e8f53170440c1ef61b1b0c48e399ab184abec4aa7"
+  }
+}

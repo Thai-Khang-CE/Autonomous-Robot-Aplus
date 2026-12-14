@@ -1,0 +1,45 @@
+\setstretch{1.0}
+\begin{tikzpicture}[
+  >=stealth,font=\small,
+  base/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,minimum height=.85cm},
+  observation/.style={base,text width=1.75cm,fill=gray!8},
+  mlp/.style={base,text width=2.55cm,fill=blue!6},
+  head/.style={base,text width=2.62cm,fill=green!8},
+  action/.style={base,text width=3.48cm,fill=green!8},
+  critic/.style={base,text width=4.15cm,fill=blue!5},
+  target/.style={critic,fill=gray!8,dashed},
+  flow/.style={->,thick}
+]
+\node[font=\bfseries] at (5.7,1.65) {PPO actor and state-value network};
+\node[observation] (po) at (0,0) {$o\in\mathbb{R}^{11}$};
+\node[mlp] (pa) at (3.2,0) {Actor MLP\\{\scriptsize $11\to256\to256$}\\Tanh};
+\node[head] (pm) at (6.9,0) {Mean head\\$\mu(o)\in\mathbb{R}^2$};
+\node[action] (pd) at (11.05,-.88) {Gaussian policy\\Training samples $u$\\Evaluation uses $u=\mu(o)$};
+\node[head] (ps) at (6.9,-1.75) {Learned parameter\\$\log\sigma\in\mathbb{R}^2$};
+\node[mlp] (pv) at (3.2,-2.42) {Value MLP\\{\scriptsize $11\to256\to256$}\\Tanh};
+\node[head] (vv) at (6.9,-3.35) {Scalar head\\$V(o)\in\mathbb{R}$};
+\draw[flow] (po.east)--(pa.west);
+\draw[flow] (po.south)|-(pv.west);
+\draw[flow] (pa.east)--(pm.west);
+\draw[flow] (pm.east)--(pd.north west);
+\draw[flow] (ps.east)--(pd.south west);
+\draw[flow] (pv.east)--++(.48,0)|-(vv.west);
+\node[font=\bfseries] at (5.7,-4.85) {SAC actor and action-value networks};
+\node[observation] (so) at (0,-6.65) {$o\in\mathbb{R}^{11}$};
+\node[mlp] (sa) at (3.2,-6.65) {Actor MLP\\{\scriptsize $11\to256\to256$}\\ReLU};
+\node[head] (sm) at (6.9,-5.98) {Mean head\\$\mu(o)\in\mathbb{R}^2$};
+\node[head] (ss) at (6.9,-7.33) {Log-scale head\\$\log\sigma(o)\in\mathbb{R}^2$};
+\node[action] (sp) at (11.05,-6.70) {Training uses $\tanh(u)$\\for Gaussian sample $u$\\Evaluation uses $\tanh(\mu(o))$};
+\draw[flow] (so.east)--(sa.west);
+\draw[flow] (sa.east)--(sm.west);
+\draw[flow] (sa.east)--(ss.west);
+\draw[flow] (sm.east)--(sp.north west);
+\draw[flow] (ss.east)--(sp.south west);
+\node at (5.7,-8.55) {Each critic uses $[o,a]\in\mathbb{R}^{13}$ and returns a scalar};
+\node[critic] (q1) at (2.65,-9.65) {Online $Q_1$ MLP\\$13\to256\to256\to1$ with ReLU};
+\node[target] (qt1) at (9.3,-9.65) {Target $Q'_1$\\Full copy, $\tau=0.005$};
+\node[critic] (q2) at (2.65,-11.10) {Online $Q_2$ MLP\\$13\to256\to256\to1$ with ReLU};
+\node[target] (qt2) at (9.3,-11.10) {Target $Q'_2$\\Full copy, $\tau=0.005$};
+\draw[flow,dashed] (q1.east)--node[above,font=\scriptsize]{soft update}(qt1.west);
+\draw[flow,dashed] (q2.east)--node[above,font=\scriptsize]{soft update}(qt2.west);
+\end{tikzpicture}

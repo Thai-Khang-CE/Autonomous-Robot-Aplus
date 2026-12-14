@@ -1,0 +1,18 @@
+\begin{table}[htbp]\centering\scriptsize
+\caption[Per-seed numerical outcomes]{Per-seed outcomes on the same 150 scenario identities. The three training seeds are repeated evaluations of shared layouts, not 450 independent world geometries.}
+\label{tab:per-seed-outcomes}
+\begin{tabular}{llrrrr}
+\toprule
+Method & Seed / run & Success ($n/150$) & SR (\%) & CR (\%) & TR (\%)\\
+\midrule
+Random & single & 4/150 & 2.67 & 96.67 & 0.67\\
+Goal heuristic & single & 108/150 & 72.00 & 8.67 & 19.33\\
+PPO & 0 & 102/150 & 68.00 & 12.67 & 19.33\\
+PPO & 1 & 109/150 & 72.67 & 16.67 & 10.67\\
+PPO & 2 & 100/150 & 66.67 & 22.00 & 11.33\\
+SAC & 0 & 111/150 & 74.00 & 7.33 & 18.67\\
+SAC & 1 & 116/150 & 77.33 & 6.00 & 16.67\\
+SAC & 2 & 115/150 & 76.67 & 3.33 & 20.00\\
+\bottomrule
+\end{tabular}
+\end{table}

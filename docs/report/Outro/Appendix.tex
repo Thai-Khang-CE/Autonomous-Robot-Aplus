@@ -1,0 +1,57 @@
+\section{Reproducibility and Evidence Coverage}
+The report package contains the editable manuscript, graphics and a
+separate evidence collection. The collection includes experimental
+receipts, a historical runtime source snapshot and a trace subset for
+the stationary Narrow control. The snapshot identifies its recorded
+configuration. The numerical study and other Gazebo profiles have
+separate provenance.
+
+The numerical study uses six archived training runs. Training and
+validation logs support the learning curves, and checkpoint metadata and
+tensor shapes support the architecture description. The original
+evaluation-time checkpoint hashes and the complete per-episode files
+for the short-budget configuration study are unavailable.
+
+\subsection{Matched Numerical Outcomes}\label{app:matched-numerical-repro}
+The matched PPO/SAC analysis pairs observations by scenario and training
+seed. The heuristic provides one retained result per scenario. The
+analyses use the archived test manifest, retained outcome tables and a
+fixed resampling seed. The companion evidence index identifies the
+summary receipts and the repository records for the full matrices.
+
+\subsection{Startup and Goal Approach}\label{app:open-startup-repro}
+Pre-arm runs establish startup behavior under the tested sensing and
+localization settings. The approach-target analysis aligns supervisor
+goal decisions with a preceding ground-truth sample by simulation time.
+Across five retained runs the sample lag was 2--5 simulation ms. The
+independent evaluator supplies the outcome and goal radius.
+
+\input{Outro/SourceIndex}
+
+\section{Historical Gazebo Outcome Classification}
+\label{app:historical-outcomes}
+Two exploratory pilots on 8 December met their configured stopped-goal
+condition. The two policy rows subsequently adopted into benchmark
+plan 09 have a different evaluation history. The original results on
+the same exposed Open case record elapsed times of 72.573 and
+74.670 simulation seconds and path lengths of 4.769 and 4.979 m for
+PPO and SAC, respectively. Plan 09 adopted those records. A corrected
+offline replay gives final distances of 0.1687 and 0.1759 m and stopped
+holds of 0.995 and 0.997 s. The complete criterion requires 1.000 s.
+Both corrected outcomes remain unclassified. The original records
+retain their historical success labels. The prospective roster excludes
+the exposed case. The three shared Open validation pilots use a
+separate case, as described in Chapter~6.
+
+\subsection{Powered Fixed-Chassis Scheduled Stop}
+\label{app:fixed-chassis-powered}
+One Gazebo trial exercised a zero-translation command and a yaw request
+of $+0.15$~rad/s with the chassis fixed to the world. The observer
+recorded 2,270 steps with nonzero wheel targets. Relative to scheduled
+drain, the first zero-target observation occurred at 0.032~ms and
+the first measured wheel response at 0.217~ms. The effective zero write
+was not directly timestamped. The wheel-stop dwell covered 200 simulation
+ms in 201 samples and spanned fallback. The chassis showed zero planar
+and yaw drift across 8,000 pose samples, and rearm was refused. This
+trial establishes restrained wheel response. Free-body stopping and
+bridge-fault containment require their own measurements.

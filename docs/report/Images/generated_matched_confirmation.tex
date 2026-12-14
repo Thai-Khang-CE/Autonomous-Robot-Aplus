@@ -1,0 +1,16 @@
+\begin{table}[htbp]\centering\small
+\caption[Matched configuration confirmation]{Baseline versus selected settings on the new 150-case test cohort, with equal 16,384-transition budgets and matched seeds. Percentages are per seed; full Week 10 episode/model files were not recovered.}
+\label{tab:matched-confirmation}
+\begin{tabular}{lrrrrr}
+\toprule
+Method/seed & $S_b$ & $S_s$ & $C_b$ & $C_s$ & $T_b$ / $T_s$\\
+\midrule
+PPO / 201 & 54.0 & 59.3 & 46.0 & 40.7 & 0.0 / 0.0\\
+PPO / 202 & 56.7 & 60.0 & 43.3 & 40.0 & 0.0 / 0.0\\
+PPO / 203 & 61.3 & 65.3 & 38.7 & 34.7 & 0.0 / 0.0\\
+SAC / 201 & 60.0 & 67.3 & 17.3 & 11.3 & 22.7 / 21.3\\
+SAC / 202 & 64.0 & 68.0 & 5.3 & 15.3 & 30.7 / 16.7\\
+SAC / 203 & 61.3 & 65.3 & 23.3 & 13.3 & 15.3 / 21.3\\
+\bottomrule
+\end{tabular}
+\end{table}

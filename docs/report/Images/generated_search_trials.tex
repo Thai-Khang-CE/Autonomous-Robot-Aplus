@@ -1,0 +1,21 @@
+\begin{table}[htbp]\centering\scriptsize
+\caption[Configuration-screen trials]{Week 10 candidate screening on the 30-case validation cohort. Score $=\mathrm{success}-0.5\,\mathrm{collision}$; the selected non-baseline candidate is bold. Each candidate used 8,192 transitions.}
+\label{tab:search-trials}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrp{.18\linewidth}p{.29\linewidth}rrrr}
+\toprule
+Method & Trial & Candidate & Overrides & Score & Success & Collision & Timeout\\
+\midrule
+PPO & 0 & baseline & none & 0.250 & 50.0 & 50.0 & 0.0\\
+PPO & 1 & learning\_\allowbreak{}rate & learning\_rate: 0.0006 & 0.300 & 53.3 & 46.7 & 0.0\\
+\textbf{PPO} & 2 & \textbf{short\_\allowbreak{}rollout} & batch\_size: 128, n\_steps: 128 & \textbf{0.350} & 56.7 & 43.3 & 0.0\\
+PPO & 3 & clipped\_\allowbreak{}exploration & clip\_range: 0.1, ent\_coef: 0.01 & 0.300 & 53.3 & 46.7 & 0.0\\
+PPO & 4 & horizon & gae\_lambda: 0.9, gamma: 0.995 & 0.300 & 53.3 & 46.7 & 0.0\\
+SAC & 0 & baseline & none & 0.300 & 50.0 & 40.0 & 10.0\\
+SAC & 1 & learning\_\allowbreak{}rate & learning\_rate: 0.0006 & 0.350 & 53.3 & 36.7 & 10.0\\
+SAC & 2 & early\_\allowbreak{}updates & batch\_size: 128, learning\_starts: 2048 & 0.317 & 50.0 & 36.7 & 13.3\\
+\textbf{SAC} & 3 & \textbf{temperature\_\allowbreak{}target} & ent\_coef: auto\_0.2, tau: 0.01 & \textbf{0.400} & 56.7 & 33.3 & 10.0\\
+SAC & 4 & update\_\allowbreak{}ratio & gradient\_steps: 2 & 0.350 & 50.0 & 30.0 & 20.0\\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,37 @@
+{
+  "purpose": "Offline figure regeneration from saved numerical test geometry; no training, reset, step, or rollout.",
+  "selected_scenario_ids": [
+    "open-2000000",
+    "indoor-2000000",
+    "narrow-2000000"
+  ],
+  "ray_order": "k = 0..7, heading + 45 degrees * k counter-clockwise",
+  "observation_vector": [
+    1.0,
+    1.0,
+    0.3191257986477848,
+    0.9423088741799601,
+    0.6888045830892835,
+    0.614541561271755,
+    0.929992116364395,
+    0.8297256162230239,
+    0.2463468720907348,
+    0.49236812015125825,
+    0.8703870600248582
+  ],
+  "normalization": {
+    "range": "clip distance to 3.5 m, then divide by 3.5 m",
+    "goal_distance": "clip distance / (6*sqrt(2) m) to [0,1]",
+    "bearing": "sin(beta), cos(beta), each in [-1,1]"
+  },
+  "inputs": {
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round6_20261212/figure_sources/numerical/test_set_50_per_category.json": "5a404ca895f3f37bc677e0b0bdcda5216b06fd51e79e416259ad3e161ad886fb",
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round6_20261212/figure_sources/numerical/sensors.py": "38854dde62af38461f97eb46f970f4a2f787e1c29f0c334820e1fefa8f484379"
+  },
+  "outputs": {
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round6_20261212/Images/Chapter4/numerical_scene_examples.pdf": "6704d9cb442e40c853fbc57fc3e97829ced53a41383377f27853e6797dac0bf2",
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round6_20261212/Images/Chapter4/numerical_scene_examples.png": "c904cadb5d1082bdaaba212ab6776715ca811220051eab59e2baff55e5da31f4",
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round6_20261212/Images/Chapter4/observation_geometry.pdf": "4575a5d552275d20dfc36c62d14b6c40aee6b701af4703c54bf67d11da62bd5b",
+    "/mnt/c/Users/Viet.Nguyen.Van/viet/RL/deliverables/robot_aplus_report_revision_round6_20261212/Images/Chapter4/observation_geometry.png": "b8c4ba9dde463a81510725186088355bd142f91e7cce06b347c65ddc09aaffe5"
+  }
+}

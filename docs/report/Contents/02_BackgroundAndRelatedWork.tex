@@ -1,0 +1,183 @@
+\section{Background and Related Work}
+The study connects differential-drive robotics, classical navigation and continuous-control reinforcement learning. These foundations explain the interfaces being transferred and the limits of interpreting simulator results.
+
+\subsection{Mobile Robot Navigation}
+A navigation system estimates robot state, represents free and occupied space, chooses a route and applies feedback control. Its observable behavior depends on localization, sensing, control and the timing of their interaction.
+
+\subsubsection{Differential-Drive Motion}
+For wheel radius $r$, track width $L$ and left/right wheel rates $\omega_L,\omega_R$, ideal planar motion satisfies
+\begin{equation}
+v=\frac{r}{2}(\omega_L+\omega_R),\qquad
+\Omega=\frac{r}{L}(\omega_R-\omega_L).
+\end{equation}
+The inverse relations are $\omega_L=(v-\Omega L/2)/r$ and $\omega_R=(v+\Omega L/2)/r$. These equations assume rolling without slip. The body convention is $+X$ forward, $+Y$ left and positive yaw counterclockwise about $+Z$.
+
+\subsubsection{Odometry, Coordinate Frames and State Estimation}
+Wheel odometry integrates estimated displacement and heading and can drift under slip or parameter error. The map, odometry, body and sensor frames serve different purposes. A goal and robot pose must be expressed in a common frame before relative distance and bearing are computed. Simulator ground truth is suitable for evaluation, but supplying it to one policy as hidden state would change the comparison.
+
+\subsubsection{LiDAR Sensing and Collision Geometry}
+A planar range scan samples rays from a particular sensor origin and height. Obstacle visibility therefore differs from the footprint used for collision checking. The policy's sparse eight-ray representation can miss obstacles between selected directions, motivating a separate all-beam collision guard. Equal observation dimensions establish interface compatibility, not equivalence of physical sensing distributions.
+
+\subsection{Classical Navigation: Nav2}
+Nav2 integrates planning, control, localization and lifecycle management in ROS 2. Its published architecture motivates a mature comparison baseline~\cite{macenski2020nav2}. Performance demonstrated elsewhere does not establish performance of the Aplus robot, maps or controller settings.
+
+\subsubsection{Path Planning and Costmaps}
+The global planner operates on a map representation, while costmaps combine geometric footprint and obstacle inflation with current observations. Feasibility depends on footprint, resolution and inflation. A route generated for a point robot is not a valid shortest-path reference for a robot with finite width.
+
+\subsubsection{Local Navigation Controllers}
+Nav2 local controllers evaluate feasible motion commands using different trajectory or control formulations. Dynamic Window Based (DWB) scores candidate trajectories with critics and is a widely used option; the inspected current stationary Aplus integration instead configures MPPI with NavFn. This implementation detail does not constitute a task-level comparison: any reported Nav2 result must identify the controller, planner and configuration actually used for that run.
+
+\subsubsection{Localization Options}
+Odometry provides local continuity; map-based localization can reduce global drift. The historical policy evaluation configuration used AMCL-assisted world-goal transformation, which gives the integrated pipeline map information even though the neural network does not plan over a map. A separate stationary Nav2 fixture records an initial-frame odometry goal for the policy/safety interface and separate Nav2 localization. Neither configuration establishes a completed policy navigation benchmark.
+
+\subsection{Reinforcement Learning Formulation}
+At step $t$, an agent receives observation $o_t$, selects action $a_t$, and obtains reward $r_t$ and the next observation. Training changes the policy using experience; evaluation holds its parameters fixed.
+
+A Markov decision process is described by $(\mathcal S,\mathcal A,P,R,\gamma,\rho_0)$: state and action spaces, transition distribution, reward, discount factor and initial-state distribution. The state must contain enough information to predict subsequent transitions. In navigation it can include pose, obstacles and goal. The policy receives only an observation of that state. A partially observed formulation adds observations $\mathcal O$ and an observation model $O(o\mid s)$.
+
+Two layouts can produce identical instantaneous ranges and goal-relative features while requiring different routes. Robot Aplus uses a feed-forward policy without recurrent memory or a learned belief state; its compact observation need not be Markov. Value estimates based on that input can therefore alias distinct situations.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=stealth,every node/.style={font=\small}]
+\node[draw,rounded corners,align=center,minimum width=4cm,minimum height=1.4cm] (agent) at (0,0) {Policy and learning algorithm\\actor / critic};
+\node[draw,rounded corners,align=center,minimum width=4cm,minimum height=1.4cm] (env) at (7,0) {Numerical environment\\motion, sensing, reward};
+\draw[->,thick] (agent.north)--++(0,.7)-| node[pos=.25,above]{action $a_t$} (env.north);
+\draw[->,thick] (env.south)--++(0,-.7)-| node[pos=.25,below]{$o_{t+1},r_t$, termination} (agent.south);
+\end{tikzpicture}
+\caption[Reinforcement-learning interaction loop]{Conceptual reinforcement-learning loop. Policy parameters change during training and remain fixed during evaluation.}
+\end{figure}
+
+\subsubsection{Policy, Return and Value Functions}
+A stochastic policy $\pi_\theta(a\mid o)$ specifies an action distribution; a deterministic policy $\mu_\theta(o)$ returns one action. Sampling supports exploration. Deterministic evaluation removes action-sampling variation but still depends on training seed and scenario.
+
+For a fully observed formulation,
+\begin{align}
+G_t&=\sum_{k=0}^{T-t-1}\gamma^k r_{t+k},\\
+V^\pi(s)&=\mathbb E_\pi[G_t\mid s_t=s],\\
+Q^\pi(s,a)&=\mathbb E_\pi[G_t\mid s_t=s,a_t=a],\\
+A^\pi(s,a)&=Q^\pi(s,a)-V^\pi(s).
+\end{align}
+The advantage compares an action with the policy's expected return at that state. The implementation approximates these quantities from observations; the notation does not imply hidden-state access.
+
+An actor--critic method uses an actor to define the policy and a critic to estimate returns or action values. Critic estimates guide optimization, while navigation metrics evaluate task performance. A multilayer perceptron forms representations $h_{\ell+1}=\sigma(W_\ell h_\ell+b_\ell)$. Its nonlinear layers can combine features, for example interpreting a goal direction differently when a nearby range is short.
+
+\subsubsection{Continuous State and Action Spaces}
+The robot pose, range measurements and relative goal vary continuously. The normalized action contains forward and angular components in $[-1,1]^2$. The numerical decoder maps these to nonnegative forward velocity and signed yaw rate. Continuous actions allow fine control but also require explicit handling of invalid outputs and deployment limits.
+
+\subsubsection{Reward Design and Credit Assignment}
+Progress shaping gives feedback before reaching the goal, while terminal success and collision rewards assign task-level consequences. A step penalty discourages unnecessary delay. These terms may compete, and their practical effect depends on action scaling, episode duration and the dynamics used during training.
+
+\subsection{Algorithms for Continuous Control}
+PPO and SAC provide complementary on-policy and off-policy approaches for a continuous velocity action space. This report distinguishes algorithm descriptions from the performance of particular recovered checkpoints.
+
+\subsubsection{Proximal Policy Optimization (PPO)}
+PPO collects experience under a fixed behavior policy, estimates advantages, and reuses that rollout for multiple minibatch epochs~\cite{schulman2017ppo}. With
+\[
+\rho_t(\theta)=\frac{\pi_\theta(a_t\mid o_t)}{\pi_{\theta_{\rm old}}(a_t\mid o_t)},
+\]
+the clipped objective is
+\[
+L^{\rm CLIP}(\theta)=\mathbb E_t\left[
+\min\left(\rho_t(\theta)\hat A_t,\,
+\operatorname{clip}(\rho_t(\theta),1-\epsilon,1+\epsilon)\hat A_t\right)\right].
+\]
+For positive estimated advantage, increasing action probability eventually receives no further surrogate benefit beyond the clipping region. The analogous rule applies when reducing the probability of a negative-advantage action. This discourages some large changes; clipping is neither a strict bound on every update nor a collision-safety mechanism.
+
+Generalized advantage estimation combines temporal-difference residuals~\cite{schulman2016gae}:
+\[
+\delta_t=r_t+\gamma V_\phi(o_{t+1})-V_\phi(o_t),\qquad
+\hat A_t=\sum_{l=0}^{K-1}(\gamma\lambda)^l\delta_{t+l}.
+\]
+True terminal states remove the bootstrap value. Time-limit truncation requires separate handling to avoid confusing an administrative horizon with a terminal state. The parameter $\lambda$ controls the estimator's effective horizon and its bias--variance trade-off.
+
+The actor maximizes its surrogate while the value branch fits return targets. Fresh rollouts then replace the batch. The retained Aplus runs use eight environments with 256 steps each: 2,048 transitions per rollout, ten optimization epochs and minibatches of 256. These are recorded experiment settings, not universal PPO recommendations.
+
+\subsubsection{Soft Actor-Critic (SAC)}
+SAC samples transitions from a replay buffer and combines reward with policy entropy~\cite{haarnoja2018sac,haarnoja2018applications}:
+\[
+J(\pi)=\mathbb E_\pi\left[\sum_{t=0}^{T-1}\gamma^t
+\left(r_t+\alpha\mathcal H(\pi(\cdot\mid o_t))\right)\right].
+\]
+The temperature $\alpha$ controls the reward--entropy trade-off. The retained implementation automatically adjusts it rather than keeping it fixed throughout training.
+
+In a twin-critic formulation, $Q_{\phi_1},Q_{\phi_2}$ are action-value estimates and $\bar\phi_i$ are slowly updated target parameters. For a replay transition and $a'\sim\pi_\theta(\cdot\mid o')$,
+\[
+y=r+\gamma(1-d)\left[\min_{i=1,2}Q_{\bar\phi_i}(o',a')
+-\alpha\log\pi_\theta(a'\mid o')\right],
+\]
+where $d$ denotes a true terminal transition. Each critic minimizes squared error to $y$. The actor minimizes
+\[
+L_\pi=\mathbb E\left[\alpha\log\pi_\theta(a\mid o)
+-\min_{i=1,2}Q_{\phi_i}(o,a)\right].
+\]
+The minimum counters optimistic value estimates; it does not certify obstacle clearance. Targets update by
+$\bar\phi_i\leftarrow(1-\tau)\bar\phi_i+\tau\phi_i$.
+
+A squashed Gaussian parameterization supplies bounded actions, with a corresponding change-of-variables correction in the log probability. Automatic temperature adaptation adjusts the entropy incentive toward a target~\cite{haarnoja2018applications}. Retained metadata records target entropy $-2$, replay capacity 300,000 and learning beginning after 5,000 transitions.
+
+Replay permits experience reuse but makes behavior depend on the replay distribution and update schedule. A policy archive supports inference without its original replay buffer; exact continuation of training requires additional state.
+
+\subsubsection{Why PPO and SAC?}
+Both methods support the same continuous input/output contract but organize learning differently.
+\begin{table}[htbp]\centering\small
+\caption{Learning mechanisms compared in the numerical experiments.}
+\begin{tabular}{p{.23\linewidth}p{.32\linewidth}p{.32\linewidth}}
+\hline
+Property & PPO & SAC\\ \hline
+Experience & Recent rollout & Replay of retained transitions\\
+Critic & State-value baseline & Twin action values\\
+Actor objective & Clipped ratio surrogate & Value and entropy\\
+Data reuse & Epochs over a rollout & Sampling across earlier policies\\ \hline
+\end{tabular}
+\end{table}
+Equal transition budgets do not imply equal optimizer work, runtime or tuning effort. The long-run policy comparison and shorter within-algorithm configuration study are therefore reported separately. Success, collision, timeout and path behavior determine the application-level comparison.
+
+\subsection{Simulation Platforms and Software}
+The numerical and physics environments answer different questions. Their interfaces can be matched while their dynamics, geometry and timing remain different.
+
+\subsubsection{Gymnasium and Stable-Baselines3}
+Gymnasium supplies the reset/step interface and explicit termination/truncation signals. Stable-Baselines3 supplies PPO and SAC training and inference. Reproducibility requires the environment configuration and package versions as well as the serialized policy.
+
+\subsubsection{ROS 2 Jazzy and Gazebo Harmonic}
+ROS 2 carries sensor, transform and command messages; Gazebo Harmonic simulates contacts, differential drive and LiDAR. GPU LiDAR still requires rendering in headless operation. Simulation time and monotonic wall time serve different purposes, so low simulation speed can invalidate wall-time freshness even when simulated sensor cadence is unchanged.
+
+\subsubsection{Simulation-to-Simulation and Sim-to-Real Gaps}
+Numerical-to-Gazebo transfer changes collision geometry, range discretization, sensor height, actuator limits and asynchronous delivery. Physical transfer adds calibration, mechanical tolerances, electrical limits, surface friction and communication failures. Successful numerical training alone therefore does not establish readiness for either transfer.
+
+\subsection{Related Studies}
+The literature connects observation design, navigation behavior and evaluation. The following studies clarify what the compact Aplus policy retains and what its present experiments do not address.
+
+Tai et al.~\cite{tai2017mapless} use ten range samples, the previous two-dimensional velocity and a two-dimensional relative target, giving a 14D input to an asynchronous DDPG controller. They evaluate simulated and real navigation tasks and report that the learned controller can traverse altered environments, while some trajectories remain less smooth and narrow routes can require recovery behavior. Aplus instead uses eight full-circle directions and three goal features, omits previous action, and compares PPO with SAC. The shared motivation is compact mapless sensing; the observation, optimizer and evaluation protocol differ.
+
+Dobrevski and Sko\v{c}aj~\cite{dobrevski2021mapless} provide a particularly close training-to-simulator comparison. Their policy receives 30 grouped laser ranges and goal bearing and distance, and selects from discrete turning-angle and speed choices. They train A2C feed-forward and recurrent variants in a custom 2D simulator, then evaluate in Gazebo and on a TurtleBot. Their results show why sensor representation, navigation task and evaluation protocol must be described together: the study uses denser range input and discrete controls, and its Gazebo comparison includes a map-based navigation stack.
+
+Long et al.~\cite{long2018decentralized} learn decentralized, sensor-level collision avoidance for multi-robot teams with a policy-gradient method and multi-scenario, multi-stage training. The policy maps sensor measurements to movement-velocity commands and is evaluated in simulated teams, including a 100-robot case. Aplus instead studies one robot navigating toward explicit goals in static scenes. The comparison is useful for sensing and generalization design, but the task and evaluation populations are not interchangeable.
+
+Everett et al.~\cite{everett2018dynamic} use an LSTM representation to handle a variable number of other dynamic agents. This addresses a different representational problem from fixed-ray local sensing. It illustrates that learned navigation inputs should match the structure of the task. The current Aplus experiments contain neither tracked-agent inputs nor a dynamic-agent benchmark, so their results cannot support pedestrian-navigation claims.
+
+PPO and SAC supply general optimization methods~\cite{schulman2017ppo,haarnoja2018sac}. Their continuous-control results motivate algorithm selection, but do not answer whether this navigation observation can expose a narrow opening. The project's category-based results address that application question.
+
+Nav2 provides a modular classical reference~\cite{macenski2020nav2}. Its map and localization access differs from the network's compact input. Comparisons must disclose that information difference while controlling robot geometry, scenarios and evaluation rules.
+
+Anderson et al.~\cite{anderson2018evaluation} emphasize explicit task definitions, generalization and navigation evaluation measures. This motivates examining path efficiency as well as success and defining the scenario population. Statistical guidance for deep RL further motivates seed-level reporting and cautious ranking from small experiment sets~\cite{agarwal2021statistics}.
+
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\caption[Comparison of related navigation studies]{Comparison of representative navigation studies and the present Aplus implementation. Studies use different robots, tasks and protocols; the table is descriptive and does not rank their reported performance.}
+\label{tab:related-navigation-studies}
+\begin{tabularx}{\linewidth}{p{.14\linewidth}p{.31\linewidth}p{.20\linewidth}X}
+\toprule
+Study & Input and control method & Environment & Evaluation and scope limit\\
+\midrule
+Tai et al.~\cite{tai2017mapless} & Ten range samples, previous velocity and relative target; asynchronous DDPG with continuous linear/angular control & Virtual simulator and real mobile robot & Multi-goal virtual and office tasks, including a map-based comparison; observation and protocol differ from Aplus\\
+Dobrevski and Sko\v{c}aj~\cite{dobrevski2021mapless} & Thirty pooled laser bins and goal features; feed-forward/recurrent A2C with discrete turn/speed choices & Custom 2D training; Gazebo and TurtleBot evaluation & Altered-map cohorts and consecutive goals; denser sensing and discrete control differ from Aplus\\
+Long et al.~\cite{long2018decentralized} & Sensor-to-velocity decentralized policy-gradient control for robot teams & Multi-robot simulation & Collision avoidance and generalization, including a 100-robot case; not single-robot point-goal navigation\\
+Everett et al.~\cite{everett2018dynamic} & Variable-size observations of nearby agents encoded with an LSTM & Simulation and autonomous vehicle among pedestrians & Dynamic-agent collision avoidance; not fixed-ray static indoor navigation\\
+Robot Aplus & Eight full-circle ranges and three goal features; PPO/SAC with continuous $v,\omega$ & Gymnasium 2D; ROS 2/Gazebo Harmonic integration & Three seeds on 150 shared numerical layouts and exploratory Gazebo pilots; no common held-out Gazebo benchmark\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Research Gap and Design Rationale}
+This project evaluates whether a compact PPO/SAC policy trained in numerical 2D can retain goal-directed behavior under Gazebo's different sensing, geometry, timing and motion constraints; it does not propose a new general-purpose optimizer.
+

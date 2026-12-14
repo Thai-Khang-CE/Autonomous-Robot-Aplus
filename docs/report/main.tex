@@ -1,0 +1,48 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1,T5]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,longtable,array,textcomp,tabularx,booktabs}
+\setlength{\emergencystretch}{3em}
+\usepackage[a4paper,left=27mm,right=23mm,top=26mm,bottom=23mm,headheight=27pt,headsep=12pt]{geometry}
+\usepackage{graphicx,tikz,eso-pic}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr,lastpage}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage[unicode,colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+\Urlmuskip=0mu plus 2mu
+\definecolor{BKBlue}{HTML}{123D76}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{-4pt}{\includegraphics[width=8mm]{Images/hcmut.png}}\quad\parbox[b]{0.79\textwidth}{\scriptsize\textbf{HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY -- VNU-HCM}\\[-1pt]\scriptsize Faculty of Computer Science and Engineering}}
+\fancyfoot[L]{\scriptsize ROBOT APLUS | PROJECT REPORT}
+\fancyfoot[R]{\scriptsize Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.2pt}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{Intro/Cover}
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+\setstretch{1.30}
+  \input{Intro/Abstract}\clearpage
+  \begingroup\setstretch{1.0}\setcounter{tocdepth}{2}\tableofcontents\endgroup\clearpage
+\listoffigures\clearpage\listoftables\clearpage\input{Intro/Abbreviations}\clearpage
+  \input{Contents/01_Introduction}\clearpage
+  \input{Contents/02_BackgroundAndRelatedWork}\clearpage
+  \input{Contents/03_ProblemFormulationAndRequirements}\clearpage
+  \input{Contents/04_SystemDesignAndImplementation}\clearpage
+  \input{Contents/05_ExperimentalMethodology}\clearpage
+  \input{Contents/06_ResultsAndDiscussion}\clearpage
+  \input{Contents/07_ConclusionAndFutureWork}\clearpage
+  \phantomsection\addcontentsline{toc}{section}{References}
+  \input{References}
+  \appendix\input{Outro/Appendix}
+  \input{Outro/ReleaseAssessment}
+\end{document}

@@ -1,0 +1,87 @@
+\begin{table}[htbp]\centering\small
+\caption[Overall numerical policy outcomes]{Overall outcomes on the original 150-scenario cohort. Learned-policy cells are means $\pm$ population SD of three seed-level rates (150 episodes per seed); baseline rates use one retained 150-episode evaluation, so no across-run SD is estimated.}
+\label{tab:overall-outcomes}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Episodes & Success (\%) & Collision (\%) & Timeout (\%)\\
+\midrule
+Random & 150 & 2.67 & 96.67 & 0.67\\
+Goal heuristic & 150 & 72.00 & 8.67 & 19.33\\
+PPO & 3 $\times$ 150 & 69.11 $\pm$ 2.57 & 17.11 $\pm$ 3.82 & 13.78 $\pm$ 3.94\\
+SAC & 3 $\times$ 150 & 76.00 $\pm$ 1.44 & 5.56 $\pm$ 1.66 & 18.44 $\pm$ 1.37\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\scriptsize
+\caption[Per-seed numerical outcomes]{Per-seed outcomes on the same 150 scenario identities. The three training seeds are repeated evaluations of shared layouts, not 450 independent world geometries.}
+\label{tab:per-seed-outcomes}
+\begin{tabular}{llrrrr}
+\toprule
+Method & Seed / run & Success ($n/150$) & SR (\%) & CR (\%) & TR (\%)\\
+\midrule
+Random & single & 4/150 & 2.67 & 96.67 & 0.67\\
+Goal heuristic & single & 108/150 & 72.00 & 8.67 & 19.33\\
+PPO & 0 & 102/150 & 68.00 & 12.67 & 19.33\\
+PPO & 1 & 109/150 & 72.67 & 16.67 & 10.67\\
+PPO & 2 & 100/150 & 66.67 & 22.00 & 11.33\\
+SAC & 0 & 111/150 & 74.00 & 7.33 & 18.67\\
+SAC & 1 & 116/150 & 77.33 & 6.00 & 16.67\\
+SAC & 2 & 115/150 & 76.67 & 3.33 & 20.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption[Path, time and approximate SPL]{Mean path length uses all episodes; successful goal time is averaged over successful episodes within each seed and then averaged over the three learned seeds. SPL uses the stored approximate grid reference path and is not an exact continuous optimum.}
+\label{tab:path-time-spl}
+\begin{tabular}{lrrr}
+\toprule
+Method & Path (m) & Successful time (s) & Approximate SPL\\
+\midrule
+Random & 2.110 & 22.40 & 0.019\\
+Goal heuristic & 3.211 & 14.75 & 0.716\\
+PPO & 3.255 $\pm$ 0.137 & 12.82 $\pm$ 0.79 & 0.653 $\pm$ 0.022\\
+SAC & 3.762 $\pm$ 0.040 & 15.32 $\pm$ 0.86 & 0.730 $\pm$ 0.013\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\scriptsize
+\caption[Configuration-screen trials]{Week 10 candidate screening on the 30-case validation cohort. Score $=\mathrm{success}-0.5\,\mathrm{collision}$; the selected non-baseline candidate is bold. Each candidate used 8,192 transitions.}
+\label{tab:search-trials}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrp{.18\linewidth}p{.29\linewidth}rrrr}
+\toprule
+Method & Trial & Candidate & Overrides & Score & Success & Collision & Timeout\\
+\midrule
+PPO & 0 & baseline & none & 0.250 & 50.0 & 50.0 & 0.0\\
+PPO & 1 & learning\_\allowbreak{}rate & learning\_rate: 0.0006 & 0.300 & 53.3 & 46.7 & 0.0\\
+\textbf{PPO} & 2 & \textbf{short\_\allowbreak{}rollout} & batch\_size: 128, n\_steps: 128 & \textbf{0.350} & 56.7 & 43.3 & 0.0\\
+PPO & 3 & clipped\_\allowbreak{}exploration & clip\_range: 0.1, ent\_coef: 0.01 & 0.300 & 53.3 & 46.7 & 0.0\\
+PPO & 4 & horizon & gae\_lambda: 0.9, gamma: 0.995 & 0.300 & 53.3 & 46.7 & 0.0\\
+SAC & 0 & baseline & none & 0.300 & 50.0 & 40.0 & 10.0\\
+SAC & 1 & learning\_\allowbreak{}rate & learning\_rate: 0.0006 & 0.350 & 53.3 & 36.7 & 10.0\\
+SAC & 2 & early\_\allowbreak{}updates & batch\_size: 128, learning\_starts: 2048 & 0.317 & 50.0 & 36.7 & 13.3\\
+\textbf{SAC} & 3 & \textbf{temperature\_\allowbreak{}target} & ent\_coef: auto\_0.2, tau: 0.01 & \textbf{0.400} & 56.7 & 33.3 & 10.0\\
+SAC & 4 & update\_\allowbreak{}ratio & gradient\_steps: 2 & 0.350 & 50.0 & 30.0 & 20.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption[Matched configuration confirmation]{Baseline versus selected settings on the new 150-case test cohort, with equal 16,384-transition budgets and matched seeds. Percentages are per seed; full Week 10 episode/model files were not recovered.}
+\label{tab:matched-confirmation}
+\begin{tabular}{lrrrrr}
+\toprule
+Method/seed & $S_b$ & $S_s$ & $C_b$ & $C_s$ & $T_b$ / $T_s$\\
+\midrule
+PPO / 201 & 54.0 & 59.3 & 46.0 & 40.7 & 0.0 / 0.0\\
+PPO / 202 & 56.7 & 60.0 & 43.3 & 40.0 & 0.0 / 0.0\\
+PPO / 203 & 61.3 & 65.3 & 38.7 & 34.7 & 0.0 / 0.0\\
+SAC / 201 & 60.0 & 67.3 & 17.3 & 11.3 & 22.7 / 21.3\\
+SAC / 202 & 64.0 & 68.0 & 5.3 & 15.3 & 30.7 / 16.7\\
+SAC / 203 & 61.3 & 65.3 & 23.3 & 13.3 & 15.3 / 21.3\\
+\bottomrule
+\end{tabular}
+\end{table}

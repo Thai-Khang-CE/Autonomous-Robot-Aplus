@@ -1,0 +1,43 @@
+\section{Conclusion and Future Work}
+The study connects learned local navigation to the practical requirements of a simulated mobile robot. Its strongest completed findings concern numerical learning and evaluation; the integrated navigation assessment remains partial.
+
+\subsection{Summary of the Research Problem and Approach}
+PPO and SAC were used to learn continuous motion decisions from eight local range measurements and goal-relative features. A reproducible numerical environment supplies training and evaluation, while a ROS~2/Gazebo implementation provides a richer setting in which to examine transfer. The research combines algorithm behavior, system design and explicit measurement of navigation outcomes.
+
+\subsection{Achievements against Objectives}
+The completed numerical work establishes learning progress across three seeds per algorithm and evaluates final policies across open, indoor and narrow scenarios. The retained artifacts support training curves, paired configuration comparisons and pose-based behavioral analysis. The implemented policy runtime, observation adapter and independent command supervision provide an integration foundation, and PPO, SAC and the Nav2 RPP candidate each completed the shared open Gazebo validation scenario. A separate source-matched 20~Hz profile passed ten consecutive stationary sessions and a scheduled moving-stop control. A powered fixed-chassis trial separately measured the wheel response to scheduled drain, effective zero wheel targets and stopped-wheel dwell. Loaded pivot characterization, moving bridge-fault qualification and held-out evaluation remain open.
+
+\subsection{Main Experimental Findings}
+For RQ1, numerical success is 69.1\% for PPO and 76.0\% for SAC, compared with 72.0\% for the one retained goal-heuristic evaluation. PPO is below that reference on the shared cohort, while SAC is four percentage points above it descriptively. Both learned methods reach 95.3\% mean success in open scenes. In narrow scenes, SAC improves success over PPO by 15.33 percentage points and reduces collisions by 26.67 points, while its timeout rate is 11.33 points higher. The heuristic remains competitive on the pooled cohort. SAC shows a modest, category-dependent overall advantage over that reference.
+
+For RQ2, the three-seed results describe differences between the retained PPO and SAC checkpoints under the reported training and evaluation conditions. The separate short-budget configuration study reports success gains of 4.22 percentage points for PPO and 5.11 for SAC on its own confirmation cohort. Seed-level collision changes vary in sign, so those configuration results are preliminary and cohort-specific. Pose-only narrow-scene trajectories show late translational non-progress in many PPO timeouts and small late goal-distance reductions in SAC timeouts; they cannot identify unrecorded actions, observations, reward effects or a causal policy mechanism.
+
+For RQ3, the transfer investigation identifies sensing, footprint, action and feedback-timing differences that affect execution. The proposed Gazebo evaluation caps forward speed at 0.07~m/s, uses a 120~s horizon and requires a one-second stopped-goal hold. In the 299-case review roster, 32 Euclidean lower bounds to the goal region exceed the 8.333~m cap-only travel ceiling. The same flags remain when startup and braking ramps are included. In one SAC episode, localization feedback became stale after approximately 0.667~m of travel. The episode ended before goal and stopped-state acceptance could be established. For RQ4, PPO, SAC and Nav2 with RPP each met the stopped-goal rule on the same Open validation scenario under a shared runtime configuration. That case establishes functional feasibility. The 299-case PPO/SAC design remains prospective, and the common held-out comparison with Nav2 remains unexecuted.
+
+\subsection{Limitations of the Phase 1 Prototype}
+The numerical findings reflect three training seeds per method and one retained evaluation per non-learning baseline. The simulator omits moving obstacles and physical variation. Approximate reference routes and pose-only records limit causal interpretation. The Gazebo integration findings have configuration-specific scope. The simulation release assessment remains NO-GO.
+
+\subsection{Future Work in Evaluation and Physical Deployment}
+Validation data should guide changes to localization, motion interfaces and model selection. Subsequent held-out analysis should retain separate denominators for infrastructure failures and valid navigation episodes.
+
+The physical phase requires measured wheel geometry and signs, motor and encoder calibration, electrical and emergency-stop checks, bounded motion, and measured stopping. Sim-to-real work should quantify sensor extrinsics, noise and latency, friction, actuator response, and localization uncertainty before deciding whether retraining or interface changes are needed. Simulation alone cannot establish physical safety or performance.
+\subsection{Phase 2 Development Plan}
+\label{sec:phase-two-plan}
+Table~\ref{tab:phase-two} proposes relative weeks and workstream leads for team validation. Simulation qualification and hardware characterization can progress in parallel where their prerequisites are independent. The benchmark and physical demonstration have separate entry conditions. The schedule is contingent on evidence and team approval.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Proposed Phase~2 milestones and measurable deliverables.}
+\label{tab:phase-two}
+\begin{tabularx}{\linewidth}{@{}p{.11\linewidth}p{.19\linewidth}XX@{}}
+\toprule
+Weeks & Proposed lead & Activity and prerequisite & Measurable deliverable\\
+\midrule
+1--2 & Dat, with Khang & Characterize the robot on the bench after a hardware test plan and independent-stop check are approved. & Versioned calibration of wheel dimensions, encoder signs and scale, LiDAR extrinsics, command latency and observed stopping.\\
+1--3 & Khang and Viet & Qualify one configuration at a time in Gazebo. Complete loaded scheduled stopping and moving-fault tests under their respective entry conditions, then run broader point-goal validation. & Source-specific stop and dwell receipts, followed by independent outcomes for six PPO/SAC validation combinations across Open, Indoor and Narrow.\\
+3--4 & Viet, with Dat and Khang & Compare measured and simulated inputs on the calibrated system. Conduct constrained physical tests only after the applicable authority and independent stop verification. & Paired sensor, pose and applied-command logs with quantified differences and a validation-only decision on interface changes or retraining.\\
+4--5 & Viet, with Khang for Nav2 & Finalize the PPO/SAC scope after simulation qualification, evidence storage checks and protocol freeze. Apply distinct common-task criteria before adding a Nav2 comparison. & Attempt ledger for the agreed roster, attempted/valid denominators, paired uncertainty and the prespecified sensitivity results when coverage supports them.\\
+6 & All members & Review outcome, safety and reproducibility evidence and assess demonstration scope. & Release assessment, member-validated report, artifact manifest and a bounded demonstration plan contingent on applicable checks.\\
+\bottomrule
+\end{tabularx}
+\end{table}

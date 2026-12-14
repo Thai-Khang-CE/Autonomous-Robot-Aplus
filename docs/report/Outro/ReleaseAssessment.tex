@@ -1,0 +1,53 @@
+\section{Simulation Release Assessment}
+\label{sec:simulation-release-assessment}
+\textbf{Decision at the 14 December 2026 evidence cutoff: NO-GO.}
+The validation and stop trials demonstrate parts of the simulated
+system under specified configurations. Release requires moving-fault
+qualification, source-matched navigation qualification and a completed
+held-out evaluation.
+
+\subsection{Evidence timeline}
+\begin{table}[htbp]
+\centering\small
+\caption{Sequence and scope of simulation evidence.}
+\label{tab:r13-evidence-timeline}
+\begin{tabularx}{\linewidth}{@{}p{.27\linewidth}X@{}}
+\toprule
+Evidence period & Observation\\
+\midrule
+8 December exploratory pilots &
+PPO and SAC met the configured goal radius and stopped hold in short functional runs.\\
+9--10 December historical benchmark records &
+Two Open runs were retained across plan versions. The corrected replay did not observe the full stopped hold (Appendix~\ref{app:historical-outcomes}).\\
+Shared Open validation &
+PPO, SAC and the RPP configuration each met the independently scored stopped-goal criterion on source \texttt{5284885c}.\\
+13 December localized 20 Hz profile &
+Ten isolated stationary controls and a scheduled spin passed on source \texttt{c1a12604}. The first observed stop and completed dwell were 36.053 and 502.991 wall ms after scheduled stop, respectively. The joint plateau arrived after the 600 ms fault window.\\
+Restrained and guarded fixtures &
+One powered fixed-chassis trial and later zero-only controls verified distinct parts of the stop path. Loaded pivot measurements remain open.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Achievements against release requirements}
+\begin{table}[htbp]
+\centering\small
+\caption{Evidence and disposition for simulation release requirements.}
+\label{tab:r13-release-matrix}
+\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}X@{}}
+\toprule
+Requirement & Evidence and disposition\\
+\midrule
+Valid policy execution and startup &
+Demonstrated on the shared Open case. PPO and SAC also passed six disarmed pre-arm controls across the three validation categories.\\
+Controlled stopping &
+Stationary reliability and scheduled stopping demonstrated on the specified 20 Hz profile. The fixed-chassis trial verifies restrained wheel response.\\
+Independent guard and abort &
+Three drive-disabled stop-source controls passed on the guarded fixture. The matching drive-capable watchdog passed an armed zero-command heartbeat test with 200 simulation ms of stopped dwell.\\
+Fault containment during motion &
+Incomplete. The joint plateau arrived at 848.468 ms, outside the original 600 ms window. Loaded rate, effective zeroing and residual rotation remain open on the guarded pivot.\\
+Qualified navigation and held-out comparison &
+Three functional Open pilots establish feasibility on that case. The six-case powered navigation qualification and the 299-case PPO/SAC evaluation remain incomplete.\\
+\bottomrule
+\end{tabularx}
+\end{table}

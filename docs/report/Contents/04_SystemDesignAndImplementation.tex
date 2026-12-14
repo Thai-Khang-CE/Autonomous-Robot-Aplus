@@ -1,0 +1,473 @@
+\section{System Design and Implementation}
+\label{sec:implementation}
+The system connects a numerical learning task to a differential-drive robot simulator through explicit observation, action and measurement interfaces. The design separates learning a local navigation policy, executing an identified policy under runtime constraints, and measuring the resulting behavior. Source references identify the inspected implementations; experimental acceptance belongs to the results chapter.
+
+\subsection{Overall System Architecture}
+\label{sec:overall}
+The numerical environment provides inexpensive, reproducible interactions for learning. It represents the robot as a disk, senses analytically intersected rays and advances planar pose at a fixed interval. Training produces policy archives rather than a ROS node. Deployment loads an identified archive and constructs its expected input from asynchronous Gazebo measurements. An independent supervisor decides whether a requested command may reach the controller. Evaluation observes the robot and classifies episodes independently of the actor's reward estimate.
+
+Figure~\ref{fig:overall} shows the boundaries. PPO and SAC share the numerical input/output contract; Nav2 uses its own localization, map, planning and control pipeline. Only one method supplies candidates for a given experiment. The safety system and evaluator compare what a method requests with what the robot actually receives. Simulator ground truth is an evaluation measurement, not an additional neural-network feature.
+
+\begin{figure}[htbp]\centering
+\setstretch{1.0}\begin{tikzpicture}[
+  >=stealth,font=\fontsize{8.8}{10.2}\selectfont,
+  box/.style={draw,rounded corners=2pt,align=center,text width=3.5cm,minimum height=.9cm,inner sep=4pt},
+  trainbox/.style={box,fill=blue!6},
+  runtimebox/.style={box,fill=green!7},
+  safetybox/.style={box,fill=orange!12},
+  evalbox/.style={box,fill=gray!9}
+]
+\draw[rounded corners=3pt,fill=blue!2,draw=blue!35] (-2.0,1.35) rectangle (2.0,-4.5);
+\draw[rounded corners=3pt,fill=green!2,draw=green!35] (2.6,1.35) rectangle (6.6,-11.0);
+\draw[rounded corners=3pt,fill=gray!3,draw=gray!45] (7.2,1.35) rectangle (11.2,-11.0);
+\node[font=\bfseries\scriptsize,blue!55!black,align=center] at (0,.95) {OFFLINE TRAINING};
+\node[font=\bfseries\scriptsize,green!45!black,align=center] at (4.6,.95) {ONLINE CONTROL};
+\node[font=\bfseries\scriptsize,gray!70!black,align=center] at (9.2,.95) {INDEPENDENT\\MEASUREMENT};
+\node[trainbox] (env) at (0,-.8) {Numerical task\\scenes, motion, sensing, reward};
+\node[trainbox] (train) at (0,-2.25) {PPO / SAC training\\rollout or replay updates};
+\node[trainbox] (model) at (0,-3.7) {Frozen checkpoint\\configuration and training logs};
+\node[runtimebox] (sensor) at (4.6,0) {Gazebo inputs\\scan, odometry, TF, goal, clock};
+\node[runtimebox,text width=3.75cm,inner sep=2pt] (worker) at (4.6,-1.7) {Observation adapter and\\selected PPO/SAC worker\\11D input; candidate on \texttt{/cmd\_vel\_policy}};
+\node[runtimebox] (nav) at (4.6,-3.4) {Alternative Nav2 candidate path\\map, localization,\\planner, controller};
+\node[safetybox] (safe) at (4.6,-5.1) {Independent supervisor\\sole final ROS owner: \texttt{/cmd\_vel}};
+\node[runtimebox] (bridge) at (4.6,-6.8) {ROS--Gazebo command bridge};
+\node[safetybox] (watchdog) at (4.6,-8.5) {Native Gazebo watchdog\\lease, stop latch, guarded command};
+\node[runtimebox] (drive) at (4.6,-10.2) {DiffDrive controller and robot\\wheel actuation};
+\node[evalbox] (abort) at (9.2,-6.8) {External abort helper\\independent of policy\\inference/bridge};
+\node[safetybox] (estop) at (9.2,-8.5) {Direct native E-stop service\\latches watchdog stop};
+\node[evalbox] (robot) at (9.2,-10.2) {Independent evaluation\\ground truth, contact,\\timing and outcomes};
+\draw[->,thick,blue!60!black] (env.south)--(train.north); \draw[->,thick,blue!60!black] (train.south)--(model.north);
+\draw[->,thick] (model.east)--++(.6,0)|-(worker.west);
+\draw[->,thick] (sensor.south)--(worker.north);
+\draw[->,thick] (worker.east)--++(.5,0)|-node[pos=.52,right,font=\scriptsize]{policy candidate}(safe.east);
+\draw[->,thick] (nav.south)--(safe.north);
+\draw[->,thick] (safe.south)--node[right,font=\scriptsize]{final Twist}(bridge.north);
+\draw[->,thick] (bridge.south)--(watchdog.north); \draw[->,thick] (watchdog.south)--(drive.north);
+\draw[->,thick] (drive.east)--(robot.west);
+\draw[->,dashed,thick,gray!70!black] (drive.west)--++(-.45,0)--++(0,10.2)--(sensor.west);
+\draw[->,thick,orange!75!black] (abort.south)--(estop.north);
+\draw[->,thick,orange!75!black] (estop.west)--(watchdog.east);
+\end{tikzpicture}
+\caption[Overall implementation architecture]{Offline policy training, online command execution, and independent measurement and abort paths. PPO/SAC and Nav2 are alternative candidate sources; the supervisor alone owns final \texttt{/cmd\_vel}, after which the bridge and native watchdog protect the DiffDrive route. The external abort reaches the native E-stop service without policy inference or the ROS command bridge. The dashed feedback path represents robot sensor/odometry topics only; ground truth, contact, timing and outcomes are retained for independent evaluation and do not feed policy or command inputs. Arrows show interfaces, not measured latency.}
+\label{fig:overall}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Subsystem responsibilities and inspection sources. Source IDs refer to project paths listed in Appendix~\ref{sec:sourceindex}.}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Subsystem & Input and output & Responsibility / source\\\midrule
+Numerical environment & Normalized action $\to$ observation, reward, flags & Task dynamics and sensing [N1--N6]\\
+Trainer & Configurations and seed $\to$ checkpoint/logs & Experience collection, updates, selection [T1--T3]\\
+ROS worker & Scan/pose/goal $\to$ stamped candidate & Preprocessing, CPU inference, action conversion [R1--R3]\\
+Supervisor & Candidate and fresh state $\to$ final Twist & Authorization, limits and final ROS command [R4]\\
+Native watchdog & Gazebo command $\to$ guarded command/wheel override & Independent lease and latched stopping [R5]\\
+Evaluator & Scenario and measurements $\to$ outcome/metrics & Attempt validity, goal/contact/time classification [R6]\\\bottomrule
+\end{tabularx}
+\end{table}
+
+The numerical source and current ROS source are different evidence groups. Model dimensions below are checked from retained archives; runtime behavior below is derived from current source. Neither source inspection nor a diagram requalifies an earlier motion experiment.
+
+
+\subsection{Robot Description}
+The description uses prototype primitive geometry for a two-deck differential-drive robot. Geometry, inertia and sensor placement affect policy transfer and collision feasibility independently of the appearance of an RViz model.
+
+\subsubsection{Links, Joints and Inertial Properties}
+\input{Contributors/Dat/links_joints_inertia}
+
+\subsubsection{Differential-Drive Configuration}
+\input{Contributors/Dat/differential_drive_model}
+
+\subsubsection{Frames and Transform Ownership}
+\input{Contributors/Khang/frames_and_tf_ownership}
+
+\subsection{Gazebo Harmonic Simulation}
+Gazebo supplies physics, contacts, differential-drive actuation and rendered LiDAR. A simulation launch that exits successfully or a sensor topic that exists does not by itself establish valid navigation. The model/world outputs and integration outputs are distinguished below.
+
+\subsubsection{Worlds and Dynamic Obstacles}
+\input{Contributors/Dat/worlds_and_obstacles}
+
+\subsubsection{Simulation Launch and Spawn}
+\input{Contributors/Khang/launch_and_spawn}
+
+\subsubsection{DiffDrive and LaserScan Plugins}
+\input{Contributors/Dat/physics_and_lidar_plugins}
+
+\subsubsection{ROS-Gazebo Bridges}
+\input{Contributors/Khang/bridge_interfaces}
+
+\subsubsection{Runtime Verification and Known Limits}
+\input{Contributors/Khang/runtime_integration_outputs}
+
+
+\subsection{Design Alternatives and Selection Rationale}
+\label{sec:design-alternatives}
+The Phase~1 implementation records the selected interfaces and training configurations. The comparison below explains their engineering rationale retrospectively. The numerical baseline and PPO/SAC experiments supply comparative measurements. The remaining alternatives identify design trade-offs for future tests.
+
+\paragraph{Training environment.}
+The project trained in a numerical simulator and evaluated transfer in Gazebo. The numerical model permits controlled initial states, deterministic geometry and repeatable transition budgets across seeds. Direct Gazebo training would expose policies earlier to wheel contact, sensor placement and asynchronous feedback, while increasing the cost and variability of collecting transitions and resetting episodes. The separation makes numerical runs comparable within one task and leaves transfer as a distinct measurement. Section~\ref{sec:transition} documents the idealizations that matter at deployment.
+
+\paragraph{Control strategy and learning algorithm.}
+A reactive goal heuristic is inexpensive and interpretable, and uses the same local information as the numerical learned policies. It is a meaningful performance reference in open spaces and helps reveal cases where local geometry defeats either approach. Map-based Nav2 planning can use route structure outside the current scan and depends on map availability and localization. It provides a system-level comparator with different information access. DRL was selected to study whether experience can improve local velocity selection, with the heuristic retained to test that premise. The numerical results vary by category and support keeping both comparisons.
+
+PPO and SAC cover recent-rollout updates and off-policy replay, respectively~\cite{schulman2017ppo,haarnoja2018sac}. They share the same observation, action, reward and evaluation contract. PPO collects new experience between updates, while SAC can reuse past transitions and adds entropy regularization. TD3 is another suitable continuous-control candidate. It uses deterministic actor updates with twin critics and smoothed critic targets~\cite{fujimoto2018td3}. Testing TD3 would add a useful contrast with SAC's stochastic exploration but would require a separately tuned configuration and matched seed and transition budgets. No TD3 result enters the present comparison.
+
+\paragraph{Observations and actions.}
+The deployed 11D input uses eight range samples, normalized goal distance and the sine and cosine of goal bearing. Sparse sampling keeps the checkpoint interface compact and allows direct ray-by-ray parity checks. Dense scans would expose intervening geometry and increase input size and sensitivity to sensor conventions. Observation history could disambiguate motion and temporary occlusion, while raising synchronization requirements and changing the policy input. A map would give access to more distant structure and introduce map quality and localization as policy dependencies. The chosen input leaves those alternatives for ablation. In particular, eight rays can miss a narrow opening.
+
+A discrete menu of velocity pairs would simplify action enumeration and some policy implementations. The choice of bins would also determine attainable speeds and turning radii. The retained continuous two-value output can express intermediate linear and angular requests within the decoder and supervision envelopes. Its behavior therefore depends on the interpretation of normalized actions, scaling and slew limits. Section~\ref{sec:adapter} documents these constraints. Neither action representation establishes robustness to geometry or feedback shifts on its own.
+
+\paragraph{Command routing.}
+A direct inference-to-drive bridge has fewer interfaces but couples command continuity to worker health. The selected architecture gives the supervisor sole ownership of the final ROS command and places a separate command lease at the simulator. This allows a handled invalid prediction to produce a zero candidate and permits an independent stop after a silent worker failure. It also adds discovery, freshness and scheduling dependencies. The stationary and scheduled-stop observations in Section~\ref{sec:stationary-scheduled-results} test parts of this design. Loaded pivot characterization and moving bridge-fault qualification remain separate requirements.
+
+
+
+\subsection{Numerical Environment Architecture and Episode State}
+\label{sec:environment}
+\texttt{Navigation2DEnv} implements the Gymnasium interface [N1]. Initialization loads the configuration, builds the observation and action spaces, caches the eight ray offsets, and normalizes category sampling weights. Observation bounds are zero to one for ranges and normalized goal distance, and minus one to one for sine/cosine bearing. The action is a two-element finite vector in $[-1,1]^2$.
+
+State includes the active scenario, pose, elapsed step count, cumulative return, path length and pose trajectory. Obstacles are stored separately from the policy input. They are available to geometry routines and diagnostic plots, but the neural network receives only the 11D observation. This distinction prevents privileged geometry from becoming an undocumented policy feature.
+
+\paragraph{Reset and scenario selection.}
+Calling \texttt{reset(seed, options)} initializes Gymnasium's random stream and selects a scenario in a defined priority order: an explicitly provided scenario; an explicitly requested category/seed; the next item in a fixed evaluation pool; or a category and seed sampled for training. Fixed pools cycle deterministically. Random training uses category probabilities 0.3 open, 0.4 indoor and 0.3 narrow, and seeds below one million [N1,N2,T2].
+
+Reset sets pose to the scene start, clears return/path/counters, stores the initial pose in the trajectory, and returns the first observation and diagnostic information. It clears the done flag; calling \texttt{step} before reset or after episode termination raises an error. These rules make episode boundaries explicit instead of allowing accidental continuation into another task.
+
+\paragraph{Module boundaries.}
+Scenario generation owns geometry and placement; \texttt{geometry.py} owns motion and contact; \texttt{sensors.py} owns range intersections; \texttt{rewards.py} owns scalar reward composition. The environment coordinates them. This decomposition allows observation compatibility to be tested without training and allows the evaluator to reuse geometric reference calculations without invoking the policy.
+
+\begin{figure}[htbp]\centering
+\setstretch{1.0}\begin{tikzpicture}[
+  >=stealth,font=\fontsize{8.8}{10.4}\selectfont,
+  box/.style={draw,rounded corners=2pt,align=center,text width=5.4cm,minimum height=.82cm,inner sep=4pt},
+  resetbox/.style={box,fill=blue!7},
+  stepbox/.style={box,fill=green!8}
+]
+\node[font=\bfseries,blue!55!black] at (-3.4,.75) {RESET METHOD};
+\node[font=\bfseries,green!45!black] at (4.2,.75) {STEP METHOD};
+\node[resetbox] (reset) at (-3.4,0) {Seed the random stream and select the requested or next scenario};
+\node[resetbox] (init) at (-3.4,-1.25) {Initialize pose, counters, return, path and pose trajectory};
+\node[resetbox] (start) at (-3.4,-2.5) {Construct and return the initial observation $o_0$ and $info$};
+\node[stepbox] (action) at (4.2,0) {Receive caller action $a_t$; validate shape and finite values; clip normalized components};
+\node[stepbox] (motion) at (4.2,-1.25) {Decode $(v,\,\omega)$; integrate one Euler proposal; check first swept contact};
+\node[stepbox] (reward) at (4.2,-2.5) {Update pose and diagnostics; compute reward; apply collision, goal and timeout priority};
+\node[stepbox] (obs) at (4.2,-3.75) {Construct and return $(o_{t+1},r,terminated,truncated,info)$};
+\draw[->,thick,blue!65!black] (reset)--(init);
+\draw[->,thick,blue!65!black] (init)--(start);
+\draw[->,thick,green!50!black] (action)--(motion);
+\draw[->,thick,green!50!black] (motion)--(reward);
+\draw[->,thick,green!50!black] (reward)--(obs);
+\end{tikzpicture}
+\caption[Internal reset and step execution order]{Source-derived internal order of the two Gymnasium methods. The columns are separate API calls: the caller receives $o_0$, selects $a_t$, and later calls \texttt{step}; no direct reset-to-action transition is implied. A terminated or truncated episode must be reset before another step.}
+\label{fig:step}
+\end{figure}
+
+\subsection{Scenario Generation and Feasibility Screening}
+\label{sec:scenarios}
+Every generated scene is reproducible from its category and seed [N2]. A NumPy random generator is initialized with a category code and the supplied seed, so an equal integer seed in two categories does not imply equal geometry. Training, validation and test use distinct seed ranges. Disjoint seeds identify separate generated samples; they do not prove that all geometric motifs are statistically independent.
+
+\begin{table}[htbp]\centering\small
+\caption{Numerical category generators. Counts and intervals come from source, not Gazebo world specifications.}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Category & Geometry construction & Placement rule\\\midrule
+Open & 1--3 circular obstacles; radii 0.20--0.40 m & Start and goal sampled from free space\\
+Indoor & 5--8 circular obstacles; radii 0.20--0.50 m & Same clearance and separation checks\\
+Narrow & Partition of radius-0.15 m circles on a 0.20 m lattice; requested opening 0.60--0.80 m & Start/goal on opposite sides; extra clutter kept away from partition\\\bottomrule
+\end{tabularx}
+\label{tab:generators}
+\end{table}
+
+\emph{Open} thus means relatively sparse clutter, not an empty world. For narrow scenes the partition lies between 40\% and 60\% of the room width, and its doorway center is sampled between 20\% and 80\%. The partition is randomly rotated by swapping axes. Obstacle circles intersecting the intended opening are omitted; the discretized realized gap may exceed the sampled nominal width. The source comment calls the circles touching, but their 0.30 m diameter and 0.20 m center spacing actually overlap. These details matter when explaining passage difficulty.
+
+Start sampling requires clearance at least robot radius plus 0.15 m; goal sampling uses radius plus 0.05 m. Start-to-goal distance must be at least 2.0 m. Point sampling tries up to 400 candidates, goal separation up to 50 proposals, and scene construction up to 100 attempts before reporting failure. Invalid placements are rejected rather than silently weakening clearance.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{Images/Chapter4/numerical_scene_examples.pdf}
+\caption[Saved examples of numerical scene categories]{Actual saved generator scenes: first test ID in each category. Disks show obstacles, blue disk/arrow the start and heading, green marker the goal and tolerance, and blue segments the eight sensed ranges. Selection does not depend on policy outcome. Coordinates are the retained four-decimal geometry.}
+\label{fig:scenes}
+\end{figure}
+
+\paragraph{Navigability test.}
+The planner first checks a direct swept-disk segment with inflation $r_{\rm robot}+0.03$ m. Otherwise it constructs a 0.05 m grid, marks cell centers free only when clearance exceeds that inflation, snaps endpoints to a nearby free cell within three grid cells if needed, and performs eight-connected flood fill [N3]. The test rejects disconnected sampled scenes.
+
+This is a grid reachability screen, not a continuous-motion proof or a guarantee that an eight-ray reactive policy can find the opening. Flood-fill adjacency checks free cell centers; it does not independently validate each diagonal transition with the swept-disk routine. The reference-path routine is separate: eight-connected Dijkstra followed by greedy line-of-sight shortcuts checked against disk geometry. Its output is approximate, so the numerical metric is named \texttt{spl\_approx}. Discretization must not be hidden by calling that reference an exact continuous shortest route.
+
+\subsection{Motion, Sensing and One Environment Transition}
+\label{sec:transition}
+\paragraph{Action decoding and motion.}
+The environment rejects non-finite or wrongly shaped actions and clips finite normalized components to $[-1,1]$. It decodes
+\[
+v=0.35(u_v+1)/2,\qquad \omega=1.5u_\omega.
+\]
+Normalized $(0,0)$ requests 0.175 m/s forward, not a stop. The disk can rotate in place but cannot reverse. With $\Delta t=0.2$ s, the actual update [N4] is Forward Euler:
+\[
+x'=x+v\cos\theta\,\Delta t,\quad
+y'=y+v\sin\theta\,\Delta t,\quad
+\theta'=\operatorname{wrap}(\theta+\omega\Delta t).
+\]
+It is not exact circular-arc integration. At maximum angular speed, heading changes by 0.30 rad per step. This finite-step approximation is one numerical-to-Gazebo difference.
+
+\paragraph{Collision detection.}
+The routine inflates each obstacle circle by robot radius and checks the proposed center segment against the resulting circles. For $p(s)=p_0+s\Delta p$, contact with obstacle center $c$ and inflated radius $R$ solves
+\[
+\|\Delta p\|^2s^2+2\Delta p\!\cdot(p_0-c)s+\|p_0-c\|^2-R^2=0.
+\]
+The first admissible root in $[0,1]$, including wall contact with the inset square, determines translation clipping. Already touching or overlapping returns contact fraction zero. Heading still takes the proposed $\theta'$; only translation is clipped. The sweep prevents tunneling along that straight Euler segment. It does not model wheel slip, inertia, impact forces or the exact swept area of a curved physical trajectory.
+
+\paragraph{Ray casting.}
+Ray $k$ uses direction $d_k=(\cos(\theta+2\pi k/8),\sin(\theta+2\pi k/8))$. For origin $p$ and circle $(c,r)$, let $b=d_k\cdot(p-c)$ and $c_0=\|p-c\|^2-r^2$. When the discriminant is nonnegative, the nearer intersection is
+\[
+t=-b-\sqrt{b^2-c_0}.
+\]
+Nonnegative intersections compete with the room boundary. The nearest distance is clipped at 3.5 m. An origin inside an obstacle yields zero ranges [N5]. Sensing uses the obstacle's actual radius, whereas collision uses the robot-inflated radius. A range measurement is therefore not directly the robot's clearance.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{Images/Chapter4/observation_geometry.pdf}
+\caption[Geometry of the 11D observation]{Offline reconstruction from saved open-2000000 geometry using the frozen ray-casting function. Heading, footprint, clipped endpoints, goal distance and bearing explain the input values. This initial-state calculation is not a new rollout.}
+\label{fig:observation}
+\end{figure}
+
+The returned vector contains eight ranges divided by 3.5, goal distance divided by $6\sqrt2$ and clipped to one, and $\sin\beta,\cos\beta$ with bearing relative to heading. Sine/cosine remove the angular wrap discontinuity; sparse rays and clipping discard information. No ray-count ablation establishes eight as optimal.
+
+\paragraph{Reward, termination and recorded information.}
+After contact and pose update, success is tested only if there was no collision. Reward [N6] combines $10(d_t-d_{t+1})$, $+20$ on goal, $-20$ on collision and $-0.05$ per step. Success/collision terminate; otherwise step 250 truncates. Collision has priority over goal and timeout. The implementation computes diagnostics before constructing the returned observation (Figure~\ref{fig:step}).
+
+\begin{quote}\begin{minipage}{\linewidth}\small\ttfamily
+require reset completed and episode active\\
+validate action; decode physical velocity\\
+compute old goal distance and Euler pose proposal\\
+find first contact; clip XY if contact exists\\
+accumulate path; update pose, step and trajectory\\
+compute new distance; classify goal excluding collision\\
+compute reward; set terminated or horizon-truncated\\
+populate info; append terminal summary when needed\\
+construct observation; return observation, reward, flags, info
+\end{minipage}\end{quote}
+
+The \texttt{info} object exposes pose, goal distance/bearing, requested velocity and reward components; terminal summaries contain return, steps, path, initial/final distance, success-only goal time and trajectory. This availability is not proof that every logger saved every field. Retained test trajectories contain poses but not full per-step actions, observations or rewards. Behavioral analysis must respect that boundary.
+
+\subsection{Recovered Policy Networks and Learning Dataflow}
+\label{sec:networks}
+Final archives for seeds 0, 1 and 2 were inspected for each algorithm. Tensor shapes establish the dimensions in Figure~\ref{fig:networks}; run/checkpoint metadata establishes Tanh for PPO and ReLU for SAC [T2,T3]. This avoids assuming a library's default architecture.
+
+PPO has separate two-layer actor and state-value branches. Its Gaussian actor has two action means and a separate two-element log-standard-deviation parameter. SAC's actor has a shared two-layer body with mean and log-standard-deviation heads. Its two action-value networks each concatenate 11 observation values with two actions; matching target critics are also stored. Critics support learning, not ordinary actor inference.
+
+\begin{figure}[p]\centering
+\setstretch{1.0}\input{Images/Chapter4/policy_network_architectures}
+\caption[PPO and SAC network architectures]{Recovered Aplus networks; layer widths were checked in all six final archives and activations in run metadata. PPO's log-standard-deviation is a trainable vector independent of the observation. SAC uses distinct two-value mean and log-standard-deviation heads; each online critic and stored target critic is a full network with a scalar output. Dashed arrows denote soft parameter updates, not dataflow from scalar outputs. Actor networks supply inference; value and critic networks are training components.}
+\label{fig:networks}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\setstretch{1.0}\begin{tikzpicture}[
+  >=stealth,font=\fontsize{9.2}{10.8}\selectfont,
+  box/.style={draw,rounded corners=2pt,align=center,text width=5.1cm,minimum height=1.0cm,inner sep=5pt},
+  collect/.style={box,fill=blue!6},
+  store/.style={box,fill=orange!10},
+  update/.style={box,fill=green!8}
+]
+\node[font=\bfseries] at (0,.6) {PPO};
+\node[font=\bfseries] at (7,.6) {SAC};
+\node[collect] (p1) at (0,-.3) {Collect a fresh rollout\\8 sequentially stepped environment copies};
+\node[store] (p2) at (0,-2.0) {Rollout buffer: 256 steps/copy\\2,048 transitions; GAE and return targets};
+\node[update] (p3) at (0,-3.9) {Minibatches of 256; 10 epochs\\update actor and value branches};
+\node[collect] (s1) at (7,-.3) {Interact with one environment\\append each transition to replay};
+\node[store] (s2) at (7,-2.0) {Replay capacity 300,000; batch 256\\learning starts after 5,000 transitions};
+\node[update] (s3) at (7,-3.9) {Update actor, twin critics and temperature\\one gradient step per environment step};
+\node[update] (s4) at (7,-5.8) {Soft-update target critics\\reuse stored transitions across updates};
+\draw[->] (p1)--(p2); \draw[->] (p2)--(p3);
+\draw[->] (p3.west)--++(-.5,0)|-(p1.west);
+\draw[->] (s1)--(s2); \draw[->] (s2)--(s3); \draw[->] (s3)--(s4);
+\draw[->] (s4.east)--++(.5,0)|-(s1.east);
+\end{tikzpicture}
+\caption[Distinct PPO and SAC learning workflows]{Source/configuration-derived learning dataflow. PPO optimizes one recent rollout before collecting the next; SAC samples replay from prior policy interactions and soft-updates target critics. The eight PPO environments are stepped sequentially by DummyVecEnv in one process.}
+\label{fig:learning}
+\end{figure}
+
+PPO's ratio-clipped objective and advantage estimator operate on the recent behavior-policy rollout. SAC samples replay and updates twin critics, a stochastic actor and automatic entropy temperature. Figure~\ref{fig:learning} connects these mechanisms to data collection. Comparable transition totals do not imply comparable optimization work or execution time. The saved PPO \texttt{\_n\_updates} counter counts epochs, so it is not the same unit as SAC gradient steps.
+
+\subsection{Training Configuration, Callbacks and Checkpoint Lifecycle}
+\label{sec:training}
+The entrypoint reads environment and algorithm YAML, then applies command-line overrides [T1]. Extended runs requested 200,000 transitions even though the embedded base YAML retains a smaller default total. The command and executed count establish the budget. All six receipts record CPU execution and one Torch thread.
+
+\begin{longtable}{@{}p{.40\linewidth}p{.24\linewidth}p{.24\linewidth}@{}}
+\caption{Extended-run configuration reconciled across six receipts and checkpoint metadata. N/A denotes an absent mechanism.}\label{tab:training}\\
+\toprule Setting & PPO & SAC\\\midrule\endfirsthead
+\toprule Setting & PPO & SAC\\\midrule\endhead
+Observation / action dimensions & 11 / 2 & 11 / 2\\
+Training seeds & 0, 1, 2 & 0, 1, 2\\
+Requested transitions per seed & 200,000 & 200,000\\
+Executed transitions per seed & 200,704 & 200,000\\
+Environment copies / vectorizer & 8 / DummyVecEnv & 1 / DummyVecEnv\\
+Policy architecture & [256,256] per actor/value & [256,256] actor / each Q\\
+Hidden activation & Tanh & ReLU\\
+Learning rate & 0.0003 & 0.0003\\
+Discount factor & 0.99 & 0.99\\
+Minibatch size & 256 & 256\\
+Rollout steps per environment & 256 & N/A\\
+Rollout buffer transitions & 2,048 & N/A\\
+Epochs per rollout & 10 & N/A\\
+GAE $\lambda$ & 0.95 & N/A\\
+PPO clip range & 0.2 & N/A\\
+Entropy coefficient & 0 & Automatic\\
+Value-loss coefficient & 0.5 & N/A\\
+Maximum gradient norm & 0.5 & Not asserted for SAC\\
+Replay capacity & N/A & 300,000\\
+Learning starts & N/A & 5,000 transitions\\
+Training frequency / gradient steps & N/A & 1 step / 1\\
+Target update $\tau$ & N/A & 0.005\\
+Target entropy & N/A & $-2$ (archive)\\
+Optimizer & Adam (source/state checked) & Adam (source/state checked)\\
+Validation pool / cadence & 30 / 10,000 transitions & 30 / 10,000 transitions\\
+Periodic save cadence & 50,000 transitions & 50,000 transitions\\
+\bottomrule
+\end{longtable}
+
+The table identifies explicit settings. The optimizer row is a separate provenance conclusion: the retained entrypoint supplies no override, the accompanying preserved SB3 2.9.2 policy source selects Adam, and saved optimizer states contain its first/second moments. It is not an inference from a current online default. Unlisted optimizer details are not silently filled.
+
+\paragraph{Vectorization and reproducibility.}
+\texttt{make\_vec\_env} wraps environments with Monitor and DummyVecEnv. Eight PPO copies are stepped sequentially in one process. Algorithm seeding and environment seed assignment occur before learning. The validation environment cycles through 30 fixed cases, ten per category. Callback frequencies are divided by the environment count so the global cadence remains 10,000 transitions for validation and 50,000 for saving. PPO finishes complete rollouts, explaining its 704-transition overshoot.
+
+\paragraph{Selection and outputs.}
+EvalCallback performs deterministic validation and saves \texttt{best\_model.zip} when mean validation reward improves. It does not select on final test success. The script separately writes \texttt{final\_model.zip} at the end of the budget. The main retained cohort uses final models; best-validation selection and the later short-budget search are separate experiments.
+
+\begin{table}[htbp]\centering\small
+\caption{Training output lifecycle and use.}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Artifact & Contents / creation & Research use\\\midrule
+Run receipt & Command, seed, versions, configurations, requested/executed steps; final status & Identify run and overrides\\
+Episode CSV & Completed episode, global transition, return, outcome, category & Learning curves; asynchronous episode endpoints\\
+Monitor / progress & Per-copy episodes; optimizer diagnostics and TensorBoard & Training monitoring\\
+Validation archive & Periodic returns, lengths and success on fixed pool & Development curves and selection\\
+Best / final ZIP & Validation-selected / budget-end weights & Distinct policy identities\\
+Periodic checkpoints & Scheduled intermediate saves & Recovery and budget analysis\\\bottomrule
+\end{tabularx}
+\end{table}
+
+After training, the script reloads the final checkpoint and compares deterministic actions on 64 probe observations against the in-memory model. Retained receipts report zero difference. No new inference test is reported here. Current SHA-256 hashes identify archived bytes; historical evaluation CSVs lack contemporaneous hashes, so byte identity at the original test time remains a provenance limit. A policy ZIP alone also does not recreate SAC's original replay contents.
+
+\subsection{ROS Observation Adapter and Frozen Inference}
+\label{sec:adapter}
+The online worker runs separately from the final-command supervisor [R1--R4]. It reads checkpoint bytes, verifies the expected hash, loads those same bytes on CPU, and checks observation/action spaces. Deterministic inference uses no parameter updates. Hash verification establishes artifact identity, not the safety of arbitrary third-party serialization.
+
+\begin{figure}[htbp]\centering
+\setstretch{1.0}\input{Images/Chapter4/policy_inference_workflow}
+\caption[ROS observation and inference workflow]{Source-derived nominal worker path and separate failure modes. An active worker publishes an explicit zero candidate when it handles a validation or prediction failure. A hung or crashed worker produces no fresh candidate. The independent supervisor applies ownership, freshness, arming and safety checks before publishing final \texttt{/cmd\_vel}. The same-host monotonic candidate stamp is captured before inference, so slow inference cannot make old work appear fresh.}
+\label{fig:adapter}
+\end{figure}
+
+\paragraph{Asynchronous input alignment.}
+The input component retains the scan, an eight-sample odometry history, goal and transforms, with independent native clock/status monitoring. It selects a pose with matching timestamped TF that is not ahead of authoritative simulation time. Source ages use simulation time; receipt ages use monotonic wall time. A recent receipt does not make an old source sample valid. Reset/epoch handling invalidates cached sensing, TF and goal, requires advancing clock samples, and prevents prior-session data from authorizing a new session.
+
+\paragraph{LiDAR conversion.}
+The reusable preprocessor supports pure mounting yaw, but the inspected online input path requires approximately zero XY offset \emph{and aligned yaw}. Supporting a transform in an offline class does not establish it in the deployed caller. The scan must cover the full circle and satisfy angular/numeric checks. Positive infinity represents no-return only in the verified producer mode; NaN and invalid ranges fail validation.
+
+The eight policy directions use nearest angular samples, taking the smaller value only for ties/seam duplicates. They are not minima over broad sectors. Separately, the minimum over all beams supports the clearance guard. Goal distance/bearing use a common frame; optional map-assisted localization introduces information beyond raw local sensing even though the network sees no map.
+
+\paragraph{Actions and candidate timing.}
+The decoder retains the numerical meaning; physical velocity is then clipped to the deployment envelope and slew-limited. Different linear/angular reductions change curvature, not merely traversal speed. The first usable adapter tick returns zero; invalid-input paths reset output to zero rather than using the normal gradual ramp.
+
+The worker publishes \texttt{TwistStamped} on \texttt{/cmd\_vel\_policy}, with body frame and a stamp captured before inference. That stamp encodes host monotonic time under this private interface contract, not ordinary ROS simulation time. The receiver must share its boot/clock context. A hung worker produces no new candidate; the independent supervisor can reject stale work without needing inference to finish.
+
+\subsection{Command Ownership, Authorization and Downstream Stopping}
+\label{sec:safety}
+The supervisor receives policy candidates and owns the final ROS topic \nolinkurl{/cmd_vel}. The bridge forwards it to Gazebo \nolinkurl{/model/robot_aplus/cmd_vel}. The native watchdog admits commands onto \nolinkurl{/model/robot_aplus/guarded_cmd_vel}, which DiffDrive consumes [R4,R5]. The controller therefore does not directly consume the unguarded model topic.
+
+\paragraph{Ownership checks at two levels.}
+The verification runner validates expected publisher GID, supervisor process/start time and boot identity, node metadata and a 100 ms stable discovery interval. The supervisor's continuous route check is narrower: publisher counts for final and candidate topics. It would be inaccurate to attribute the runner's complete identity verification to that node. Controlled experiments rely on both layers; deployment outside that runner needs equivalent preflight checks.
+
+\paragraph{Explicit arm sequence.}
+The runner establishes unique ownership, valid feedback and independent abort before requesting arm. The ROS arm service clears candidates and publishes zero, then checks readiness. A successful request creates a session bound to clock epoch and watchdog process/start/boot/epoch identity but still waits for the native lease. A separate native arm request must be acknowledged by a fresh matching leased status with zero wheel targets. The supervisor clears candidates again and establishes a new boundary. Only subsequent candidates and post-arm fresh sensors can produce nonzero output.
+
+A watchdog status includes its source monotonic stamp. A message arriving now but generated more than 300 ms ago cannot authorize movement. Endpoint discovery counts alone cannot supply readiness.
+
+\begin{figure}[H]\centering
+\setstretch{1.0}\begin{tikzpicture}[
+  >=stealth,font=\fontsize{8}{9.5}\selectfont,
+  box/.style={draw,rounded corners=2pt,align=center,text width=3.7cm,minimum height=.8cm,inner sep=4pt},
+  supervisor/.style={box,fill=blue!5},
+  native/.style={box,fill=green!6},
+  latch/.style={box,fill=red!7},
+  note/.style={draw,rounded corners=2pt,align=center,text width=12.1cm,minimum height=.6cm,inner sep=4pt,fill=orange!9}
+]
+\node[font=\bfseries,align=center] at (0,1.5) {ROS supervisor: command authorization and output behavior};
+\node[supervisor] (d) at (-4.25,0) {Disarmed; no authorized session};
+\node[supervisor] (session) at (0,0) {Explicit arm requested; wait for fresh matching native lease with zero wheel targets};
+\node[supervisor] (output) at (4.25,0) {Active: forward valid candidates within limits; stop-only outputs zero};
+\draw[->] (d.east)--(session.west);
+\draw[->] (session.east)--(output.west);
+\node[note] at (0,-1.25) {Handshake: verified runner, explicit supervisor arm, native OnArm, fresh matching lease with zero targets, then a new command boundary.};
+
+\node[font=\bfseries,align=center] at (0,-2.5) {Native Gazebo watchdog: command lease and independent latch};
+\node[native] (n0) at (-4.25,-3.65) {Zero-only; no active lease. Arm requires enabled mode, fresh zero command and no prior latch.};
+\node[native] (n1) at (0,-3.65) {Leased; fresh accepted commands refresh steady-clock lease. Status reports lease state and wheel targets.};
+\node[latch] (nl) at (4.25,-3.65) {Latched zero; expiry $>300$ ms, E-stop/stop event, reset or invalid command. Re-arm is rejected.};
+\draw[->] (n0.east)--(n1.west);
+\draw[->] (n1.east)--(nl.west);
+\node[note] at (0,-5.2) {Independent abort calls native E-stop. Native Reset increments epoch and latches zero; recovery replaces/reinitializes the model/plugin then repeats the handshake. Supervisor restart alone does not clear native latch.};
+\end{tikzpicture}
+\caption[Separate supervisor and native watchdog states]{Source-derived state summary, not a complete enumeration of every internal flag. The supervisor owns command authorization and its process-local E-stop state; the Gazebo plugin independently owns the command lease and native latch. The 300 ms watchdog threshold is unchanged.}
+\label{fig:states}
+\end{figure}
+
+\paragraph{Stop-only versus disarm behavior.}
+Clock/routing/downstream, timer-overrun and localization faults disarm. Ordinary missing/stale sensing, invalid observations, clearance guards and missing/stale/invalid candidates can zero output while retaining core arm authorization. Fresh valid feedback and a candidate newer than the recovery boundary may resume forwarding within that session. Thus not every zero output requires explicit re-arm. Explicit re-arm follows actual disarm/session invalidation. The supervisor's E-stop service can latch from any state; its latch is process-local and a supervisor restart clears only that local state. The native plugin latch is independent, so restarting the supervisor does not by itself clear the watchdog's latched reason. In the inspected plugin, reset increments the native epoch and latches a reset reason; the recorded recovery procedure reinitializes or replaces the model/plugin and performs a fresh handshake.
+
+\paragraph{Native fallback and independent abort.}
+The plugin checks prior expiry before accepting a new command, so a late command cannot revive an expired lease. A valid receive refreshes its steady-clock lease; expiry at 300 ms latches zero. Its update runs after DiffDrive and can overwrite wheel-command components. It also guards reset, pause, invalid commands and mode-specific time/displacement boundaries.
+
+The external abort helper uses a same-boot monotonic heartbeat (configured 250 ms), wall deadline or explicit trigger and calls the native E-stop service directly, independently of policy inference and the ROS command bridge. A service acknowledgement proves latch processing, not that velocity is already zero. Ground-truth and odometry stopping measurements remain necessary. A plugin inside a blocked Gazebo server also cannot guarantee execution while the entire server is stalled; its update-gap logic detects the gap when execution resumes.
+
+The 0.85 s observed-stop limit is unchanged. Native reset latches state; tested lifecycle recovery replaces/reinitializes the model/watchdog and repeats the handshake, rather than treating another arm request as an unconditional safety reset.
+
+\subsection{Measurement Interfaces, Team Boundaries and Design Implications}
+\label{sec:measurement}
+Evaluation binds scenario, start, goal, method and checkpoint to an attempt ledger [R6]. It records requested/accepted commands, trajectory, contacts, goal distance, termination reason and safety transitions. Ground truth measures motion; odometry quantifies estimation disagreement. An inference result is not motion, and motion is not goal completion. Measurement validity precedes aggregation.
+
+Figure~\ref{fig:evaluation} separates the per-run measurement path from cross-method aggregation. A run begins with an identified scenario and method, starts only after its applicable readiness and authorization sequence, and records both requested and applied control alongside independent robot-state evidence. The episode monitor classifies terminal behavior from measured state and contacts rather than from policy reward. Trace completeness and run identity are checked before an episode is used in an aggregate.
+
+The episode runner and point-goal measurement logic are implemented; a common-benchmark protocol and result-ingestion checks are prepared [R7--R9]. The common PPO/SAC/Nav2 evaluation remains unexecuted. The prospective PPO/SAC-only protocol is described separately in Chapter~5.
+
+\begin{figure}[htbp]\centering
+\setstretch{1.0}
+\begin{tikzpicture}[
+  >=stealth,
+  font=\fontsize{8.5}{10}\selectfont,
+  stage/.style={draw,rounded corners,align=center,text width=3.25cm,minimum height=1.25cm,inner sep=4pt},
+  failed/.style={draw,rounded corners,align=center,text width=3.45cm,minimum height=.9cm,inner sep=4pt,fill=red!7,dashed},
+  planned/.style={stage,dashed}
+]
+\node[stage] (identity) at (1.8,0) {Frozen run identity\\scenario and world/map version\\start, goal, method, checkpoint, seed};
+\node[stage] (setup) at (5.8,0) {Preflight: verify identity, clock, sensors and watchdog before explicit arm};
+\node[failed] (prefail) at (5.8,-1.65) {Pre-arm rejected: retain failed attempt; no task motion or navigation episode};
+\node[stage] (method) at (9.8,0) {Authorized run: one selected method\\PPO/SAC worker or Nav2\\never both in one episode};
+\node[stage] (robot) at (13.8,0) {Shared execution path\\supervisor $\rightarrow$ bridge\\watchdog $\rightarrow$ DiffDrive/robot};
+\node[stage] (capture) at (13.8,-3.3) {Independent measurements\\Gazebo pose/contact, odometry/TF\\scan, commands and safety events};
+\node[stage] (classify) at (9.8,-3.3) {Episode monitor\\goal and stopped-state rule\\collision, timeout or incomplete};
+\node[stage] (record) at (5.8,-3.3) {Attempt ledger\\validity, pre-arm failure or episode outcome};
+\node[planned] (aggregate) at (1.8,-3.3) {Held-out method comparison\\attempted and valid denominators\\aggregate not yet run};
+\draw[->] (identity.east)--(setup.west);
+\draw[->,dashed,red!70!black] (setup.south)--(prefail.north);
+\draw[->,dashed,red!70!black] (prefail.south)--(record.north);
+\draw[->] (setup.east)--(method.west);
+\draw[->] (method.east)--(robot.west);
+\draw[->] (robot.south)--(capture.north);
+\draw[->] (capture.west)--(classify.east);
+\draw[->] (classify.west)--(record.east);
+\draw[->,dashed] (record.west)--(aggregate.east);
+\end{tikzpicture}
+\caption[Episode evaluation and measurement flow]{Source-grounded view of per-run execution and measurement. A failed pre-arm check is retained in the attempt ledger without creating a task episode or robot motion. The dashed held-out aggregation step is protocol-only and has not been completed. Ground truth and contact evidence are evaluated separately from policy inputs.}
+\label{fig:evaluation}
+\end{figure}
+
+Numerical-to-Gazebo transfer changes sensing origin/height, collision geometry, asynchronous timing and action constraints. The design exposes these differences rather than hiding them in a common vector size. The numerical task supports controlled learning; the ROS design supplies an inspectable deployment path. Complete runtime qualification and the common Nav2 comparison remain experimental obligations.
+
+\begin{table}[htbp]\centering\small
+\caption{Team responsibilities and member-validation boundaries for this chapter.}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+Owner & Described here from inspected source & Reserved for member validation\\\midrule
+Viet & Numerical simulator, learning, adapter and policy architecture & Interpretation of complete numerical analyses\\
+Dat & Model/physics interfaces required by deployment & Geometry, inertia, contact/world and sensor outputs\\
+Khang & Inspected ROS interfaces, TF requirements and command route & Verified frame/lifecycle ownership, launch and Nav2 configuration\\
+Shared & Evaluation and outcome boundaries & Common benchmark and release conclusions\\\bottomrule
+\end{tabularx}
+\end{table}

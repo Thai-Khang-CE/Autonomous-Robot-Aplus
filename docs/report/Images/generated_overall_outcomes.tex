@@ -1,0 +1,14 @@
+\begin{table}[htbp]\centering\small
+\caption[Overall numerical policy outcomes]{Overall outcomes on the original 150-scenario cohort. Learned-policy cells are means $\pm$ population SD of three seed-level rates (150 episodes per seed); baseline rates use one retained 150-episode evaluation, so no across-run SD is estimated.}
+\label{tab:overall-outcomes}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Episodes & Success (\%) & Collision (\%) & Timeout (\%)\\
+\midrule
+Random & 150 & 2.67 & 96.67 & 0.67\\
+Goal heuristic & 150 & 72.00 & 8.67 & 19.33\\
+PPO & 3 $\times$ 150 & 69.11 $\pm$ 2.57 & 17.11 $\pm$ 3.82 & 13.78 $\pm$ 3.94\\
+SAC & 3 $\times$ 150 & 76.00 $\pm$ 1.44 & 5.56 $\pm$ 1.66 & 18.44 $\pm$ 1.37\\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,14 @@
+\begin{table}[htbp]\centering\small
+\caption[Path, time and approximate SPL]{Mean path length uses all episodes; successful goal time is averaged over successful episodes within each seed and then averaged over the three learned seeds. SPL uses the stored approximate grid reference path and is not an exact continuous optimum.}
+\label{tab:path-time-spl}
+\begin{tabular}{lrrr}
+\toprule
+Method & Path (m) & Successful time (s) & Approximate SPL\\
+\midrule
+Random & 2.110 & 22.40 & 0.019\\
+Goal heuristic & 3.211 & 14.75 & 0.716\\
+PPO & 3.255 $\pm$ 0.137 & 12.82 $\pm$ 0.79 & 0.653 $\pm$ 0.022\\
+SAC & 3.762 $\pm$ 0.040 & 15.32 $\pm$ 0.86 & 0.730 $\pm$ 0.013\\
+\bottomrule
+\end{tabular}
+\end{table}
