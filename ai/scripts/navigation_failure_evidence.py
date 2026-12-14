@@ -13,26 +13,31 @@ from typing import Iterable, Sequence
 def require_completed_watchdog_trace(output: Path, *, boot_id: str, process_id: int) -> dict:
     """Reject incomplete export or forced simulator teardown, after control stops."""
     try:
-        text = (output / "watchdog.jsonl").read_text(encoding="utf-8")
         summary = json.loads((output / "watchdog.jsonl.summary.json").read_text())
         cleanup = json.loads((output / "simulation.cleanup.json").read_text())
-        rows = [json.loads(line) for line in text.splitlines()]
+        written_events = 0
+        with (output / "watchdog.jsonl").open(encoding="utf-8") as stream:
+            for line in stream:
+                written_events += 1
+                row = json.loads(line)
+                if (not line.endswith("\n") or not isinstance(row, dict)
+                        or row.get("sequence") != written_events
+                        or row.get("pid") != process_id or row.get("boot_id") != boot_id
+                        or row.get("clock") != "CLOCK_MONOTONIC"):
+                    raise RuntimeError("watchdog trace identity, drainage or completeness failed")
     except (OSError, ValueError) as exc:
         raise RuntimeError("incomplete watchdog/cleanup evidence") from exc
-    if (not text.endswith("\n") or not rows
+    if (not written_events
             or summary.get("writer_joined") is not True or summary.get("dropped") != 0
             or summary.get("boot_id") != boot_id or summary.get("pid") != process_id
-            or summary.get("written_through_sequence") != len(rows)
-            or [r.get("sequence") for r in rows] != list(range(1, len(rows) + 1))
-            or any(r.get("pid") != process_id or r.get("boot_id") != boot_id
-                   or r.get("clock") != "CLOCK_MONOTONIC" for r in rows)):
+            or summary.get("written_through_sequence") != written_events):
         raise RuntimeError("watchdog trace identity, drainage or completeness failed")
     signals = cleanup.get("signals_sent")
     if (not isinstance(signals, dict) or cleanup.get("remaining_live_members") != []
             or signals.get("SIGTERM", []) or signals.get("SIGKILL", [])):
         raise RuntimeError("simulator required forced teardown or lacks completion evidence")
     return {"verified": True, "process_id": process_id, "boot_id": boot_id,
-            "written_events": len(rows), "forced_teardown": False}
+            "written_events": written_events, "forced_teardown": False}
 
 
 def _create_csv(path: Path, header: Sequence[str], rows: Iterable[Sequence[object]]) -> None:

@@ -43,3 +43,15 @@ def test_dropped_trace_records_cannot_pass_acceptance(tmp_path):
     evidence(tmp_path, dropped=1)
     with pytest.raises(RuntimeError, match="completeness failed"):
         helper.require_completed_watchdog_trace(tmp_path, boot_id="boot", process_id=42)
+
+
+@pytest.mark.parametrize("suffix", ["", "\n"])
+def test_trace_requires_correct_sequence_and_complete_framing(tmp_path, suffix):
+    evidence(tmp_path)
+    path = tmp_path / "watchdog.jsonl"
+    row = json.loads(path.read_text())
+    if suffix:
+        row["sequence"] = 2
+    path.write_text(json.dumps(row) + suffix)
+    with pytest.raises(RuntimeError, match="completeness failed"):
+        helper.require_completed_watchdog_trace(tmp_path, boot_id="boot", process_id=42)
