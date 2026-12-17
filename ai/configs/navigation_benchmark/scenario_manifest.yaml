@@ -1,0 +1,34 @@
+manifest_status: superseded_by_frozen_candidate
+manifest_version: 1
+protocol: experiment_protocol.yaml
+scenario_split_counts:
+  validation:
+    total: 90
+    open: 30
+    indoor: 30
+    narrow: 30
+  held_out_test:
+    total: 300
+    open: 100
+    indoor: 100
+    narrow: 100
+split_rules:
+  validation_and_test_ids_disjoint: true
+  test_manifest_frozen_before_any_validation_tuning: true
+  same_test_ids_for_nav2_ppo_and_sac: true
+  start_goal_pairs_must_pass_footprint_aware_path_feasibility: true
+  route_reference_required_for_spl: true
+scenario_fields:
+- scenario_id
+- category
+- split
+- world_sha256
+- robot_model_sha256
+- scenario_seed
+- start_pose
+- goal_pose
+- feasible_reference_path_m
+- goal_tolerance_m
+- timeout_sim_s
+scenarios: []
+superseded_by: scenario_manifest.generated.yaml

@@ -1,0 +1,56 @@
+status: amended_working_runtime_snapshot_not_official_capstone_acceptance
+version: '4.1'
+working_profile_revision: 4.1
+amendment_evidence: ai/docs/stage_c_runtime_contract_amendment.md
+git_head: 8d421dd0944b6ee0d47b216ff4b2f2617ccaa158
+dirty_working_tree: true
+manifest: ai/configs/stage_c/scenario_manifest.runtime_v4.yaml
+model:
+  source_sha256: 25c00179e6e4920c7f004ab4c02c02f11444e38c6e3927e7f6fc450064a638ff
+  physical_model_sha256: 5c3d56a640a102b1a6373e341cf332e598bec2a5e5d2dd645442fb170f7aab5a
+  expanded_urdf_sha256: a3466389b7468e7d9027ae0f9ac32a2097c01e6f46882dde1bd684e4b30138be
+  source_files:
+    src/robot_aplus_description/urdf/mobile_robot.urdf.xacro: 6ea2ad2b3c9f22f9c9e01c1ea90937907cfb6ad491004f65ff466dfdc9f599f8
+    src/robot_aplus_simulation/urdf/simulation.urdf.xacro: d62588808ee8d6f91d836893d98f71a2daf0bec4f14e9bf641ab951ee59e3ef8
+  physical_body_circumscribed_radius_m: 0.2080865204668481
+  conservative_planning_radius_m: 0.209
+  planning_margin_m: 0.05
+  wheel_radius_m: 0.065
+  wheel_separation_m: 0.29
+  rear_support: fixed sphere sliding approximation; physical contact/slip limitations
+    disclosed
+sensors:
+  laser_samples: 360
+  min_range_m: 0.08
+  max_range_m: 10.0
+  rate_sim_hz: 30
+  positive_infinity: no-return accepted only through configured bounded preprocessing;
+    NaN/negative/too-close rejected
+action:
+  interface: TwistStamped /cmd_vel_policy; sole supervisor Twist /cmd_vel; downstream
+    watchdog to guarded topic
+  diff_drive_limits:
+    linear_mps: 0.25
+    angular_radps: 0.7
+    linear_acceleration_mps2: 0.12
+    angular_acceleration_radps2: 0.6
+  currently_qualified_policy_caps:
+    linear_mps: 0.07
+    angular_radps: 0.15
+    qualification_evidence: ai/evidence/controlled_motion_envelope_20261208/qualification_summary.json
+  higher_caps: values above 0.07 m/s and 0.15 rad/s NOT YET QUALIFIED
+localization:
+  amcl_update_min_d_m: 0.02
+  amcl_update_min_a_rad: 0.04
+  maximum_map_odom_position_error_m: 0.05
+  maximum_map_odom_yaw_error_rad: 0.1
+safety:
+  watchdog_wall_s: 0.3
+  heartbeat_guard_wall_s: 0.25
+  stop_acceptance_wall_s: 0.85
+  stop_observation_dwell_sim_s: 0.2
+  explicit_arm_each_epoch: true
+  no_automatic_rearm: true
+reference_path: Dijkstra grid route with footprint inflation; report grid-reference
+  SPL separately from exact-continuous SPL, which is unavailable
+evidence: ai/evidence/stage_c_runtime_freeze_20261208

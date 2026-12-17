@@ -1,0 +1,19 @@
+# Preserve byte-for-byte raw simulator evidence, including CSV CRLF and log spacing.
+ai/evidence/controlled_navigation/** -text -diff
+ai/evidence/stop_latency/** -text -diff
+
+ai/evidence/controlled_policy_navigation/** -text -diff
+ai/evidence/clock_recovery/** -text -diff
+ai/evidence/clock_epoch_integration/** -text -diff
+ai/evidence/watchdog_lifecycle/** -text -diff
+
+ai/evidence/simulator_stability/** -text -diff
+
+ai/evidence/sac_motion_qualification/** -text -diff
+
+ai/evidence/subscription_recovery/** -text -diff
+
+# Preserve archived diagnostic/dependency source formatting byte-for-byte.
+# Runtime source and current project tests retain normal whitespace checks.
+ai/evidence/** -whitespace
+third_party/** -whitespace
