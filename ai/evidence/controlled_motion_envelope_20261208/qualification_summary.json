@@ -1,0 +1,157 @@
+{
+  "result": "PASS",
+  "runs": [
+    {
+      "run": "arc05_03",
+      "result": "PASS",
+      "measured_odometry": {
+        "linear_peak_mps": 0.04999999999995442,
+        "angular_peak_radps": 0.09999999993146672,
+        "target_caps_observed_in_odometry": true
+      },
+      "stop": {
+        "stop_gazebo_wall_s": 0.017485024000052363,
+        "stop_odom_wall_s": 0.030952168002841063,
+        "confirmed_stopped_ground_sim": 5.757,
+        "confirmed_stopped_odom_sim": 5.76,
+        "post_fault_ground_travel_m": 0.00017998055450517184,
+        "post_fault_odom_travel_m": 0.00034999999377455286,
+        "post_fault_ground_rotation_rad": 0.0004790000000000072,
+        "post_fault_odom_rotation_rad": 0.0007000000004738979,
+        "final_odom_mps": 0.0,
+        "final_odom_radps": 0.0
+      },
+      "drift_m": 0.024034568854048526,
+      "yaw_rad": 0.06515300000000002,
+      "final_nonzero": 28
+    },
+    {
+      "run": "arc07_03",
+      "result": "PASS",
+      "measured_odometry": {
+        "linear_peak_mps": 0.06999999999995396,
+        "angular_peak_radps": 0.1499999999310947,
+        "target_caps_observed_in_odometry": true
+      },
+      "stop": {
+        "stop_gazebo_wall_s": 0.007545038002717774,
+        "stop_odom_wall_s": 0.043803439002658706,
+        "confirmed_stopped_ground_sim": 6.318,
+        "confirmed_stopped_odom_sim": 6.34,
+        "post_fault_ground_travel_m": 0.0006295966963063895,
+        "post_fault_odom_travel_m": 0.0008399998878763606,
+        "post_fault_ground_rotation_rad": 0.001638999999999946,
+        "post_fault_odom_rotation_rad": 0.0018000000005703315,
+        "final_odom_mps": 0.0,
+        "final_odom_radps": 0.0
+      },
+      "drift_m": 0.043642913422456055,
+      "yaw_rad": 0.127544,
+      "final_nonzero": 28
+    },
+    {
+      "run": "arc07negative_03",
+      "result": "PASS",
+      "measured_odometry": {
+        "linear_peak_mps": 0.06999999999995604,
+        "angular_peak_radps": 0.14999999993433222,
+        "target_caps_observed_in_odometry": true
+      },
+      "stop": {
+        "stop_gazebo_wall_s": 0.01959235099639045,
+        "stop_odom_wall_s": 0.05408327799523249,
+        "confirmed_stopped_ground_sim": 5.763,
+        "confirmed_stopped_odom_sim": 5.78,
+        "post_fault_ground_travel_m": 0.00015057224179767983,
+        "post_fault_odom_travel_m": 0.0008399998878773646,
+        "post_fault_ground_rotation_rad": 0.0005419999999999869,
+        "post_fault_odom_rotation_rad": 0.001800000000646118,
+        "final_odom_mps": 0.0,
+        "final_odom_radps": 0.0
+      },
+      "drift_m": 0.03491358516394436,
+      "yaw_rad": 0.10743599999999998,
+      "final_nonzero": 29
+    },
+    {
+      "run": "straight07_03",
+      "result": "PASS",
+      "measured_odometry": {
+        "linear_peak_mps": 0.0699999999999557,
+        "angular_peak_radps": 1.2669463179720268e-12,
+        "target_caps_observed_in_odometry": true
+      },
+      "stop": {
+        "stop_gazebo_wall_s": 0.013952950001112185,
+        "stop_odom_wall_s": 0.15430787700461224,
+        "confirmed_stopped_ground_sim": 5.666,
+        "confirmed_stopped_odom_sim": 5.68,
+        "post_fault_ground_travel_m": 0.00034288336209271686,
+        "post_fault_odom_travel_m": 0.0012600000012863953,
+        "post_fault_ground_rotation_rad": 6.999999999979245e-06,
+        "post_fault_odom_rotation_rad": 1.1808083246821495e-14,
+        "final_odom_mps": 0.0,
+        "final_odom_radps": 0.0
+      },
+      "drift_m": 0.025320353097853895,
+      "yaw_rad": 6.999999999979245e-06,
+      "final_nonzero": 28
+    },
+    {
+      "run": "spinpositive_03",
+      "result": "PASS",
+      "measured_odometry": {
+        "linear_peak_mps": 7.006223119266144e-16,
+        "angular_peak_radps": 0.14999999993087726,
+        "target_caps_observed_in_odometry": true
+      },
+      "stop": {
+        "stop_gazebo_wall_s": 0.004078760000993498,
+        "stop_odom_wall_s": 0.02655471700563794,
+        "confirmed_stopped_ground_sim": 5.909,
+        "confirmed_stopped_odom_sim": 5.92,
+        "post_fault_ground_travel_m": 0.0,
+        "post_fault_odom_travel_m": 8.326672322998492e-17,
+        "post_fault_ground_rotation_rad": 0.0018040000000000278,
+        "post_fault_odom_rotation_rad": 0.0009000000010316173,
+        "final_odom_mps": 0.0,
+        "final_odom_radps": 0.0
+      },
+      "drift_m": 0.0,
+      "yaw_rad": 0.125131,
+      "final_nonzero": 28
+    },
+    {
+      "run": "spinnegative_03",
+      "result": "PASS",
+      "measured_odometry": {
+        "linear_peak_mps": 1.8388068845354155e-14,
+        "angular_peak_radps": 0.1499999999341061,
+        "target_caps_observed_in_odometry": true
+      },
+      "stop": {
+        "stop_gazebo_wall_s": 0.017154713998024818,
+        "stop_odom_wall_s": 0.033107367999036796,
+        "confirmed_stopped_ground_sim": 5.875,
+        "confirmed_stopped_odom_sim": 5.88,
+        "post_fault_ground_travel_m": 0.0,
+        "post_fault_odom_travel_m": 1.2836953325588086e-16,
+        "post_fault_ground_rotation_rad": 0.0005240000000000244,
+        "post_fault_odom_rotation_rad": 0.0007500000011271546,
+        "final_odom_mps": 0.0,
+        "final_odom_radps": 0.0
+      },
+      "drift_m": 0.0,
+      "yaw_rad": 0.104518,
+      "final_nonzero": 27
+    }
+  ],
+  "maximum_stop_gazebo_s": 0.01959235099639045,
+  "maximum_stop_odom_s": 0.15430787700461224,
+  "qualified_caps": {
+    "linear_mps": 0.07,
+    "angular_radps": 0.15
+  },
+  "historical_failures_preserved": true,
+  "benchmark_episodes": 0
+}

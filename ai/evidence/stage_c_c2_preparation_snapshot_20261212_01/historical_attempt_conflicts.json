@@ -1,0 +1,132 @@
+{
+  "attempts": [
+    {
+      "entry_id": "001-ppo-open-held_out_test-00-00",
+      "ledger_events": [
+        {
+          "event": "attempt_started",
+          "reason": null,
+          "result_status": null,
+          "runner_result_status": null
+        },
+        {
+          "event": "attempt_finished",
+          "reason": "runner_exit_1",
+          "result_status": "FAIL",
+          "runner_result_status": "FAIL"
+        }
+      ],
+      "method": "ppo",
+      "outcome": null,
+      "prior_config_hashes_match_v5": false,
+      "prior_manifest_sha256": "24b3ec5d4216f184e37fac9fbecd631d06c49a850cd2738f5a7e0d6d6591a16b",
+      "prior_plan_sha256": "eaf809a5613eed19564f1c5a95bdaf1d3b999a8876a3f91337858292f381fe6c",
+      "result_path": "ai/evidence/stage_c_c2_benchmark_20261209_03/plan/attempts/001-ppo-open-held_out_test-00-00/result.json",
+      "result_sha256": "22bd1c6e869f5da9dc124a61ac79237dd592a02e7914bef54c997ad0aa17eaf6",
+      "scenario_id": "open-held_out_test-00-00",
+      "status": "FAIL",
+      "supersede_check": {
+        "proof": {
+          "classification": "prelaunch_infrastructure_failure_no_arm_no_motion",
+          "entry_id": "001-ppo-open-held_out_test-00-00",
+          "launch_error": "alternate scan cadence requires an isolated Stage C validation world",
+          "method": "ppo",
+          "prior_plan_path": "ai/evidence/stage_c_c2_benchmark_20261209_03/plan/benchmark_plan.json",
+          "prior_plan_sha256": "eaf809a5613eed19564f1c5a95bdaf1d3b999a8876a3f91337858292f381fe6c",
+          "result_path": "ai/evidence/stage_c_c2_benchmark_20261209_03/plan/attempts/001-ppo-open-held_out_test-00-00/result.json",
+          "result_sha256": "22bd1c6e869f5da9dc124a61ac79237dd592a02e7914bef54c997ad0aa17eaf6",
+          "scenario_id": "open-held_out_test-00-00"
+        },
+        "status": "VERIFIED_PRELAUNCH"
+      }
+    },
+    {
+      "entry_id": "001-ppo-open-held_out_test-00-00",
+      "ledger_events": [
+        {
+          "event": "attempt_started",
+          "reason": null,
+          "result_status": null,
+          "runner_result_status": null
+        },
+        {
+          "event": "attempt_finished",
+          "reason": "evidence_validation:IngestionError:policy localization map or initial-pose TF provenance is stale",
+          "result_status": "FAIL",
+          "runner_result_status": "PASS"
+        }
+      ],
+      "method": "ppo",
+      "outcome": "success",
+      "prior_config_hashes_match_v5": false,
+      "prior_manifest_sha256": "24b3ec5d4216f184e37fac9fbecd631d06c49a850cd2738f5a7e0d6d6591a16b",
+      "prior_plan_sha256": "4b37711b1931b35a242349529fc06b552bc0b312dbe37a64fd3ccec8e2f2e3a4",
+      "result_path": "ai/evidence/stage_c_c2_benchmark_20261209_04/plan/attempts/001-ppo-open-held_out_test-00-00/result.json",
+      "result_sha256": "4ef2189060ebee8457deddb7a27d616e00feb7b6926ae33229843dcebe4ae82b",
+      "scenario_id": "open-held_out_test-00-00",
+      "status": "PASS",
+      "supersede_check": null
+    },
+    {
+      "entry_id": "001-sac-open-held_out_test-00-00",
+      "ledger_events": [
+        {
+          "event": "attempt_started",
+          "reason": null,
+          "result_status": null,
+          "runner_result_status": null
+        },
+        {
+          "event": "attempt_finished",
+          "reason": null,
+          "result_status": "PASS",
+          "runner_result_status": "PASS"
+        }
+      ],
+      "method": "sac",
+      "outcome": "success",
+      "prior_config_hashes_match_v5": false,
+      "prior_manifest_sha256": "24b3ec5d4216f184e37fac9fbecd631d06c49a850cd2738f5a7e0d6d6591a16b",
+      "prior_plan_sha256": "a2dc7c0015964b896e0d25196b0cb74eb1230d562e8fd45bbaf024e38cee329d",
+      "result_path": "ai/evidence/stage_c_c2_benchmark_20261209_07/plan/attempts/001-sac-open-held_out_test-00-00/result.json",
+      "result_sha256": "96684767c6eb665d311647baea7fe5bbbddf5db4552f1200a2baf8d2523e0929",
+      "scenario_id": "open-held_out_test-00-00",
+      "status": "PASS",
+      "supersede_check": null
+    },
+    {
+      "entry_id": "001-nav2-open-held_out_test-00-00",
+      "ledger_events": [
+        {
+          "event": "attempt_started",
+          "reason": null,
+          "result_status": null,
+          "runner_result_status": null
+        },
+        {
+          "event": "attempt_finished",
+          "reason": "runner_exit_1",
+          "result_status": "FAIL",
+          "runner_result_status": "FAIL"
+        }
+      ],
+      "method": "nav2",
+      "outcome": null,
+      "prior_config_hashes_match_v5": false,
+      "prior_manifest_sha256": "24b3ec5d4216f184e37fac9fbecd631d06c49a850cd2738f5a7e0d6d6591a16b",
+      "prior_plan_sha256": "84a24f58deba38aad4b1605249fb3b58ddcaaf85920345b5b781aeed8227d483",
+      "result_path": "ai/evidence/stage_c_c2_benchmark_20261209_09/plan/attempts/001-nav2-open-held_out_test-00-00/result.json",
+      "result_sha256": "8c4d630ad11f26be8c717a4b3c2e546e1294545a7fb5a9e664cf21d404a55aac",
+      "scenario_id": "open-held_out_test-00-00",
+      "status": "FAIL",
+      "supersede_check": {
+        "reason": "BenchmarkPlanError: prior result does not prove a no-arm, no-motion prelaunch failure",
+        "status": "NOT_PROVEN"
+      }
+    }
+  ],
+  "pytest_fixture_false_positives": [
+    "ai/evidence/benchmark_adoption_compatibility_20261210/pytest_tmp/test_supersedable_prelaunch_fa0/ai/evidence/prior_plan/attempts/001-ppo-open-held_out_test-00-00/result.json"
+  ],
+  "snapshot_sha256": "105c7969be48c04b4a3e08932bc188b09665a60474abb354b841349c2b1fb2bc"
+}

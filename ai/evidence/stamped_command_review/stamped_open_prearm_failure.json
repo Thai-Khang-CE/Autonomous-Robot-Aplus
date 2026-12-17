@@ -1,0 +1,10 @@
+{
+  "result": "FAIL",
+  "scenario_id": "open-validation-00-08",
+  "phase": "stage_c_validation_world_navigation_episode",
+  "native_trace_rows": 2,
+  "arm_count": 0,
+  "watchdog_expiry_count": 0,
+  "source_rejection_count": 0,
+  "reason": "RuntimeError('localization startup data is not fresh: [\"scan_stale\", \"watchdog_stale\", \"watchdog_not_fresh_or_safe\"]')"
+}
