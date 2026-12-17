@@ -158,6 +158,8 @@ def main():
     parser.add_argument('--root', type=Path, default=Path('Evaluation_LPC'))
     parser.add_argument('--gpl', type=Path, default=Path('Evaluation_GPL'))
     parser.add_argument('--domain', type=int, default=84)
+    parser.add_argument('--lpc840', action='store_true',
+                        help='Use the frozen LPC 840 controller and Nav2 parameters')
     args = parser.parse_args()
     root = args.root.resolve()
     if not __debug__:
@@ -165,7 +167,7 @@ def main():
     root.mkdir(exist_ok=True, parents=True)
     lock = (root / 'run.lock').open('w')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    prepare(root, args.gpl)
+    prepare(root, args.gpl, lpc840=args.lpc840)
     (root / 'paths').mkdir(exist_ok=True)
     if args.phase != 'pilot' and (not (root / 'pilot.verified').is_file() or
             (root / 'pilot.verified').read_text() != digest(root / 'manifest.json')):

@@ -3,31 +3,57 @@ project(robot_aplus_simulation)
 find_package(ament_cmake REQUIRED)
 find_package(gz_sim_vendor REQUIRED)
 find_package(gz_plugin_vendor REQUIRED)
-find_package(gz_transport_vendor REQUIRED)
-find_package(gz_msgs_vendor REQUIRED)
 find_package(gz-sim8 REQUIRED)
 find_package(gz-plugin2 REQUIRED COMPONENTS register)
-find_package(gz-transport13 REQUIRED)
-find_package(gz-msgs10 REQUIRED)
+add_library(render_driver_keepalive SHARED src/render_driver_keepalive.c)
 
+target_compile_features(render_driver_keepalive PRIVATE c_std_11)
+
+target_compile_options(render_driver_keepalive PRIVATE -Wall -Wextra -Werror)
+
+target_link_libraries(render_driver_keepalive PRIVATE ${CMAKE_DL_LIBS})
 add_library(obstacle_patrol SHARED src/obstacle_patrol.cpp)
 target_compile_features(obstacle_patrol PUBLIC cxx_std_17)
-target_link_libraries(obstacle_patrol
-  gz-sim8::gz-sim8
-  gz-plugin2::register
-  gz-transport13::gz-transport13
-  gz-msgs10::gz-msgs10
-)
-
+find_package(gz_transport_vendor REQUIRED)
+find_package(gz_msgs_vendor REQUIRED)
+find_package(gz-transport13 REQUIRED)
+find_package(gz-msgs10 REQUIRED)
+target_link_libraries(obstacle_patrol gz-sim8::gz-sim8 gz-plugin2::register
+  gz-transport13::core gz-msgs10::gz-msgs10)
 add_library(cmd_vel_watchdog SHARED src/cmd_vel_watchdog.cpp)
 target_compile_features(cmd_vel_watchdog PUBLIC cxx_std_17)
-target_link_libraries(cmd_vel_watchdog
-  gz-sim8::gz-sim8
-  gz-plugin2::register
-  gz-transport13::gz-transport13
-  gz-msgs10::gz-msgs10
-)
-
-install(TARGETS obstacle_patrol cmd_vel_watchdog LIBRARY DESTINATION lib)
+target_link_libraries(cmd_vel_watchdog gz-sim8::gz-sim8 gz-plugin2::register
+  gz-transport13::core gz-msgs10::gz-msgs10)
+add_library(command_watchdog SHARED src/command_watchdog.cpp)
+target_compile_features(command_watchdog PUBLIC cxx_std_17)
+target_link_libraries(command_watchdog gz-sim8::gz-sim8 gz-plugin2::register
+  gz-transport13::core gz-msgs10::gz-msgs10)
+add_library(fixture_shutdown SHARED src/fixture_shutdown.cpp)
+target_compile_features(fixture_shutdown PUBLIC cxx_std_17)
+target_link_libraries(fixture_shutdown gz-sim8::gz-sim8 gz-plugin2::register
+  gz-transport13::core gz-msgs10::gz-msgs10)
+add_executable(watchdog_readiness_probe src/watchdog_readiness_probe.cpp)
+target_compile_features(watchdog_readiness_probe PUBLIC cxx_std_17)
+target_link_libraries(watchdog_readiness_probe gz-transport13::core gz-msgs10::gz-msgs10)
+add_executable(watchdog_arm_client src/watchdog_arm_client.cpp)
+target_compile_features(watchdog_arm_client PUBLIC cxx_std_17)
+target_link_libraries(watchdog_arm_client gz-transport13::core gz-msgs10::gz-msgs10)
+find_package(rclcpp REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(tf2_msgs REQUIRED)
+find_package(nlohmann_json REQUIRED)
+add_executable(watchdog_stop_client src/watchdog_stop_client.cpp)
+target_compile_features(watchdog_stop_client PUBLIC cxx_std_17)
+target_link_libraries(watchdog_stop_client gz-transport13::core gz-msgs10::gz-msgs10
+  nlohmann_json::nlohmann_json)
+install(TARGETS watchdog_stop_client DESTINATION lib/${PROJECT_NAME})
+add_executable(localization_input_monitor src/localization_input_monitor.cpp)
+target_compile_features(localization_input_monitor PUBLIC cxx_std_17)
+ament_target_dependencies(localization_input_monitor rclcpp geometry_msgs tf2_msgs)
+target_link_libraries(localization_input_monitor nlohmann_json::nlohmann_json)
+install(TARGETS localization_input_monitor DESTINATION lib/${PROJECT_NAME})
+install(TARGETS watchdog_readiness_probe watchdog_arm_client DESTINATION lib/${PROJECT_NAME})
+install(TARGETS obstacle_patrol command_watchdog cmd_vel_watchdog fixture_shutdown render_driver_keepalive
+  LIBRARY DESTINATION lib)
 install(DIRECTORY launch worlds urdf config DESTINATION share/${PROJECT_NAME})
 ament_package()

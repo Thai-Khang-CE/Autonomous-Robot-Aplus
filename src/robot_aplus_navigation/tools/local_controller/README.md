@@ -26,6 +26,10 @@ python3 "$tools/report.py" official252 --root "$root" &&
 python3 "$tools/figures.py" official252 --root "$root"
 ```
 
+## Cấu hình đã dùng cho LPC 840
+
+Bộ kết quả LPC 840 dùng mô hình `lpc_simulation.urdf.xacro` và cấu hình Nav2 trong `config/lpc840/`. Khi tạo thư mục thử nghiệm mới, thêm `--lpc840` vào lệnh `benchmark.py` để dùng đúng bộ thông số DWB V3C-E, MPPI, RPP V2 và AMCL. Khi tiếp tục thư mục đã chạy, công cụ dùng cấu hình và SDF đã lưu trong manifest.
+
 ## Giao thức
 
 1. Đọc các tuyến trong Evaluation_GPL/metrics/routes.csv. Đối chiếu cases.yaml và mã băm ảnh PGM, SDF với worlds.csv. Lưu Xacro đã mở rộng, robot SDF gắn 11 cảm biến tiếp xúc, bản đồ, tệp launch và cấu hình. Mọi lượt dùng vật lý của world gốc. Với thư mục mới, công cụ đối chiếu từng tâm ô của ảnh 0,10 m với các hộp vật cản trong SDF. Bản đồ Nav2 cho cả A* và AMCL được dựng từ chính các hộp đó ở 0,025 m, giữ nguyên gốc tọa độ và kích thước vật lý. Các tệp `<world>.source.yaml` và `<world>.pgm` giữ dữ liệu gốc. Nav2 đọc `<world>.map.yaml` và `<world>.nav.pgm`. Khi tiếp tục bộ cũ, công cụ dùng nguyên bản đồ và cấu hình đã lưu. Đường A* giữa hai độ phân giải có thể khác nhau.

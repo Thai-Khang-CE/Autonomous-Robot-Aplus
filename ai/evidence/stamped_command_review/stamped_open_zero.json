@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "scenario_id": "open-validation-00-08",
+  "phase": "stage_c_terminal_drain_zero_qualification",
+  "native_trace_rows": 13052,
+  "arm_count": 1,
+  "watchdog_expiry_count": 0,
+  "source_rejection_count": 0,
+  "armed_sim_seconds": 120.0,
+  "nonzero_final_commands": 0,
+  "max_ground_truth_drift_m": 0.0,
+  "final_publish_samples": 4849,
+  "armed_accepted_commands": 4062,
+  "source_age_ms": {
+    "median": 1.26784,
+    "p95": 2.92712,
+    "p99": 4.78919,
+    "max": 10.0148
+  },
+  "source_age_before_next_command_ms": {
+    "p99": 58.747994,
+    "max": 71.136943
+  },
+  "max_supervisor_operation_ms": {
+    "supervisor_spin_once": 56.380755,
+    "input_snapshot": 14.632181,
+    "final_owner_graph_count": 10.566448,
+    "publish_decision": 11.387296,
+    "exclusive_route_check": 3.486118
+  },
+  "terminal_drain_first_observed_zero_ms": 15.766102,
+  "source_loss_wheel_zero_latency": "NOT RUN"
+}

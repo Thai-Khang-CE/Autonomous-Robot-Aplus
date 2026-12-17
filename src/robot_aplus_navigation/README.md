@@ -50,7 +50,7 @@ python3 "$pkg/test/verify_map.py" src/robot_aplus_simulation/worlds/aplus_indoor
 
 Planner cung cấp đường hình học holonomic. Nó không bật controller, `NavigateToPose`, hay thực thi đường. Bridge thông thường của mô phỏng vẫn giữ nguyên chế độ hoạt động mặc định. Launch `stationary_planning` chọn route dữ liệu một chiều để phiên lập đường không nhận lệnh `/cmd_vel` từ ROS.
 
-Trong checkout hiện tại chưa có Motion Gate để xác minh watchdog 300 ms và ngưỡng dừng 0,85 s. Hãy đánh dấu kiểm chứng hai ngưỡng đó là **BLOCKED** cho đến khi thành phần gate được tích hợp.
+Việc kiểm chứng watchdog 300 ms và ngưỡng dừng 0,85 s thuộc luồng an toàn Stage C. Các test lập đường đứng yên trong mục này không đo hai ngưỡng đó.
 
 ## Chạy local controller trong Gazebo
 
@@ -58,10 +58,12 @@ Từ hai terminal đã source workspace, chạy mô phỏng rồi mở Nav2.
 
 ```bash
 # Terminal 1
-ros2 launch robot_aplus_simulation simulation.launch.py
+ros2 launch robot_aplus_simulation simulation.launch.py simulation_profile:=lpc
 # Terminal 2
 ros2 launch robot_aplus_navigation navigation.launch.py controller:=dwb rviz:=true
 ```
+
+Profile `lpc` dùng mô hình của benchmark local controller. Runner Stage C dùng Xacro mặc định và tự thiết lập bridge lệnh, supervisor và bước arm watchdog.
 
 Chọn **Nav2 Goal** trong RViz để robot bám đường. Launch mặc định dùng DWB.
 Đổi `controller` thành `rpp` hoặc `mppi` khi khởi động lại Nav2.

@@ -1,0 +1,1964 @@
+{
+  "result": "PASS",
+  "manifest_sha256": "9831a1601d21d427bff39c0ac6b87ae4d0c52e99ee7f21bab6e4d740872925b7",
+  "scenario_count": 390,
+  "world_count": 39,
+  "unchanged_scenario_identity": true,
+  "scenario_identity_sha256": "40b8421279c68d2880019cc7252554aa50b319745d0399e693af7d5dea31dcf2",
+  "reference_lengths_changed": 0,
+  "previous_model_physical_equivalence": "UNVERIFIED",
+  "source_freeze_verification_sha256": "bbbd2188551a23afd799bba46b22d291e056692852b6e7adc3e4f78a60b1a883",
+  "route_validation": "recomputed with the frozen 0.10 m, 8-connected Dijkstra implementation and radius 0.209 m",
+  "routes": [
+    {
+      "scenario_id": "open-validation-00-00",
+      "reference_path_m": 3.787,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-00-01",
+      "reference_path_m": 3.563,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-00-02",
+      "reference_path_m": 4.794,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-00-03",
+      "reference_path_m": 3.5,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-00-04",
+      "reference_path_m": 3.47,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-00-05",
+      "reference_path_m": 6.981,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-00-06",
+      "reference_path_m": 6.491,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-00-07",
+      "reference_path_m": 3.58,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-00-08",
+      "reference_path_m": 3.321,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-00-09",
+      "reference_path_m": 8.237,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-00",
+      "reference_path_m": 6.847,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-01",
+      "reference_path_m": 3.57,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-02",
+      "reference_path_m": 6.336,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-03",
+      "reference_path_m": 4.607,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-04",
+      "reference_path_m": 3.68,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-05",
+      "reference_path_m": 7.681,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-06",
+      "reference_path_m": 4.566,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-07",
+      "reference_path_m": 4.846,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-08",
+      "reference_path_m": 6.043,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-01-09",
+      "reference_path_m": 4.556,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-00",
+      "reference_path_m": 5.949,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-01",
+      "reference_path_m": 5.901,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-02",
+      "reference_path_m": 3.69,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-03",
+      "reference_path_m": 7.011,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-04",
+      "reference_path_m": 3.956,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-05",
+      "reference_path_m": 5.784,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-06",
+      "reference_path_m": 6.849,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-07",
+      "reference_path_m": 4.997,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-08",
+      "reference_path_m": 8.728,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-validation-02-09",
+      "reference_path_m": 4.156,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-00",
+      "reference_path_m": 8.638,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-01",
+      "reference_path_m": 6.215,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-02",
+      "reference_path_m": 5.08,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-03",
+      "reference_path_m": 5.621,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-04",
+      "reference_path_m": 9.791,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-05",
+      "reference_path_m": 5.031,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-06",
+      "reference_path_m": 5.338,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-07",
+      "reference_path_m": 3.824,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-08",
+      "reference_path_m": 6.25,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-00-09",
+      "reference_path_m": 8.267,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-00",
+      "reference_path_m": 3.349,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-01",
+      "reference_path_m": 5.791,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-02",
+      "reference_path_m": 4.287,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-03",
+      "reference_path_m": 10.047,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-04",
+      "reference_path_m": 8.828,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-05",
+      "reference_path_m": 5.418,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-06",
+      "reference_path_m": 6.36,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-07",
+      "reference_path_m": 7.705,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-08",
+      "reference_path_m": 5.404,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-01-09",
+      "reference_path_m": 5.031,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-00",
+      "reference_path_m": 6.401,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-01",
+      "reference_path_m": 8.167,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-02",
+      "reference_path_m": 8.564,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-03",
+      "reference_path_m": 6.724,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-04",
+      "reference_path_m": 8.267,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-05",
+      "reference_path_m": 3.831,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-06",
+      "reference_path_m": 6.284,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-07",
+      "reference_path_m": 8.967,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-08",
+      "reference_path_m": 3.328,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-validation-02-09",
+      "reference_path_m": 5.531,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-00",
+      "reference_path_m": 10.012,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-01",
+      "reference_path_m": 14.43,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-02",
+      "reference_path_m": 11.891,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-03",
+      "reference_path_m": 9.957,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-04",
+      "reference_path_m": 10.071,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-05",
+      "reference_path_m": 9.995,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-06",
+      "reference_path_m": 11.033,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-07",
+      "reference_path_m": 9.857,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-08",
+      "reference_path_m": 10.547,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-00-09",
+      "reference_path_m": 8.06,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-00",
+      "reference_path_m": 9.35,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-01",
+      "reference_path_m": 9.108,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-02",
+      "reference_path_m": 7.763,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-03",
+      "reference_path_m": 8.618,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-04",
+      "reference_path_m": 11.767,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-05",
+      "reference_path_m": 9.05,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-06",
+      "reference_path_m": 8.128,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-07",
+      "reference_path_m": 11.215,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-08",
+      "reference_path_m": 7.611,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-01-09",
+      "reference_path_m": 11.578,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-00",
+      "reference_path_m": 14.44,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-01",
+      "reference_path_m": 10.601,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-02",
+      "reference_path_m": 11.708,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-03",
+      "reference_path_m": 10.215,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-04",
+      "reference_path_m": 10.664,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-05",
+      "reference_path_m": 13.164,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-06",
+      "reference_path_m": 7.387,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-07",
+      "reference_path_m": 8.556,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-08",
+      "reference_path_m": 13.588,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-validation-02-09",
+      "reference_path_m": 8.801,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-00",
+      "reference_path_m": 4.36,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-01",
+      "reference_path_m": 4.928,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-02",
+      "reference_path_m": 5.825,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-03",
+      "reference_path_m": 4.397,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-04",
+      "reference_path_m": 5.05,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-05",
+      "reference_path_m": 6.231,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-06",
+      "reference_path_m": 3.804,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-07",
+      "reference_path_m": 5.087,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-08",
+      "reference_path_m": 6.697,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-00-09",
+      "reference_path_m": 4.746,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-00",
+      "reference_path_m": 6.308,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-01",
+      "reference_path_m": 8.08,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-02",
+      "reference_path_m": 7.157,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-03",
+      "reference_path_m": 3.594,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-04",
+      "reference_path_m": 3.536,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-05",
+      "reference_path_m": 6.756,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-06",
+      "reference_path_m": 5.653,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-07",
+      "reference_path_m": 5.983,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-08",
+      "reference_path_m": 6.96,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-09",
+      "reference_path_m": 5.628,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-00",
+      "reference_path_m": 4.631,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-01",
+      "reference_path_m": 8.815,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-02",
+      "reference_path_m": 4.073,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-03",
+      "reference_path_m": 6.573,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-04",
+      "reference_path_m": 5.48,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-05",
+      "reference_path_m": 6.131,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-06",
+      "reference_path_m": 3.87,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-07",
+      "reference_path_m": 4.456,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-08",
+      "reference_path_m": 6.683,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-09",
+      "reference_path_m": 4.77,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-00",
+      "reference_path_m": 4.107,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-01",
+      "reference_path_m": 3.387,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-02",
+      "reference_path_m": 8.918,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-03",
+      "reference_path_m": 4.273,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-04",
+      "reference_path_m": 3.37,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-05",
+      "reference_path_m": 7.443,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-06",
+      "reference_path_m": 8.431,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-07",
+      "reference_path_m": 6.501,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-08",
+      "reference_path_m": 3.524,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-09",
+      "reference_path_m": 7.257,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-00",
+      "reference_path_m": 7.049,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-01",
+      "reference_path_m": 5.631,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-02",
+      "reference_path_m": 6.467,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-03",
+      "reference_path_m": 6.431,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-04",
+      "reference_path_m": 3.397,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-05",
+      "reference_path_m": 10.405,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-06",
+      "reference_path_m": 3.949,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-07",
+      "reference_path_m": 6.108,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-08",
+      "reference_path_m": 9.195,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-09",
+      "reference_path_m": 6.108,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-00",
+      "reference_path_m": 7.925,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-01",
+      "reference_path_m": 4.711,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-02",
+      "reference_path_m": 7.56,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-03",
+      "reference_path_m": 7.236,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-04",
+      "reference_path_m": 4.056,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-05",
+      "reference_path_m": 4.077,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-06",
+      "reference_path_m": 8.944,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-07",
+      "reference_path_m": 7.221,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-08",
+      "reference_path_m": 7.636,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-09",
+      "reference_path_m": 7.014,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-00",
+      "reference_path_m": 7.704,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-01",
+      "reference_path_m": 3.297,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-02",
+      "reference_path_m": 3.331,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-03",
+      "reference_path_m": 3.88,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-04",
+      "reference_path_m": 8.883,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-05",
+      "reference_path_m": 4.687,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-06",
+      "reference_path_m": 5.763,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-07",
+      "reference_path_m": 3.949,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-08",
+      "reference_path_m": 4.687,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-09",
+      "reference_path_m": 9.72,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-00",
+      "reference_path_m": 4.701,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-01",
+      "reference_path_m": 6.491,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-02",
+      "reference_path_m": 6.567,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-03",
+      "reference_path_m": 3.656,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-04",
+      "reference_path_m": 4.641,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-05",
+      "reference_path_m": 4.777,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-06",
+      "reference_path_m": 7.512,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-07",
+      "reference_path_m": 3.48,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-08",
+      "reference_path_m": 6.084,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-09",
+      "reference_path_m": 3.583,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-00",
+      "reference_path_m": 6.018,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-01",
+      "reference_path_m": 7.056,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-02",
+      "reference_path_m": 5.425,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-03",
+      "reference_path_m": 3.587,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-04",
+      "reference_path_m": 9.791,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-05",
+      "reference_path_m": 5.467,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-06",
+      "reference_path_m": 4.573,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-07",
+      "reference_path_m": 5.38,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-08",
+      "reference_path_m": 8.721,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-09",
+      "reference_path_m": 4.18,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-00",
+      "reference_path_m": 7.483,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-01",
+      "reference_path_m": 6.687,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-02",
+      "reference_path_m": 4.446,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-03",
+      "reference_path_m": 4.241,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-04",
+      "reference_path_m": 9.087,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-05",
+      "reference_path_m": 9.046,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-06",
+      "reference_path_m": 3.187,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-07",
+      "reference_path_m": 4.846,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-08",
+      "reference_path_m": 3.553,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-09",
+      "reference_path_m": 3.124,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-00",
+      "reference_path_m": 5.684,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-01",
+      "reference_path_m": 8.923,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-02",
+      "reference_path_m": 4.414,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-03",
+      "reference_path_m": 5.07,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-04",
+      "reference_path_m": 5.77,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-05",
+      "reference_path_m": 8.314,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-06",
+      "reference_path_m": 5.908,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-07",
+      "reference_path_m": 10.918,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-08",
+      "reference_path_m": 4.697,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-00-09",
+      "reference_path_m": 3.624,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-00",
+      "reference_path_m": 5.411,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-01",
+      "reference_path_m": 5.89,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-02",
+      "reference_path_m": 6.58,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-03",
+      "reference_path_m": 9.264,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-04",
+      "reference_path_m": 13.354,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-05",
+      "reference_path_m": 6.701,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-06",
+      "reference_path_m": 6.208,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-07",
+      "reference_path_m": 8.115,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-08",
+      "reference_path_m": 3.48,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-01-09",
+      "reference_path_m": 5.587,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-00",
+      "reference_path_m": 7.06,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-01",
+      "reference_path_m": 5.594,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-02",
+      "reference_path_m": 3.697,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-03",
+      "reference_path_m": 4.804,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-04",
+      "reference_path_m": 3.904,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-05",
+      "reference_path_m": 4.804,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-06",
+      "reference_path_m": 6.78,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-07",
+      "reference_path_m": 7.131,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-08",
+      "reference_path_m": 6.011,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-09",
+      "reference_path_m": 7.34,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-00",
+      "reference_path_m": 6.614,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-01",
+      "reference_path_m": 6.828,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-02",
+      "reference_path_m": 4.938,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-03",
+      "reference_path_m": 4.511,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-04",
+      "reference_path_m": 3.304,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-05",
+      "reference_path_m": 9.157,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-06",
+      "reference_path_m": 7.273,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-07",
+      "reference_path_m": 6.173,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-08",
+      "reference_path_m": 6.5,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-09",
+      "reference_path_m": 9.494,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-00",
+      "reference_path_m": 6.211,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-01",
+      "reference_path_m": 10.523,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-02",
+      "reference_path_m": 4.228,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-03",
+      "reference_path_m": 4.204,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-04",
+      "reference_path_m": 6.325,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-05",
+      "reference_path_m": 9.243,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-06",
+      "reference_path_m": 5.466,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-07",
+      "reference_path_m": 5.146,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-08",
+      "reference_path_m": 5.311,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-09",
+      "reference_path_m": 5.931,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-00",
+      "reference_path_m": 5.477,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-01",
+      "reference_path_m": 10.123,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-02",
+      "reference_path_m": 11.495,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-03",
+      "reference_path_m": 8.146,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-04",
+      "reference_path_m": 5.053,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-05",
+      "reference_path_m": 12.937,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-06",
+      "reference_path_m": 4.47,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-07",
+      "reference_path_m": 8.733,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-08",
+      "reference_path_m": 9.157,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-09",
+      "reference_path_m": 10.154,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-00",
+      "reference_path_m": 3.728,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-01",
+      "reference_path_m": 11.04,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-02",
+      "reference_path_m": 6.349,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-03",
+      "reference_path_m": 5.028,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-04",
+      "reference_path_m": 4.814,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-05",
+      "reference_path_m": 9.133,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-06",
+      "reference_path_m": 6.401,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-07",
+      "reference_path_m": 6.277,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-08",
+      "reference_path_m": 6.0,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-09",
+      "reference_path_m": 3.766,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-00",
+      "reference_path_m": 3.67,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-01",
+      "reference_path_m": 8.498,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-02",
+      "reference_path_m": 5.549,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-03",
+      "reference_path_m": 3.897,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-04",
+      "reference_path_m": 5.838,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-05",
+      "reference_path_m": 10.067,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-06",
+      "reference_path_m": 6.684,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-07",
+      "reference_path_m": 9.274,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-08",
+      "reference_path_m": 6.446,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-09",
+      "reference_path_m": 6.536,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-00",
+      "reference_path_m": 7.898,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-01",
+      "reference_path_m": 10.708,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-02",
+      "reference_path_m": 4.097,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-03",
+      "reference_path_m": 4.646,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-04",
+      "reference_path_m": 5.818,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-05",
+      "reference_path_m": 9.674,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-06",
+      "reference_path_m": 11.718,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-07",
+      "reference_path_m": 8.405,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-08",
+      "reference_path_m": 4.628,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-09",
+      "reference_path_m": 3.983,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-00",
+      "reference_path_m": 7.898,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-01",
+      "reference_path_m": 10.708,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-02",
+      "reference_path_m": 4.097,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-03",
+      "reference_path_m": 4.646,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-04",
+      "reference_path_m": 5.818,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-05",
+      "reference_path_m": 9.674,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-06",
+      "reference_path_m": 11.718,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-07",
+      "reference_path_m": 8.405,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-08",
+      "reference_path_m": 3.487,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-09",
+      "reference_path_m": 10.05,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-00",
+      "reference_path_m": 8.15,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-01",
+      "reference_path_m": 13.151,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-02",
+      "reference_path_m": 10.398,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-03",
+      "reference_path_m": 8.528,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-04",
+      "reference_path_m": 9.333,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-05",
+      "reference_path_m": 10.464,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-06",
+      "reference_path_m": 9.098,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-07",
+      "reference_path_m": 12.405,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-08",
+      "reference_path_m": 9.364,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-00-09",
+      "reference_path_m": 10.347,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-00",
+      "reference_path_m": 9.598,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-01",
+      "reference_path_m": 13.381,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-02",
+      "reference_path_m": 12.954,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-03",
+      "reference_path_m": 11.105,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-04",
+      "reference_path_m": 12.337,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-05",
+      "reference_path_m": 11.695,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-06",
+      "reference_path_m": 9.398,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-07",
+      "reference_path_m": 8.708,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-08",
+      "reference_path_m": 10.354,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-09",
+      "reference_path_m": 11.615,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-00",
+      "reference_path_m": 11.944,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-01",
+      "reference_path_m": 13.644,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-02",
+      "reference_path_m": 10.674,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-03",
+      "reference_path_m": 12.344,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-04",
+      "reference_path_m": 10.491,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-05",
+      "reference_path_m": 11.344,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-06",
+      "reference_path_m": 9.498,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-07",
+      "reference_path_m": 10.657,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-08",
+      "reference_path_m": 13.737,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-09",
+      "reference_path_m": 13.961,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-00",
+      "reference_path_m": 13.437,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-01",
+      "reference_path_m": 10.115,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-02",
+      "reference_path_m": 13.971,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-03",
+      "reference_path_m": 11.62,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-04",
+      "reference_path_m": 13.554,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-05",
+      "reference_path_m": 9.343,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-06",
+      "reference_path_m": 10.188,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-07",
+      "reference_path_m": 8.367,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-08",
+      "reference_path_m": 9.764,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-09",
+      "reference_path_m": 12.098,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-00",
+      "reference_path_m": 10.271,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-01",
+      "reference_path_m": 7.418,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-02",
+      "reference_path_m": 10.805,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-03",
+      "reference_path_m": 10.44,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-04",
+      "reference_path_m": 10.388,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-05",
+      "reference_path_m": 8.26,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-06",
+      "reference_path_m": 9.828,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-07",
+      "reference_path_m": 9.591,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-08",
+      "reference_path_m": 9.521,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-09",
+      "reference_path_m": 9.908,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-00",
+      "reference_path_m": 9.771,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-01",
+      "reference_path_m": 7.443,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-02",
+      "reference_path_m": 8.757,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-03",
+      "reference_path_m": 8.101,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-04",
+      "reference_path_m": 11.94,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-05",
+      "reference_path_m": 13.42,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-06",
+      "reference_path_m": 10.661,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-07",
+      "reference_path_m": 9.312,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-08",
+      "reference_path_m": 8.957,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-09",
+      "reference_path_m": 8.008,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-00",
+      "reference_path_m": 10.384,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-01",
+      "reference_path_m": 10.771,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-02",
+      "reference_path_m": 9.633,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-03",
+      "reference_path_m": 9.015,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-04",
+      "reference_path_m": 8.998,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-05",
+      "reference_path_m": 8.898,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-06",
+      "reference_path_m": 13.278,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-07",
+      "reference_path_m": 9.447,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-08",
+      "reference_path_m": 8.46,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-09",
+      "reference_path_m": 9.34,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-00",
+      "reference_path_m": 7.97,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-01",
+      "reference_path_m": 8.821,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-02",
+      "reference_path_m": 10.55,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-03",
+      "reference_path_m": 8.777,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-04",
+      "reference_path_m": 9.35,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-05",
+      "reference_path_m": 7.738,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-06",
+      "reference_path_m": 12.625,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-07",
+      "reference_path_m": 8.077,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-08",
+      "reference_path_m": 10.211,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-09",
+      "reference_path_m": 8.56,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-00",
+      "reference_path_m": 10.981,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-01",
+      "reference_path_m": 9.64,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-02",
+      "reference_path_m": 12.174,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-03",
+      "reference_path_m": 10.253,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-04",
+      "reference_path_m": 10.264,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-05",
+      "reference_path_m": 12.005,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-06",
+      "reference_path_m": 8.764,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-07",
+      "reference_path_m": 9.267,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-08",
+      "reference_path_m": 8.628,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-09",
+      "reference_path_m": 11.054,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-00",
+      "reference_path_m": 9.047,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-01",
+      "reference_path_m": 9.747,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-02",
+      "reference_path_m": 8.088,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-03",
+      "reference_path_m": 15.444,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-04",
+      "reference_path_m": 14.458,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-05",
+      "reference_path_m": 8.674,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-06",
+      "reference_path_m": 9.03,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-07",
+      "reference_path_m": 10.564,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-08",
+      "reference_path_m": 10.337,
+      "result": "PASS"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-09",
+      "reference_path_m": 8.981,
+      "result": "PASS"
+    }
+  ]
+}

@@ -53,19 +53,31 @@ def prepare_map(folder):
     path.write_text(yaml.safe_dump(spec, sort_keys=False))
 
 
-def prepare(root, gpl):
+def prepare(root, gpl, *, lpc840=False):
     files = root / 'manifest.json'
+    if lpc840:
+        profile = Path(get_package_share_directory('robot_aplus_navigation')) / 'config/lpc840'
+        if not (profile / 'nav2_params.yaml').is_file():
+            raise FileNotFoundError(profile / 'nav2_params.yaml')
     if files.exists():
         for file, checksum in json.loads(files.read_text()).items():
             if digest(root / file) != checksum:
                 raise ValueError(f'Changed input {file}')
+        if lpc840:
+            for source in profile.rglob('*.yaml'):
+                target = root / 'config' / source.relative_to(profile)
+                if yaml.safe_load(target.read_text()) != yaml.safe_load(source.read_text()):
+                    raise ValueError(f'LPC 840 profile differs from saved input {target}')
         return
     if (root / 'raw').exists():
         raise RuntimeError('Missing manifest for existing experiment')
     root.mkdir(parents=True, exist_ok=True)
     nav = Path(get_package_share_directory('robot_aplus_navigation'))
     sim = Path(get_package_share_directory('robot_aplus_simulation'))
-    shutil.copytree(nav / 'config', root / 'config', dirs_exist_ok=True)
+    shutil.copytree(nav / 'config', root / 'config', dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns('lpc840'))
+    if lpc840:
+        shutil.copytree(profile, root / 'config', dirs_exist_ok=True)
     # Only the benchmark supplies a finite-covariance pose through SetInitialPose.
     # Avoid a first automatic reset followed by a second reset while TF is lagging.
     params = root / 'config/nav2_params.yaml'
@@ -73,7 +85,7 @@ def prepare(root, gpl):
     config['amcl']['ros__parameters']['set_initial_pose'] = False
     params.write_text(yaml.safe_dump(config, sort_keys=False))
     shutil.copyfile(nav / 'launch/navigation.launch.py', root / 'navigation.launch.py')
-    desc = subprocess.check_output(['xacro', sim / 'urdf/simulation.urdf.xacro'])
+    desc = subprocess.check_output(['xacro', sim / 'urdf/lpc_simulation.urdf.xacro'])
     (root / 'robot.urdf').write_bytes(desc)
     robot = ET.fromstring(subprocess.check_output(['gz', 'sdf', '-p', root / 'robot.urdf']))
     i = 0

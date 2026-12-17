@@ -14,7 +14,7 @@ def generate_launch_description():
     sim = Path(get_package_share_directory('robot_aplus_simulation'))
     nav = Path(get_package_share_directory('robot_aplus_navigation'))
     folder = Path(os.environ['GPL_INPUT'])
-    model = xacro.process_file(str(sim/'urdf/simulation.urdf.xacro')).toxml()
+    model = xacro.process_file(str(sim/'urdf/lpc_simulation.urdf.xacro')).toxml()
     plugin_path = str(sim.parents[1]/'lib') + os.pathsep + os.getenv('GZ_SIM_SYSTEM_PLUGIN_PATH','')
     return LaunchDescription([
         ExecuteProcess(cmd=['gz','sim','-r','-s','--headless-rendering','-v','2',
