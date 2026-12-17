@@ -193,6 +193,17 @@ if mode == 'dwb':
         'FollowPath.xy_goal_tolerance', 'FollowPath.vx_samples', 'FollowPath.vtheta_samples',
         'FollowPath.min_speed_theta', 'FollowPath.angular_granularity']))
     assert profile['FollowPath.xy_goal_tolerance'] == profile['general_goal_checker.xy_goal_tolerance']
+cfg = yaml.safe_load((root/'config/controllers'/(mode+'.yaml')).read_text())
+critical = {'dwb': ('trajectory_generator_name', 'sim_period', 'PathAlign.scale',
+                    'PathDist.scale', 'GoalDist.scale', 'Oscillation.oscillation_reset_angle',
+                    'short_circuit_trajectory_evaluation', 'publish_evaluation'),
+            'rpp': ('rotate_to_heading_angular_vel', 'stateful', 'max_angular_accel'),
+            'mppi': ('time_steps', 'batch_size', 'model_dt')}
+expected_params = {'FollowPath.'+k: cfg[k] for k in critical[mode] if k in cfg}
+if expected_params:
+    actual = parameters('controller_server', list(expected_params))
+    assert actual == expected_params, (actual, expected_params)
+    profile.update(actual)
 profile.update(parameters('planner_server', ['AStar.plugin', 'AStar.use_astar']))
 (out / 'profile.json').write_text(json.dumps(profile, indent=2))
 assert profile['AStar.use_astar'] is True and profile['controller_plugins'] == ['FollowPath']
@@ -221,6 +232,12 @@ pid = re.search(r'controller_server-\d+\]: process started with pid \[(\d+)\]',
 proc = Path('/proc') / pid / 'stat'
 sampler = n.create_timer(.5, resources)
 resources()
+# A latest-available TF can predate the robot pose after planning. AMCL
+# publishes map -> odom into the future, so require coverage at dispatch.
+wait(lambda: buf.can_transform('map', 'odom', Time(nanoseconds=round(now()*1e9))) and
+     max(abs(now()-t) for t in (truth[-1][0], scans[-1], odom[-1])) < .2,
+     8, 'fresh map -> odom and sensors before FollowPath')
+assert not hits and math.dist(truth[-1][1:3], origin) < .01
 sim = now()
 start = time.monotonic()
 i = len(truth)-1
@@ -255,8 +272,9 @@ with lock:
     final_pairs = dict(pairs)
     final_hits = [h for h in hits if h[0] <= stamps[k-1]]
 samples = truth[i:k]
-save('amcl.csv', 'sim_s,x_m,y_m', (
-    (stamp(m.header.stamp), m.pose.pose.position.x, m.pose.pose.position.y) for m in amcl))
+save('amcl.csv', 'sim_s,x_m,y_m,yaw_rad', (
+    (stamp(m.header.stamp), m.pose.pose.position.x, m.pose.pose.position.y,
+     2 * math.atan2(m.pose.pose.orientation.z, m.pose.pose.orientation.w)) for m in amcl))
 save('poses.csv', 'sim_s,x_m,y_m,yaw_rad', samples)
 save('commands.csv', 'sim_s,wall_s,topic,v,w', commands)
 save('states.csv', 'sim_s,action,polygon', states)

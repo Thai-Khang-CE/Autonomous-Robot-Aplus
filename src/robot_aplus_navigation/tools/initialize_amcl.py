@@ -7,7 +7,7 @@ import rclpy
 from geometry_msgs.msg import PoseWithCovarianceStamped
 from lifecycle_msgs.srv import GetState
 from nav2_msgs.srv import SetInitialPose
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_srvs.srv import Empty
 
@@ -26,6 +26,27 @@ def _wait_for_pose(node, poses, previous, timeout=5.0):
     return poses[-1]
 
 
+def _fresh_pose(node, poses, scans, previous, request_update, timeout=5.0):
+    """Recover a delayed scan without repeating SetInitialPose or accepting stale data."""
+    deadline = time.monotonic() + timeout
+    last_scan = _stamp_key(scans[-1])
+    for attempt in range(3):
+        remaining = max(0., deadline - time.monotonic())
+        try:
+            return _wait_for_pose(node, poses, previous,
+                                  timeout=remaining if attempt == 2 else min(1.5, remaining))
+        except TimeoutError:
+            current = _stamp_key(scans[-1])
+            if attempt == 2 or time.monotonic() >= deadline:
+                raise
+            if current > last_scan:
+                node.get_logger().warning(
+                    f'No newer /amcl_pose after {previous}, scan {current}. '
+                    'Requesting a stationary update.')
+                request_update()
+                last_scan = current
+
+
 def main():
     rclpy.init()
     n = rclpy.create_node('initialize_sim_amcl')
@@ -42,11 +63,11 @@ def main():
         )
 
         poses = []
-        n.create_subscription(
+        pose_sub = n.create_subscription(
             PoseWithCovarianceStamped,
             '/amcl_pose',
             lambda m: poses.__setitem__(slice(None), [_stamp_key(m.header.stamp)]),
-            1,
+            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL),
         )
 
         def call(client, request, *, service_timeout=25.0, timeout=10.0):
@@ -70,11 +91,11 @@ def main():
                 response = call(state, GetState.Request(), service_timeout=2.0, timeout=2.0)
             except TimeoutError:
                 continue
-            if response.current_state.id == 3 and scans:
+            if response.current_state.id == 3 and scans and pose_sub.get_publisher_count():
                 break
             rclpy.spin_once(n, timeout_sec=0.15)
         else:
-            raise TimeoutError('AMCL/scan startup')
+            raise TimeoutError('AMCL lifecycle, /scan or /amcl_pose publisher unavailable')
 
         p = PoseWithCovarianceStamped()
         p.header.frame_id = 'map'
@@ -90,10 +111,13 @@ def main():
         update = n.create_client(Empty, '/request_nomotion_update')
         # Wait until AMCL processes a scan before issuing the first update.
         # Repeated requests before the next scan can collapse into one update.
-        latest = _wait_for_pose(n, poses, _stamp_key(p.header.stamp), timeout=10.0)
+        def request_update():
+            call(update, Empty.Request(), service_timeout=2.0, timeout=2.0)
+
+        latest = _fresh_pose(n, poses, scans, _stamp_key(p.header.stamp), request_update, timeout=10.0)
         for _ in range(6):
-            call(update, Empty.Request())
-            latest = _wait_for_pose(n, poses, latest)
+            request_update()
+            latest = _fresh_pose(n, poses, scans, latest, request_update)
         n.get_logger().info('Received six stationary AMCL updates')
     finally:
         n.destroy_node()

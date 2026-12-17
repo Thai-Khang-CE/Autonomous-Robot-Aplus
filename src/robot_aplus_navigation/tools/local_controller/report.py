@@ -9,7 +9,7 @@ import statistics
 
 import numpy as np
 
-from benchmark import MODES, plan
+from benchmark import MODES, TARGETS, plan
 from metrics import metrics
 from prepare import digest, prepare
 
@@ -58,7 +58,7 @@ def shutdown_warning(folder):
 def write_markdown(dest, phase, rows, retries, target, pairs):
     """Keep generated reports separate from manually annotated campaign reports."""
     titles = {'pilot': 'Pilot', 'official252': 'Official benchmark (252 trials)',
-              'official': 'Official benchmark'}
+              'official': 'Official benchmark', 'official420': 'Official benchmark (420 trials)'}
     passed = [r for r in rows if r['outcome'] == 'success']
     counts = Counter((r['route'], r['repeat']) for r in passed)
     common = {k for k, n in counts.items() if n == len(MODES)}
@@ -127,7 +127,7 @@ def export(root, phase, partial=False):
     prepare(root, None)
     jobs = list(plan(json.loads((root/'routes.json').read_text()), phase))
     expected = {key(j): j for j in jobs}
-    target = 27 if phase == 'pilot' else 4200
+    target = TARGETS[phase]
     if len(expected) != target or len(jobs) != target:
         raise ValueError('Invalid experiment design')
     rows, retries = [], []
@@ -227,7 +227,7 @@ def paired(root, rows, dest):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('phase', choices=('pilot', 'official'))
+    parser.add_argument('phase', choices=TARGETS)
     parser.add_argument('--partial', action='store_true')
     parser.add_argument('--root', type=Path, default=Path('Evaluation_LPC'))
     args = parser.parse_args()

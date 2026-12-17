@@ -114,6 +114,18 @@ def amcl_error(samples, estimates):
     return 100 * rms(np.linalg.norm(estimates[valid, 1:3] - truth, axis=1))
 
 
+def amcl_yaw_error(samples, estimates):
+    """Compare yaw at matching scan stamps, including wraps across +/- pi."""
+    if estimates.shape[1] < 4:
+        return None
+    t = estimates[:, 0]
+    valid = (t >= samples[0, 0]) & (t <= samples[-1, 0])
+    if not valid.any():
+        return None
+    truth = np.interp(t[valid], samples[:, 0], np.unwrap(samples[:, 3]))
+    return math.degrees(rms(np.angle(np.exp(1j*(estimates[valid, 3] - truth)))))
+
+
 def metrics(root, folder):
     data = json.loads((folder / 'result.json').read_text())
     profile = json.loads((folder / 'profile.json').read_text())
@@ -135,6 +147,7 @@ def metrics(root, folder):
     if (folder / 'amcl.csv').is_file():
         estimates = np.loadtxt(folder / 'amcl.csv', delimiter=',', skiprows=1, ndmin=2)
         data['amcl_rmse_cm'] = amcl_error(samples, estimates)
+        data['amcl_yaw_rmse_deg'] = amcl_yaw_error(samples, estimates)
     track = samples[:data['samples']]
     xy = track[:, 1:3]
     err, tangent = distances(xy, path)

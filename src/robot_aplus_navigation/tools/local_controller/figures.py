@@ -121,7 +121,7 @@ def figure(root, phase):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('phase', choices=('pilot', 'official'))
+    parser.add_argument('phase', choices=('pilot', 'official', 'official252', 'official420'))
     parser.add_argument('--root', type=Path, default=Path('Evaluation_LPC'))
     args = parser.parse_args()
     figure(args.root, args.phase)

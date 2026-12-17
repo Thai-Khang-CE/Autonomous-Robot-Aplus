@@ -16,13 +16,24 @@ from prepare import digest, prepare
 
 HERE = Path(__file__).resolve().parent
 MODES = ('dwb', 'mppi', 'rpp')
+TARGETS = {'pilot': 27, 'official': 4200, 'official252': 252, 'official420': 420}
 
 
 def plan(routes, phase):
     split = 'validation' if phase == 'pilot' else 'test'
     routes = sorted((r for r in routes if r['split'] == split),
                     key=lambda r: (r['case'], r['world'].split('_')[-1], r['world']))
-    for rep in range(1 if phase == 'pilot' else 5):
+    if phase in ('official252', 'official420'):
+        cases = {'route_01', 'route_02', 'route_08'}
+        if phase == 'official420':
+            cases.update(('route_04', 'route_06'))
+        routes = [r for r in routes if r['case'] in cases]
+        worlds = {r['world'] for r in routes}
+        expected = 28 * len(cases)
+        if (len(worlds) != 28 or len(routes) != expected or
+                len({(r['world'], r['case']) for r in routes}) != expected):
+            raise ValueError(f'Expected {sorted(cases)} in each of 28 test worlds')
+    for rep in range(5 if phase == 'official' else 1):
         for index, r in enumerate(routes):
             key = r['world'] + '_' + r['case']
             seed = int(hashlib.sha256(f'{key}-{rep}'.encode()).hexdigest()[:7], 16)
@@ -112,15 +123,11 @@ def run_trial(root, out, job, domain):
         init_args = ('ros2', 'run', 'robot_aplus_navigation', 'initialize_amcl.py',
                      '--ros-args', '-p', 'use_sim_time:=true', '-p', 'initial_pose_x:='+x,
                      '-p', 'initial_pose_y:='+y)
-        # The initializer waits for active AMCL. Navigation startup waits for map TF.
-        if not auto_pose:
-            initializer = launch('init', *init_args)
-        run('ready', 95, 'python3', HERE / 'readiness.py', '--startup')
+        # Delay SetInitialPose and its state queries until localization is active.
+        ready_args = () if auto_pose else ('--initialize', out / 'init.log')
+        run('ready', 135, 'python3', HERE / 'readiness.py', '--startup', *ready_args)
         if auto_pose:
-            # Replay the previous sequence only for archived auto-pose snapshots.
             run('init', 45, *init_args)
-        elif initializer.wait(timeout=45):
-            raise RuntimeError('init')
         run('probe', 1500, 'python3', HERE / 'probe.py', out)
     finally:
         for p in reversed(processes):
@@ -147,7 +154,7 @@ def complete_samples(file):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=['pilot', 'official'])
+    parser.add_argument('phase', choices=TARGETS)
     parser.add_argument('--root', type=Path, default=Path('Evaluation_LPC'))
     parser.add_argument('--gpl', type=Path, default=Path('Evaluation_GPL'))
     parser.add_argument('--domain', type=int, default=84)
@@ -160,7 +167,7 @@ def main():
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     prepare(root, args.gpl)
     (root / 'paths').mkdir(exist_ok=True)
-    if args.phase == 'official' and (not (root / 'pilot.verified').is_file() or
+    if args.phase != 'pilot' and (not (root / 'pilot.verified').is_file() or
             (root / 'pilot.verified').read_text() != digest(root / 'manifest.json')):
         raise RuntimeError('Pilot audit required')
     jobs = list(plan(json.loads((root / 'routes.json').read_text()), args.phase))

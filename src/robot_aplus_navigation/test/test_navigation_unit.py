@@ -294,3 +294,33 @@ def test_stationary_amcl_waits_for_new_pose(monkeypatch):
     assert mod._wait_for_pose(None, poses, (3, 0)) == (3, 100)
     with pytest.raises(TimeoutError, match='amcl_pose'):
         mod._wait_for_pose(None, poses, (3, 100), timeout=0)
+
+
+def test_amcl_recovers_only_on_new_scans(monkeypatch):
+    mod = _load_module('initialize_amcl', PKG_ROOT / 'tools/initialize_amcl.py')
+    scans = [SimpleNamespace(sec=4, nanosec=0)]
+    poses = [(4, 0)]
+    calls = []
+    node = SimpleNamespace(get_logger=lambda: SimpleNamespace(warning=lambda _: None))
+
+    def delayed(node, poses, previous, timeout):
+        if poses[-1] <= previous:
+            scans[-1].sec += 1
+            raise TimeoutError()
+        return poses[-1]
+
+    def refresh():
+        calls.append(1)
+        poses.append((5, 0))
+
+    monkeypatch.setattr(mod, '_wait_for_pose', delayed)
+    assert mod._fresh_pose(node, poses, scans, (4, 0), refresh) == (5, 0)
+    assert calls == [1]
+
+    def stalled(*args, **kwargs):
+        raise TimeoutError()
+
+    monkeypatch.setattr(mod, '_wait_for_pose', stalled)
+    with pytest.raises(TimeoutError):
+        mod._fresh_pose(node, poses, scans, (5, 0), refresh)
+    assert calls == [1]

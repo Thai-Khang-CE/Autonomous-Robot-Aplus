@@ -19,10 +19,17 @@ def test_balanced_and_paired_schedule():
                    start_x=1, start_y=-1, goal_x=2, goal_y=2)
               for split, count, size in [('validation', 3, 3), ('test', 28, 10)]
               for i in range(count) for j in range(size)]
-    for phase, n in [('pilot', 27), ('official', 4200)]:
+    for phase, n in [('pilot', 27), ('official', 4200), ('official252', 252), ('official420', 420)]:
         jobs = list(plan(routes, phase))
         assert len(set(map(key, jobs))) == len(jobs) == n
         assert Counter(j['mode'] for j in jobs) == dict.fromkeys(['dwb', 'mppi', 'rpp'], n//3)
+        if phase in ('official252', 'official420'):
+            assert len({j['world'] for j in jobs}) == 28
+            assert {j['repeat'] for j in jobs} == {1}
+            cases = {'01', '02', '08'} if n == 252 else {'01', '02', '04', '06', '08'}
+            assert {j['route'][-2:] for j in jobs} == cases
+            with pytest.raises(ValueError):
+                list(plan(routes[:-2], phase))
         for i in range(0, n, 3):
             group = jobs[i:i+3]
             assert len({j['seed'] for j in group}) == 1
@@ -165,9 +172,12 @@ def test_initial_pose_order_matches_frozen_config(tmp_path, monkeypatch, auto_po
     benchmark.run_trial(tmp_path, tmp_path, job, 84)
     nav = next(args for args in calls if 'controller:=dwb' in args)
     assert 'set_initial_pose:=' + str(auto_pose).lower() in nav
-    init, = [i for i, args in enumerate(calls) if 'initialize_amcl.py' in args]
+    init = [i for i, args in enumerate(calls) if 'initialize_amcl.py' in args]
     ready = next(i for i, args in enumerate(calls) if '--startup' in args)
-    assert (init > ready) == auto_pose
+    if auto_pose:
+        assert len(init) == 1 and init[0] > ready and '--initialize' not in calls[ready]
+    else:
+        assert not init and calls[ready][-2:] == ['--initialize', str(tmp_path / 'init.log')]
     assert any(arg.endswith('probe.py') for arg in calls[-1])
 
 
@@ -233,3 +243,11 @@ def test_english_report_keeps_failed_trials_and_separates_partial_results(tmp_pa
     assert '| DWB | 12.50 |' in text
     assert 'paired.csv' not in text
     assert text.replace('³', '').replace('°', '').replace('·', '').isascii()
+
+
+def test_amcl_yaw_wrap_and_legacy_samples():
+    from metrics import amcl_yaw_error
+    truth = np.array([[0, 0, 0, np.deg2rad(179)], [1, 0, 0, np.deg2rad(-179)]])
+    estimates = np.array([[.5, 0, 0, np.deg2rad(-179)]])
+    assert amcl_yaw_error(truth, estimates) == pytest.approx(1.)
+    assert amcl_yaw_error(truth, estimates[:, :3]) is None

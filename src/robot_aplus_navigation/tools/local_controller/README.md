@@ -10,11 +10,27 @@ Lệnh trên chỉ chạy pilot. Script `campaign.sh` chạy tiếp cả 4.200 l
 
 Sau khi kiểm tra dữ liệu, `report.py` tự tạo báo cáo tiếng Anh tại `<root>/metrics/<phase>/REPORT.md`, kể cả khi dùng `--partial`. Tệp này được tạo lại mỗi lần xuất. Báo cáo phân tích thủ công ở thư mục gốc và dữ liệu gốc vẫn được giữ nguyên. Dùng `figures.py` trong thư mục mã nguồn này để xuất biểu đồ tiếng Anh.
 
+## Bộ chính thức 252 lượt
+
+Sau khi xác minh pilot trong cùng thư mục kết quả, chọn `official252` để chạy 28 world test, mỗi world dùng tuyến 01, 02 và 08. Mỗi controller chạy một lần trên mỗi tuyến. Giữ nguyên cấu hình và đường A* cho cả bộ ba. Khi tiếp tục, dùng lại đúng thư mục và phiên bản công cụ đã chạy. Không dùng `campaign.sh` cho bộ 252 lượt.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+tools=src/robot_aplus_navigation/tools/local_controller
+root=Evaluation_LPC_252
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python3 "$tools/report.py" pilot --root "$root" &&
+python3 "$tools/benchmark.py" official252 --root "$root" &&
+python3 "$tools/report.py" official252 --root "$root" &&
+python3 "$tools/figures.py" official252 --root "$root"
+```
+
 ## Giao thức
 
 1. Đọc các tuyến trong Evaluation_GPL/metrics/routes.csv. Đối chiếu cases.yaml và mã băm ảnh PGM, SDF với worlds.csv. Lưu Xacro đã mở rộng, robot SDF gắn 11 cảm biến tiếp xúc, bản đồ, tệp launch và cấu hình. Mọi lượt dùng vật lý của world gốc. Với thư mục mới, công cụ đối chiếu từng tâm ô của ảnh 0,10 m với các hộp vật cản trong SDF. Bản đồ Nav2 cho cả A* và AMCL được dựng từ chính các hộp đó ở 0,025 m, giữ nguyên gốc tọa độ và kích thước vật lý. Các tệp `<world>.source.yaml` và `<world>.pgm` giữ dữ liệu gốc. Nav2 đọc `<world>.map.yaml` và `<world>.nav.pgm`. Khi tiếp tục bộ cũ, công cụ dùng nguyên bản đồ và cấu hình đã lưu. Đường A* giữa hai độ phân giải có thể khác nhau.
 2. Pilot gồm ba world validation_00 của open, narrow và indoor, các tuyến 01, 02, 08 và ba controller. Mỗi tổ hợp đo một lần. Kiểm tra đủ dữ liệu cho 27 lượt trước khi chuyển sang bộ chính thức. Thất bại của controller vẫn là kết quả hợp lệ.
-3. Dùng 280 tuyến thuộc split test, loại hai bản đồ indoor trùng validation. Với 5 lần lặp và 3 controller có 4.200 lượt. Luân phiên controller chạy trước. Mỗi bộ ba có cùng seed Gazebo, vị trí Start, Goal và yaw bằng 0 rad. Seed này không đảm bảo các luồng nội bộ AMCL hay MPPI giống hệt nhau.
+3. Chế độ `official` dùng 280 tuyến thuộc split test, loại hai bản đồ indoor trùng validation. Với 5 lần lặp và 3 controller có 4.200 lượt. Luân phiên controller chạy trước. Mỗi bộ ba có cùng seed Gazebo, vị trí Start, Goal và yaw bằng 0 rad. Seed này không đảm bảo các luồng nội bộ AMCL hay MPPI giống hệt nhau.
 4. Mỗi lượt dùng phiên Gazebo riêng, AMCL và Nav2 không ghép tiến trình. Robot đặt tại Start. Trong bộ mới, cấu hình riêng của benchmark tắt khởi tạo pose tự động. Sau khi AMCL active và có scan, initialize_amcl.py đặt pose đúng một lần với độ lệch chuẩn ban đầu 0,12 m và 0,10 rad. Bộ khởi tạo chờ bản tin /amcl_pose mới sau mỗi yêu cầu cập nhật khi đứng yên. Nav2 chờ TF trước khi khởi động các node điều hướng. Bộ cũ dùng lại trình tự theo cấu hình đã lưu. NavFn dùng planner_id AStar và use_astar=true. Gọi ComputePathToPose một lần cho mỗi tuyến và lưu các waypoint XY, quaternion ZW. Cả ba controller đọc cùng tệp trong paths. Kiểm tra hash trước khi tổng hợp. Không lập lại đường hay kích hoạt recovery. Đo chuyển động bằng pose model trong Gazebo. AMCL cung cấp định vị cho Nav2.
 5. FollowPath dùng general_goal_checker (0,05 m và 0,08 rad trên pose định vị với cấu hình mới) và progress_checker. Thời gian tối đa theo giây mô phỏng là max(30, 3 × chiều dài đường / 0,25 + 10). Lượt đạt cần status 4, mã 0, không va chạm, có tiếp xúc sàn, sai số thật sau dừng ≤ 0,15 m và ≤ 0,15 rad. Độ dịch chuyển trong 4 khoảng mẫu cuối dưới 5 mm, thay đổi yaw dưới 0,01 rad. Cửa sổ sau action là 1 s mô phỏng.
 6. Trạng thái collision, timeout, stuck (105), aborted, pose_error và unsettled được giữ trong mẫu số. Các lỗi trước action được lưu để chẩn đoán và thử lại có giới hạn. Nếu gián đoạn sau khi gửi action mà chưa lưu được kết quả, bộ chạy dừng để kiểm tra log. Chỉ chạy bù khi xác nhận mất dữ liệu do hạ tầng. Thư mục đã có result.json được bỏ qua sau đối chiếu. Mọi lần thử khác được liệt kê riêng trong infrastructure.csv.
