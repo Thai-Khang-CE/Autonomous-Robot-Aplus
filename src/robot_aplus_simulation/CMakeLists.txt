@@ -14,11 +14,16 @@ target_compile_options(render_driver_keepalive PRIVATE -Wall -Wextra -Werror)
 target_link_libraries(render_driver_keepalive PRIVATE ${CMAKE_DL_LIBS})
 add_library(obstacle_patrol SHARED src/obstacle_patrol.cpp)
 target_compile_features(obstacle_patrol PUBLIC cxx_std_17)
-target_link_libraries(obstacle_patrol gz-sim8::gz-sim8 gz-plugin2::register)
 find_package(gz_transport_vendor REQUIRED)
 find_package(gz_msgs_vendor REQUIRED)
 find_package(gz-transport13 REQUIRED)
 find_package(gz-msgs10 REQUIRED)
+target_link_libraries(obstacle_patrol gz-sim8::gz-sim8 gz-plugin2::register
+  gz-transport13::core gz-msgs10::gz-msgs10)
+add_library(cmd_vel_watchdog SHARED src/cmd_vel_watchdog.cpp)
+target_compile_features(cmd_vel_watchdog PUBLIC cxx_std_17)
+target_link_libraries(cmd_vel_watchdog gz-sim8::gz-sim8 gz-plugin2::register
+  gz-transport13::core gz-msgs10::gz-msgs10)
 add_library(command_watchdog SHARED src/command_watchdog.cpp)
 target_compile_features(command_watchdog PUBLIC cxx_std_17)
 target_link_libraries(command_watchdog gz-sim8::gz-sim8 gz-plugin2::register
@@ -48,7 +53,7 @@ ament_target_dependencies(localization_input_monitor rclcpp geometry_msgs tf2_ms
 target_link_libraries(localization_input_monitor nlohmann_json::nlohmann_json)
 install(TARGETS localization_input_monitor DESTINATION lib/${PROJECT_NAME})
 install(TARGETS watchdog_readiness_probe watchdog_arm_client DESTINATION lib/${PROJECT_NAME})
-install(TARGETS obstacle_patrol command_watchdog fixture_shutdown render_driver_keepalive
+install(TARGETS obstacle_patrol command_watchdog cmd_vel_watchdog fixture_shutdown render_driver_keepalive
   LIBRARY DESTINATION lib)
 install(DIRECTORY launch worlds urdf config DESTINATION share/${PROJECT_NAME})
 ament_package()

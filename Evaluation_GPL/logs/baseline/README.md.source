@@ -1,0 +1,46 @@
+# Đánh giá bộ lập đường toàn cục
+
+Mở [báo cáo](report.html) để xem sáu hình chính, đường đi của 390 bài toán và liên kết đến tệp của từng world. [Bộ hình PDF](figures/overview/global_planners.pdf) và [chú thích tiếng Anh](captions.txt) dùng cho luận văn.
+
+## Phạm vi
+
+- Dữ liệu đầu vào lấy từ thư mục navigation_scenarios_unique_v3. Chỉ nhận bộ có đủ SDF, YAML và PGM. Tệp open_validation_00_physics2ms_candidate.sdf là biến thể vật lý không có bộ bản đồ riêng.
+- Đã chạy 39 world trong Gazebo Harmonic ở chế độ không giao diện. Có 37 bộ SDF và PGM khác nhau. Tập chính gồm 28 world kiểm thử, 280 bài toán. Hai world kiểm thử trùng validation được gắn nhãn overlap trong metrics. Xem worlds.csv để đối chiếu SHA-256.
+- Mười cặp mỗi world được chọn trước khi chạy. Seed lấy từ SHA-256 ảnh. Lấy 700 cặp ứng viên từ vùng liên thông có khoảng cách tới tâm ô chướng ngại ít nhất 0,35 m, đầu mút ít nhất 0,55 m, khoảng cách thẳng ít nhất 1,2 m. Ưu tiên độ dài khác nhau và luân phiên tuyến thẳng rộng với tuyến thẳng đi gần hoặc qua vật cản. Các ngưỡng là trên lưới lấy mẫu, không phải chứng nhận hình học liên tục. Trong 280 bài toán chính, 140 đoạn thẳng có điểm lấy mẫu cách tâm ô cản dưới 0,25 m.
+- Đã sửa sai lệch lượng tử hóa ở lần thử đầu. Dùng tọa độ origin + index × resolution + 0,0001 m cho hai trục, tránh sai số làm tròn ở biên ô. Sai số đầu đường lớn nhất đo được dưới 0,142 mm. Giữ ngưỡng kiểm tra 1 mm. Dữ liệu thử ban đầu nằm trong pilot và không tham gia tổng hợp.
+- Robot được sinh tại gốc. TF map → base_footprint cố định theo giả thiết đứng yên. LiDAR tại gốc, obstacle layer bật, độ phân giải bản đồ 0,1 m. ROS bridge chỉ theo chiều Gazebo sang ROS. LiDAR được gắn thời gian hệ thống để phù hợp với Nav2 dùng use_sim_time=false. Có kiểm tra clock tăng, scan hữu hạn và odometry. Odometry không phải ground truth. Điểm Start được gán bằng use_start trong ComputePathToPose, không di chuyển hoặc dịch chuyển robot đến từng Start.
+- Hai planner có cùng cấu hình NavFn ngoài use_astar. Mỗi ca chạy một lượt làm nóng, tiếp theo 30 lượt đo cho từng planner, đảo thứ tự sau mỗi cặp. Mỗi yêu cầu thực sự được gửi tới Nav2. Chỉ lưu đệm phép hậu kiểm khi chuỗi tọa độ và dữ liệu lưới trùng khớp.
+- Thời gian trong hình là planning_time, tách khỏi latency_ms của action. Ba tiến trình mô phỏng song song trên cùng máy có thể ảnh hưởng thời gian. Không dùng các số này như chuẩn tốc độ tuyệt đối trên máy khác.
+- Hậu kiểm dùng lưới vừa nhận trước từng yêu cầu. Mã băm trùng không đảm bảo NavFn không cập nhật lưới bên trong lúc xử lý. 23 cặp trong toàn bộ phép đo có mã băm khác nhau, gồm 12 cặp thuộc tập kiểm thử chính. Giữ tất cả để báo cáo tỷ lệ trả đường hợp lệ, chỉ dùng cặp khớp khi tính thời gian và hình học. Hai tuyến có nhiều hơn một chuỗi waypoint trên ít nhất một planner, nên lớp đường minh họa chỉ lấy một lượt, xem first_matched_run.
+- Chỉ đánh giá global planner. Không chạy AMCL, local controller hay NavigateToPose. Không suy ra vận tốc, khả năng tránh va chạm hoặc tỷ lệ robot tới đích từ các hình.
+
+## Tệp kết quả
+
+- inputs chứa SDF, PGM, YAML và cases.yaml của từng world.
+- raw chứa metrics.csv gồm cả warm-up, paths.csv, grid ban đầu, mẫu LiDAR, manifest, log launch và thống kê từng planner trước khi ghép cặp. Không lưu mọi ảnh costmap trung gian.
+- metrics chứa dữ liệu sau hậu kiểm. Dùng các dòng split=test trong summary.csv cho kết quả chính. Mỗi tuyến đóng góp một trung vị. Phần trăm thay đổi được tính theo từng tuyến trước khi lấy trung vị.
+- figures/overview chứa PDF, SVG và PNG 600 dpi. Thư mục theo tên world chứa năm hình, mỗi hình gồm biểu đồ thời gian hai tuyến và bản đồ tuyến thứ hai. Xem báo cáo HTML để có đầy đủ lớp đường từng tuyến.
+- logs và pilot giữ dấu vết chạy. Cảnh báo SDF gz_frame_id xuất hiện khi nạp LiDAR, sau đó đã quan sát được scan. Các dòng exit code -2 sau thông báo SIGINT là lúc đóng nhóm tiến trình sau đo. Không có lỗi launch ghi nhận trước lúc đóng trong 39 lượt chính.
+
+## Tạo lại hình từ dữ liệu đã lưu
+
+Chạy tại gốc workspace trong Ubuntu, sau khi đã source ROS Jazzy và workspace. Các lệnh này tạo lại tệp dẫn xuất tại chỗ.
+
+```bash
+python3 Evaluation_GPL/audit.py
+python3 Evaluation_GPL/figures.py --force
+python3 Evaluation_GPL/overview.py
+python3 Evaluation_GPL/report.py
+```
+
+Để xuất một hình riêng, dùng công cụ trong package.
+
+```bash
+python3 src/robot_aplus_navigation/tools/plot_thesis.py \
+  --input Evaluation_GPL/raw/indoor_held_out_test_00 \
+  --output Evaluation_GPL/example --cases route_09 route_10 --matched
+```
+
+## Chạy Gazebo từ đầu
+
+Dùng bản sao workspace để giữ kết quả. Trong bản sao chỉ cần mang theo scripts, inputs và worlds.csv của Evaluation_GPL, tạo thư mục raw, logs, metrics và figures trống. Cần build robot_aplus_navigation cùng robot_aplus_simulation. Chạy bash Evaluation_GPL/batch.sh tại gốc workspace. run.py bỏ qua world đã có manifest hoàn tất. Dùng ONLY=open_validation_00 bash Evaluation_GPL/start.sh để thử riêng một world. Các phiên sử dụng ROS_DOMAIN_ID 60–98 và GZ_PARTITION riêng. prepare.py chỉ dùng khi cần tạo bộ inputs mới trong thư mục sạch.

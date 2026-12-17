@@ -1,0 +1,26 @@
+phase,world,route,repeat,mode,seed,start,goal,folder,dispatched,reason
+combined840,indoor_held_out_test_02,indoor_held_out_test_02_route_01,1,dwb,250080197,"[-1.8999, 2.1001]","[-3.3999, 2.7001]",retries/indoor_held_out_test_02_route_01/dwb/0,False,ready
+combined840,indoor_held_out_test_02,indoor_held_out_test_02_route_06,1,mppi,94559886,"[-4.0999, 3.3001]","[2.7001, 1.5001]",retries/indoor_held_out_test_02_route_06/mppi/1,False,ready
+combined840,indoor_held_out_test_02,indoor_held_out_test_02_route_08,1,rpp,251290233,"[2.4001, -2.9999]","[-4.2999, 3.2001]",retries/indoor_held_out_test_02_route_08/rpp/2,False,ready
+combined840,indoor_held_out_test_04,indoor_held_out_test_04_route_01,1,rpp,52932072,"[-4.2999, -1.3999]","[-2.6999, -1.3999]",retries/indoor_held_out_test_04_route_01/rpp/3,False,ready
+combined840,indoor_held_out_test_05,indoor_held_out_test_05_route_08,1,dwb,71562683,"[2.7001, -2.0999]","[-4.3999, 3.1001]",retries/indoor_held_out_test_05_route_08/dwb/4,False,ready
+combined840,indoor_held_out_test_05,indoor_held_out_test_05_route_08,1,rpp,71562683,"[2.7001, -2.0999]","[-4.3999, 3.1001]",retries/indoor_held_out_test_05_route_08/rpp/5,False,ready
+combined840,narrow_held_out_test_02,narrow_held_out_test_02_route_01,1,mppi,215446742,"[-0.8999, -1.3999]","[-0.8999, -2.9999]",retries/narrow_held_out_test_02_route_01/mppi/6,False,ready
+combined840,narrow_held_out_test_02,narrow_held_out_test_02_route_08,1,rpp,93570780,"[-3.7999, 1.9001]","[4.0001, -2.6999]",retries/narrow_held_out_test_02_route_08/rpp/7,False,ready
+combined840,narrow_held_out_test_03,narrow_held_out_test_03_route_01,1,rpp,30317066,"[-4.0999, -1.6999]","[-4.1999, -3.2999]",retries/narrow_held_out_test_03_route_01/rpp/8,False,ready
+combined840,narrow_held_out_test_03,narrow_held_out_test_03_route_06,1,dwb,158151542,"[2.5001, 1.6001]","[-3.0999, -2.5999]",retries/narrow_held_out_test_03_route_06/dwb/9,False,probe
+combined840,narrow_held_out_test_03,narrow_held_out_test_03_route_06,1,dwb,158151542,"[2.5001, 1.6001]","[-3.0999, -2.5999]",retries/narrow_held_out_test_03_route_06/dwb/10,False,probe
+combined840,narrow_held_out_test_03,narrow_held_out_test_03_route_06,1,dwb,158151542,"[2.5001, 1.6001]","[-3.0999, -2.5999]",retries/narrow_held_out_test_03_route_06/dwb/11,False,probe
+combined840,narrow_held_out_test_03,narrow_held_out_test_03_route_06,1,dwb,158151542,"[2.5001, 1.6001]","[-3.0999, -2.5999]",retries/narrow_held_out_test_03_route_06/dwb/12,False,probe
+combined840,narrow_held_out_test_03,narrow_held_out_test_03_route_06,1,dwb,158151542,"[2.5001, 1.6001]","[-3.0999, -2.5999]",retries/narrow_held_out_test_03_route_06/dwb/13,False,probe
+combined840,narrow_held_out_test_03,narrow_held_out_test_03_route_06,1,dwb,158151542,"[2.5001, 1.6001]","[-3.0999, -2.5999]",retries/narrow_held_out_test_03_route_06/dwb/14,False,probe
+combined840,narrow_held_out_test_08,narrow_held_out_test_08_route_06,1,mppi,21260328,"[3.4001, -0.8999]","[-3.5999, -0.6999]",retries/narrow_held_out_test_08_route_06/mppi/15,False,ready
+combined840,narrow_held_out_test_08,narrow_held_out_test_08_route_06,1,mppi,21260328,"[3.4001, -0.8999]","[-3.5999, -0.6999]",retries/narrow_held_out_test_08_route_06/mppi/16,False,ready
+combined840,narrow_held_out_test_08,narrow_held_out_test_08_route_06,1,rpp,21260328,"[3.4001, -0.8999]","[-3.5999, -0.6999]",retries/narrow_held_out_test_08_route_06/rpp/17,False,ready
+combined840,narrow_held_out_test_08,narrow_held_out_test_08_route_08,1,dwb,186316187,"[-3.8999, 1.9001]","[3.5001, -3.1999]",retries/narrow_held_out_test_08_route_08/dwb/18,False,ready
+combined840,open_held_out_test_02,open_held_out_test_02_route_04,1,dwb,252433695,"[1.5001, 1.2001]","[-2.8999, -0.8999]",retries/open_held_out_test_02_route_04/dwb/19,False,ready
+combined840,open_held_out_test_07,open_held_out_test_07_route_06,1,mppi,217448611,"[4.0001, 3.0001]","[-1.3999, -1.4999]",retries/open_held_out_test_07_route_06/mppi/20,False,ready
+combined840,open_held_out_test_09,open_held_out_test_09_route_02,1,dwb,212653226,"[1.8001, -0.4999]","[-0.9999, -1.6999]",retries/open_held_out_test_09_route_02/dwb/21,False,ready
+combined840,indoor_held_out_test_04,indoor_held_out_test_04_route_07,1,mppi,67259115,"[2.6001, -3.1999]","[-0.7999, 3.2001]",retries/indoor_held_out_test_04_route_07/mppi/0,False,ready
+combined840,narrow_held_out_test_00,narrow_held_out_test_00_route_03,1,dwb,10022028,"[0.0001, -3.0999]","[-0.2999, 0.9001]",retries/narrow_held_out_test_00_route_03/dwb/1,False,ready
+combined840,narrow_held_out_test_05,narrow_held_out_test_05_route_07,1,rpp,88396034,"[2.6001, -1.8999]","[-2.7999, 2.9001]",retries/narrow_held_out_test_05_route_07/rpp/2,False,ready

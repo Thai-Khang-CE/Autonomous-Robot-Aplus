@@ -1,0 +1,315 @@
+{
+  "world": "indoor_held_out_test_06",
+  "split": "test",
+  "map_sha256": "8b63edb8297c12576cdd9f4b44d0e9dea9e8325cbbb76181f73dbcdd15c3691c",
+  "same_map_as": "indoor_validation_00",
+  "sdf_sha256": "51e4bbbc03a40a1b114f844f63c591f3b00de9110709b92d3a75d799bc752725",
+  "state": "complete",
+  "cases": [
+    {
+      "name": "route_01",
+      "start": [
+        -3.9999,
+        2.8001,
+        0.0
+      ],
+      "goal": [
+        -2.3999,
+        2.9001,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 1.6031,
+      "direct_clearance_below_025": false
+    },
+    {
+      "name": "route_02",
+      "start": [
+        1.8001,
+        0.7001,
+        0.0
+      ],
+      "goal": [
+        0.3001,
+        -1.8999,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 3.0017,
+      "direct_clearance_below_025": true
+    },
+    {
+      "name": "route_03",
+      "start": [
+        0.0001,
+        1.0001,
+        0.0
+      ],
+      "goal": [
+        3.6001,
+        -0.6999,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 3.9812,
+      "direct_clearance_below_025": false
+    },
+    {
+      "name": "route_04",
+      "start": [
+        4.2001,
+        -1.8999,
+        0.0
+      ],
+      "goal": [
+        -0.7999,
+        -2.0999,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 5.004,
+      "direct_clearance_below_025": true
+    },
+    {
+      "name": "route_05",
+      "start": [
+        0.1001,
+        -2.6999,
+        0.0
+      ],
+      "goal": [
+        -0.0999,
+        3.3001,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 6.0033,
+      "direct_clearance_below_025": false
+    },
+    {
+      "name": "route_06",
+      "start": [
+        -2.2999,
+        2.5001,
+        0.0
+      ],
+      "goal": [
+        2.4001,
+        -2.6999,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 7.0093,
+      "direct_clearance_below_025": true
+    },
+    {
+      "name": "route_07",
+      "start": [
+        -3.2999,
+        3.3001,
+        0.0
+      ],
+      "goal": [
+        2.8001,
+        -0.8999,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 7.4061,
+      "direct_clearance_below_025": false
+    },
+    {
+      "name": "route_08",
+      "start": [
+        3.6001,
+        -1.7999,
+        0.0
+      ],
+      "goal": [
+        -4.2999,
+        2.6001,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 9.0427,
+      "direct_clearance_below_025": true
+    },
+    {
+      "name": "route_09",
+      "start": [
+        -0.8999,
+        -2.7999,
+        0.0
+      ],
+      "goal": [
+        2.4001,
+        2.6001,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 6.3285,
+      "direct_clearance_below_025": false
+    },
+    {
+      "name": "route_10",
+      "start": [
+        4.0001,
+        0.6001,
+        0.0
+      ],
+      "goal": [
+        -3.9999,
+        1.3001,
+        0.0
+      ],
+      "expected": "success",
+      "direct_distance_m": 8.0306,
+      "direct_clearance_below_025": true
+    }
+  ],
+  "runs": 30,
+  "warmup": 1,
+  "navfn_version": "1.3.14",
+  "costmap": {
+    "origin": [
+      -5.0,
+      -4.0
+    ],
+    "resolution": 0.10000000149011612,
+    "width": 100,
+    "height": 80
+  },
+  "cases_sha256": "e6e97932e74bb1b229f8146e7e5a912f608d59ed9808680248de80162c14ae11",
+  "planner_parameters": {
+    "/bond_disable_heartbeat_timeout": true,
+    "AStar.allow_unknown": false,
+    "AStar.plugin": "nav2_navfn_planner::NavfnPlanner",
+    "AStar.tolerance": 0.05,
+    "AStar.use_astar": true,
+    "AStar.use_final_approach_orientation": false,
+    "Dijkstra.allow_unknown": false,
+    "Dijkstra.plugin": "nav2_navfn_planner::NavfnPlanner",
+    "Dijkstra.tolerance": 0.05,
+    "Dijkstra.use_astar": false,
+    "Dijkstra.use_final_approach_orientation": false,
+    "GridBased.allow_unknown": false,
+    "GridBased.plugin": "nav2_navfn_planner::NavfnPlanner",
+    "GridBased.tolerance": 0.05,
+    "GridBased.use_astar": false,
+    "GridBased.use_final_approach_orientation": false,
+    "action_server_result_timeout": 10.0,
+    "autostart_node": false,
+    "bond_heartbeat_period": 0.1,
+    "costmap_update_timeout": 1.0,
+    "expected_planner_frequency": 20.0,
+    "planner_plugins": [
+      "GridBased",
+      "Dijkstra",
+      "AStar"
+    ],
+    "start_type_description_service": true,
+    "use_sim_time": false
+  },
+  "costmap_parameters": {
+    "/bond_disable_heartbeat_timeout": true,
+    "always_send_full_costmap": true,
+    "autostart_node": false,
+    "bond_heartbeat_period": 0.1,
+    "filters": [],
+    "footprint": "[[0.170, 0.120], [0.065, 0.155], [-0.065, 0.155], [-0.170, 0.120], [-0.170, -0.120], [-0.065, -0.155], [0.065, -0.155], [0.170, -0.120]]",
+    "footprint_padding": 0.01,
+    "global_frame": "map",
+    "height": 5,
+    "inflation_layer.cost_scaling_factor": 3.0,
+    "inflation_layer.enabled": true,
+    "inflation_layer.inflate_around_unknown": false,
+    "inflation_layer.inflate_unknown": false,
+    "inflation_layer.inflation_radius": 0.7,
+    "inflation_layer.plugin": "nav2_costmap_2d::InflationLayer",
+    "initial_transform_timeout": 60.0,
+    "lethal_cost_threshold": 100,
+    "map_topic": "/map",
+    "map_vis_z": 0.0,
+    "observation_sources": "",
+    "obstacle_layer.combination_method": 1,
+    "obstacle_layer.enabled": true,
+    "obstacle_layer.footprint_clearing_enabled": true,
+    "obstacle_layer.max_obstacle_height": 2.0,
+    "obstacle_layer.min_obstacle_height": 0.0,
+    "obstacle_layer.observation_sources": "scan",
+    "obstacle_layer.plugin": "nav2_costmap_2d::ObstacleLayer",
+    "obstacle_layer.scan.clearing": true,
+    "obstacle_layer.scan.data_type": "LaserScan",
+    "obstacle_layer.scan.expected_update_rate": 0.0,
+    "obstacle_layer.scan.inf_is_valid": true,
+    "obstacle_layer.scan.marking": true,
+    "obstacle_layer.scan.max_obstacle_height": 2.0,
+    "obstacle_layer.scan.min_obstacle_height": 0.0,
+    "obstacle_layer.scan.observation_persistence": 0.0,
+    "obstacle_layer.scan.obstacle_max_range": 2.5,
+    "obstacle_layer.scan.obstacle_min_range": 0.08,
+    "obstacle_layer.scan.raytrace_max_range": 3.0,
+    "obstacle_layer.scan.raytrace_min_range": 0.08,
+    "obstacle_layer.scan.sensor_frame": "",
+    "obstacle_layer.scan.topic": "/scan",
+    "origin_x": 0.0,
+    "origin_y": 0.0,
+    "plugins": [
+      "static_layer",
+      "obstacle_layer",
+      "inflation_layer"
+    ],
+    "publish_frequency": 1.0,
+    "resolution": 0.05,
+    "robot_base_frame": "base_link",
+    "robot_radius": 0.1,
+    "rolling_window": false,
+    "start_type_description_service": true,
+    "static_layer.enabled": true,
+    "static_layer.footprint_clearing_enabled": false,
+    "static_layer.map_subscribe_transient_local": true,
+    "static_layer.map_topic": "",
+    "static_layer.plugin": "nav2_costmap_2d::StaticLayer",
+    "static_layer.subscribe_to_updates": false,
+    "static_layer.transform_tolerance": 0.0,
+    "track_unknown_space": true,
+    "transform_tolerance": 0.3,
+    "trinary_costmap": true,
+    "unknown_cost_value": 255,
+    "update_frequency": 1.0,
+    "use_maximum": false,
+    "use_sim_time": false,
+    "width": 5
+  },
+  "nodes": [
+    "gpl_benchmark",
+    "robot_state_publisher",
+    "ros_gz_bridge",
+    "static_transform_publisher_ebWb37AmtRdg9Yi2",
+    "map_server",
+    "planner_server",
+    "global_costmap",
+    "transform_listener_impl_643ebcf967c0",
+    "lifecycle_manager_global_planning",
+    "planning_goal"
+  ],
+  "domain": 75,
+  "partition": "gpl_8f136ec9a0194ca4a45776fb5266e882",
+  "scans": 105,
+  "scans_during_requests": 100,
+  "clock_start": 0.42,
+  "clock_end": 10.479,
+  "odom_samples": 387,
+  "max_odom_distance_m": 1.3445570865599125e-12,
+  "grids": [
+    "43d103711d65e2c9875ab8855554d09e557fe722ddf7fe05f25db9eb6f7f4ae8",
+    "43d103711d65e2c9875ab8855554d09e557fe722ddf7fe05f25db9eb6f7f4ae8",
+    "7a515bf00b15141fed6c55b438e09c6aa5bf014e3ae2cc10c6635a1881f5cc71",
+    "7a515bf00b15141fed6c55b438e09c6aa5bf014e3ae2cc10c6635a1881f5cc71",
+    "ca94a33feba497fe3c7a5b468ae8999f3101742dd08e30f383c50430523fbdc6",
+    "ca94a33feba497fe3c7a5b468ae8999f3101742dd08e30f383c50430523fbdc6",
+    "ca94a33feba497fe3c7a5b468ae8999f3101742dd08e30f383c50430523fbdc6"
+  ],
+  "wall_duration_s": 16.10653984200053,
+  "footprint_radius_m": 0.2220360331117452
+}

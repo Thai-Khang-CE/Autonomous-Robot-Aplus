@@ -355,7 +355,7 @@
           <limit>
             <lower>-1.1500000000000001</lower>
             <upper>1.1500000000000001</upper>
-            <effort>20</effort>
+            <effort>4</effort>
             <velocity>0.3</velocity>
           </limit>
         </axis>
@@ -363,6 +363,7 @@
       <plugin filename="libobstacle_patrol.so" name="robot_aplus::ObstaclePatrol">
         <amplitude>1.1</amplitude>
         <period>36</period>
+        <contact_topic>/crossing_obstacle/contact</contact_topic>
       </plugin>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
         <publish_link_pose>true</publish_link_pose>
@@ -421,7 +422,7 @@
           <limit>
             <lower>-1.05</lower>
             <upper>1.05</upper>
-            <effort>20</effort>
+            <effort>4</effort>
             <velocity>0.3</velocity>
           </limit>
         </axis>
@@ -429,6 +430,7 @@
       <plugin filename="libobstacle_patrol.so" name="robot_aplus::ObstaclePatrol">
         <amplitude>1.0</amplitude>
         <period>44</period>
+        <contact_topic>/patrol_obstacle/contact</contact_topic>
       </plugin>
       <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
         <publish_link_pose>true</publish_link_pose>

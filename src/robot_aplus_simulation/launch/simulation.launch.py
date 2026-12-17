@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import xacro
+import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
@@ -125,6 +126,13 @@ def start(context):
         )
     isolated_scan = LaunchConfiguration('isolated_scan_bridge').perform(context) == 'true'
     isolated_command = LaunchConfiguration('isolated_command_bridge').perform(context) == 'true'
+    observations_only = LaunchConfiguration('observations_only').perform(context) == 'true'
+    lpc_profile = LaunchConfiguration('simulation_profile').perform(context) == 'lpc'
+    if observations_only and (isolated_scan or isolated_command):
+        raise ValueError('observations_only is incompatible with isolated Stage C bridges')
+    if lpc_profile and (world == 'motion_safety_fixture' or navigation_qualification
+                        or benchmark_navigation or isolated_scan or isolated_command):
+        raise ValueError('the LPC profile is incompatible with Stage C and motion qualification')
     source_stamps_enabled = 'ROBOT_APLUS_SOURCE_DEADLINE_NS' in os.environ
     if source_stamps_enabled and not (benchmark_navigation and isolated_command):
         raise ValueError('stamped final commands require isolated benchmark-mode verification')
@@ -148,8 +156,9 @@ def start(context):
         benchmark_navigation=benchmark_navigation,
         is_generated_world=is_generated_world,
     )
+    description_file = 'lpc_simulation.urdf.xacro' if lpc_profile else 'simulation.urdf.xacro'
     description = xacro.process_file(
-        str(share / 'urdf/simulation.urdf.xacro'),
+        str(share / 'urdf' / description_file),
         mappings={
             'motion_qualification': 'true' if world == 'motion_safety_fixture' else 'false',
             'navigation_qualification': 'true' if navigation_qualification else 'false',
@@ -177,12 +186,24 @@ def start(context):
     )
     env['GZ_SIM_SYSTEM_PLUGIN_PATH'] = plugin_path +\
         os.pathsep + env.get('GZ_SIM_SYSTEM_PLUGIN_PATH', '')
+    bridge_params = {'use_sim_time': True}
+    bridge_args = []
+    bridge_remappings = []
+    if observations_only:
+        routes = yaml.safe_load((share / 'config' / feedback_config).read_text())
+        for route in routes:
+            if route['direction'] == 'GZ_TO_ROS':
+                topic = route['gz_topic_name']
+                bridge_args.append(f"{topic}@{route['ros_type_name']}[{route['gz_type_name']}")
+                bridge_remappings.append((topic, route['ros_topic_name']))
+    else:
+        bridge_params['config_file'] = str(share / 'config' / feedback_config)
     actions = [
         ExecuteProcess(cmd=args, output='screen', env=env),
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[{'robot_description': description, 'use_sim_time': True}], output='screen'),
         Node(package='ros_gz_bridge', executable='parameter_bridge',
-             parameters=[{'config_file': str(share / 'config' / feedback_config), 'use_sim_time': True}],
+             arguments=bridge_args, remappings=bridge_remappings, parameters=[bridge_params],
              output='screen'),
     ]
     if isolated_command:
@@ -227,6 +248,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='aplus_indoor_world'),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('simulation_profile', default_value='stage_c', choices=['stage_c', 'lpc']),
+        DeclareLaunchArgument('observations_only', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('rendering_backend', default_value='auto', choices=['auto', 'wsl_d3d12']),
         DeclareLaunchArgument('wsl_renderer_adapter', default_value='Intel'),
         DeclareLaunchArgument('software_render_threads', default_value='0', choices=['0', '2']),

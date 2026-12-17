@@ -1,0 +1,47 @@
+plugin: dwb_core::DWBLocalPlanner
+# Turn into the path before driving. Only FollowPath is forward-only.
+min_vel_x: 0.0
+max_vel_x: 0.25
+min_vel_y: 0.0
+max_vel_y: 0.0
+max_vel_theta: 0.70
+# Avoid near-stationary samples at sharp changes of heading.
+min_speed_xy: 0.02
+max_speed_xy: 0.25
+min_speed_theta: 0.14
+acc_lim_x: 0.25
+decel_lim_x: -0.45
+acc_lim_y: 0.0
+decel_lim_y: 0.0
+acc_lim_theta: 0.8
+decel_lim_theta: -0.8
+vx_samples: 12
+vy_samples: 1
+# Keep an odd number of yaw samples for symmetric turns.
+vtheta_samples: 23
+# At 0.25 m/s the nominal rollout covers up to 0.350 m.
+sim_time: 1.4
+linear_granularity: 0.05
+angular_granularity: 0.025
+transform_tolerance: 0.2
+# Keep RotateToGoal in sync with general_goal_checker.
+xy_goal_tolerance: 0.05
+trans_stopped_velocity: 0.02
+stateful: true
+critics: [RotateToGoal, Oscillation, BaseObstacle, ObstacleFootprint, GoalAlign, PathAlign, PathDist, GoalDist]
+# Keep a turn direction through small yaw reversals on paths behind the robot.
+Oscillation.oscillation_reset_angle: 0.8
+BaseObstacle.scale: 0.02
+# Check the polygon at turns while retaining the center cost from inflation.
+ObstacleFootprint.scale: 0.01
+# Critic scales weight competing costs; they are not error limits in metres.
+PathAlign.scale: 32.0
+PathAlign.forward_point_distance: 0.25
+# Balance path tracking with progress through bends.
+GoalAlign.scale: 14.0
+GoalAlign.forward_point_distance: 0.325
+PathDist.scale: 40.0
+GoalDist.scale: 28.0
+RotateToGoal.scale: 32.0
+RotateToGoal.slowing_factor: 5.0
+RotateToGoal.lookahead_time: -1.0

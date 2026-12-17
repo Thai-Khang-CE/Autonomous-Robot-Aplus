@@ -1,0 +1,26 @@
+indoor_validation_02 ready 5 (1538.018409794, 1797070151, 360) 2 100
+indoor_validation_02 done 600 3 20.5
+narrow_validation_02 ready 24 (1560.874614441, 1797070175, 360) 2 100
+narrow_validation_02 done 600 2 20.3
+open_validation_02 ready 26 (1582.115785987, 1797070196, 360) 2 100
+open_validation_02 done 600 2 21.5
+indoor_held_out_test_02 ready 8 (1602.915085232, 1797070217, 360) 2 100
+indoor_held_out_test_02 done 600 4 21.4
+indoor_held_out_test_05 ready 9 (1624.189586829, 1797070239, 360) 2 100
+indoor_held_out_test_05 done 600 2 20.2
+indoor_held_out_test_08 ready 18 (1647.284600773, 1797070263, 360) 2 100
+indoor_held_out_test_08 done 600 2 23.9
+narrow_held_out_test_01 ready 7 (1671.398852488, 1797070287, 360) 2 100
+narrow_held_out_test_01 done 600 1 22.7
+narrow_held_out_test_04 ready 5 (1695.561177495, 1797070311, 360) 2 100
+narrow_held_out_test_04 done 600 1 20.8
+narrow_held_out_test_07 ready 5 (1717.327214205, 1797070334, 360) 2 100
+narrow_held_out_test_07 done 600 4 24.4
+open_held_out_test_00 ready 5 (1742.366751, 1797070359, 360) 2 100
+open_held_out_test_00 done 600 2 20.9
+open_held_out_test_03 ready 5 (1764.534516585, 1797070381, 360) 2 100
+open_held_out_test_03 done 600 1 20.3
+open_held_out_test_06 ready 5 (1786.523540223, 1797070403, 360) 2 100
+open_held_out_test_06 done 600 1 20.9
+open_held_out_test_09 ready 6 (1807.570321933, 1797070424, 360) 2 100
+open_held_out_test_09 done 600 1 19.4
