@@ -1,0 +1,13 @@
+family,controller,trials,success,success_pct,strict,collision,timeout,stuck,aborted,pose_error,unsettled
+all,dwb,280,278,99.28571428571429,121,0,1,1,0,0,0
+all,mppi,280,278,99.28571428571429,264,0,0,2,0,0,0
+all,rpp,280,280,100.0,117,0,0,0,0,0,0
+indoor,dwb,80,80,100.0,35,0,0,0,0,0,0
+indoor,mppi,80,79,98.75,76,0,0,1,0,0,0
+indoor,rpp,80,80,100.0,34,0,0,0,0,0,0
+narrow,dwb,100,99,99.0,42,0,0,1,0,0,0
+narrow,mppi,100,99,99.0,93,0,0,1,0,0,0
+narrow,rpp,100,100,100.0,44,0,0,0,0,0,0
+open,dwb,100,99,99.0,44,0,1,0,0,0,0
+open,mppi,100,100,100.0,95,0,0,0,0,0,0
+open,rpp,100,100,100.0,39,0,0,0,0,0,0
