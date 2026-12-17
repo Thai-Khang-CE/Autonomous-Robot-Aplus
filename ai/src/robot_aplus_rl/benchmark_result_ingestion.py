@@ -235,6 +235,72 @@ def _configuration_reference_matches(workspace_root: Path, reference: object, ex
             and actual.is_file() and actual == target)
 
 
+
+def _validate_current_plan_amcl_runtime(
+    result_document: dict[str, Any], plan: dict[str, Any], workspace_root: Path,
+) -> None:
+    """Bind current held-out PPO/SAC evidence to the actual patched AMCL mapping."""
+    requirements_ref = plan.get("config_paths", {}).get("lifecycle_requirements")
+    expected_identity = plan.get("amcl_runtime")
+    if not isinstance(requirements_ref, str) or not isinstance(expected_identity, dict):
+        raise IngestionError("frozen plan lacks its pinned AMCL runtime identity")
+    requirements_path = Path(requirements_ref).resolve()
+    if not requirements_path.is_relative_to(workspace_root.resolve()):
+        raise IngestionError("frozen AMCL runtime requirements escape the workspace")
+    try:
+        from robot_aplus_rl.nav2_runtime_dependencies import verify_amcl_overlay_manifest
+        current_identity = verify_amcl_overlay_manifest(requirements_path)
+    except (OSError, ValueError) as exc:
+        raise IngestionError(f"frozen AMCL runtime pin is invalid: {exc}") from exc
+    if current_identity != expected_identity:
+        raise IngestionError("AMCL source, patch, manifest, or library changed after plan freeze")
+    nav2_runtime = result_document.get("nav2_runtime")
+    if not isinstance(nav2_runtime, dict):
+        raise IngestionError("current policy episode lacks AMCL runtime provenance")
+    if nav2_runtime.get("amcl_overlay_identity") != expected_identity:
+        raise IngestionError("episode AMCL overlay identity differs from the frozen plan")
+    loaded = nav2_runtime.get("amcl_loaded_library")
+    if (not isinstance(loaded, dict) or loaded.get("result") != "PASS"
+            or loaded.get("mapped_library") != expected_identity.get("library_path")
+            or loaded.get("sha256") != expected_identity.get("library_sha256")
+            or loaded.get("verification") != "live_process_group_proc_maps"
+            or type(loaded.get("pid")) is not int or loaded["pid"] <= 0
+            or type(loaded.get("process_group_id")) is not int
+            or loaded["process_group_id"] <= 0):
+        raise IngestionError("episode did not prove the pinned AMCL binary was loaded by its launch group")
+    mapped_path = Path(loaded["mapped_library"])
+    if not mapped_path.is_file() or sha256_file(mapped_path) != expected_identity["library_sha256"]:
+        raise IngestionError("loaded AMCL binary no longer matches the frozen library hash")
+
+
+def _manifest_protocol_reference_matches(
+    workspace_root: Path,
+    manifest_reference: object,
+    protocol_file: Path,
+    protocol: dict[str, Any],
+) -> bool:
+    if _configuration_reference_matches(workspace_root, manifest_reference, protocol_file):
+        return True
+
+    benchmark = protocol.get("benchmark")
+    if not isinstance(benchmark, dict):
+        return False
+    source_reference = benchmark.get("scenario_manifest_source_protocol")
+    source_sha256 = benchmark.get("scenario_manifest_source_protocol_sha256")
+    if (not isinstance(source_sha256, str) or len(source_sha256) != 64
+            or any(character not in "0123456789abcdef" for character in source_sha256)):
+        return False
+
+    root = workspace_root.resolve()
+    if not isinstance(source_reference, str) or not source_reference:
+        return False
+    source_path = root / source_reference
+    return (
+        _configuration_reference_matches(workspace_root, manifest_reference, source_path)
+        and source_path.is_file()
+        and sha256_file(source_path) == source_sha256
+    )
+
 def _load_frozen_config(
     workspace_root: Path,
     scenario_manifest_path: Path,
@@ -294,8 +360,12 @@ def _load_frozen_config(
         raise IngestionError("protocol does not reference the supplied policy manifest")
     if not _configuration_reference_matches(workspace_root, benchmark.get("runtime_contract"), contract_file):
         raise IngestionError("protocol does not reference the supplied runtime contract")
-    if not _configuration_reference_matches(workspace_root, manifest.get("protocol"), protocol_file):
-        raise IngestionError("scenario manifest does not reference the supplied protocol")
+    if not _manifest_protocol_reference_matches(
+        workspace_root, manifest.get("protocol"), protocol_file, protocol
+    ):
+        raise IngestionError(
+            "scenario manifest does not reference the supplied protocol or its pinned source protocol"
+        )
     if not _configuration_reference_matches(workspace_root, manifest.get("runtime_contract"), contract_file):
         raise IngestionError("scenario manifest does not reference the supplied runtime contract")
     if benchmark.get("scenario_manifest_sha256") != manifest_sha:
@@ -448,6 +518,56 @@ def _validate_grouped_timeline(
         previous_by_group[group] = value
 
 
+def _validate_tf_clock_pairs(
+    rows: list[dict[str, str]], clock_rows: list[dict[str, str]]
+) -> None:
+    """Validate TF-to-clock observations, allowing only pre-clock unmatched TF rows.
+
+    The observer records the latest received /clock value alongside each TF
+    message. A TF callback can arrive just before the first clock callback; in
+    that case both paired clock fields are intentionally blank. Missing pairs
+    after the clock stream has begun remain an evidence error.
+    """
+    if not clock_rows:
+        raise IngestionError("clock trace is empty while validating paired TF samples")
+    first_clock_receipt = _finite_csv(
+        clock_rows[0]["receipt_wall"], "clock.receipt_wall"
+    )
+    previous_clock_time: float | None = None
+    matched_pairs = 0
+    clock_stream_seen = False
+    for row in rows:
+        receipt = _finite_csv(row["receipt_wall"], "paired TF.receipt_wall")
+        paired_clock = row["clock_sim_time_s"].strip()
+        clock_delta = row["clock_minus_transform_s"].strip()
+        if not paired_clock:
+            if clock_delta:
+                raise IngestionError(
+                    "paired TF clock and clock-minus-transform fields must both be present"
+                )
+            if clock_stream_seen or receipt >= first_clock_receipt:
+                raise IngestionError(
+                    "paired TF clock sample is missing after the first /clock receipt"
+                )
+            continue
+        clock_stream_seen = True
+        clock_time = _finite_csv(paired_clock, "paired TF.clock_sim_time_s")
+        transform_time = _finite_csv(
+            row["transform_sim_time_s"], "paired TF.transform_sim_time_s"
+        )
+        delta = _finite_csv(clock_delta, "paired TF.clock_minus_transform_s")
+        if abs((clock_time - transform_time) - delta) > 1e-6:
+            raise IngestionError(
+                "paired TF clock-minus-transform value disagrees with its timestamps"
+            )
+        if previous_clock_time is not None and clock_time < previous_clock_time:
+            raise IngestionError("paired TF.clock_sim_time_s rewinds")
+        previous_clock_time = clock_time
+        matched_pairs += 1
+    if matched_pairs == 0:
+        raise IngestionError("paired TF trace has no TF-to-clock observations")
+
+
 def _validate_policy_evidence(
     run_dir: Path,
     result_boot: str,
@@ -463,8 +583,18 @@ def _validate_policy_evidence(
     if any(row.get("boot_id") != result_boot or row.get("pid") != worker_pid for row in trace):
         raise IngestionError("worker trace contains stale boot or process identity")
     trace_times = [_finite(row.get("monotonic_ns"), "worker monotonic_ns") for row in trace]
-    if any(right < left for left, right in zip(trace_times, trace_times[1:])):
-        raise IngestionError("worker trace monotonic_ns rewinds")
+    # The asynchronous trace queues records after taking the timestamp.
+    # A different producer can enqueue first while this thread is descheduled.
+    # Legacy traces without thread identity retain the global ordering check.
+    has_thread_ids = all(type(row.get("tid")) is int and row["tid"] > 0 for row in trace)
+    last_timestamp_by_thread = {}
+    for row, timestamp in zip(trace, trace_times, strict=True):
+        key = row["tid"] if has_thread_ids else worker_pid
+        if has_thread_ids and row.get("clock") != "CLOCK_MONOTONIC":
+            raise IngestionError("worker trace contains a different clock domain")
+        if timestamp < last_timestamp_by_thread.get(key, 0):
+            raise IngestionError("worker trace monotonic_ns rewinds")
+        last_timestamp_by_thread[key] = timestamp
 
     summary = _read_json(run_dir / "worker.jsonl.summary.json")
     if (summary.get("pid") != worker_pid or summary.get("boot_id") != result_boot
@@ -648,13 +778,17 @@ def _supervisor_action_metrics(
 
 
 def _nav2_parameter_reference(protocol: dict[str, Any]) -> str | None:
-    """Read the same parameter reference for navigation and localization-only runs."""
+    """Read the frozen Nav2 or localization-only parameter reference."""
     benchmark = protocol.get("benchmark", {})
     reference = benchmark.get("nav2_params")
     if reference is None:
         reference = benchmark.get("nav2_params_candidate")
     if reference is None:
         reference = protocol.get("nav2_params_candidate")
+    if reference is None:
+        reference = benchmark.get("localization_params")
+    if reference is None:
+        reference = protocol.get("localization_params")
     return reference if isinstance(reference, str) else None
 
 
@@ -868,11 +1002,12 @@ def _validate_run(
         raise IngestionError("final command path must have one supervisor publisher and one bridge subscriber")
     publisher = publishers[0]
     bridge = bridge_subscribers[0]
+    command_type = publisher.get("type")
     if (publisher.get("node") != "command_safety_supervisor"
-            or publisher.get("type") != "geometry_msgs/msg/Twist"
+            or command_type not in {"geometry_msgs/msg/Twist", "geometry_msgs/msg/TwistStamped"}
             or publisher.get("gid") != owner.get("gid")
             or bridge.get("node") != "qualification_command_bridge"
-            or bridge.get("type") != "geometry_msgs/msg/Twist"
+            or bridge.get("type") != command_type
             or owner.get("pid") != identity.get("pid")
             or owner.get("start_ticks") != identity.get("start_ticks")
             or owner.get("gid") != identity.get("gid")
@@ -1031,9 +1166,9 @@ def _validate_run(
         "paired TF",
         ("parent_frame", "child_frame"),
     )
-    _validate_timeline(tf_pair_rows, "clock_sim_time_s", "paired TF")
     _validate_timeline(clock_rows, "receipt_wall", "clock")
     _validate_timeline(clock_rows, "simulation_time_s", "clock")
+    _validate_tf_clock_pairs(tf_pair_rows, clock_rows)
     _validate_timeline(readiness_rows, "monotonic_wall_s", "readiness")
     _validate_timeline(watchdog_status_rows, "receipt_wall", "watchdog status")
     configured_scan_rate = _finite(result.get("qualification_scan_hz"),
@@ -1255,7 +1390,7 @@ def _validate_run(
     episode_goal_hold = _finite(episode.get("goal_hold_sim_s"), "episode goal hold")
     if abs(trajectory_goal_distance - episode_goal_distance) > .01:
         raise IngestionError("terminal goal distance disagrees between trajectory and result")
-    if abs(trajectory_goal_hold - episode_goal_hold) > .02:
+    if outcome == "success" and abs(trajectory_goal_hold - episode_goal_hold) > .02:
         raise IngestionError("terminal goal hold disagrees between trajectory and result")
     trajectory_start_sim = _finite_csv(episode_rows[0]["simulation_time_s"],
                                        "trajectory start simulation time")
@@ -1520,6 +1655,10 @@ def ingest_navigation_runs(
             if result_plan_sha == benchmark_plan["plan_sha256"]:
                 if adoption is not None:
                     raise IngestionError("adopted schedule entry cannot accept a second execution result")
+                if (scheduled.get("method") in {"ppo", "sac"} or benchmark_plan.get("methods") == ["nav2", "sac"]) and benchmark_plan.get("amcl_runtime"):
+                    _validate_current_plan_amcl_runtime(
+                        result_document, benchmark_plan, workspace_root
+                    )
                 runtime = result_document.get("nav2_runtime")
                 transport = result_document.get("policy_dds_transport")
                 transport_hash = (transport["profile_sha256"]
@@ -1530,6 +1669,7 @@ def ingest_navigation_runs(
                 try:
                     validate_policy_runtime_profile(benchmark_plan, scheduled["method"], {
                         "dds_profile_sha256": transport_hash,
+                        "command_source_deadline_ns": result_document.get("command_source_deadline_ns"),
                         "nav2_composed": runtime.get("use_composition") if isinstance(runtime, dict) else None,
                         "software_render_threads": result_document.get("software_render_threads"),
                         "policy_goal_approach_tolerance_m": result_document.get("policy_goal_approach_tolerance_m"),

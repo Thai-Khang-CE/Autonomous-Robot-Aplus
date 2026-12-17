@@ -19,7 +19,7 @@ from std_srvs.srv import Trigger
 import rclpy
 from rclpy.signals import SignalHandlerOptions
 from robot_aplus_rl.ros_shutdown import spin_until_stopped
-from robot_aplus_rl.command_trace import trace_close, trace_event
+from robot_aplus_rl.command_trace import trace_close, trace_event, trace_visibility_barrier
 from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 
@@ -215,7 +215,11 @@ class PolicyWorkerNode(Node):
             identity = {**process_identity(os.getpid()), "gid": publisher_gid(self._publisher)}
             with open(identity_path, "x", encoding="utf-8") as file:
                 json.dump(identity, file)
+        self._last_policy_tick = None
         self.create_service(Trigger, "/policy_worker/input_readiness", self._input_readiness)
+        self.create_service(
+            Trigger, "/policy_worker/trace_barrier", self._trace_barrier
+        )
         if self._defer_policy_input_session:
             self.create_service(
                 Trigger, "/policy_worker/activate_inputs", self._activate_inputs
@@ -255,6 +259,25 @@ class PolicyWorkerNode(Node):
             status["input_delivery"] = self._inputs.input_delivery_readiness()
         response.success = status["ready"] is True
         response.message = json.dumps(status, sort_keys=True)
+        return response
+
+    def _trace_barrier(self, _request, response):
+        latest_tick = self._last_policy_tick
+        if latest_tick is None:
+            response.success = False
+            response.message = json.dumps({
+                "queued": False, "reason": "no_policy_tick_available",
+            }, sort_keys=True)
+            return response
+        barrier_id = trace_visibility_barrier(
+            through_tick_started_monotonic_ns=latest_tick["tick_started_monotonic_ns"]
+        )
+        response.success = barrier_id is not None
+        response.message = json.dumps({
+            "queued": barrier_id is not None,
+            "barrier_id": barrier_id,
+            "latest_policy_tick": latest_tick,
+        }, sort_keys=True)
         return response
 
     def _activate_inputs(self, _request, response):
@@ -356,6 +379,13 @@ class PolicyWorkerNode(Node):
                     linear_x=velocity.linear, angular_z=velocity.angular,
                     frame_id=message.header.frame_id,
                     candidate_created_at=started_at / 1e9)
+        self._last_policy_tick = {
+            "tick_started_monotonic_ns": started_at,
+            "reason": reason,
+            "clock_epoch": feedback.clock_epoch,
+            "linear_x": velocity.linear,
+            "angular_z": velocity.angular,
+        }
         self._publisher.publish(message)
 
 

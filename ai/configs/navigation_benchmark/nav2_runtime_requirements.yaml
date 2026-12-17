@@ -1,3 +1,12 @@
 schema_version: 1
 lifecycle_library_sha256: 39b0542cdfa64494a324b8d3d572767cc3983fad1442da0c1df255c4cbfc16a5
 qualification_evidence: ai/evidence/nav2_stale_stamp_diagnosis_20261209/patched_lifecycle_domain230.log
+amcl_overlay:
+  source_repository: https://github.com/ros-navigation/navigation2.git
+  source_tag: 1.3.14
+  source_commit: 58e4019eb149ed4387938d9cd13f38659b86f754
+  patch_path: ai/scripts/patches/nav2_amcl_1.3.14_scan_order_guard.patch
+  patch_sha256: 03a61b4de817e1deecd60bf401409346ca1ae891ee878fdea9b982466f721a17
+  manifest_path: comparison/local/overlay_manifest.json
+  manifest_sha256: pending_local_path_binding
+  library_sha256: 334c8bb8d8ecba6b840e33b396485814d7b095a169c6b59e5fe514032517ebf4

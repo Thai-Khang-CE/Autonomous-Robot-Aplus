@@ -1,0 +1,206 @@
+diff --git a/nav2_amcl/CMakeLists.txt b/nav2_amcl/CMakeLists.txt
+index 3a5836a..4c501b4 100644
+--- a/nav2_amcl/CMakeLists.txt
++++ b/nav2_amcl/CMakeLists.txt
+@@ -9,6 +9,7 @@ find_package(rclcpp_components REQUIRED)
+ find_package(message_filters REQUIRED)
+ find_package(tf2_geometry_msgs REQUIRED)
+ find_package(geometry_msgs REQUIRED)
++find_package(builtin_interfaces REQUIRED)
+ find_package(nav_msgs REQUIRED)
+ find_package(sensor_msgs REQUIRED)
+ find_package(std_srvs REQUIRED)
+@@ -57,6 +58,7 @@ set(dependencies
+   message_filters
+   tf2_geometry_msgs
+   geometry_msgs
++  builtin_interfaces
+   nav_msgs
+   sensor_msgs
+   std_srvs
+@@ -100,6 +102,10 @@ install(DIRECTORY include/
+ )
+ 
+ if(BUILD_TESTING)
++  find_package(ament_cmake_gtest REQUIRED)
++  find_package(builtin_interfaces REQUIRED)
++  ament_add_gtest(test_laser_scan_stamp_guard test/test_laser_scan_stamp_guard.cpp)
++  ament_target_dependencies(test_laser_scan_stamp_guard builtin_interfaces)
+   find_package(ament_lint_auto REQUIRED)
+   # the following line skips the linter which checks for copyrights
+   set(ament_cmake_copyright_FOUND TRUE)
+diff --git a/nav2_amcl/include/nav2_amcl/amcl_node.hpp b/nav2_amcl/include/nav2_amcl/amcl_node.hpp
+index a25143d..e013ee7 100644
+--- a/nav2_amcl/include/nav2_amcl/amcl_node.hpp
++++ b/nav2_amcl/include/nav2_amcl/amcl_node.hpp
+@@ -31,6 +31,7 @@
+ #include "geometry_msgs/msg/pose_stamped.hpp"
+ #include "message_filters/subscriber.h"
+ #include "nav2_util/lifecycle_node.hpp"
++#include "nav2_amcl/laser_scan_stamp_guard.hpp"
+ #include "nav2_amcl/motion_model/motion_model.hpp"
+ #include "nav2_amcl/sensors/laser/laser.hpp"
+ #include "nav2_msgs/msg/particle.hpp"
+@@ -176,6 +177,7 @@ protected:
+   std::unique_ptr<message_filters::Subscriber<sensor_msgs::msg::LaserScan,
+     rclcpp_lifecycle::LifecycleNode>> laser_scan_sub_;
+   std::unique_ptr<tf2_ros::MessageFilter<sensor_msgs::msg::LaserScan>> laser_scan_filter_;
++  LaserScanStampGuard laser_scan_stamp_guard_;
+   message_filters::Connection laser_scan_connection_;
+ 
+   // Publishers and subscribers
+diff --git a/nav2_amcl/include/nav2_amcl/laser_scan_stamp_guard.hpp b/nav2_amcl/include/nav2_amcl/laser_scan_stamp_guard.hpp
+new file mode 100644
+index 0000000..76a6f05
+--- /dev/null
++++ b/nav2_amcl/include/nav2_amcl/laser_scan_stamp_guard.hpp
+@@ -0,0 +1,46 @@
++// Copyright (c) 2026 Robot Aplus contributors.
++// SPDX-License-Identifier: Apache-2.0
++#ifndef NAV2_AMCL__LASER_SCAN_STAMP_GUARD_HPP_
++#define NAV2_AMCL__LASER_SCAN_STAMP_GUARD_HPP_
++
++#include <builtin_interfaces/msg/time.hpp>
++
++namespace nav2_amcl
++{
++
++// Admits equal or increasing source stamps and rejects older queued scans.
++// It is reset only when AMCL initializes a new localization lifecycle.
++class LaserScanStampGuard
++{
++public:
++  bool accept(const builtin_interfaces::msg::Time & stamp) noexcept
++  {
++    if (has_last_ && (stamp.sec < last_stamp_.sec ||
++      (stamp.sec == last_stamp_.sec && stamp.nanosec < last_stamp_.nanosec)))
++    {
++      return false;
++    }
++    last_stamp_ = stamp;
++    has_last_ = true;
++    return true;
++  }
++
++  void reset() noexcept
++  {
++    last_stamp_ = builtin_interfaces::msg::Time{};
++    has_last_ = false;
++  }
++
++  const builtin_interfaces::msg::Time & last_stamp() const noexcept
++  {
++    return last_stamp_;
++  }
++
++private:
++  builtin_interfaces::msg::Time last_stamp_{};
++  bool has_last_{false};
++};
++
++}  // namespace nav2_amcl
++
++#endif  // NAV2_AMCL__LASER_SCAN_STAMP_GUARD_HPP_
+diff --git a/nav2_amcl/package.xml b/nav2_amcl/package.xml
+index fdd49d9..3322073 100644
+--- a/nav2_amcl/package.xml
++++ b/nav2_amcl/package.xml
+@@ -25,6 +25,7 @@
+   <depend>rclcpp</depend>
+   <depend>tf2_geometry_msgs</depend>
+   <depend>geometry_msgs</depend>
++  <depend>builtin_interfaces</depend>
+   <depend>message_filters</depend>
+   <depend>nav_msgs</depend>
+   <depend>sensor_msgs</depend>
+@@ -37,6 +38,7 @@
+   <depend>launch_testing</depend>
+   <depend>pluginlib</depend>
+   <test_depend>ament_lint_common</test_depend>
++  <test_depend>ament_cmake_gtest</test_depend>
+   <test_depend>ament_lint_auto</test_depend>
+ 
+   <export>
+diff --git a/nav2_amcl/src/amcl_node.cpp b/nav2_amcl/src/amcl_node.cpp
+index e9c29cc..432921f 100644
+--- a/nav2_amcl/src/amcl_node.cpp
++++ b/nav2_amcl/src/amcl_node.cpp
+@@ -650,6 +650,19 @@ AmclNode::laserReceived(sensor_msgs::msg::LaserScan::ConstSharedPtr laser_scan)
+     return;
+   }
+ 
++  // tf2::MessageFilter may release queued scans in an order different from
++  // their source timestamps. Reject an older scan before it can update AMCL
++  // state, refresh sensor freshness, or publish a rewinding map-to-odom TF.
++  if (!laser_scan_stamp_guard_.accept(laser_scan->header.stamp)) {
++    const auto & last_stamp = laser_scan_stamp_guard_.last_stamp();
++    RCLCPP_WARN(
++      get_logger(),
++      "Dropping out-of-order LaserScan stamp %d.%09u; last admitted stamp %d.%09u",
++      laser_scan->header.stamp.sec, laser_scan->header.stamp.nanosec,
++      last_stamp.sec, last_stamp.nanosec);
++    return;
++  }
++
+   std::string laser_scan_frame_id = nav2_util::strip_leading_slash(laser_scan->header.frame_id);
+   last_laser_received_ts_ = now();
+   int laser_index = -1;
+@@ -1655,6 +1668,7 @@ AmclNode::initLaserScan()
+ {
+   scan_error_count_ = 0;
+   last_laser_received_ts_ = rclcpp::Time(0);
++  laser_scan_stamp_guard_.reset();
+ }
+ 
+ }  // namespace nav2_amcl
+diff --git a/nav2_amcl/test/test_laser_scan_stamp_guard.cpp b/nav2_amcl/test/test_laser_scan_stamp_guard.cpp
+new file mode 100644
+index 0000000..25d1216
+--- /dev/null
++++ b/nav2_amcl/test/test_laser_scan_stamp_guard.cpp
+@@ -0,0 +1,45 @@
++#include <gtest/gtest.h>
++
++#include <array>
++#include <cstdint>
++
++#include "nav2_amcl/laser_scan_stamp_guard.hpp"
++
++namespace
++{
++builtin_interfaces::msg::Time stamp(int32_t sec, uint32_t nanosec)
++{
++  builtin_interfaces::msg::Time value;
++  value.sec = sec;
++  value.nanosec = nanosec;
++  return value;
++}
++}
++
++TEST(LaserScanStampGuard, RejectsTheReproducedDescendingQueueSuffix)
++{
++  nav2_amcl::LaserScanStampGuard guard;
++  const std::array<builtin_interfaces::msg::Time, 10> sequence{{
++    stamp(5, 67000000), stamp(5, 364000000), stamp(5, 331000000),
++    stamp(5, 298000000), stamp(5, 265000000), stamp(5, 232000000),
++    stamp(5, 199000000), stamp(5, 166000000), stamp(5, 133000000),
++    stamp(5, 100000000)}};
++  unsigned int accepted = 0;
++  unsigned int rejected = 0;
++  for (const auto & value : sequence) {
++    guard.accept(value) ? ++accepted : ++rejected;
++  }
++  EXPECT_EQ(accepted, 2U);
++  EXPECT_EQ(rejected, 8U);
++  EXPECT_TRUE(guard.accept(stamp(5, 365000000)));
++}
++
++TEST(LaserScanStampGuard, PreservesEqualStampsAndResetEpoch)
++{
++  nav2_amcl::LaserScanStampGuard guard;
++  EXPECT_TRUE(guard.accept(stamp(4, 100000000)));
++  EXPECT_TRUE(guard.accept(stamp(4, 100000000)));
++  EXPECT_FALSE(guard.accept(stamp(4, 99000000)));
++  guard.reset();
++  EXPECT_TRUE(guard.accept(stamp(1, 0)));
++}

@@ -10,8 +10,9 @@ import verify_navigation_safety as verifier
 
 
 PROFILE = {
+    "command_source_deadline_ns": 140_000_000,
     "nav2_composed": True,
-    "dds_profile_sha256": "a" * 64,
+    "dds_profile_sha256": "bc07a4424e3bcbf9283346e1344d8c93d40044a07d3cc86f52d206c3ff027abc",
     "software_render_threads": 2,
     "policy_goal_approach_tolerance_m": 0.15,
 }
@@ -38,7 +39,8 @@ def test_command_and_live_verifier_guard(tmp_path, monkeypatch, method, override
     plan = {
         "workspace_root": str(tmp_path),
         "_plan_path": str(tmp_path / "plan.json"),
-        "config_paths": {"scenario_manifest": str(manifest), "nav2_params": str(nav2)},
+        "config_paths": {"scenario_manifest": str(manifest), "localization_params": str(nav2)},
+        "methods": ["ppo", "sac"],
         "plan_sha256": "simulated-plan-identity",
         "policy_runtime_profile": PROFILE,
         "entries": [entry],
@@ -46,9 +48,15 @@ def test_command_and_live_verifier_guard(tmp_path, monkeypatch, method, override
     }
     output = tmp_path / "output"
     args = vars(verifier.build_parser().parse_args(_command(plan, entry, output)[2:]))
-    assert {key: args[key] for key in PROFILE if key != "dds_profile_sha256"} == {key: value for key, value in PROFILE.items() if key != "dds_profile_sha256"}
+    command_profile_keys = {"nav2_composed", "software_render_threads", "policy_goal_approach_tolerance_m"}
+    assert {key: args[key] for key in command_profile_keys} == {key: PROFILE[key] for key in command_profile_keys}
+    assert args["nav2_params"] == nav2
+    command = _command(plan, entry, output)
+    assert "--localization-params" in command
+    assert "--nav2-params" not in command
     monkeypatch.setattr(verifier, "load_benchmark_plan", lambda _: plan)
     monkeypatch.setattr(verifier, "validate_plan_current", lambda *_: None)
+    monkeypatch.setenv("ROBOT_APLUS_SOURCE_DEADLINE_NS", "140000000")
 
     def stop_before_runtime(_):
         raise PassedGuard
@@ -70,9 +78,35 @@ def test_command_and_live_verifier_guard(tmp_path, monkeypatch, method, override
             policy_max_angular_radps=args["policy_max_angular_radps"],
             benchmark_navigation=True, navigation_episode=True,
             amcl_goal_assistance_enabled=True, nav2_params_file=nav2,
-            **{**{key: value for key, value in PROFILE.items() if key != "dds_profile_sha256"}, **override},
+            **{**{key: value for key, value in PROFILE.items()
+                  if key not in {"dds_profile_sha256", "command_source_deadline_ns"}}, **override},
         )
     assert not output.exists()
+
+
+def test_stamped_heldout_motion_is_limited_to_the_exact_qualified_c1_profile():
+    settings = dict(
+        plan={"methods": ["ppo", "sac"], "policy_runtime_profile": PROFILE},
+        method="ppo", benchmark_navigation=True, navigation_episode=True,
+        amcl_goal_assistance_enabled=True, nav2_composed=True,
+        retain_nav2_behavior_plugins=False, qualification_scan_hz=30,
+        software_render_threads=2, rendering_backend="auto",
+        policy_max_linear_mps=0.07, policy_max_angular_radps=0.15,
+        policy_goal_approach_tolerance_m=0.15,
+    )
+    assert verifier._is_qualified_stamped_policy_benchmark(**settings)
+    for change in (
+        {"method": "nav2"},
+        {"nav2_composed": False},
+        {"amcl_goal_assistance_enabled": False},
+        {"software_render_threads": 0},
+        {"policy_goal_approach_tolerance_m": 0.16},
+        {"policy_max_angular_radps": 0.14},
+        {"plan": {**settings["plan"], "policy_runtime_profile": {
+            **PROFILE, "command_source_deadline_ns": 150_000_000,
+        }}},
+    ):
+        assert not verifier._is_qualified_stamped_policy_benchmark(**{**settings, **change})
 
 
 def test_rehashed_plan_cannot_override_protocol_profile(tmp_path):
@@ -177,3 +211,68 @@ def test_exact_profile_validation_reaches_loader_before_output(tmp_path, monkeyp
         verifier.run(tmp_path / "manifest", "validation-case", output, **settings)
     assert checked_paths == [verifier.REPOSITORY_ROOT / plan_module.LIFECYCLE_REQUIREMENTS]
     assert not output.exists()
+
+
+@pytest.mark.parametrize("deadline", [0, -1, 300_000_000, True, "140000000"])
+def test_reject_invalid_frozen_command_source_deadline(deadline):
+    with pytest.raises(plan_module.BenchmarkPlanError, match="invalid frozen command source deadline"):
+        plan_module._policy_runtime_profile({
+            "methods": ["PPO", "SAC"],
+            "policy_runtime_profile": {**PROFILE, "command_source_deadline_ns": deadline},
+        })
+
+
+def test_frozen_command_source_deadline_requires_matching_result_setting():
+    profile = plan_module._policy_runtime_profile({
+        "methods": ["PPO", "SAC"],
+        "policy_runtime_profile": {**PROFILE, "command_source_deadline_ns": 140_000_000},
+    })
+    for method in ("ppo", "sac"):
+        plan_module.validate_policy_runtime_profile({"policy_runtime_profile": profile}, method, profile)
+        observed = {key: value for key, value in profile.items()
+                    if key != "command_source_deadline_ns"}
+        with pytest.raises(plan_module.BenchmarkPlanError, match="differ from the frozen profile"):
+            plan_module.validate_policy_runtime_profile({"policy_runtime_profile": profile}, method, observed)
+
+
+
+@pytest.mark.parametrize("mismatch", [None, "path", "sha256"])
+def test_live_watchdog_mapping_matches_frozen_plan(tmp_path, mismatch):
+    binary = tmp_path / "libcommand_watchdog.so"
+    binary.write_bytes(b"frozen watchdog")
+    frozen = {"path": str(binary), "sha256": plan_module.sha256_file(binary)}
+    loaded = {"mapped_library_path": str(binary), "mapped_library_sha256": frozen["sha256"]}
+
+    if mismatch == "path":
+        other = tmp_path / "alternate" / binary.name
+        other.parent.mkdir()
+        other.write_bytes(binary.read_bytes())
+        loaded["mapped_library_path"] = str(other)
+    elif mismatch == "sha256":
+        loaded["mapped_library_sha256"] = "0" * 64
+
+    if mismatch is None:
+        verifier.verify_frozen_watchdog_mapping(loaded, frozen)
+    else:
+        with pytest.raises(ValueError, match="loaded watchdog does not match"):
+            verifier.verify_frozen_watchdog_mapping(loaded, frozen)
+
+
+
+def test_stamped_command_bridge_checks_installed_config_bytes(tmp_path):
+    source = tmp_path / "src/robot_aplus_simulation/config/bridge_policy_stamped_command.yaml"
+    installed_share = tmp_path / "install/share/robot_aplus_simulation"
+    installed = installed_share / "config" / source.name
+    source.parent.mkdir(parents=True)
+    installed.parent.mkdir(parents=True)
+    source.write_bytes(b"reviewed stamped bridge")
+
+    with pytest.raises(ValueError, match="installed stamped command bridge differs"):
+        verifier.verify_stamped_command_bridge(installed_share, tmp_path)
+
+    installed.write_bytes(source.read_bytes())
+    assert verifier.verify_stamped_command_bridge(installed_share, tmp_path) == plan_module.sha256_file(source)
+
+    installed.write_bytes(b"stale installed bridge")
+    with pytest.raises(ValueError, match="installed stamped command bridge differs"):
+        verifier.verify_stamped_command_bridge(installed_share, tmp_path)

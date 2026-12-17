@@ -1,7 +1,8 @@
 import json
 
 from robot_aplus_rl.policy_trace import (
-    find_applied_nonzero_candidate, read_complete_policy_trace,
+    find_acknowledged_prearm_candidate, find_applied_nonzero_candidate,
+    read_complete_policy_trace,
     worker_policy_inference_state,
 )
 
@@ -278,3 +279,56 @@ def test_worker_inference_state_accepts_applied_tick_after_matching_invalidation
     state = worker_policy_inference_state(records, expected_epoch=1)
     assert state["state"] == "applied_current_epoch"
     assert state["hard_failure"] is False
+
+def _prearm_barrier(barrier_id="barrier-1", tick=12_000_000_000):
+    return {
+        "event": "trace_visibility_barrier",
+        "clock": "CLOCK_MONOTONIC",
+        "barrier_id": barrier_id,
+        "through_tick_started_monotonic_ns": tick,
+    }
+
+
+def test_prearm_candidate_requires_visible_fifo_barrier_and_finishes_before_deadline():
+    tick = 12_001_000_000
+    rows = [(12.0013, 12.001, 0.01, 0.0, tick)]
+    records = _current_epoch_records(tick) + [_prearm_barrier(tick=tick)]
+
+    result = find_acknowledged_prearm_candidate(
+        records, rows, barrier_id="barrier-1", acknowledged_tick=tick,
+        correlation_started_wall_s=12.0, correlation_deadline_wall_s=12.3,
+        snapshot_completed_wall_s=12.3, max_age_s=0.3, expected_epoch=0,
+    )
+
+    assert result is not None
+    assert result["tick_started_monotonic_ns"] == tick
+
+
+def test_prearm_candidate_rejects_missing_or_mismatched_barrier():
+    tick = 12_000_000_000
+    rows = [(12.0003, 12.0, 0.01, 0.0, tick)]
+    records = _current_epoch_records(tick)
+
+    assert find_acknowledged_prearm_candidate(
+        records, rows, barrier_id="barrier-1", acknowledged_tick=tick,
+        correlation_started_wall_s=11.9, correlation_deadline_wall_s=12.3,
+        snapshot_completed_wall_s=12.1, max_age_s=0.3, expected_epoch=0,
+    ) is None
+    assert find_acknowledged_prearm_candidate(
+        records + [_prearm_barrier(tick=tick + 1)], rows,
+        barrier_id="barrier-1", acknowledged_tick=tick,
+        correlation_started_wall_s=11.9, correlation_deadline_wall_s=12.3,
+        snapshot_completed_wall_s=12.1, max_age_s=0.3, expected_epoch=0,
+    ) is None
+
+
+def test_prearm_candidate_rejects_visibility_after_original_deadline():
+    tick = 12_000_000_000
+    rows = [(12.0003, 12.0, 0.01, 0.0, tick)]
+    records = _current_epoch_records(tick) + [_prearm_barrier(tick=tick)]
+
+    assert find_acknowledged_prearm_candidate(
+        records, rows, barrier_id="barrier-1", acknowledged_tick=tick,
+        correlation_started_wall_s=11.9, correlation_deadline_wall_s=12.3,
+        snapshot_completed_wall_s=12.300001, max_age_s=0.3, expected_epoch=0,
+    ) is None

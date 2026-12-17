@@ -9,7 +9,8 @@ from robot_aplus_rl.navigation_benchmark_plan import (
     BenchmarkPlanError, build_schedule_entries, load_benchmark_plan,
     validate_complete_coverage, validate_runtime_nav2_params, get_plan_entry,
     verify_supersedable_prelaunch_failure, _existing_heldout, _source_file_changes,
-    _heldout_protocol_counts, _validate_schedule_pairs, _validate_split_counts,
+    verify_supersedable_runtime_failure, _heldout_protocol_counts,
+    _validate_schedule_pairs, _validate_split_counts,
 )
 from robot_aplus_rl.navigation_benchmark_ledger import (
     LedgerError, append_attempt_event, pending_plan_entries, read_attempt_ledger,
@@ -103,6 +104,28 @@ def test_schedule_entry_ids_are_scoped_to_namespace_and_checkpoint_identity():
     }
     assert all(baseline_ids[key] != changed_ids[key] for key in baseline_ids)
 
+
+
+def test_schedule_entry_identity_can_be_reused_across_source_scoped_plan_ids():
+    from robot_aplus_rl.navigation_benchmark_plan import _same_schedule_entry_except_source_scoped_id
+
+    prior = {
+        "entry_id": "old-namespace-001-ppo-open-00",
+        "sequence": 1,
+        "scenario_id": "open-00",
+        "method": "ppo",
+        "checkpoint_sha256": "a" * 64,
+        "world_sha256": "b" * 64,
+    }
+    current = {**prior, "entry_id": "new-namespace-001-ppo-open-00"}
+
+    assert _same_schedule_entry_except_source_scoped_id(prior, current)
+    assert not _same_schedule_entry_except_source_scoped_id(
+        prior, {**current, "checkpoint_sha256": "c" * 64}
+    )
+    assert not _same_schedule_entry_except_source_scoped_id(
+        prior, {**current, "scenario_id": "indoor-00"}
+    )
 
 def test_legacy_plan_without_entry_identity_loads_and_preserves_lookup(tmp_path: Path):
     from robot_aplus_rl.navigation_benchmark_plan import digest
@@ -210,14 +233,25 @@ def test_incomplete_ledger_entry_cannot_be_retried(tmp_path:Path):
         pending_plan_entries(plan,read_attempt_ledger(path,plan["plan_sha256"]))
 
 
-def test_runtime_nav2_params_are_frozen_for_every_benchmark_method(tmp_path: Path):
-    expected = tmp_path / "frozen.yaml"
-    alternate = tmp_path / "alternate.yaml"
-    expected.write_text("frozen: true\\n", encoding="utf-8")
-    alternate.write_text("frozen: false\\n", encoding="utf-8")
+def test_runtime_policy_params_use_amcl_only_profile_without_nav2_controller_file(tmp_path: Path):
+    expected = tmp_path / "amcl.yaml"
+    alternate = tmp_path / "nav2.yaml"
+    expected.write_text("amcl: {}\n", encoding="utf-8")
+    alternate.write_text("controller_server: {}\n", encoding="utf-8")
+    plan = {"methods": ["ppo", "sac"], "config_paths": {"localization_params": str(expected)}}
+    validate_runtime_nav2_params(expected, plan)
+    with pytest.raises(BenchmarkPlanError, match="AMCL localization parameters"):
+        validate_runtime_nav2_params(alternate, plan)
+
+
+def test_common_benchmark_still_binds_full_nav2_parameters(tmp_path: Path):
+    expected = tmp_path / "nav2.yaml"
+    alternate = tmp_path / "other.yaml"
+    expected.write_text("frozen: true\n", encoding="utf-8")
+    alternate.write_text("frozen: false\n", encoding="utf-8")
     plan = {"config_paths": {"nav2_params": str(expected)}}
     validate_runtime_nav2_params(expected, plan)
-    with pytest.raises(BenchmarkPlanError, match="localization/Nav2 parameters"):
+    with pytest.raises(BenchmarkPlanError, match="Nav2 localization/controller parameters"):
         validate_runtime_nav2_params(alternate, plan)
 
 
@@ -275,8 +309,147 @@ def test_supersedable_prelaunch_failure_requires_verified_no_arm_and_no_motion(t
         verify_supersedable_prelaunch_failure(result_path,root)
 
 
+def test_supersedable_frozen_watchdog_path_rejection_is_exact_and_outcome_free(tmp_path: Path):
+    from robot_aplus_rl.navigation_benchmark_plan import digest, sha256_file
 
-def test_supersedable_launcher_import_failure_requires_frozen_prelaunch_evidence(tmp_path: Path):
+    root = tmp_path
+    plan_dir = root / "ai/evidence/prior_plan"
+    plan_dir.mkdir(parents=True)
+    frozen_plugin = root / "runtime/frozen/libcommand_watchdog.so"
+    loaded_plugin = root / "runtime/overlay/libcommand_watchdog.so"
+    frozen_plugin.parent.mkdir(parents=True)
+    loaded_plugin.parent.mkdir(parents=True)
+    frozen_plugin.write_bytes(b"same qualified watchdog binary")
+    loaded_plugin.write_bytes(frozen_plugin.read_bytes())
+    plugin_sha = sha256_file(frozen_plugin)
+    source_identity = {
+        "clock": "CLOCK_MONOTONIC", "boot_id": "boot-test", "captured_monotonic_ns": 100,
+        "capture_phase": "before_simulator_launch", "git_head": "a" * 40,
+        "source_files": [], "source_file_count": 0,
+    }
+    entry_id = "b" * 64 + "-008-sac-indoor-held_out_test-00-02"
+    entry = {
+        "entry_id": entry_id, "scenario_id": "indoor-held_out_test-00-02",
+        "method": "sac", "split": "held_out_test",
+    }
+    entries = [entry]
+    body = {
+        "entries": entries, "schedule_sha256": digest(entries),
+        "source_identity": source_identity,
+        "runtime_plugin": {"path": str(frozen_plugin.resolve()), "sha256": plugin_sha},
+    }
+    body["plan_sha256"] = digest(body)
+    plan_path = plan_dir / "benchmark_plan.json"
+    plan_path.write_text(json.dumps(body), encoding="utf-8")
+    run_dir = plan_dir / "attempts" / entry_id
+    run_dir.mkdir(parents=True)
+    log_dir = plan_dir / "launcher_logs"
+    log_dir.mkdir()
+    launcher_log = log_dir / f"{entry_id}.log"
+    launcher_log.write_text(
+        "ValueError: loaded watchdog does not match the frozen benchmark plugin\n",
+        encoding="utf-8",
+    )
+    result_path = run_dir / "result.json"
+    result_path.write_text(json.dumps({
+        "result": "FAIL", "scenario_id": entry["scenario_id"], "episode": None,
+        "phase": "stage_c_validation_world_navigation_episode",
+        "reason": "ValueError('loaded watchdog does not match the frozen benchmark plugin')",
+        "source_identity": source_identity,
+        "failure_event": {
+            "reason": "ValueError('loaded watchdog does not match the frozen benchmark plugin')",
+            "supervisor_armed": False, "downstream_armed": False,
+            "simulation_time_s": 1.2, "readiness_evaluation": {"failures": []},
+        },
+        "observer_counts": {
+            "clock": 20, "scan": 4, "odom": 4, "tf": 4, "watchdog": 4,
+            "ros_clock_publishers": 1, "nav2_commands": 0,
+            "nav2_command_rejections": 0, "freshness_failures": [],
+        },
+    }), encoding="utf-8")
+    headers = {
+        "policy_candidates.csv": "receipt_wall,created_monotonic_s,linear_x,angular_z,created_monotonic_ns\n",
+        "final_commands.csv": "receipt_wall,linear_x,angular_z\n",
+        "nav2_commands.csv": "receipt_monotonic_s,sequence,source_sim_ns,current_sim_s,linear_x,angular_z,decision,reason\n",
+        "episode_trajectory.csv": (
+            "receipt_monotonic_s,simulation_time_s,gt_x_m,gt_y_m,gt_yaw_rad,odom_linear_mps,"
+            "odom_angular_radps,goal_distance_m,goal_hold_sim_s,path_length_m,outcome,odom_row_index,"
+            "odom_receipt_monotonic_s,odom_simulation_time_s,odom_offset_sim_s,"
+            "odom_interval_is_stopped,odom_interval_sample_count,odom_coverage_sim_time_s\n"
+        ),
+    }
+    for name, header in headers.items():
+        (run_dir / name).write_text(header, encoding="utf-8")
+    (run_dir / "odometry_samples.csv").write_text(
+        "receipt_wall,odometry_sim_time_s,x,y,yaw,linear_mps,angular_radps\n"
+        "1.0,0.02,0,0,0,0,0\n1.1,0.04,0,0,0,0,0\n",
+        encoding="utf-8",
+    )
+    watchdog_path = run_dir / "watchdog.jsonl"
+    watchdog_path.write_text(
+        json.dumps({"event": "configure", "pid": 580, "state": "configured_pending"}) + "\n"
+        + json.dumps({"event": "qualification_mode", "pid": 580, "state": "benchmark_navigation"}) + "\n",
+        encoding="utf-8",
+    )
+    for name in ("simulation.cleanup.json", "worker.cleanup.json"):
+        (run_dir / name).write_text(json.dumps({"remaining_live_members": []}), encoding="utf-8")
+    loaded_path = run_dir / "loaded_plugin_identity.json"
+    loaded_path.write_text(json.dumps({
+        "mapped_library_path": str(loaded_plugin.resolve()),
+        "mapped_library_sha256": plugin_sha,
+        "expected_library_sha256": plugin_sha,
+        "ready_event": {
+            "pid": 580, "configured": True, "benchmark_navigation": True,
+            "motion_qualification": False, "navigation_qualification": False,
+        },
+        "process_identity": {"pid": 580, "argv": ["gz sim -r test.sdf"]},
+        "matching_maps_lines": [{"path": str(loaded_plugin.resolve())}],
+    }), encoding="utf-8")
+    ledger_path = plan_dir / "attempts.jsonl"
+    command = [
+        "python", "verify_navigation_safety.py", "--benchmark-plan", str(plan_path.resolve()),
+        "--benchmark-entry-id", entry_id, "--scenario-id", entry["scenario_id"],
+        "--algorithm", "sac",
+    ]
+    append_attempt_event(ledger_path, body["plan_sha256"], entry_id, "attempt_started", {
+        "command": command,
+    })
+    result_sha = sha256_file(result_path)
+    log_sha = sha256_file(launcher_log)
+    watchdog_sha = sha256_file(watchdog_path)
+    append_attempt_event(ledger_path, body["plan_sha256"], entry_id, "attempt_finished", {
+        "result_status": "FAIL", "runner_result_status": "FAIL", "reason": "runner_exit_1",
+        "runner_returncode": 1, "timed_out": False, "outcome": None,
+        "result_json_sha256": result_sha, "run_directory": str(run_dir.resolve()),
+        "launcher_log": str(launcher_log.resolve()), "launcher_log_sha256": log_sha,
+        "watchdog_expirations": 0, "watchdog_jsonl_sha256": watchdog_sha,
+    })
+
+    record = verify_supersedable_runtime_failure(result_path, root)
+    assert record["classification"] == "prearm_frozen_watchdog_path_mismatch_no_navigation_outcome"
+    assert record["plugin_sha256"] == plugin_sha
+    assert record["result_sha256"] == result_sha
+    assert record["watchdog_expirations"] == 0
+
+    loaded = json.loads(loaded_path.read_text(encoding="utf-8"))
+    loaded["mapped_library_sha256"] = "0" * 64
+    loaded_path.write_text(json.dumps(loaded), encoding="utf-8")
+    with pytest.raises(BenchmarkPlanError, match="frozen binary/path mismatch"):
+        verify_supersedable_runtime_failure(result_path, root)
+
+
+
+@pytest.mark.parametrize(
+    ("method", "method_flag", "command_method", "is_valid"),
+    [
+        ("nav2", "--navigation-method", "nav2", True),
+        ("sac", "--algorithm", "sac", True),
+        ("sac", "--algorithm", "ppo", False),
+    ],
+)
+def test_supersedable_launcher_import_failure_requires_frozen_prelaunch_evidence(
+    tmp_path: Path, method: str, method_flag: str, command_method: str, is_valid: bool,
+):
     import hashlib
     from robot_aplus_rl.navigation_benchmark_plan import digest
 
@@ -292,10 +465,113 @@ def test_supersedable_launcher_import_failure_requires_frozen_prelaunch_evidence
         "    pass\n"
     )
     source.write_text(source_text, encoding="utf-8")
+    entry_id = f"001-{method}-open-held_out_test-00-00"
+    checkpoint_sha = "1" * 64
     entry = {
-        "entry_id": "001-nav2-open-held_out_test-00-00",
+        "entry_id": entry_id,
         "scenario_id": "open-held_out_test-00-00",
-        "method": "nav2",
+        "method": method,
+        "split": "held_out_test",
+    }
+    body = {
+        "entries": [entry],
+        "schedule_sha256": digest([entry]),
+        "source_identity": {
+            "source_files": [{
+                "path": source.relative_to(root).as_posix(),
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            }],
+        },
+    }
+    if method != "nav2":
+        entry["checkpoint_sha256"] = checkpoint_sha
+        body["checkpoints"] = {
+            method: {"path": "/models/frozen.zip", "sha256": checkpoint_sha},
+        }
+        body["schedule_sha256"] = digest([entry])
+    body["plan_sha256"] = digest(body)
+    plan_path = plan_dir / "benchmark_plan.json"
+    plan_path.write_text(json.dumps(body), encoding="utf-8")
+    launcher_dir = plan_dir / "launcher_logs"
+    launcher_dir.mkdir()
+    launcher_log = launcher_dir / f"{entry_id}.log"
+    import_line = 2
+    launcher_log.write_text(
+        f'Traceback (most recent call last):\n'
+        f'  File "{source}", line {import_line}, in <module>\n'
+        f'    from gz.msgs10.boolean_pb2 import Boolean as GazeboBoolean\n'
+        f"ModuleNotFoundError: No module named 'gz'\n",
+        encoding="utf-8",
+    )
+    run_dir = plan_dir / "attempts" / entry_id
+    command = [
+        "/venv/bin/python", str(source),
+        "--output", str(run_dir.resolve()),
+        "--benchmark-plan", str(plan_path.resolve()),
+        "--scenario-id", entry["scenario_id"],
+        "--benchmark-entry-id", entry_id,
+        method_flag, command_method,
+    ]
+    if method != "nav2":
+        command.extend(["--checkpoint", "/models/frozen.zip", "--expected-sha256", checkpoint_sha])
+    ledger_path = plan_dir / "attempts.jsonl"
+    append_attempt_event(
+        ledger_path, body["plan_sha256"], entry_id,
+        "attempt_started", {"command": command},
+    )
+    append_attempt_event(
+        ledger_path, body["plan_sha256"], entry_id,
+        "attempt_finished", {
+            "result_status": "FAIL",
+            "reason": "runner_exit_1",
+            "runner_returncode": 1,
+            "timed_out": False,
+            "outcome": None,
+            "watchdog_expirations": None,
+            "result_json_sha256": None,
+            "elapsed_wall_s": 0.426,
+        },
+    )
+    if is_valid:
+        record = verify_supersedable_prelaunch_failure(launcher_log, root)
+        assert record["failure_kind"] == "prelaunch_import_failure"
+        assert record["classification"] == "prelaunch_environment_import_failure_no_sim_no_arm_no_motion"
+        assert record["method"] == method
+        assert record["attempt_finish_event_sha256"]
+    else:
+        with pytest.raises(BenchmarkPlanError, match="differs from the recorded frozen entry"):
+            verify_supersedable_prelaunch_failure(launcher_log, root)
+
+    launcher_log.write_text("incomplete traceback\n", encoding="utf-8")
+    with pytest.raises(BenchmarkPlanError, match="does not match a specifically verified prelaunch failure"):
+        verify_supersedable_prelaunch_failure(launcher_log, root)
+
+def test_supersedable_policy_package_import_failure_is_bound_to_frozen_command(tmp_path: Path):
+    import hashlib
+    from robot_aplus_rl.navigation_benchmark_ledger import append_attempt_event
+    from robot_aplus_rl.navigation_benchmark_plan import (
+        digest,
+        verify_supersedable_prelaunch_failure,
+    )
+
+    root = tmp_path
+    plan_dir = root / "ai/evidence/prior_plan"
+    plan_dir.mkdir(parents=True)
+    source = root / "ai/scripts/verify_navigation_safety.py"
+    source.parent.mkdir(parents=True)
+    source_text = (
+        "from __future__ import annotations\n"
+        "from robot_aplus_rl.command_owner_identity import (\n"
+        "    publisher_gid,\n"
+        ")\n"
+        "if __name__ == \"__main__\":\n"
+        "    pass\n"
+    )
+    source.write_text(source_text, encoding="utf-8")
+    entry = {
+        "entry_id": "008-sac-indoor-held_out_test-00-02",
+        "scenario_id": "indoor-held_out_test-00-02",
+        "method": "sac",
         "split": "held_out_test",
     }
     body = {
@@ -314,20 +590,21 @@ def test_supersedable_launcher_import_failure_requires_frozen_prelaunch_evidence
     launcher_dir = plan_dir / "launcher_logs"
     launcher_dir.mkdir()
     launcher_log = launcher_dir / f"{entry['entry_id']}.log"
-    line_number = 2
     launcher_log.write_text(
         f'Traceback (most recent call last):\n'
-        f'  File "{source}", line {line_number}, in <module>\n'
-        f'    from gz.msgs10.boolean_pb2 import Boolean as GazeboBoolean\n'
-        f"ModuleNotFoundError: No module named 'gz'\n",
+        f'  File "{source}", line 2, in <module>\n'
+        f'    from robot_aplus_rl.command_owner_identity import (\n'
+        f"ModuleNotFoundError: No module named 'robot_aplus_rl'\n",
         encoding="utf-8",
     )
     run_dir = plan_dir / "attempts" / entry["entry_id"]
+    run_dir.mkdir(parents=True)
     command = [
         "/venv/bin/python", str(source),
         "--output", str(run_dir.resolve()),
+        "--benchmark-plan", str(plan_path.resolve()),
         "--benchmark-entry-id", entry["entry_id"],
-        "--navigation-method", "nav2",
+        "--algorithm", "sac",
     ]
     ledger_path = plan_dir / "attempts.jsonl"
     append_attempt_event(
@@ -344,17 +621,219 @@ def test_supersedable_launcher_import_failure_requires_frozen_prelaunch_evidence
             "outcome": None,
             "watchdog_expirations": None,
             "result_json_sha256": None,
-            "elapsed_wall_s": 0.426,
+            "elapsed_wall_s": 1.13,
         },
     )
+
     record = verify_supersedable_prelaunch_failure(launcher_log, root)
-    assert record["failure_kind"] == "prelaunch_import_failure"
+    assert record["failure_kind"] == "prelaunch_policy_import_failure"
     assert record["classification"] == "prelaunch_environment_import_failure_no_sim_no_arm_no_motion"
+    assert record["method"] == "sac"
     assert record["attempt_finish_event_sha256"]
 
-    launcher_log.write_text("incomplete traceback\n", encoding="utf-8")
-    with pytest.raises(BenchmarkPlanError, match="does not match a specifically verified prelaunch failure"):
+    (run_dir / "result.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(BenchmarkPlanError, match="runtime evidence"):
         verify_supersedable_prelaunch_failure(launcher_log, root)
+
+
+def test_supersedable_stamped_bridge_prelaunch_failure_is_exact_and_no_motion(tmp_path: Path):
+    import hashlib
+    from robot_aplus_rl.navigation_benchmark_ledger import append_attempt_event
+    from robot_aplus_rl.navigation_benchmark_plan import (
+        digest,
+        verify_supersedable_prelaunch_failure,
+    )
+
+    root = tmp_path
+    plan_dir = root / "ai/evidence/prior_plan"
+    plan_dir.mkdir(parents=True)
+    source = root / "ai/scripts/verify_navigation_safety.py"
+    source.parent.mkdir(parents=True)
+    source.write_text(
+        "def verify_stamped_command_bridge(share, root):\n"
+        '    raise ValueError("installed stamped command bridge differs from the source configuration")\n'
+        "def run():\n"
+        '    "sha256": verify_stamped_command_bridge(share, REPOSITORY_ROOT),\n'
+        "    command = [\n"
+        '        "ros2", "launch", "robot_aplus_simulation",\n'
+        "    ]\n"
+        'if __name__ == "__main__":\n'
+        "    run()\n",
+        encoding="utf-8",
+    )
+    bridge = root / "src/robot_aplus_simulation/config/bridge_policy_stamped_command.yaml"
+    bridge.parent.mkdir(parents=True)
+    bridge.write_text("- ros_topic_name: /cmd_vel\n", encoding="utf-8")
+    source_identity = {
+        "capture_phase": "before_simulator_launch",
+        "source_files": [
+            {"path": source.relative_to(root).as_posix(),
+             "sha256": hashlib.sha256(source.read_bytes()).hexdigest()},
+            {"path": bridge.relative_to(root).as_posix(),
+             "sha256": hashlib.sha256(bridge.read_bytes()).hexdigest()},
+        ],
+    }
+    entry = {
+        "entry_id": "008-sac-indoor-held_out_test-00-02",
+        "scenario_id": "indoor-held_out_test-00-02",
+        "method": "sac",
+        "split": "held_out_test",
+        "checkpoint_sha256": "a" * 64,
+    }
+    body = {
+        "entries": [entry],
+        "schedule_sha256": digest([entry]),
+        "source_identity": source_identity,
+    }
+    body["plan_sha256"] = digest(body)
+    plan_path = plan_dir / "benchmark_plan.json"
+    plan_path.write_text(json.dumps(body), encoding="utf-8")
+    launcher_dir = plan_dir / "launcher_logs"
+    launcher_dir.mkdir()
+    run_dir = plan_dir / "attempts" / entry["entry_id"]
+    run_dir.mkdir(parents=True)
+    (run_dir / "source_identity.json").write_text(
+        json.dumps({**source_identity, "captured_monotonic_ns": 123}), encoding="utf-8"
+    )
+    call_line = next(i for i, line in enumerate(source.read_text().splitlines(), 1)
+                     if '"sha256": verify_stamped_command_bridge' in line)
+    guard_line = next(i for i, line in enumerate(source.read_text().splitlines(), 1)
+                      if "installed stamped command bridge differs" in line)
+    launcher_log = launcher_dir / f"{entry['entry_id']}.log"
+    launcher_log.write_text(
+        "Traceback (most recent call last):\n"
+        f'  File "{source}", line {call_line}, in run\n'
+        f'  File "{source}", line {guard_line}, in verify_stamped_command_bridge\n'
+        'ValueError: installed stamped command bridge differs from the source configuration\n',
+        encoding="utf-8",
+    )
+    command = [
+        "/venv/bin/python", str(source),
+        "--output", str(run_dir.resolve()),
+        "--benchmark-plan", str(plan_path.resolve()),
+        "--benchmark-entry-id", entry["entry_id"],
+        "--algorithm", "sac",
+        "--expected-sha256", entry["checkpoint_sha256"],
+    ]
+    ledger_path = plan_dir / "attempts.jsonl"
+    append_attempt_event(ledger_path, body["plan_sha256"], entry["entry_id"],
+                         "attempt_started", {"command": command})
+    append_attempt_event(ledger_path, body["plan_sha256"], entry["entry_id"],
+                         "attempt_finished", {
+                             "result_status": "FAIL", "reason": "runner_exit_1",
+                             "runner_returncode": 1, "timed_out": False,
+                             "outcome": None, "watchdog_expirations": None,
+                             "result_json_sha256": None, "elapsed_wall_s": 4.39,
+                         })
+
+    record = verify_supersedable_prelaunch_failure(launcher_log, root)
+    assert record["failure_kind"] == "prelaunch_stamped_bridge_configuration_failure"
+    assert record["classification"] == (
+        "prelaunch_stamped_bridge_configuration_mismatch_no_sim_no_arm_no_motion"
+    )
+    assert record["bridge_config_source_sha256"] == hashlib.sha256(bridge.read_bytes()).hexdigest()
+    assert record["source_identity_sha256"] == hashlib.sha256(
+        (run_dir / "source_identity.json").read_bytes()
+    ).hexdigest()
+
+    (run_dir / "watchdog.jsonl").write_text("unexpected runtime evidence\n", encoding="utf-8")
+    with pytest.raises(BenchmarkPlanError, match="unexpected runtime evidence"):
+        verify_supersedable_prelaunch_failure(launcher_log, root)
+
+
+def test_supersedable_worker_python_import_failure_requires_exact_no_motion_evidence(tmp_path: Path):
+    from robot_aplus_rl.navigation_benchmark_ledger import append_attempt_event
+    from robot_aplus_rl.navigation_benchmark_plan import digest
+
+    root = tmp_path
+    plan_dir = root / "ai/evidence/prior_worker_failure"
+    plan_dir.mkdir(parents=True)
+    launcher_dir = plan_dir / "launcher_logs"
+    launcher_dir.mkdir()
+    entry_id = "008-sac-indoor-held_out_test-00-02"
+    run_dir = plan_dir / "attempts" / entry_id
+    run_dir.mkdir(parents=True)
+    entry = {
+        "entry_id": entry_id,
+        "scenario_id": "indoor-held_out_test-00-02",
+        "method": "sac",
+        "split": "held_out_test",
+        "checkpoint_sha256": "a" * 64,
+    }
+    source_identity = {"capture_phase": "before_simulator_launch", "source_files": []}
+    checkpoint_path = "/models/sac/final_model.zip"
+    body = {
+        "entries": [entry],
+        "schedule_sha256": digest([entry]),
+        "source_identity": source_identity,
+        "checkpoints": {"sac": {"path": checkpoint_path, "sha256": "a" * 64}},
+    }
+    body["plan_sha256"] = digest(body)
+    plan_path = plan_dir / "benchmark_plan.json"
+    plan_path.write_text(json.dumps(body), encoding="utf-8")
+    result = {
+        "result": "FAIL",
+        "scenario_id": entry["scenario_id"],
+        "phase": "stage_c_validation_world_navigation_episode",
+        "reason": "RuntimeError('policy worker exited during pre-load (1)')",
+        "source_identity": {**source_identity, "captured_monotonic_ns": 22},
+        "failure_event": {
+            "reason": "RuntimeError('policy worker exited during pre-load (1)')",
+            "supervisor_armed": False,
+            "downstream_armed": False,
+            "simulation_time_s": None,
+            "readiness_evaluation": None,
+            "policy_prearm_gate_checks": [],
+        },
+        "observer_counts": {
+            "clock": 0, "scan": 0, "odom": 0, "tf": 0, "watchdog": 0,
+            "ros_clock_publishers": 0,
+        },
+        "final_command_count": 0,
+        "nonzero_final_command_count": 0,
+        "nonzero_final_commands_after_stop": 0,
+    }
+    result_path = run_dir / "result.json"
+    result_path.write_text(json.dumps(result), encoding="utf-8")
+    (run_dir / "worker.jsonl").write_text("", encoding="utf-8")
+    (run_dir / "final_commands.csv").write_text("wall_s,linear_x,angular_z\n", encoding="utf-8")
+    (run_dir / "worker.log").write_text(
+        "/home/researcher/robot_aplus_env/ai-venv/lib/python3.12/site-packages/torch/jit/_script.py\n"
+        "ImportError: cannot import name 'Format' from 'typing_extensions' "
+        "(/usr/lib/python3/dist-packages/typing_extensions.py)\n",
+        encoding="utf-8",
+    )
+    launcher_log = launcher_dir / f"{entry_id}.log"
+    launcher_log.write_text("policy worker exited during pre-load (1)\n", encoding="utf-8")
+    command = [
+        "/venv/bin/python", "verify_navigation_safety.py",
+        "--benchmark-plan", str(plan_path.resolve()),
+        "--benchmark-entry-id", entry_id,
+        "--algorithm", "sac", "--checkpoint", checkpoint_path,
+        "--expected-sha256", "a" * 64,
+    ]
+    ledger_path = plan_dir / "attempts.jsonl"
+    append_attempt_event(ledger_path, body["plan_sha256"], entry_id,
+                         "attempt_started", {"command": command})
+    append_attempt_event(ledger_path, body["plan_sha256"], entry_id,
+                         "attempt_finished", {
+                             "result_status": "FAIL", "reason": "runner_exit_1",
+                             "runner_returncode": 1, "timed_out": False,
+                             "outcome": None, "watchdog_expirations": None,
+                             "result_json_sha256": hashlib.sha256(result_path.read_bytes()).hexdigest(),
+                             "launcher_log": str(launcher_log.resolve()),
+                         })
+
+    record = verify_supersedable_prelaunch_failure(result_path, root)
+    assert record["classification"] == (
+        "prelaunch_policy_worker_python_environment_failure_no_sim_no_arm_no_motion"
+    )
+    assert record["method"] == "sac"
+    assert record["result_sha256"] == hashlib.sha256(result_path.read_bytes()).hexdigest()
+
+    (run_dir / "watchdog.jsonl").write_text("", encoding="utf-8")
+    with pytest.raises(BenchmarkPlanError, match="simulator or armed-runtime evidence"):
+        verify_supersedable_prelaunch_failure(result_path, root)
 
 
 def test_supersedable_nav2_parameter_prelaunch_failure_is_bound_to_frozen_command(tmp_path: Path):
@@ -536,7 +1015,7 @@ def test_only_ingestion_governance_source_files_can_change_for_adoption():
                {"path":"ai/src/robot_aplus_rl/benchmark_result_ingestion.py","sha256":"b"},
                {"path":"ai/src/robot_aplus_rl/ros_command_supervisor.py","sha256":"c"},
            ]}
-    current={**prior,"source_files":[
+    current={**prior,"tracked_patch_sha256":"changed-tracked-patch","source_files":[
         {"path":"ai/scripts/ingest_navigation_results.py","sha256":"d"},
         {"path":"ai/src/robot_aplus_rl/benchmark_result_ingestion.py","sha256":"e"},
         {"path":"ai/src/robot_aplus_rl/ros_command_supervisor.py","sha256":"c"},
@@ -549,6 +1028,44 @@ def test_only_ingestion_governance_source_files_can_change_for_adoption():
     current["source_files"][2]["sha256"]="f"
     with pytest.raises(BenchmarkPlanError,match="allowlist"):
         _source_file_changes(prior,current)
+
+
+def test_same_source_adoption_ignores_only_capture_time():
+    previous = {
+        "git_head": "head",
+        "boot_id": "boot",
+        "source_status_sha256": "status",
+        "tracked_patch_sha256": "patch",
+        "source_files": [{"path": "runtime.py", "sha256": "a" * 64}],
+        "captured_monotonic_ns": 100,
+    }
+    current = {**previous, "captured_monotonic_ns": 200}
+    assert _source_file_changes(previous, current) == []
+
+    current["tracked_patch_sha256"] = "different"
+    with pytest.raises(BenchmarkPlanError, match="different source identities"):
+        _source_file_changes(previous, current)
+
+
+def test_prearm_trace_barrier_adoption_requires_exact_source_hashes():
+    prior_rows = [
+        ("ai/scripts/verify_navigation_safety.py", "4ae988e16230d6836484683bc478d64dee87747eeaaea223945dd710558cd9fc", "6cf3fb6d38b23cc4fe87303772b4a11fe66d25ad67b88c5b1547f5583dc33e56"),
+        ("ai/src/robot_aplus_rl/command_trace.py", "c2edd45b5544f4c2b704eaf3dab4977c836211ab6bff7861eed1dad1e8338cd4", "beab3ba1a0612765a33746822e03578f1b9e2ac9de5197c14b2794288fef93ee"),
+        ("ai/src/robot_aplus_rl/policy_trace.py", "492e6e8aef1ed72b85ef707a21585fbb497e7343ed453b4633dbfefa12a6b1cc", "15b8bde97d353a8e4513b46888bdbaa32ff4e6e787cc6376d77caa9f61b6c2b4"),
+        ("ai/src/robot_aplus_rl/ros_policy_worker.py", "a334b42ddc2d8cf8e6a370bb2e1edc0c4f4d6cd02b01d4ac014642314d79e79d", "2ae72ef25ee58ac7c6b67ecd38e72ddc89d9f35a7c7a16cc00cc90424b74c4ea"),
+    ]
+    prior = {"git_head": "head", "boot_id": "boot", "source_status_sha256": "status",
+             "source_files": [{"path": path, "sha256": old} for path, old, _ in prior_rows]}
+    current = {**prior, "source_files": [
+        {"path": path, "sha256": new} for path, _, new in prior_rows
+    ]}
+
+    changed = _source_file_changes(prior, current)
+    assert {row["path"] for row in changed} == {row[0] for row in prior_rows}
+
+    current["source_files"][0]["sha256"] = "f" * 64
+    with pytest.raises(BenchmarkPlanError, match="compatibility allowlist"):
+        _source_file_changes(prior, current)
 
 
 def _freeze_route(row: dict, schema: str) -> dict:
@@ -795,7 +1312,7 @@ def test_approved_policy_only_protocol_prepares_and_loads_a_matched_plan(tmp_pat
         "category_counts": {"open": 1},
         "world_counts": {"open": 1},
     }
-    monkeypatch.setattr(plan_module, "_verify_config", lambda *_: checked)
+    monkeypatch.setattr(plan_module, "_verify_config", lambda *_, **__: checked)
     monkeypatch.setattr(plan_module, "_existing_heldout", lambda *args, **kwargs: [])
     monkeypatch.setattr(plan_module, "_prior_attempts_without_results", lambda *args: [])
     monkeypatch.setattr(plan_module.subprocess, "run", lambda *args, **kwargs:
@@ -829,9 +1346,24 @@ def test_frozen_policy_schedule_rejects_rehashed_but_different_entries(tmp_path,
     manifest = tmp_path / "manifest.json"
     manifest.write_text(json.dumps({"scenarios": scenarios, "layouts": layouts}))
     protocol = tmp_path / "protocol.json"
+    localization = tmp_path / "localization.yaml"
+    localization.write_text("amcl: {}\n", encoding="utf-8")
+    localization_source = tmp_path / "source_nav2.yaml"
+    localization_source.write_text("amcl: {}\n", encoding="utf-8")
+    lifecycle = tmp_path / plan_module.LIFECYCLE_REQUIREMENTS
+    lifecycle.parent.mkdir(parents=True)
+    lifecycle.write_text("lifecycle: pinned\n", encoding="utf-8")
     roster_hash = plan_module.digest(scenarios)
     protocol.write_text(json.dumps({"benchmark": {
         "methods": ["PPO", "SAC"],
+        "policy_runtime_profile": plan_module.QUALIFIED_C2_POLICY_RUNTIME_PROFILE,
+        "localization_params": "localization.yaml",
+        "localization_params_sha256": plan_module.sha256_file(localization),
+        "localization_profile_provenance": {
+            "source_config": "source_nav2.yaml",
+            "source_config_sha256": plan_module.sha256_file(localization_source),
+            "projected_sections": ["amcl"],
+        },
         "scenario_manifest_sha256": plan_module.sha256_file(manifest),
         "held_out_test_scenario_list_sha256": roster_hash,
         "held_out_test": {"total_scenarios": 3, "categories": {"open": 1, "indoor": 1, "narrow": 1}},
@@ -839,7 +1371,13 @@ def test_frozen_policy_schedule_rejects_rehashed_but_different_entries(tmp_path,
     checkpoints = {method: {"sha256": char * 64} for method, char in (("ppo", "1"), ("sac", "2"))}
     source = {key: "e" * 64 for key in ("git_head", "working_tree_source_sha256", "dirty_patch_sha256",
                                        "source_status_sha256", "tracked_patch_sha256")}
-    hashes = {"scenario_manifest": plan_module.sha256_file(manifest), "protocol": plan_module.sha256_file(protocol)}
+    hashes = {
+        "scenario_manifest": plan_module.sha256_file(manifest),
+        "protocol": plan_module.sha256_file(protocol),
+        "localization_params": plan_module.sha256_file(localization),
+        "localization_source_params": plan_module.sha256_file(localization_source),
+        "lifecycle_requirements": plan_module.sha256_file(lifecycle),
+    }
     namespace = plan_module._entry_namespace(hashes, source, checkpoints)
     entries = plan_module.build_schedule_entries(
         scenarios, checkpoints, None,
@@ -848,7 +1386,13 @@ def test_frozen_policy_schedule_rejects_rehashed_but_different_entries(tmp_path,
     )
     plan = {
         "workspace_root": str(tmp_path), "methods": ["ppo", "sac"],
-        "config_paths": {"scenario_manifest": str(manifest), "protocol": str(protocol)},
+        "policy_runtime_profile": plan_module.QUALIFIED_C2_POLICY_RUNTIME_PROFILE,
+        "config_paths": {
+            "scenario_manifest": str(manifest), "protocol": str(protocol),
+            "localization_params": str(localization),
+            "localization_source_params": str(localization_source),
+            "lifecycle_requirements": str(lifecycle),
+        },
         "config_sha256": hashes, "source_identity": source, "checkpoints": checkpoints,
         "held_out_test_scenario_list_sha256": roster_hash, "entries": entries,
         "entry_identity_sha256": plan_module._schedule_namespace(namespace, plan_module.POLICY_METHODS),

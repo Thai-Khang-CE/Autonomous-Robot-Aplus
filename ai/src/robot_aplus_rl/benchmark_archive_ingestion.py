@@ -7,8 +7,37 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from robot_aplus_rl.benchmark_archive_restore import restore
+from robot_aplus_rl.benchmark_archive_verification import verify_attempt_archive
 from robot_aplus_rl.navigation_benchmark_ledger import read_attempt_ledger, require_complete_plan_ledger
-from robot_aplus_rl.navigation_benchmark_plan import load_benchmark_plan
+from robot_aplus_rl.navigation_benchmark_plan import load_benchmark_plan, sha256_file
+
+
+def _verify_archive_receipt(
+    archive_root: Path, plan_path: Path, entry_id: str, state: dict
+) -> None:
+    event = state.get("archive")
+    if not event:
+        return
+    output_root = plan_path.resolve(strict=True).parent
+    canonical_root = output_root / "attempt_archives"
+    if archive_root.resolve(strict=True) != canonical_root:
+        raise ValueError("ledger-backed archive must use the canonical plan-local archive root")
+    payload = event.get("payload", {})
+    expected_path = f"attempt_archives/{entry_id}.tar.xz"
+    archive = canonical_root / f"{entry_id}.tar.xz"
+    if (payload.get("archive_path") != expected_path or archive.is_symlink()
+            or not archive.is_file() or not archive.resolve().is_relative_to(canonical_root.resolve())
+            or archive.stat().st_size != payload.get("archive_bytes")
+            or sha256_file(archive) != payload.get("archive_sha256")):
+        raise ValueError(f"archive receipt identity or digest differs for {entry_id}")
+    try:
+        verify_attempt_archive(
+            archive, payload["archive_member_sha256"], max_members=256,
+            max_payload_bytes=256_000_000, max_decoded_bytes=258_000_000,
+            exact_members=True,
+        )
+    except (OSError, ValueError, KeyError) as error:
+        raise ValueError(f"archive receipt verification failed for {entry_id}: {error}") from error
 
 
 @contextmanager
@@ -50,6 +79,7 @@ def archived_runs(workspace: Path, plan_path: Path, archive_root: Path, *,
                 archive = archive_root / (key + ".tar.xz")
                 state = ledger["states"].get(key, {})
                 payload = state.get("finish", {}).get("payload", {})
+                _verify_archive_receipt(archive_root, plan_path, key, state)
                 if ledger_backed_partial:
                     if os.path.lexists(archive) and payload.get("result_status") != "PASS":
                         raise ValueError(f"archive lacks a terminal PASS ledger entry for {key}")

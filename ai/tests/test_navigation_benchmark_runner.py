@@ -38,6 +38,7 @@ def _fake_plan(tmp_path: Path) -> tuple[Path, dict]:
         "config_paths": {
             "scenario_manifest": str(tmp_path / "manifest.yaml"),
             "nav2_params": str(tmp_path / "nav2.yaml"),
+            "localization_params": str(tmp_path / "amcl.yaml"),
             "policy_manifest": str(tmp_path / "policies.yaml"),
             "protocol": str(tmp_path / "protocol.yaml"),
             "runtime_contract": str(tmp_path / "runtime.yaml"),
@@ -81,35 +82,131 @@ def test_dry_run_previews_without_claiming_runs_or_creating_ledger(tmp_path: Pat
         ("PASS", "success", 0, ("PASS", None, False)),
         ("PASS", "collision", 0, ("PASS", None, False)),
         ("PASS", "timeout", 0, ("PASS", None, False)),
-        ("PASS", "safety_abort", 0, ("FAIL", "safety_abort_requires_review", True)),
-        ("PASS", "success", 1, ("FAIL", "safety_abort_requires_review", True)),
-        ("FAIL", "safety_abort", 0, ("FAIL", "runner_result_not_PASS", False)),
+        ("PASS", "safety_abort", 0, ("PASS", None, False)),
+        ("PASS", "success", 1, ("FAIL", "watchdog_expiration_requires_review", True)),
+        ("PASS", "safety_abort", 1, ("FAIL", "watchdog_expiration_requires_review", True)),
+        ("FAIL", "safety_abort", 0, ("FAIL", "runner_result_not_PASS", True)),
+        ("FAIL", None, 0, ("FAIL", "runner_result_not_PASS", True)),
         ("PASS", "timeout", None, ("FAIL", "missing_or_invalid_watchdog_trace", True)),
         ("PASS", None, 0, ("FAIL", "missing_or_invalid_navigation_outcome", True)),
     ],
 )
-def test_safety_abort_and_watchdog_expiration_require_review(
+def test_protocol_episode_outcomes_are_distinct_from_watchdog_failure(
     runner_status, outcome, expiration_count, expected
 ):
     assert runner._classify_attempt(runner_status, outcome, expiration_count) == expected
 
 
-@pytest.mark.parametrize("method", ["nav2", "ppo"])
+@pytest.mark.parametrize(
+    ("status", "reason", "runner_status", "outcome", "expirations", "expected"),
+    [
+        ("FAIL", "runner_result_not_PASS", "FAIL", None, 0,
+         ("FAIL", "runner_result_not_PASS", True)),
+        ("PASS", None, "PASS", "timeout", 0, ("PASS", None, False)),
+        ("PASS", None, "PASS", "safety_abort", 0, ("PASS", None, False)),
+        ("FAIL", "external_wall_timeout", "PASS", "timeout", 0,
+         ("FAIL", "external_wall_timeout", True)),
+    ],
+)
+def test_finished_attempt_review_policy_distinguishes_runtime_failure_from_navigation_timeout(
+    status, reason, runner_status, outcome, expirations, expected
+):
+    assert runner._finalize_attempt_classification(
+        status, reason, runner_status, outcome, expirations
+    ) == expected
+
+
+def test_executor_records_runtime_failure_without_navigation_outcome_for_review(tmp_path, monkeypatch):
+    from robot_aplus_rl import nav2_runtime_dependencies
+
+    plan_path, plan = _fake_plan(tmp_path)
+    monkeypatch.setattr(runner, "validate_plan_current", lambda *_: None)
+    monkeypatch.setattr(runner, "frozen_lifecycle_requirements", lambda *_: {})
+    monkeypatch.setattr(
+        nav2_runtime_dependencies, "verify_navigation_runtime_dependencies", lambda *_: {}
+    )
+
+    class FailedVerifier:
+        def __init__(self, command, **kwargs):
+            run_dir = Path(command[command.index("--output") + 1])
+            run_dir.mkdir(parents=True)
+            (run_dir / "result.json").write_text(json.dumps({
+                "result": "FAIL", "scenario_id": "open-00",
+                "navigation_method": "nav2", "episode": {},
+            }))
+            (run_dir / "watchdog.jsonl").write_text('{"event":"watchdog_started"}\n')
+
+        def wait(self, timeout=None):
+            return 1
+
+    monkeypatch.setattr(runner.subprocess, "Popen", FailedVerifier)
+
+    with pytest.raises(runner.LedgerError, match="stopping after first failed"):
+        runner._execute_entries(
+            plan_path, plan, tmp_path, max_episodes=1,
+            external_timeout_s=60.0, dry_run=False,
+        )
+
+    state = runner.read_attempt_ledger(
+        tmp_path / "attempts.jsonl", plan["plan_sha256"]
+    )["states"][plan["entries"][0]["entry_id"]]
+    finish = state["finish"]["payload"]
+    assert finish["result_status"] == "FAIL"
+    assert finish["reason"] == "runner_exit_1"
+    assert finish["outcome"] is None
+    assert finish["watchdog_expirations"] == 0
+    assert finish["requires_review"] is True
+
+
+def test_exact_c1_profile_passes_runner_gate_without_launching_during_test(tmp_path, monkeypatch):
+    from robot_aplus_rl.navigation_benchmark_plan import QUALIFIED_C2_POLICY_RUNTIME_PROFILE
+
+    plan_path, plan = _fake_plan(tmp_path)
+    plan["methods"] = ["ppo", "sac"]
+    plan["entries"][0]["method"] = "ppo"
+    plan["policy_runtime_profile"] = QUALIFIED_C2_POLICY_RUNTIME_PROFILE
+    monkeypatch.setenv("ROS_DISTRO", "jazzy")
+    monkeypatch.setenv("ROBOT_APLUS_SOURCE_DEADLINE_NS", "140000000")
+    monkeypatch.setattr(runner, "load_benchmark_plan", lambda _: plan)
+    monkeypatch.setattr(runner, "validate_plan_current", lambda *_: None)
+    monkeypatch.setattr(runner, "_execute_entries", lambda *args, **kwargs: {"result": "EXECUTION_READY"})
+
+    result = runner.execute_plan(
+        plan_path, workspace_root=tmp_path, max_episodes=1,
+        external_timeout_s=600.0, dry_run=False, confirm_motion=True,
+    )
+    assert result == {"result": "EXECUTION_READY"}
+
+
+@pytest.mark.parametrize("method", ["nav2", "ppo", "sac"])
 def test_benchmark_command_uses_episode_owned_abort_monitor(method, tmp_path: Path):
     _, plan = _fake_plan(tmp_path)
     entry = dict(plan["entries"][0], method=method)
-    if method == "ppo":
+    if method in {"ppo", "sac"}:
+        from robot_aplus_rl.navigation_benchmark_plan import QUALIFIED_C2_POLICY_RUNTIME_PROFILE
+        plan["policy_runtime_profile"] = QUALIFIED_C2_POLICY_RUNTIME_PROFILE
         import hashlib
-        checkpoint = tmp_path / "ppo.zip"
+        checkpoint = tmp_path / f"{method}.zip"
         checkpoint.write_bytes(b"frozen")
-        plan["checkpoints"] = {"ppo": {
+        plan["checkpoints"] = {method: {
             "path": str(checkpoint),
             "sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
         }}
     command = runner._command({**plan, "_plan_path": str(tmp_path / "plan.json")},
                               entry, tmp_path / "run")
     assert "--navigation-episode" in command
+    assert command[command.index("--episode-timeout-sim-s") + 1] == "120"
+    assert "--episode-timeout-s" not in command
     assert "--exercise-external-abort-guard" not in command
+    if method in {"ppo", "sac"}:
+        assert "--localization-params" in command
+        assert "--nav2-params" not in command
+        assert command[command.index("--localization-params") + 1] == plan["config_paths"]["localization_params"]
+        assert "--nav2-composed" in command
+        assert command[command.index("--software-render-threads") + 1] == "2"
+        assert command[command.index("--policy-goal-approach-tolerance-m") + 1] == "0.15"
+    else:
+        assert "--nav2-params" in command
     assert command[command.index("--policy-max-linear-mps") + 1] == "0.07"
     assert command[command.index("--policy-max-angular-radps") + 1] == "0.15"
 
@@ -162,7 +259,7 @@ def test_executor_releases_workspace_lock_after_failure(tmp_path, monkeypatch):
     child = None
     lock = tmp_path / "ai/evidence/.navigation-benchmark-runtime.lock"
 
-    def failing_execution(*args, lock_fd):
+    def failing_execution(*args, lock_fd, **kwargs):
         nonlocal child
         child = subprocess.Popen(
             [sys.executable, "-c", "import sys; sys.stdin.read()"],
@@ -587,3 +684,31 @@ def test_evidence_storage_receipt_is_recorded_in_start_event(tmp_path, monkeypat
             str(tmp_path / "launcher_logs"): 200,
         },
     }
+
+
+@pytest.mark.parametrize(("deadline_ns", "runtime_deadline", "reason"), [
+    (None, "140000000", "differs from the frozen plan"),
+    (140_000_000, None, "differs from the frozen plan"),
+    (140_000_000, "150000000", "differs from the frozen plan"),
+    (140_000_000, "140000000", "exact C1-qualified PPO/SAC profile"),
+])
+def test_unqualified_source_deadline_does_not_consume_held_out_attempt(
+    tmp_path, monkeypatch, deadline_ns, runtime_deadline, reason,
+):
+    plan_path, plan = _fake_plan(tmp_path)
+    if deadline_ns is not None:
+        plan["policy_runtime_profile"] = {"command_source_deadline_ns": deadline_ns}
+    if runtime_deadline is None:
+        monkeypatch.delenv("ROBOT_APLUS_SOURCE_DEADLINE_NS", raising=False)
+    else:
+        monkeypatch.setenv("ROBOT_APLUS_SOURCE_DEADLINE_NS", runtime_deadline)
+    monkeypatch.setattr(runner, "load_benchmark_plan", lambda _: plan)
+    monkeypatch.setattr(runner, "validate_plan_current", lambda *_: None)
+    monkeypatch.setenv("ROS_DISTRO", "jazzy")
+    with pytest.raises(runner.BenchmarkPlanError, match=reason):
+        runner.execute_plan(
+            plan_path, workspace_root=tmp_path, max_episodes=1,
+            external_timeout_s=60.0, dry_run=False, confirm_motion=True,
+        )
+    assert not (tmp_path / "attempts.jsonl").exists()
+    assert not (tmp_path / "ai/evidence/.navigation-benchmark-runtime.lock").exists()

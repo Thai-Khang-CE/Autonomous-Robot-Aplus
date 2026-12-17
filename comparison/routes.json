@@ -1,0 +1,766 @@
+{
+  "manifest_sha256": "0ce940be7f2c10cfaa7106d1189741c4473bc7b63ede3cc4d96c9474c1bf9107",
+  "previous_model_physical_equivalence": "UNVERIFIED",
+  "reference_lengths_changed": 0,
+  "result": "PASS",
+  "route_validation": "Subset by exact scenario ID from 8101e537977361b3668641de355a90976c76bbd7bd0559c288af2b64063ce365. Inherited reference lengths only. No new physics or route tests.",
+  "routes": [
+    {
+      "reference_path_m": 3.787,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-00"
+    },
+    {
+      "reference_path_m": 3.563,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-01"
+    },
+    {
+      "reference_path_m": 4.794,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-02"
+    },
+    {
+      "reference_path_m": 3.5,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-03"
+    },
+    {
+      "reference_path_m": 3.47,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-04"
+    },
+    {
+      "reference_path_m": 6.981,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-05"
+    },
+    {
+      "reference_path_m": 6.491,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-06"
+    },
+    {
+      "reference_path_m": 3.58,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-07"
+    },
+    {
+      "reference_path_m": 3.321,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-08"
+    },
+    {
+      "reference_path_m": 8.237,
+      "result": "PASS",
+      "scenario_id": "open-validation-00-09"
+    },
+    {
+      "reference_path_m": 6.847,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-00"
+    },
+    {
+      "reference_path_m": 3.57,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-01"
+    },
+    {
+      "reference_path_m": 6.336,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-02"
+    },
+    {
+      "reference_path_m": 4.607,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-03"
+    },
+    {
+      "reference_path_m": 3.68,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-04"
+    },
+    {
+      "reference_path_m": 7.681,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-05"
+    },
+    {
+      "reference_path_m": 4.566,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-06"
+    },
+    {
+      "reference_path_m": 4.846,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-07"
+    },
+    {
+      "reference_path_m": 6.043,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-08"
+    },
+    {
+      "reference_path_m": 4.556,
+      "result": "PASS",
+      "scenario_id": "open-validation-01-09"
+    },
+    {
+      "reference_path_m": 5.949,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-00"
+    },
+    {
+      "reference_path_m": 5.901,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-01"
+    },
+    {
+      "reference_path_m": 3.69,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-02"
+    },
+    {
+      "reference_path_m": 7.011,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-03"
+    },
+    {
+      "reference_path_m": 3.956,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-04"
+    },
+    {
+      "reference_path_m": 5.784,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-05"
+    },
+    {
+      "reference_path_m": 6.849,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-06"
+    },
+    {
+      "reference_path_m": 4.997,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-07"
+    },
+    {
+      "reference_path_m": 8.728,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-08"
+    },
+    {
+      "reference_path_m": 4.156,
+      "result": "PASS",
+      "scenario_id": "open-validation-02-09"
+    },
+    {
+      "reference_path_m": 8.638,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-00"
+    },
+    {
+      "reference_path_m": 6.215,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-01"
+    },
+    {
+      "reference_path_m": 5.08,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-02"
+    },
+    {
+      "reference_path_m": 5.621,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-03"
+    },
+    {
+      "reference_path_m": 9.791,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-04"
+    },
+    {
+      "reference_path_m": 5.031,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-05"
+    },
+    {
+      "reference_path_m": 5.338,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-06"
+    },
+    {
+      "reference_path_m": 3.824,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-07"
+    },
+    {
+      "reference_path_m": 6.25,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-08"
+    },
+    {
+      "reference_path_m": 8.267,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-00-09"
+    },
+    {
+      "reference_path_m": 3.349,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-00"
+    },
+    {
+      "reference_path_m": 5.791,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-01"
+    },
+    {
+      "reference_path_m": 4.287,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-02"
+    },
+    {
+      "reference_path_m": 10.047,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-03"
+    },
+    {
+      "reference_path_m": 8.828,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-04"
+    },
+    {
+      "reference_path_m": 5.418,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-05"
+    },
+    {
+      "reference_path_m": 6.36,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-06"
+    },
+    {
+      "reference_path_m": 7.705,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-07"
+    },
+    {
+      "reference_path_m": 5.404,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-08"
+    },
+    {
+      "reference_path_m": 5.031,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-01-09"
+    },
+    {
+      "reference_path_m": 6.401,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-00"
+    },
+    {
+      "reference_path_m": 8.167,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-01"
+    },
+    {
+      "reference_path_m": 8.564,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-02"
+    },
+    {
+      "reference_path_m": 6.724,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-03"
+    },
+    {
+      "reference_path_m": 8.267,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-04"
+    },
+    {
+      "reference_path_m": 3.831,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-05"
+    },
+    {
+      "reference_path_m": 6.284,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-06"
+    },
+    {
+      "reference_path_m": 8.967,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-07"
+    },
+    {
+      "reference_path_m": 3.328,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-08"
+    },
+    {
+      "reference_path_m": 5.531,
+      "result": "PASS",
+      "scenario_id": "indoor-validation-02-09"
+    },
+    {
+      "reference_path_m": 10.012,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-00"
+    },
+    {
+      "reference_path_m": 14.43,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-01"
+    },
+    {
+      "reference_path_m": 11.891,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-02"
+    },
+    {
+      "reference_path_m": 9.957,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-03"
+    },
+    {
+      "reference_path_m": 10.071,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-04"
+    },
+    {
+      "reference_path_m": 9.995,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-05"
+    },
+    {
+      "reference_path_m": 11.033,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-06"
+    },
+    {
+      "reference_path_m": 9.857,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-07"
+    },
+    {
+      "reference_path_m": 10.547,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-08"
+    },
+    {
+      "reference_path_m": 8.06,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-00-09"
+    },
+    {
+      "reference_path_m": 9.35,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-00"
+    },
+    {
+      "reference_path_m": 9.108,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-01"
+    },
+    {
+      "reference_path_m": 7.763,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-02"
+    },
+    {
+      "reference_path_m": 8.618,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-03"
+    },
+    {
+      "reference_path_m": 11.767,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-04"
+    },
+    {
+      "reference_path_m": 9.05,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-05"
+    },
+    {
+      "reference_path_m": 8.128,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-06"
+    },
+    {
+      "reference_path_m": 11.215,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-07"
+    },
+    {
+      "reference_path_m": 7.611,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-08"
+    },
+    {
+      "reference_path_m": 11.578,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-01-09"
+    },
+    {
+      "reference_path_m": 14.44,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-00"
+    },
+    {
+      "reference_path_m": 10.601,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-01"
+    },
+    {
+      "reference_path_m": 11.708,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-02"
+    },
+    {
+      "reference_path_m": 10.215,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-03"
+    },
+    {
+      "reference_path_m": 10.664,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-04"
+    },
+    {
+      "reference_path_m": 13.164,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-05"
+    },
+    {
+      "reference_path_m": 7.387,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-06"
+    },
+    {
+      "reference_path_m": 8.556,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-07"
+    },
+    {
+      "reference_path_m": 13.588,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-08"
+    },
+    {
+      "reference_path_m": 8.801,
+      "result": "PASS",
+      "scenario_id": "narrow-validation-02-09"
+    },
+    {
+      "reference_path_m": 6.96,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-01-08"
+    },
+    {
+      "reference_path_m": 5.628,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-01-09"
+    },
+    {
+      "reference_path_m": 8.815,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-02-01"
+    },
+    {
+      "reference_path_m": 6.683,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-02-08"
+    },
+    {
+      "reference_path_m": 4.77,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-02-09"
+    },
+    {
+      "reference_path_m": 3.37,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-03-04"
+    },
+    {
+      "reference_path_m": 8.431,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-03-06"
+    },
+    {
+      "reference_path_m": 6.501,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-03-07"
+    },
+    {
+      "reference_path_m": 7.049,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-04-00"
+    },
+    {
+      "reference_path_m": 3.397,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-04-04"
+    },
+    {
+      "reference_path_m": 6.108,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-04-07"
+    },
+    {
+      "reference_path_m": 9.195,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-04-08"
+    },
+    {
+      "reference_path_m": 4.711,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-05-01"
+    },
+    {
+      "reference_path_m": 7.236,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-05-03"
+    },
+    {
+      "reference_path_m": 4.687,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-06-05"
+    },
+    {
+      "reference_path_m": 3.656,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-07-03"
+    },
+    {
+      "reference_path_m": 7.056,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-08-01"
+    },
+    {
+      "reference_path_m": 5.38,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-08-07"
+    },
+    {
+      "reference_path_m": 6.687,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-09-01"
+    },
+    {
+      "reference_path_m": 9.046,
+      "result": "PASS",
+      "scenario_id": "open-held_out_test-09-05"
+    },
+    {
+      "reference_path_m": 4.804,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-02-03"
+    },
+    {
+      "reference_path_m": 7.34,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-02-09"
+    },
+    {
+      "reference_path_m": 9.494,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-03-09"
+    },
+    {
+      "reference_path_m": 5.466,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-04-06"
+    },
+    {
+      "reference_path_m": 5.146,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-04-07"
+    },
+    {
+      "reference_path_m": 5.053,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-05-04"
+    },
+    {
+      "reference_path_m": 8.733,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-05-07"
+    },
+    {
+      "reference_path_m": 9.157,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-05-08"
+    },
+    {
+      "reference_path_m": 10.154,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-05-09"
+    },
+    {
+      "reference_path_m": 6.349,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-06-02"
+    },
+    {
+      "reference_path_m": 9.133,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-06-05"
+    },
+    {
+      "reference_path_m": 6.401,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-06-06"
+    },
+    {
+      "reference_path_m": 3.67,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-07-00"
+    },
+    {
+      "reference_path_m": 8.498,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-07-01"
+    },
+    {
+      "reference_path_m": 7.898,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-08-00"
+    },
+    {
+      "reference_path_m": 9.674,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-08-05"
+    },
+    {
+      "reference_path_m": 4.628,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-08-08"
+    },
+    {
+      "reference_path_m": 11.718,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-09-06"
+    },
+    {
+      "reference_path_m": 3.487,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-09-08"
+    },
+    {
+      "reference_path_m": 10.05,
+      "result": "PASS",
+      "scenario_id": "indoor-held_out_test-09-09"
+    },
+    {
+      "reference_path_m": 8.708,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-01-07"
+    },
+    {
+      "reference_path_m": 11.944,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-02-00"
+    },
+    {
+      "reference_path_m": 13.644,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-02-01"
+    },
+    {
+      "reference_path_m": 12.344,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-02-03"
+    },
+    {
+      "reference_path_m": 10.657,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-02-07"
+    },
+    {
+      "reference_path_m": 13.971,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-03-02"
+    },
+    {
+      "reference_path_m": 11.62,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-03-03"
+    },
+    {
+      "reference_path_m": 13.554,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-03-04"
+    },
+    {
+      "reference_path_m": 7.418,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-04-01"
+    },
+    {
+      "reference_path_m": 10.805,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-04-02"
+    },
+    {
+      "reference_path_m": 10.388,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-04-04"
+    },
+    {
+      "reference_path_m": 8.757,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-05-02"
+    },
+    {
+      "reference_path_m": 10.771,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-06-01"
+    },
+    {
+      "reference_path_m": 7.97,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-07-00"
+    },
+    {
+      "reference_path_m": 9.35,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-07-04"
+    },
+    {
+      "reference_path_m": 12.625,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-07-06"
+    },
+    {
+      "reference_path_m": 8.56,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-07-09"
+    },
+    {
+      "reference_path_m": 9.64,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-08-01"
+    },
+    {
+      "reference_path_m": 9.747,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-09-01"
+    },
+    {
+      "reference_path_m": 8.674,
+      "result": "PASS",
+      "scenario_id": "narrow-held_out_test-09-05"
+    }
+  ],
+  "scenario_count": 150,
+  "scenario_identity_sha256": "e9a161abaa81fd14ee2d6df30c6c2b92db8f600bf9bfee033c371a9aea550b6e",
+  "scope": "Reference lengths inherited for 90 validation and 60 matched scenarios. 39 layout assets, 35 used layouts.",
+  "source_freeze_manifest_sha256": "9831a1601d21d427bff39c0ac6b87ae4d0c52e99ee7f21bab6e4d740872925b7",
+  "source_freeze_verification_sha256": "90926d652f9ade725c4ef72730b1af0874e99baa9a5233a9ab11729ca907585d",
+  "unchanged_scenario_identity": true,
+  "world_count": 39
+}

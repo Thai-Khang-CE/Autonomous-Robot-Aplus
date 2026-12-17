@@ -13,6 +13,7 @@ from robot_aplus_rl.benchmark_result_ingestion import (
     _heldout_coverage,
     _nav2_parameter_reference,
     _validate_grouped_timeline,
+    _validate_tf_clock_pairs,
     ingest_navigation_runs,
     write_ingestion_outputs,
 )
@@ -133,6 +134,94 @@ def _configuration(root: Path) -> dict[str, object]:
     }
 
 
+
+def _configuration_with_c2_source_protocol(root: Path) -> dict[str, object]:
+    config = _configuration(root)
+    manifest_path = config["manifest"]
+    protocol_path = config["protocol"]
+    source_protocol_path = root / "ai/configs/navigation_benchmark/experiment_protocol.source.yaml"
+    c2_protocol_path = root / "ai/configs/navigation_benchmark/experiment_protocol.c2.yaml"
+
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    source_protocol_ref = source_protocol_path.relative_to(root).as_posix()
+    manifest["protocol"] = source_protocol_ref
+    manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
+    manifest_sha = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    config["manifest_sha"] = manifest_sha
+
+    source_protocol = yaml.safe_load(protocol_path.read_text(encoding="utf-8"))
+    source_protocol["benchmark"]["scenario_manifest_sha256"] = manifest_sha
+    source_protocol_path.write_text(
+        yaml.safe_dump(source_protocol, sort_keys=False), encoding="utf-8"
+    )
+    source_protocol_sha = hashlib.sha256(source_protocol_path.read_bytes()).hexdigest()
+
+    c2_protocol = yaml.safe_load(yaml.safe_dump(source_protocol, sort_keys=False))
+    c2_protocol["benchmark"]["scenario_manifest_source_protocol"] = source_protocol_ref
+    c2_protocol["benchmark"]["scenario_manifest_source_protocol_sha256"] = source_protocol_sha
+    c2_protocol_path.write_text(
+        yaml.safe_dump(c2_protocol, sort_keys=False), encoding="utf-8"
+    )
+    config["protocol"] = c2_protocol_path
+    return config
+
+
+
+def test_timeout_goal_hold_requirement_is_not_mistaken_for_observed_dwell(tmp_path: Path):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config, "timeout-with-configured-hold", outcome="timeout")
+    result_path = run / "result.json"
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    result["episode"]["goal_hold_sim_s"] = 1.0
+    _write_json(result_path, result)
+
+    ingested = ingest_navigation_runs(
+        [run],
+        workspace_root=tmp_path,
+        scenario_manifest=config["manifest"],
+        policy_manifest=config["policy_manifest"],
+        protocol=config["protocol"],
+        runtime_contract=config["runtime_contract"],
+        expected_split="validation",
+    )
+
+    assert ingested["episode_rows"][0]["outcome"] == "timeout"
+
+def test_c2_protocol_accepts_manifest_pinned_source_protocol(tmp_path: Path):
+    from robot_aplus_rl.benchmark_result_ingestion import _load_frozen_config
+
+    config = _configuration_with_c2_source_protocol(tmp_path)
+    frozen = _load_frozen_config(
+        tmp_path,
+        config["manifest"],
+        config["policy_manifest"],
+        config["protocol"],
+        config["runtime_contract"],
+    )
+    assert frozen["protocol_path"] == config["protocol"].resolve()
+
+
+def test_c2_protocol_rejects_changed_manifest_source_protocol(tmp_path: Path):
+    from robot_aplus_rl.benchmark_result_ingestion import (
+        IngestionError,
+        _load_frozen_config,
+    )
+
+    config = _configuration_with_c2_source_protocol(tmp_path)
+    source_protocol_path = tmp_path / "ai/configs/navigation_benchmark/experiment_protocol.source.yaml"
+    source_protocol_path.write_text(
+        source_protocol_path.read_text(encoding="utf-8") + "# changed after freeze\\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(IngestionError, match="pinned source protocol"):
+        _load_frozen_config(
+            tmp_path,
+            config["manifest"],
+            config["policy_manifest"],
+            config["protocol"],
+            config["runtime_contract"],
+        )
+
 def _make_run(root: Path, config: dict[str, object], name: str = "run",
               outcome: str = "success") -> Path:
     run = root / "evidence" / name
@@ -178,11 +267,13 @@ def _make_run(root: Path, config: dict[str, object], name: str = "run",
             "gid": SUPERVISOR_GID,
         },
         "ros_final_publishers": [{
-            "node": "command_safety_supervisor", "type": "geometry_msgs/msg/Twist",
+            "node": "command_safety_supervisor",
+            "type": config.get("final_command_type", "geometry_msgs/msg/Twist"),
             "gid": SUPERVISOR_GID,
         }],
         "ros_final_bridge_subscribers": [{
-            "node": "qualification_command_bridge", "type": "geometry_msgs/msg/Twist",
+            "node": "qualification_command_bridge",
+            "type": config.get("final_command_type", "geometry_msgs/msg/Twist"),
             "gid": "bridge-gid-01",
         }],
         "watchdog_trace_completion": {
@@ -561,6 +652,29 @@ def test_cross_boot_worker_trace_is_rejected_as_stale(tmp_path: Path):
         _ingest(tmp_path, config, [run])
 
 
+@pytest.mark.parametrize("localization_thread", [303, 304, None])
+def test_worker_trace_timestamp_order_follows_producer(tmp_path: Path, localization_thread):
+    config = _configuration(tmp_path)
+    run = _make_run(tmp_path, config)
+    worker_path = run / "worker.jsonl"
+    rows = [json.loads(line) for line in worker_path.read_text().splitlines()]
+    for row in rows:
+        row["tid"] = 303
+    rows.insert(1, {"event": "localization_input_record", "pid": 303, "boot_id": BOOT,
+                    "clock": "CLOCK_MONOTONIC", "tid": localization_thread,
+                    "monotonic_ns": 11_307_000_002})
+    _write_jsonl(worker_path, rows)
+    summary_path = run / "worker.jsonl.summary.json"
+    summary = json.loads(summary_path.read_text())
+    _write_json(summary_path, {**summary, "written": len(rows)})
+
+    if localization_thread == 304:
+        assert len(_ingest(tmp_path, config, [run])["episode_rows"]) == 1
+    else:
+        with pytest.raises(IngestionError, match="worker trace monotonic_ns rewinds"):
+            _ingest(tmp_path, config, [run])
+
+
 def test_final_command_outside_frozen_action_limit_is_rejected(tmp_path: Path):
     config = _configuration(tmp_path)
     run = _make_run(tmp_path, config)
@@ -698,6 +812,22 @@ def test_held_out_ingestion_requires_immutable_benchmark_plan(tmp_path: Path):
         )
 
 
+
+def test_c2_ingestion_accepts_matching_twist_stamped_supervisor_and_bridge(tmp_path: Path):
+    config = _configuration_with_c2_source_protocol(tmp_path)
+    config["final_command_type"] = "geometry_msgs/msg/TwistStamped"
+    run = _make_run(tmp_path, config, "twist-stamped-run")
+    result = ingest_navigation_runs(
+        [run],
+        workspace_root=tmp_path,
+        scenario_manifest=config["manifest"],
+        policy_manifest=config["policy_manifest"],
+        protocol=config["protocol"],
+        runtime_contract=config["runtime_contract"],
+        expected_split="validation",
+    )
+    assert result["episode_rows"][0]["outcome"] == "success"
+
 def test_layout_asset_metadata_supplies_map_image_identity_to_scenario():
     from robot_aplus_rl.benchmark_result_ingestion import _scenario_with_layout_asset_metadata
     scenario={
@@ -763,6 +893,40 @@ def test_tf_source_timestamp_rewind_within_frame_pair_is_rejected():
     with pytest.raises(IngestionError, match="odom/base_link"):
         _validate_grouped_timeline(
             rows, "stamp", "paired TF", ("parent_frame", "child_frame")
+        )
+
+
+def test_initial_tf_without_clock_sample_is_allowed_before_first_clock_receipt():
+    _validate_tf_clock_pairs(
+        [
+            {"receipt_wall": "1.0", "transform_sim_time_s": "0.42",
+             "clock_sim_time_s": "", "clock_minus_transform_s": ""},
+            {"receipt_wall": "1.1", "transform_sim_time_s": "0.44",
+             "clock_sim_time_s": "0.441", "clock_minus_transform_s": "0.001"},
+        ],
+        [{"receipt_wall": "1.001", "simulation_time_s": "0.421"}],
+    )
+
+
+def test_tf_clock_sample_missing_after_clock_stream_starts_is_rejected():
+    with pytest.raises(IngestionError, match="missing after the first /clock receipt"):
+        _validate_tf_clock_pairs(
+            [
+                {"receipt_wall": "1.1", "transform_sim_time_s": "0.44",
+                 "clock_sim_time_s": "0.441", "clock_minus_transform_s": "0.001"},
+                {"receipt_wall": "1.2", "transform_sim_time_s": "0.45",
+                 "clock_sim_time_s": "", "clock_minus_transform_s": ""},
+            ],
+            [{"receipt_wall": "1.0", "simulation_time_s": "0.421"}],
+        )
+
+
+def test_tf_clock_pair_delta_must_match_stored_timestamps():
+    with pytest.raises(IngestionError, match="disagrees with its timestamps"):
+        _validate_tf_clock_pairs(
+            [{"receipt_wall": "1.1", "transform_sim_time_s": "0.44",
+              "clock_sim_time_s": "0.441", "clock_minus_transform_s": "0.002"}],
+            [{"receipt_wall": "1.0", "simulation_time_s": "0.421"}],
         )
 
 
@@ -1070,3 +1234,47 @@ def test_frozen_heldout_plan_ingestion_rejects_bundle_from_different_plan(
 )
 def test_nav2_parameter_reference_matches_protocol_schema(protocol, reference):
     assert _nav2_parameter_reference(protocol) == reference
+
+
+def test_current_plan_amcl_runtime_requires_the_frozen_loaded_binary(tmp_path, monkeypatch):
+    from robot_aplus_rl import benchmark_result_ingestion as ingestion
+    from robot_aplus_rl import nav2_runtime_dependencies
+
+    library = tmp_path / "overlay/lib/libamcl_core.so"
+    library.parent.mkdir(parents=True)
+    library.write_bytes(b"pinned AMCL")
+    library_sha = hashlib.sha256(library.read_bytes()).hexdigest()
+    requirements = tmp_path / "ai/configs/navigation_benchmark/nav2_runtime_requirements.yaml"
+    requirements.parent.mkdir(parents=True)
+    requirements.write_text("amcl_overlay: {}\n")
+    identity = {
+        "source_repository": "https://example.invalid/navigation2.git",
+        "source_tag": "1.3.14",
+        "source_commit": "a" * 40,
+        "patch_path": "/tmp/amcl.patch",
+        "patch_sha256": "b" * 64,
+        "manifest_path": "/tmp/manifest.json",
+        "manifest_sha256": "c" * 64,
+        "library_path": str(library),
+        "library_sha256": library_sha,
+        "library_bytes": library.stat().st_size,
+    }
+    monkeypatch.setattr(nav2_runtime_dependencies, "verify_amcl_overlay_manifest",
+                        lambda _path: identity)
+    plan = {
+        "config_paths": {"lifecycle_requirements": str(requirements)},
+        "amcl_runtime": identity,
+    }
+    result = {"nav2_runtime": {
+        "amcl_overlay_identity": identity,
+        "amcl_loaded_library": {
+            "result": "PASS", "mapped_library": str(library), "sha256": library_sha,
+            "verification": "live_process_group_proc_maps", "pid": 101,
+            "process_group_id": 100,
+        },
+    }}
+    ingestion._validate_current_plan_amcl_runtime(result, plan, tmp_path)
+
+    result["nav2_runtime"]["amcl_loaded_library"]["sha256"] = "0" * 64
+    with pytest.raises(IngestionError, match="did not prove the pinned AMCL binary"):
+        ingestion._validate_current_plan_amcl_runtime(result, plan, tmp_path)

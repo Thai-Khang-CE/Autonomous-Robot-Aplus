@@ -61,13 +61,13 @@ class LocalizationInputMonitor:
                     raise LocalizationMonitorFault("invalid localization monitor provenance or event sequence")
                 self._sequence=value["sequence"]
                 if value["event"]=="monitor_stopped":self._seen_stopped=True
-                # Keep the native event intact. Its RMW timestamps are diagnostics;
-                # only the verified monotonic/boot domain is used for safety age.
-                trace_event("localization_input_record",source=value)
                 with self._lock:
                     if len(self._pending)>=128:
                         raise LocalizationMonitorFault("localization monitor consumer queue overflow")
                     self._pending.append(value)
+                # Make the validated sample available before submitting diagnostics.
+                # Preserve its original monotonic receipt time for freshness checks.
+                trace_event("localization_input_record",source=value)
             if not self._is_stopping:
                 raise LocalizationMonitorFault("localization monitor pipe closed unexpectedly")
         except (ValueError,TypeError,LocalizationMonitorFault) as error:

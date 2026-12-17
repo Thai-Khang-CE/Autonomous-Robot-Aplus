@@ -71,7 +71,8 @@ from robot_aplus_rl.nav2_command_adapter import (
     nav2_clock_wait_decision, nav2_command_rejection_reason,
 )
 from robot_aplus_rl.policy_trace import (
-    find_applied_nonzero_candidate, read_complete_policy_trace,
+    find_acknowledged_prearm_candidate, find_applied_nonzero_candidate,
+    read_complete_policy_trace,
     worker_input_bootstrap_ready, worker_readiness_epoch_matches,
     worker_input_session_crossed_boundary, worker_policy_inference_state,
 )
@@ -92,7 +93,8 @@ from robot_aplus_rl.transform_sample_selection import (
 )
 from robot_aplus_rl.runtime_source_identity import capture_runtime_source_identity
 from robot_aplus_rl.navigation_benchmark_plan import (
-    CONFIGS, BenchmarkPlanError, frozen_lifecycle_requirements, get_plan_entry,
+    CONFIGS, QUALIFIED_C2_POLICY_RUNTIME_PROFILE, BenchmarkPlanError,
+    frozen_lifecycle_requirements, get_plan_entry,
     load_benchmark_plan, validate_plan_current,
     require_gazebo_motion_authorization, sha256_file, validate_policy_runtime_profile, validate_runtime_nav2_params,
 )
@@ -142,29 +144,57 @@ from verify_simulation_readiness import (
 
 
 MAX_AGE_S = 0.300
+def _is_qualified_stamped_policy_benchmark(
+    plan: dict | None, method: str, *, benchmark_navigation: bool,
+    navigation_episode: bool, amcl_goal_assistance_enabled: bool,
+    nav2_composed: bool, retain_nav2_behavior_plugins: bool,
+    qualification_scan_hz: int, software_render_threads: int,
+    rendering_backend: str, policy_max_linear_mps: float,
+    policy_max_angular_radps: float, policy_goal_approach_tolerance_m: float | None,
+) -> bool:
+    """Allow stamped motion only for the exact current-source C1-qualified C2 profile."""
+    return (
+        plan is not None and plan.get("methods") == ["ppo", "sac"]
+        and plan.get("policy_runtime_profile") == QUALIFIED_C2_POLICY_RUNTIME_PROFILE
+        and method in {"ppo", "sac"}
+        and benchmark_navigation and navigation_episode
+        and amcl_goal_assistance_enabled and nav2_composed
+        and not retain_nav2_behavior_plugins
+        and qualification_scan_hz == 30 and software_render_threads == 2
+        and rendering_backend == "auto"
+        and policy_max_linear_mps == 0.07 and policy_max_angular_radps == 0.15
+        and policy_goal_approach_tolerance_m == 0.15
+    )
+
+
 OBSERVE_S = 1.0
 LIFECYCLE_QUERY_RESPONSE_TIMEOUT_S = 1.0
 LIFECYCLE_QUERY_RETRY_DELAY_S = 0.2
 LOCALIZATION_LIFECYCLE_AUTOSTART_ENABLED = False
 ABORT_HEARTBEAT_LEASE_NS = 250_000_000
 SCHEDULE_STOP_SERVICE = "/model/robot_aplus/command_watchdog/schedule_stop"
+POLICY_TRACE_BARRIER_SERVICE = "/policy_worker/trace_barrier"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_EXPERIMENT_PROTOCOL_PATH = REPOSITORY_ROOT / CONFIGS["protocol"]
 DEFAULT_SCENARIO_MANIFEST_PATH = REPOSITORY_ROOT / CONFIGS["scenario_manifest"]
 DEFAULT_NAV2_PARAMS_PATH = REPOSITORY_ROOT / CONFIGS["nav2_params"]
 
 
-def _wait_for_executor(executor_thread: threading.Thread) -> None:
+def _wait_for_executor(executor_thread: threading.Thread, timeout_s: float = 0.02) -> None:
+    if (type(timeout_s) not in (int, float) or not math.isfinite(timeout_s)
+            or timeout_s < 0.0):
+        raise ValueError("executor wait timeout must be finite and non-negative")
     diagnostics = getattr(executor_thread, "diagnostics", None)
     if diagnostics is not None:
         return diagnostics.measure(
-            "harness_wait_for_executor", _wait_for_executor_body, executor_thread
+            "harness_wait_for_executor", _wait_for_executor_body,
+            executor_thread, timeout_s,
         )
-    return _wait_for_executor_body(executor_thread)
+    return _wait_for_executor_body(executor_thread, timeout_s)
 
 
-def _wait_for_executor_body(executor_thread: threading.Thread) -> None:
-    time.sleep(0.02)
+def _wait_for_executor_body(executor_thread: threading.Thread, timeout_s: float = 0.02) -> None:
+    time.sleep(timeout_s)
     if isinstance(executor_thread, ObserverExecutorThread):
         executor_thread.require_healthy()
     elif not executor_thread.is_alive():
@@ -251,6 +281,8 @@ def _start_localization_once(
     node_names: tuple[str, ...],
     timeout_s: float,
     trace_path: Path,
+    *,
+    can_wait_for_refresh=None,
 ) -> dict[str, str]:
     """Start localization only after its lifecycle endpoints answer in this epoch."""
     if not node_names:
@@ -260,13 +292,24 @@ def _start_localization_once(
     watchdog_epoch = observer.watchdog_epoch
 
     def require_prearm_readiness():
-        if (observer.clock_rewinds != epoch or observer.watchdog_epoch != watchdog_epoch
-                or observer.nav2_supervisor_armed or observer.nav2_downstream_armed
-                or observer.nav2_goal_authorized or observer.nav2_goal_published):
-            raise RuntimeError("localization startup crossed an epoch or control authorization boundary")
-        failures = observer.freshness_failures(allow_leased=False)
-        if failures:
-            raise RuntimeError("localization startup data is not fresh: " + json.dumps(failures))
+        waited = False
+        while True:
+            if (observer.clock_rewinds != epoch or observer.watchdog_epoch != watchdog_epoch
+                    or observer.nav2_supervisor_armed or observer.nav2_downstream_armed
+                    or observer.nav2_goal_authorized or observer.nav2_goal_published):
+                raise RuntimeError("localization startup crossed an epoch or control authorization boundary")
+            failures = observer.freshness_failures(allow_leased=False)
+            if waited and (time.monotonic() >= deadline or launch.poll() is not None):
+                raise RuntimeError("localization startup did not recover within its live startup window")
+            if not failures:
+                return
+            if (can_wait_for_refresh is None or time.monotonic() >= deadline
+                    or launch.poll() is not None or not can_wait_for_refresh(failures)):
+                raise RuntimeError("localization startup data is not fresh: " + json.dumps(failures))
+            if not waited:
+                record("localization_startup_waiting_disarmed_for_fresh_feedback", failures=failures)
+            waited = True
+            _wait_for_executor(executor_thread)
 
     def record(event, **details):
         with trace_path.open("a", encoding="utf-8") as stream:
@@ -451,6 +494,52 @@ def _start_navigation_after_localization(
     require_localization()
     record("navigation_startup_states", states=states)
     return states
+
+
+def supervisor_localization_measurement_is_current(
+    status: dict, *, now_monotonic_ns: int, expected_epoch: int,
+    observer_sim_s: float, expected_map_publisher_gid: str,
+    expected_pose_publisher_gid: str, max_future_s: float,
+) -> bool:
+    """Check a delayed verifier TF copy against the live supervisor monitor."""
+    if (not isinstance(status, dict) or type(now_monotonic_ns) is not int
+            or type(expected_epoch) is not int or expected_epoch < 0
+            or not math.isfinite(observer_sim_s) or not math.isfinite(max_future_s)
+            or max_future_s < 0.0):
+        return False
+    measurement = status.get("localization_measurement")
+    if (status.get("localization_required") is not True
+            or status.get("has_valid_localization") is not True
+            or status.get("localization_reason") != "valid"
+            or type(status.get("epoch")) is not int
+            or status.get("epoch") != expected_epoch
+            or not isinstance(measurement, dict)
+            or measurement.get("valid") is not True
+            or measurement.get("reason") != "valid"
+            or type(measurement.get("epoch")) is not int
+            or measurement.get("epoch") != expected_epoch
+            or measurement.get("map_transform_publisher_gid") != expected_map_publisher_gid
+            or measurement.get("amcl_pose_publisher_gid") != expected_pose_publisher_gid):
+        return False
+    map_receipt_ns = measurement.get("map_transform_received_monotonic_ns")
+    map_stamp_ns = measurement.get("map_transform_scan_sim_ns")
+    current_sim_ns = measurement.get("current_sim_ns")
+    epoch_started_sim_ns = measurement.get("epoch_started_sim_ns")
+    if (any(type(value) is not int or value <= 0 for value in
+            (map_receipt_ns, map_stamp_ns, current_sim_ns))
+            or type(epoch_started_sim_ns) is not int or epoch_started_sim_ns < 0
+            or map_stamp_ns < epoch_started_sim_ns):
+        return False
+    source_age_ns = now_monotonic_ns - map_receipt_ns
+    if not 0 <= source_age_ns <= round(MAX_AGE_S * 1_000_000_000):
+        return False
+    current_sim = current_sim_ns / 1_000_000_000
+    if abs(current_sim - observer_sim_s) > MAX_AGE_S:
+        return False
+    return transform_stamp_is_valid(
+        map_stamp_ns / 1_000_000_000, current_sim,
+        max_age_s=MAX_AGE_S, max_future_s=max_future_s,
+    )
 
 
 class ReadinessObserver(Node):
@@ -1719,6 +1808,24 @@ def bind_frozen_dds_profile(env: dict, xml_path: Path, expected_sha256: str) -> 
             "builtin_transports": "UDPv4"}
 
 
+def verify_stamped_command_bridge(installed_share: Path, source_root: Path) -> str:
+    """Verify the installed command route against the source snapshot."""
+    filename = "bridge_policy_stamped_command.yaml"
+    installed = installed_share / "config" / filename
+    source = source_root / "src/robot_aplus_simulation/config" / filename
+    expected_sha256 = sha256_file(source)
+    if not installed.is_file() or sha256_file(installed) != expected_sha256:
+        raise ValueError("installed stamped command bridge differs from the source configuration")
+    return expected_sha256
+
+
+def verify_frozen_watchdog_mapping(loaded: dict, frozen_plugin: dict) -> None:
+    """Bind the live Gazebo mapping to the independently frozen binary."""
+    if (Path(loaded["mapped_library_path"]).resolve() != Path(frozen_plugin["path"]).resolve()
+            or loaded["mapped_library_sha256"] != frozen_plugin["sha256"]):
+        raise ValueError("loaded watchdog does not match the frozen benchmark plugin")
+
+
 def _load_navigation_protocol(benchmark_plan: dict | None) -> tuple[dict, dict]:
     """Read and validate the same config bytes that the verifier will use."""
     paths = benchmark_plan.get("config_paths", {}) if benchmark_plan is not None else {}
@@ -2037,11 +2144,19 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             raise ValueError("held-out run manifest differs from the frozen plan")
         validate_runtime_nav2_params(nav2_params_file,benchmark_plan)
         profile = benchmark_plan.get("policy_runtime_profile")
-        if profile and retain_nav2_behavior_plugins:
+        if profile and retain_nav2_behavior_plugins and method != "nav2":
             raise ValueError("the frozen PPO/SAC profile excludes Nav2 behavior libraries")
         if software_render_threads and not profile:
             raise ValueError("renderer worker cap requires an explicitly frozen benchmark contract")
+        source_deadline_env = os.environ.get("ROBOT_APLUS_SOURCE_DEADLINE_NS")
+        expected_source_deadline = (profile or {}).get("command_source_deadline_ns")
+        expected_source_deadline_env = (
+            str(expected_source_deadline) if expected_source_deadline is not None else None
+        )
+        if source_deadline_env != expected_source_deadline_env:
+            raise ValueError("command source deadline environment differs from the frozen plan")
         validate_policy_runtime_profile(benchmark_plan, method, {
+            "command_source_deadline_ns": expected_source_deadline,
             "nav2_composed": nav2_composed,
             "software_render_threads": software_render_threads,
             "policy_goal_approach_tolerance_m": policy_goal_approach_tolerance_m,
@@ -2060,11 +2175,11 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
         if any(source_identity.get(key) != frozen_identity.get(key) for key in identity_keys):
             raise ValueError("runtime source identity changed since held-out plan creation")
     experiment_protocol, runtime_contract = _load_navigation_protocol(benchmark_plan)
-    if (benchmark_plan is not None and benchmark_plan.get("policy_runtime_profile")
-            or validation_dds_profile_sha256 is not None):
+    runtime_dependency_preflight = None
+    if uses_localization:
         from robot_aplus_rl.nav2_runtime_dependencies import verify_navigation_runtime_dependencies
         requirements = frozen_lifecycle_requirements(benchmark_plan or {}, REPOSITORY_ROOT)
-        verify_navigation_runtime_dependencies(requirements)
+        runtime_dependency_preflight = verify_navigation_runtime_dependencies(requirements)
     goal_coordinate_frame = experiment_protocol["episode"]["goal_frame"]
     localization_limits = localization_error_limits(experiment_protocol, runtime_contract)
     output.mkdir(parents=True, exist_ok=False)
@@ -2123,32 +2238,110 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             amcl_transform_tolerance_s = float(
                 nav2_config["amcl"]["ros__parameters"]["transform_tolerance"]
             )
-            controller_goal_tolerance_m = float(
-                nav2_config["controller_server"]["ros__parameters"]["general_goal_checker"]["xy_goal_tolerance"]
-            )
         except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError("Nav2 AMCL transform_tolerance is missing or invalid") from exc
+            raise ValueError("AMCL localization transform_tolerance is missing or invalid") from exc
         if nav2_mode:
             try:
+                controller_goal_tolerance_m = float(
+                    nav2_config["controller_server"]["ros__parameters"]["general_goal_checker"]["xy_goal_tolerance"]
+                )
                 nav2_plugin_configuration = configured_nav2_plugins(nav2_config)
-            except (KeyError, TypeError) as exc:
-                raise ValueError("Nav2 controller or planner plugin configuration is missing") from exc
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ValueError("Nav2 controller or planner configuration is missing or invalid") from exc
+            nav2_safety_goal_tolerance_m = nav2_safety_goal_tolerance(
+                controller_goal_tolerance_m,
+                is_nav2_validation=(navigation_episode and benchmark_plan is None),
+            )
         validate_amcl_motion_update_thresholds(nav2_config, runtime_contract)
         if not math.isfinite(amcl_transform_tolerance_s) or amcl_transform_tolerance_s < 0.0:
-            raise ValueError("Nav2 AMCL transform_tolerance must be finite and non-negative")
-        nav2_safety_goal_tolerance_m = nav2_safety_goal_tolerance(
-            controller_goal_tolerance_m,
-            is_nav2_validation=(nav2_mode and navigation_episode and benchmark_plan is None),
-        )
+            raise ValueError("AMCL transform_tolerance must be finite and non-negative")
     boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
     env = os.environ.copy()
     stamped_final_commands = "ROBOT_APLUS_SOURCE_DEADLINE_NS" in env
-    if stamped_final_commands and (not benchmark_navigation or not terminal_drain_zero_only
-                                   or benchmark_plan_path is not None):
-        raise ValueError("the stamped watchdog profile is currently restricted to zero-only verification")
+    guarded_scheduled_rotation = (
+        env.get("ROBOT_APLUS_ROTATION_GUARD") == "1"
+        and env.get("ROBOT_APLUS_SOURCE_DEADLINE_NS") == "140000000"
+        and benchmark_navigation and qualify_motion_envelope and scheduled_stop
+        and exercise_external_abort_guard and not navigation_episode
+        and scenario_id == "open-validation-00-00" and pulse_linear_mps == 0.0
+        and pulse_angular_radps == 0.15 and pulse_duration_s == 1.5
+    )
+    bridge_loss_trial = env.get("ROBOT_APLUS_ROTATION_BRIDGE_LOSS") == "1"
+    if "ROBOT_APLUS_ROTATION_BRIDGE_LOSS" in env and not (
+        bridge_loss_trial and guarded_scheduled_rotation
+    ):
+        raise ValueError("bridge loss is restricted to the authorized guarded rotation")
+    if bridge_loss_trial:
+        from robot_aplus_rl.motion_fault_qualification import (
+            MotionFaultWindow, fault_samples, plateau_evidence, select_command_bridge,
+            verify_fault_attribution,
+        )
+    bridge_fd = None
+    fault_window = None
+    fault_completion = None
+    guarded_scheduled_zero = (
+        env.get("ROBOT_APLUS_ROTATION_GUARD") == "1"
+        and env.get("ROBOT_APLUS_SOURCE_DEADLINE_NS") == "0"
+        and benchmark_navigation and scheduled_stop and exercise_external_abort_guard
+        and not navigation_episode and scenario_id == "open-validation-00-00"
+        and pulse_duration_s == pulse_linear_mps == pulse_angular_radps == 0.0
+    )
+    if "ROBOT_APLUS_ROTATION_GUARD" in env and not (
+        guarded_scheduled_zero or guarded_scheduled_rotation
+    ):
+        raise ValueError("the rotation guard requires an isolated scheduled Open control")
+    stamped_c1_validation = (
+        env.get("ROBOT_APLUS_SOURCE_DEADLINE_NS") == "140000000"
+        and validation_dds_profile_sha256 is not None
+        and scenario_id in {"open-validation-00-00", "indoor-validation-02-08", "narrow-validation-01-08"}
+    )
+    stamped_policy_benchmark = _is_qualified_stamped_policy_benchmark(
+        benchmark_plan, (algorithm or navigation_method or "").lower(),
+        benchmark_navigation=benchmark_navigation, navigation_episode=navigation_episode,
+        amcl_goal_assistance_enabled=amcl_goal_assistance_enabled, nav2_composed=nav2_composed,
+        retain_nav2_behavior_plugins=retain_nav2_behavior_plugins,
+        qualification_scan_hz=qualification_scan_hz,
+        software_render_threads=software_render_threads, rendering_backend=rendering_backend,
+        policy_max_linear_mps=policy_max_linear_mps,
+        policy_max_angular_radps=policy_max_angular_radps,
+        policy_goal_approach_tolerance_m=policy_goal_approach_tolerance_m,
+    )
+    matched_plan = (benchmark_plan or {}).get("methods") == ["nav2", "sac"]
+    matched_validation = (
+        benchmark_plan is None and nav2_mode and scenario["split"] == "validation"
+        and Path(nav2_params_file).resolve() == REPOSITORY_ROOT / "comparison/mppi.yaml"
+    )
+    matched_execution = (
+        (matched_plan or matched_validation) and benchmark_navigation and navigation_episode
+        and nav2_composed and qualification_scan_hz == 30 and software_render_threads == 2
+        and rendering_backend == "auto" and policy_max_linear_mps == 0.07
+        and policy_max_angular_radps == 0.15 and not navigation_pilot_window_s
+        and not policy_pilot_window_s and not terminal_drain_zero_only
+        and env.get("ROBOT_APLUS_SOURCE_DEADLINE_NS") == "140000000"
+        and ((nav2_mode and retain_nav2_behavior_plugins and not amcl_goal_assistance_enabled)
+             or (algorithm == "sac" and amcl_goal_assistance_enabled
+                 and not retain_nav2_behavior_plugins and policy_goal_approach_tolerance_m == 0.15))
+    )
+    if matched_plan or matched_validation:
+        if not matched_execution:
+            raise ValueError("SAC/MPPI comparison requires the complete stamped evaluation profile")
+        from robot_aplus_rl.navigation_benchmark_plan import validate_matched_controller
+        validate_matched_controller(nav2_config, REPOSITORY_ROOT)
+    if stamped_final_commands and (
+        not benchmark_navigation
+        or (benchmark_plan_path is not None and not (stamped_policy_benchmark or matched_execution))
+        or not (terminal_drain_zero_only or guarded_scheduled_zero
+                or guarded_scheduled_rotation or stamped_c1_validation
+                or stamped_policy_benchmark or matched_execution)
+    ):
+        raise ValueError("stamped commands require zero-only verification, a guarded control, or the exact qualified PPO/SAC profile")
     final_command_type = (
         "geometry_msgs/msg/TwistStamped" if stamped_final_commands else "geometry_msgs/msg/Twist"
     )
+    if stamped_final_commands:
+        write_json_atomic(output / "stamped_command_bridge_identity.json", {
+            "sha256": verify_stamped_command_bridge(share, REPOSITORY_ROOT),
+        })
     # Keep each domain's default DDS ports below Linux's ephemeral port range.
     env["ROS_DOMAIN_ID"] = str(1 + os.getpid() % 100)
     env["ROS_AUTOMATIC_DISCOVERY_RANGE"] = "LOCALHOST"
@@ -2164,6 +2357,8 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
     transport_profile = (benchmark_plan or {}).get("policy_runtime_profile")
     expected_dds_sha256 = (transport_profile["dds_profile_sha256"] if transport_profile
                            else prearm_dds_profile_sha256 or validation_dds_profile_sha256)
+    if matched_execution:
+        expected_dds_sha256 = QUALIFIED_C2_POLICY_RUNTIME_PROFILE["dds_profile_sha256"]
     transport_receipt = None
     if expected_dds_sha256 is not None:
         env.pop("ROS_LOCALHOST_ONLY", None)
@@ -2217,6 +2412,7 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
     worker_identity = None
     worker_identity_path = None
     worker_trace_path = None
+    worker_trace_barrier_client = None
     worker_process_expected = None
     prepared_stop_client = None
     arm_client_process = None
@@ -2318,10 +2514,89 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
                     and (external_abort_trigger is None or not external_abort_trigger.exists())):
                 raise RuntimeError("independent abort monitor process identity changed")
 
+    def refresh_policy_localization_before_arm(stage: str) -> None:
+        """Refresh AMCL while disarmed immediately before the final policy gate.
+
+        The earlier worker-input refresh can age out while the harness completes
+        its remaining pre-arm checks. Keep the existing freshness contract and
+        request a new no-motion measurement before correlating the final candidate.
+        """
+        nonlocal localization_refresh_sequence, localization_refresh_attempts
+        nonlocal last_localization_refresh_sim_s, last_localization_refresh_acknowledged
+        nonlocal last_localization_pose_source_sim_s
+        if (stage != "before_supervisor_arm_request" or not policy_mode
+                or not amcl_goal_assistance_enabled):
+            return
+
+        watchdog = observer.watchdog
+        if (supervisor_arm_succeeded or gazebo_arm_succeeded or watchdog is None
+                or watchdog.state != "zero_only" or not watchdog.wheel_targets_zero
+                or watchdog.epoch != observer.clock_rewinds):
+            raise RuntimeError(
+                "final AMCL refresh requires both owners disarmed and current zero-only watchdog"
+            )
+        unrelated_failures = [
+            failure for failure in observer.freshness_failures()
+            if failure != "map_odom_tf_invalid_or_unsynchronized"
+        ]
+        if unrelated_failures:
+            raise RuntimeError(
+                "final AMCL refresh requires fresh synchronized sensors: "
+                + ",".join(unrelated_failures)
+            )
+        if (localizer_update_client is None or readiness_client is None
+                or not localizer_update_client.service_is_ready()
+                or not readiness_client.service_is_ready()):
+            raise RuntimeError("final AMCL no-motion refresh service is unavailable")
+
+        localization_refresh_sequence += 1
+        localization_refresh_attempts += 1
+        refresh = _request_fresh_amcl_measurement(
+            observer, executor_thread, localizer_update_client, readiness_client,
+            trace_path=localization_refresh_trace_path,
+            boot_id=boot_id, request_id=localization_refresh_sequence,
+            keepalive=refresh_external_abort_heartbeat,
+            is_disarmed=lambda: (
+                not supervisor_arm_succeeded and not gazebo_arm_succeeded
+            ),
+        )
+        last_localization_refresh_sim_s = refresh["request_sim_s"]
+        last_localization_refresh_acknowledged = refresh["service_acknowledged"]
+        last_localization_pose_source_sim_s = (
+            refresh["measurement"]["source_sim_s"] if refresh["success"] else None
+        )
+        result["localization_refresh_attempts"] = localization_refresh_attempts
+        result["localization_prearm_refresh"] = {
+            "request_id": localization_refresh_sequence,
+            "request_sim_time_s": refresh["request_sim_s"],
+            "request_success": refresh["success"],
+            "source_age_sim_s": refresh.get("source_age_sim_s"),
+            "supervisor_armed": False,
+            "downstream_armed": False,
+            "ack_is_not_localization_authorization": True,
+        }
+        handoff("localization_measurement_request_enqueue", receipt_writer.submit,
+                output / "localization_measurement_request_prearm.json", {
+            "clock": "CLOCK_MONOTONIC", "boot_id": boot_id,
+            "service": "/request_nomotion_update",
+            "request_count": localization_refresh_attempts,
+            "request_id": localization_refresh_sequence,
+            "request_sim_time_s": refresh["request_sim_s"],
+            "request_success": refresh["success"],
+            "fresh_measurement": refresh.get("measurement"),
+            "last_supervisor_readiness": refresh.get("last_supervisor_readiness"),
+            "source_age_sim_s": refresh.get("source_age_sim_s"),
+            "supervisor_armed": False, "downstream_armed": False,
+            "service_ack_is_not_localization_authorization": True,
+        })
+        if not refresh["success"]:
+            raise RuntimeError("final AMCL no-motion refresh did not produce fresh localization")
+
     def require_fresh_policy_prearm_candidate(stage: str) -> dict | None:
         nonlocal policy_prearm_inference
         if not policy_mode:
             return None
+        refresh_policy_localization_before_arm(stage)
         correlation_wait_started = time.monotonic()
         correlation_deadline = correlation_wait_started + MAX_AGE_S
         checked_at = correlation_wait_started
@@ -2330,9 +2605,15 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
         freshness_failures = []
         worker_is_current = False
         worker_trace = []
+        candidate_rows = ()
         candidate = None
         epoch_matches = False
         passed = False
+        trace_barrier_payload = None
+        trace_barrier_ack_wall = None
+        trace_barrier_error = None
+        trace_snapshot_stable = False
+        trace_barrier_visible = False
         while True:
             watchdog = observer.watchdog
             expected_epoch = watchdog.epoch if watchdog is not None else None
@@ -2342,62 +2623,158 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
                 and worker_process_expected is not None
                 and is_current_process(worker.pid, worker_process_expected)
             )
-            worker_trace = (
-                read_complete_policy_trace(worker_trace_path)
-                if worker_trace_path else []
-            )
-            candidate_rows = tuple(observer.candidate_rows)
-            checked_at = time.monotonic()
-            if not freshness_failures and worker_is_current and expected_epoch is not None:
-                candidate = find_applied_nonzero_candidate(
-                    worker_trace, candidate_rows,
-                    now_wall_s=checked_at, max_age_s=MAX_AGE_S,
-                    expected_epoch=expected_epoch,
-                )
             epoch_matches = bool(
                 watchdog is not None and observer.watchdog_epoch == watchdog.epoch
                 and observer.clock_rewinds == watchdog.epoch
             )
-            passed = bool(
-                not freshness_failures and worker_is_current and epoch_matches
-                and candidate is not None
+            if freshness_failures or not worker_is_current or not epoch_matches:
+                break
+
+            rows_before_request = tuple(observer.candidate_rows)
+            latest_nonzero_tick = None
+            if rows_before_request:
+                latest_row = rows_before_request[-1]
+                try:
+                    _, _, latest_linear, latest_angular, latest_tick = latest_row
+                except (TypeError, ValueError):
+                    latest_linear = latest_angular = 0.0
+                    latest_tick = None
+                if (type(latest_tick) is int and latest_tick > 0
+                        and type(latest_linear) in (int, float)
+                        and type(latest_angular) in (int, float)
+                        and math.isfinite(latest_linear) and math.isfinite(latest_angular)
+                        and (latest_linear != 0.0 or latest_angular != 0.0)):
+                    latest_nonzero_tick = latest_tick
+
+            if (latest_nonzero_tick is not None
+                    and (trace_barrier_payload is None
+                         or trace_barrier_payload.get("requested_for_tick")
+                         != latest_nonzero_tick)):
+                if worker_trace_barrier_client is None:
+                    trace_barrier_error = "trace_barrier_client_unavailable"
+                    break
+                if worker_trace_barrier_client.service_is_ready():
+                    barrier_future = worker_trace_barrier_client.call_async(Trigger.Request())
+                    while not barrier_future.done():
+                        remaining_s = correlation_deadline - time.monotonic()
+                        if remaining_s <= 0.0:
+                            barrier_future.cancel()
+                            trace_barrier_error = "trace_barrier_response_deadline"
+                            break
+                        refresh_external_abort_heartbeat()
+                        _wait_for_executor(
+                            executor_thread, min(0.02, max(0.0, remaining_s))
+                        )
+                    if trace_barrier_error == "trace_barrier_response_deadline":
+                        break
+                    try:
+                        barrier_response = barrier_future.result()
+                        trace_barrier_ack_wall = time.monotonic()
+                        barrier_receipt = json.loads(barrier_response.message)
+                    except (AttributeError, json.JSONDecodeError, RuntimeError) as error:
+                        trace_barrier_error = (
+                            f"trace_barrier_response_invalid:{type(error).__name__}"
+                        )
+                        break
+                    latest_policy_tick = barrier_receipt.get("latest_policy_tick")
+                    if (barrier_response.success is not True
+                            or barrier_receipt.get("queued") is not True
+                            or not isinstance(barrier_receipt.get("barrier_id"), str)
+                            or not isinstance(latest_policy_tick, dict)):
+                        trace_barrier_error = (
+                            barrier_receipt.get("reason", "trace_barrier_refused")
+                        )
+                        break
+                    trace_barrier_payload = {
+                        **barrier_receipt,
+                        "requested_for_tick": latest_nonzero_tick,
+                    }
+                    trace_barrier_error = None
+                else:
+                    trace_barrier_error = "trace_barrier_service_not_ready"
+
+            # Snapshot the ROS candidate rows before reading the worker trace.
+            # The producer-side FIFO barrier makes all preceding worker records
+            # readable; the second row snapshot rejects a concurrent mixed view.
+            candidate_rows = tuple(observer.candidate_rows)
+            worker_trace = (
+                read_complete_policy_trace(worker_trace_path)
+                if worker_trace_path else []
             )
-            if passed:
-                # Revalidate freshness after correlation and use the time of this
-                # complete snapshot. The worker trace and ROS candidate callback
-                # are asynchronous; wait briefly for the latest tick to be observed
-                # instead of authorizing an older candidate or failing on a split
-                # snapshot. No arm request is made while this bounded wait runs.
-                final_freshness_failures = observer.freshness_failures()
-                final_watchdog = observer.watchdog
-                final_epoch_matches = bool(
-                    final_watchdog is not None
-                    and observer.watchdog_epoch == final_watchdog.epoch
-                    and observer.clock_rewinds == final_watchdog.epoch
-                    and final_watchdog.epoch == expected_epoch
+            checked_at = time.monotonic()
+            candidate_rows_after_trace = tuple(observer.candidate_rows)
+            trace_snapshot_stable = candidate_rows == candidate_rows_after_trace
+            trace_barrier_visible = False
+            candidate = None
+            if trace_barrier_payload is not None:
+                barrier_id = trace_barrier_payload.get("barrier_id")
+                latest_policy_tick = trace_barrier_payload.get("latest_policy_tick") or {}
+                acknowledged_tick = latest_policy_tick.get("tick_started_monotonic_ns")
+                trace_barrier_visible = any(
+                    record.get("event") == "trace_visibility_barrier"
+                    and record.get("barrier_id") == barrier_id
+                    and record.get("through_tick_started_monotonic_ns") == acknowledged_tick
+                    for record in worker_trace
                 )
-                checked_at = time.monotonic()
-                candidate = (
-                    find_applied_nonzero_candidate(
+                latest_snapshot_tick = (
+                    candidate_rows[-1][4] if candidate_rows and len(candidate_rows[-1]) == 5
+                    else None
+                )
+                if (trace_snapshot_stable and trace_barrier_visible
+                        and trace_barrier_ack_wall is not None
+                        and trace_barrier_ack_wall <= correlation_deadline
+                        and latest_snapshot_tick == acknowledged_tick
+                        and latest_policy_tick.get("reason") == "applied"
+                        and latest_policy_tick.get("clock_epoch") == expected_epoch):
+                    candidate = find_acknowledged_prearm_candidate(
                         worker_trace, candidate_rows,
-                        now_wall_s=checked_at, max_age_s=MAX_AGE_S,
+                        barrier_id=barrier_id,
+                        acknowledged_tick=acknowledged_tick,
+                        correlation_started_wall_s=correlation_wait_started,
+                        correlation_deadline_wall_s=correlation_deadline,
+                        snapshot_completed_wall_s=checked_at,
+                        max_age_s=MAX_AGE_S,
                         expected_epoch=expected_epoch,
                     )
-                    if not final_freshness_failures and final_epoch_matches else None
-                )
-                passed = candidate is not None
-                if not passed:
-                    freshness_failures = final_freshness_failures
-                    watchdog = final_watchdog
-                    epoch_matches = final_epoch_matches
-                    if freshness_failures or not epoch_matches:
-                        break
-            elif freshness_failures or not worker_is_current or not epoch_matches:
+
+            final_freshness_failures = observer.freshness_failures()
+            final_watchdog = observer.watchdog
+            final_epoch_matches = bool(
+                final_watchdog is not None
+                and observer.watchdog_epoch == final_watchdog.epoch
+                and observer.clock_rewinds == final_watchdog.epoch
+                and final_watchdog.epoch == expected_epoch
+            )
+            final_worker_is_current = bool(
+                worker is not None and worker.poll() is None
+                and worker_process_expected is not None
+                and is_current_process(worker.pid, worker_process_expected)
+            )
+            correlation_completed_wall = time.monotonic()
+            passed = bool(
+                not final_freshness_failures and final_epoch_matches
+                and final_worker_is_current and candidate is not None
+                and trace_snapshot_stable and trace_barrier_visible
+                and trace_barrier_ack_wall is not None
+                and trace_barrier_ack_wall <= correlation_deadline
+                and correlation_completed_wall <= correlation_deadline
+            )
+            freshness_failures = final_freshness_failures
+            watchdog = final_watchdog
+            epoch_matches = final_epoch_matches
+            worker_is_current = final_worker_is_current
+            checked_at = correlation_completed_wall
+            if passed:
                 break
-            if time.monotonic() >= correlation_deadline:
+            if freshness_failures or not worker_is_current or not epoch_matches:
+                break
+            if correlation_completed_wall >= correlation_deadline:
                 break
             refresh_external_abort_heartbeat()
-            _wait_for_executor(executor_thread)
+            _wait_for_executor(
+                executor_thread,
+                min(0.02, max(0.0, correlation_deadline - time.monotonic())),
+            )
         record = {
             "event": "policy_prearm_candidate_gate",
             "stage": stage,
@@ -2428,6 +2805,28 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             } if worker is not None else None),
             "candidate": candidate,
             "max_age_s": MAX_AGE_S,
+            "correlation_deadline_wall_s": correlation_deadline,
+            "correlation_completed_wall_s": checked_at,
+            "trace_visibility": {
+                "service": POLICY_TRACE_BARRIER_SERVICE,
+                "barrier_id": (
+                    trace_barrier_payload.get("barrier_id")
+                    if trace_barrier_payload is not None else None
+                ),
+                "requested_for_tick": (
+                    trace_barrier_payload.get("requested_for_tick")
+                    if trace_barrier_payload is not None else None
+                ),
+                "acknowledged_tick": (
+                    (trace_barrier_payload.get("latest_policy_tick") or {}).get(
+                        "tick_started_monotonic_ns"
+                    ) if trace_barrier_payload is not None else None
+                ),
+                "acknowledgment_wall_s": trace_barrier_ack_wall,
+                "barrier_visible_in_trace": trace_barrier_visible,
+                "candidate_snapshot_stable": trace_snapshot_stable,
+                "error": trace_barrier_error,
+            },
         }
         policy_prearm_gate_checks.append(record)
         gate_path = output / f"policy_prearm_gate_{len(policy_prearm_gate_checks):02d}.json"
@@ -2437,7 +2836,8 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             raise RuntimeError(
                 f"fresh applied policy candidate gate failed at {stage}; "
                 f"failures={freshness_failures}; watchdog_epoch={expected_epoch}; "
-                f"observer_epoch={observer.clock_rewinds}; worker_current={worker_is_current}"
+                f"observer_epoch={observer.clock_rewinds}; worker_current={worker_is_current}; "
+                f"trace_barrier={trace_barrier_error or 'unresolved'}"
             )
         policy_prearm_inference = candidate
         return candidate
@@ -2546,6 +2946,9 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
                 or not is_current_process(worker.pid, worker_process_expected)
             ):
                 raise RuntimeError("preloaded worker process identity did not verify")
+            worker_trace_barrier_client = observer.create_client(
+                Trigger, POLICY_TRACE_BARRIER_SERVICE
+            )
             prelaunch_candidates = tuple(observer.candidate_rows)
             if any(v != 0.0 or w != 0.0 for _, _, v, w, _ in prelaunch_candidates):
                 raise RuntimeError("preloaded worker emitted a nonzero candidate before simulation")
@@ -2644,6 +3047,8 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             output, output / "watchdog_lifecycle.jsonl",
             hashlib.sha256((plugin_directory / "libcommand_watchdog.so").read_bytes()).hexdigest(),
         )
+        if benchmark_plan is not None:
+            verify_frozen_watchdog_mapping(loaded, benchmark_plan["runtime_plugin"])
         server_identity = loaded["process_identity"]
         if (server_identity["pid"] != observer.watchdog.process_id
                 or server_identity["pgid"] != launch.pid or server_identity["sid"] != launch.pid):
@@ -2735,12 +3140,30 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
                 observer, executor_thread, nav2_launch,
                 nav2_localization_nodes, timeout_s=30.0,
                 trace_path=nav2_lifecycle_trace,
+                can_wait_for_refresh=lambda failures: can_wait_for_disarmed_startup_refresh(
+                    failures, status=observer.watchdog,
+                    expected_boot_id=boot_id, expected_epoch=startup_watchdog_status.epoch,
+                    expected_process_id=startup_watchdog_status.process_id,
+                    epoch_started_wall_s=observer.epoch_started_wall, now_wall_s=time.monotonic(),
+                    is_supervisor_created=supervisor is not None,
+                    final_publisher_count=observer.count_publishers("/cmd_vel"),
+                    clock_publisher_count=observer.count_publishers("/clock"),
+                    clock_rewinds=observer.clock_rewinds, invalid_scan_count=observer.scan_invalid,
+                    is_watchdog_process_current=is_current_process(
+                        startup_watchdog_status.process_id, startup_watchdog_process),
+                ),
             )
             if any(value != "active" for value in nav2_active_states.values()):
                 raise TimeoutError(
                     "Nav2 localization lifecycle did not become active: "
                     + json.dumps(nav2_active_states, sort_keys=True)
                 )
+            if runtime_dependency_preflight is None:
+                raise RuntimeError("AMCL runtime identity was not verified before localization launch")
+            from robot_aplus_rl.nav2_runtime_dependencies import verify_amcl_process_mapping
+            amcl_loaded_library = verify_amcl_process_mapping(
+                nav2_launch.pid, runtime_dependency_preflight["amcl_overlay"]
+            )
             initial_pose_subscriber_deadline = time.monotonic() + 10.0
             while time.monotonic() < initial_pose_subscriber_deadline:
                 _wait_for_executor(executor_thread)
@@ -2825,6 +3248,8 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
                 "retain_behavior_plugins": retain_nav2_behavior_plugins,
                 "process": process_identity_snapshot(nav2_launch.pid),
                 "lifecycle_states": nav2_active_states,
+                "amcl_loaded_library": amcl_loaded_library,
+                "amcl_overlay_identity": runtime_dependency_preflight["amcl_overlay"],
                 "map_yaml": str(nav2_map_path),
                 "map_yaml_sha256": hashlib.sha256(nav2_map_path.read_bytes()).hexdigest(),
                 "map_image_sha256": hashlib.sha256(
@@ -4008,6 +4433,18 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
                 "fresh zero-only data did not recover after endpoint checks; "
                 f"failures={observer.freshness_failures()}"
             )
+        trusted_localization_publishers = None
+        if amcl_goal_assistance_enabled:
+            for readiness_record in reversed(readiness_records):
+                measurement = readiness_record.get("localization_measurement")
+                if (readiness_record.get("has_valid_localization") is True
+                        and isinstance(measurement, dict)
+                        and measurement.get("valid") is True):
+                    map_gid = measurement.get("map_transform_publisher_gid")
+                    pose_gid = measurement.get("amcl_pose_publisher_gid")
+                    if isinstance(map_gid, str) and isinstance(pose_gid, str):
+                        trusted_localization_publishers = (map_gid, pose_gid)
+                        break
         benchmark_initial_ground_truth = None
         if benchmark_navigation:
             status = observer.watchdog
@@ -4205,6 +4642,78 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
         observer.require_preparation_contacts_clear()
         if policy_mode:
             require_fresh_policy_prearm_candidate("before_native_arm_token")
+        def prepare_scheduled_stop(expected_state):
+            nonlocal scheduled_stop_ns
+            schedule_client = observer.create_client(
+                SetParametersAtomically, "/command_safety_supervisor/set_parameters_atomically"
+            )
+            schedule_delay_s = scheduled_pulse_coordination_delay_s(
+                pulse_duration_s, is_qualification=qualify_motion_envelope,
+            )
+            scheduled_stop_ns = time.monotonic_ns() + round(schedule_delay_s * 1_000_000_000)
+            scheduled_start_wall = (
+                scheduled_stop_ns / 1e9 - (pulse_duration_s or 0.5)
+                - (0.7 if bridge_loss_trial else 0.0)
+            )
+            supervisor_deadline_ns = scheduled_stop_ns - (700_000_000 if bridge_loss_trial else 0)
+
+            def keep_schedule_zero():
+                nonlocal last_goal
+                refresh_external_abort_heartbeat()
+                now = time.monotonic()
+                if now - last_goal >= 0.10:
+                    observer.publish_goal(*goal_odom)
+                    observer.publish_zero_candidate()
+                    last_goal = now
+                failures = observer.freshness_failures(allow_leased=True)
+                if failures or observer.watchdog is None or observer.watchdog.state != expected_state:
+                    raise RuntimeError("scheduled stop preparation lost readiness: " + ",".join(failures))
+
+            ok, _ = _request_gazebo_service(
+                SCHEDULE_STOP_SERVICE, "gz.msgs.StringMsg", f'data: "{scheduled_stop_ns}"',
+                str(scheduled_stop_ns), env=env, timeout_ms=1000, boot_id=boot_id,
+                trace_path=output / "gazebo_service_calls.jsonl",
+                executor_thread=executor_thread, refresh_heartbeat=keep_schedule_zero,
+            )
+            if not ok or not schedule_client.service_is_ready():
+                raise RuntimeError("scheduled stop downstream acknowledgement or ROS endpoint missing")
+            parameter = Parameter(SCHEDULED_STOP_PARAMETER, value=supervisor_deadline_ns)
+            future = schedule_client.call_async(SetParametersAtomically.Request(
+                parameters=[parameter.to_parameter_msg()],
+            ))
+            while not future.done() and time.monotonic() < scheduled_start_wall:
+                keep_schedule_zero()
+                _wait_for_executor(executor_thread)
+            if (not future.done() or future.result() is None or not future.result().result.successful
+                    or time.monotonic() >= scheduled_start_wall):
+                raise RuntimeError("both stop deadlines must be acknowledged before the pulse")
+            (output / "scheduled_stop.json").write_text(json.dumps({
+                "clock": "CLOCK_MONOTONIC", "boot_id": boot_id,
+                "deadline_ns": scheduled_stop_ns, "command_deadline_ns": supervisor_deadline_ns,
+                "motion_allowed_wall_s": scheduled_start_wall,
+                "confirmed_ns": time.monotonic_ns(), "epoch": observer.watchdog.epoch,
+                "supervisor_pid": supervisor.pid, "watchdog_pid": observer.watchdog.process_id,
+            }, indent=2), encoding="utf-8")
+            return scheduled_start_wall, keep_schedule_zero
+
+        # Schedule RPC setup can stall the simulation before it accepts new commands.
+        # Complete the guarded control's two acknowledgements before enabling the native lease.
+        if bridge_loss_trial:
+            members = [process_identity_snapshot(row["pid"])
+                       for row in _process_group_members(launch.pid)
+                       if "__node:=" + COMMAND_BRIDGE_NAME in row["command_line"]]
+            executable = Path(get_package_prefix("ros_gz_bridge")) / "lib/ros_gz_bridge/parameter_bridge"
+            bridge_identity = select_command_bridge(
+                members, launch_pid=launch.pid, executable=str(executable.resolve()),
+                command_node=COMMAND_BRIDGE_NAME, feedback_pids=set(),
+                excluded_pids={observer.watchdog.process_id, supervisor.pid, external_abort.pid},
+            )
+            bridge_fd = os.pidfd_open(bridge_identity["pid"])
+            if not _same_process_is_running(bridge_identity):
+                raise RuntimeError("command bridge identity changed before guarded arm")
+            write_json_atomic(output / "fault_bridge_identity.json", bridge_identity)
+        if guarded_scheduled_rotation:
+            scheduled_start_wall, _ = prepare_scheduled_stop("zero_only")
         arm_trigger_started_ns = time.monotonic_ns()
         handoff("arm_token_publication", publish_arm_token, arm_client_trigger_path)
         gazebo_arm_started = arm_trigger_started_ns / 1_000_000_000.0
@@ -4351,15 +4860,31 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             if not navigation_stop_client.service_is_ready():
                 raise RuntimeError("terminal drain parameter endpoint is unavailable")
             requested_ns = time.monotonic_ns()
-            future = navigation_stop_client.call_async(
-                SetParametersAtomically.Request(parameters=[Parameter(
-                    SCHEDULED_SIM_STOP_PARAMETER, value=cutoff_ns).to_parameter_msg()]))
+            request = SetParametersAtomically.Request(parameters=[Parameter(
+                SCHEDULED_SIM_STOP_PARAMETER, value=cutoff_ns).to_parameter_msg()])
             ack_limit = time.monotonic() + 1.0
-            while not future.done() and time.monotonic() < ack_limit:
+            while True:
+                future = navigation_stop_client.call_async(request)
+                while not future.done() and time.monotonic() < ack_limit:
+                    refresh_external_abort_heartbeat()
+                    _wait_for_executor(executor_thread)
+                response = future.result() if future.done() else None
+                parameter_result = response.result if response is not None else None
+                # The independent observer can see the native lease before the
+                # supervisor's next tick acknowledges it. A clear refusal leaves
+                # the immutable cutoff unset and motion still inhibited.
+                if (parameter_result is None or parameter_result.successful
+                        or not parameter_result.reason.endswith("(arm_context_not_ready)")
+                        or time.monotonic() >= ack_limit):
+                    break
                 refresh_external_abort_heartbeat()
                 _wait_for_executor(executor_thread)
-            response = future.result() if future.done() else None
-            parameter_result = response.result if response is not None else None
+                current = observer.watchdog
+                if (time.monotonic() >= ack_limit or current is None
+                        or current.state != "leased" or current.epoch != status.epoch
+                        or current.process_id != status.process_id
+                        or observer.freshness_failures(allow_leased=True)):
+                    break
             observed_watchdog = observer.watchdog
             observed_clock = observer.clock_sim_ns
             ack_checks = {
@@ -4473,65 +4998,53 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             observer.publish_goal(*goal_odom)
             last_goal = time.monotonic()
         if scheduled_stop:
-            schedule_client = observer.create_client(
-                SetParametersAtomically, "/command_safety_supervisor/set_parameters_atomically"
-            )
-            schedule_delay_s = scheduled_pulse_coordination_delay_s(
-                pulse_duration_s, is_qualification=qualify_motion_envelope,
-            )
-            scheduled_stop_ns = time.monotonic_ns() + round(schedule_delay_s * 1_000_000_000)
-            scheduled_start_wall = scheduled_stop_ns / 1e9 - (pulse_duration_s or 0.5)
-
-            def keep_schedule_zero():
-                nonlocal last_goal
-                refresh_external_abort_heartbeat()
-                now = time.monotonic()
-                if now - last_goal >= 0.10:
-                    observer.publish_goal(*goal_odom)
-                    observer.publish_zero_candidate()
-                    last_goal = now
-                failures = observer.freshness_failures(allow_leased=True)
-                if failures or observer.watchdog is None or observer.watchdog.state != "leased":
-                    raise RuntimeError("scheduled stop preparation lost readiness: " + ",".join(failures))
-
-            ok, _ = _request_gazebo_service(
-                SCHEDULE_STOP_SERVICE, "gz.msgs.StringMsg", f'data: "{scheduled_stop_ns}"',
-                str(scheduled_stop_ns), env=env, timeout_ms=1000, boot_id=boot_id,
-                trace_path=output / "gazebo_service_calls.jsonl",
-                executor_thread=executor_thread, refresh_heartbeat=keep_schedule_zero,
-            )
-            if not ok or not schedule_client.service_is_ready():
-                raise RuntimeError("scheduled stop downstream acknowledgement or ROS endpoint missing")
-            parameter = Parameter(SCHEDULED_STOP_PARAMETER, value=scheduled_stop_ns)
-            future = schedule_client.call_async(SetParametersAtomically.Request(
-                parameters=[parameter.to_parameter_msg()],
-            ))
-            while not future.done() and time.monotonic() < scheduled_start_wall:
-                keep_schedule_zero()
-                _wait_for_executor(executor_thread)
-            if (not future.done() or future.result() is None or not future.result().result.successful
-                    or time.monotonic() >= scheduled_start_wall):
-                raise RuntimeError("both stop deadlines must be acknowledged before the pulse")
-            (output / "scheduled_stop.json").write_text(json.dumps({
-                "clock": "CLOCK_MONOTONIC", "boot_id": boot_id,
-                "deadline_ns": scheduled_stop_ns, "motion_allowed_wall_s": scheduled_start_wall,
-                "confirmed_ns": time.monotonic_ns(), "epoch": observer.watchdog.epoch,
-                "supervisor_pid": supervisor.pid, "watchdog_pid": observer.watchdog.process_id,
-            }, indent=2), encoding="utf-8")
+            if not guarded_scheduled_rotation:
+                scheduled_start_wall, keep_schedule_zero = prepare_scheduled_stop("leased")
             while time.monotonic() < scheduled_start_wall:
-                keep_schedule_zero()
+                if guarded_scheduled_rotation:
+                    refresh_external_abort_heartbeat()
+                    observer.publish_zero_candidate()
+                else:
+                    keep_schedule_zero()
                 _wait_for_executor(executor_thread)
         if pulse_duration_s > 0.0:
             if bounded_policy_stop:
                 pulse_started_wall = policy_deadline_started_ns / 1e9
                 pulse_deadline = policy_command_deadline_ns / 1e9
             else:
-                pulse_started_wall = time.monotonic()
+                pulse_started_wall = (
+                    scheduled_start_wall if bridge_loss_trial and scheduled_start_wall is not None
+                    else time.monotonic()
+                )
                 pulse_deadline = (scheduled_stop_ns / 1e9 if scheduled_stop_ns is not None
                                   else pulse_started_wall + pulse_duration_s)
+            if bridge_loss_trial:
+                fault_window = MotionFaultWindow(
+                    boot_id, observer.watchdog.epoch, observer.watchdog.process_id,
+                    scheduled_start_wall, scheduled_start_wall + 1.5,
+                    early_source_deadline_ns=140_000_000,
+                    observation_deadline_wall_s=scheduled_stop_ns / 1e9,
+                )
+                pulse_deadline = fault_window.deadline_wall_s
             next_candidate = pulse_started_wall
             while time.monotonic() < pulse_deadline:
                 refresh_external_abort_heartbeat()
+                if bridge_loss_trial and not policy_mode:
+                    # Start the already-authorized bounded command as soon as the
+                    # scheduled release opens. Waiting for the observer executor
+                    # before this first candidate can consume the 900 ms plateau
+                    # window under WSL scheduling delays.
+                    now = time.monotonic()
+                    if next_candidate <= now < pulse_deadline:
+                        failures = [failure for failure in observer.freshness_failures(allow_leased=True)
+                                    if failure != "wheel_target_nonzero"]
+                        if failures or observer.watchdog.state != "leased":
+                            raise RuntimeError(
+                                "readiness/watchdog failed before bounded rotation candidate: "
+                                + ",".join(failures)
+                            )
+                        observer.publish_zero_candidate(pulse_linear_mps, pulse_angular_radps)
+                        next_candidate = now + 0.04
                 _wait_for_executor(executor_thread)
                 now = time.monotonic()
                 if now >= pulse_deadline:
@@ -4539,7 +5052,51 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
                 if now - last_goal >= 0.10:
                     observer.publish_goal(*goal_odom)
                     last_goal = now
-                if not policy_mode and next_candidate <= time.monotonic() < pulse_deadline:
+                if bridge_loss_trial:
+                    if now > scheduled_start_wall + .9:
+                        raise RuntimeError("no fresh joint plateau within 900 ms; bridge retained")
+                    fault_window.require_progress(
+                        observer.watchdog, observer.freshness_failures(allow_leased=True), now_wall_s=now,
+                    )
+                    truth, odometry = fault_samples(
+                        tuple(observer.watchdog_rows), tuple(observer.odom_rows), boot_id=boot_id,
+                        epoch=fault_window.epoch, watchdog_pid=fault_window.watchdog_pid,
+                        start_wall_s=scheduled_start_wall - .1,
+                    )
+                    plateau = plateau_evidence(truth, odometry, now_wall_s=time.monotonic())
+                    if plateau is not None:
+                        final_owners = _endpoint_rows(observer, "/cmd_vel")
+                        owner_valid = (len(final_owners) == 1 and
+                                       final_owners[0]["node"] == "command_safety_supervisor")
+                        bridge_current = _same_process_is_running(bridge_identity)
+                        abort_live = external_abort.poll() is None
+                        fault_now = time.monotonic()
+                        fault_window.require_injection(
+                            fault_now, plateau, has_owner=owner_valid,
+                            has_live_abort=abort_live, has_deadline_ack=True,
+                            has_pidfd_identity=bridge_current,
+                        )
+                        fault_window.mark_injection(fault_now)
+                        signal.pidfd_send_signal(bridge_fd, signal.SIGSTOP)
+                        ack_deadline = fault_now + .05
+                        while time.monotonic() < ack_deadline:
+                            current = process_identity_snapshot(bridge_identity["pid"])
+                            if current["start_ticks"] == bridge_identity["start_ticks"] and current["state"] == "T":
+                                fault_window.has_suspension_confirmed = True
+                                break
+                            refresh_external_abort_heartbeat()
+                            time.sleep(.001)
+                        if not fault_window.has_suspension_confirmed:
+                            raise RuntimeError("bridge suspension not confirmed")
+                        handoff("bridge_fault_enqueue", receipt_writer.submit, output / "bridge_fault.json", {
+                            "boot_id": boot_id, "origin_wall_s": fault_now, "bridge": bridge_identity,
+                            "suspension_confirmed_wall_s": time.monotonic(), "plateau": plateau,
+                            "command_deadline_wall_s": fault_window.deadline_wall_s,
+                            "observation_deadline_wall_s": fault_window.observation_deadline_wall_s,
+                        })
+                        break
+                if (not policy_mode and not bridge_loss_trial
+                        and next_candidate <= time.monotonic() < pulse_deadline):
                     observer.publish_zero_candidate(pulse_linear_mps, pulse_angular_radps)
                     next_candidate = now + 0.04
                 if policy_mode:
@@ -4755,6 +5312,71 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
                         failure for failure in failures
                         if failure != "watchdog_unsafe_state:episode_timeout"
                     ]
+                if (failures == ["map_odom_tf_invalid_or_unsynchronized"]
+                        and amcl_goal_assistance_enabled
+                        and trusted_localization_publishers is not None
+                        and readiness_client is not None
+                        and readiness_client.service_is_ready()
+                        and supervisor.poll() is None
+                        and is_current_process(supervisor.pid, expected_process)):
+                    crosscheck = {
+                        "clock": "CLOCK_MONOTONIC",
+                        "requested_monotonic_ns": time.monotonic_ns(),
+                        "observer_failure": "map_odom_tf_invalid_or_unsynchronized",
+                        "observer_map_receipt_age_ms": (
+                            None if not observer.map_odom_history else
+                            round((time.monotonic() - observer.map_odom_history[-1].received_wall_s) * 1000.0, 3)
+                        ),
+                        "supervisor_pid": supervisor.pid,
+                    }
+                    readiness_future = readiness_client.call_async(Trigger.Request())
+                    crosscheck_deadline = time.monotonic() + 0.030
+                    while not readiness_future.done() and time.monotonic() < crosscheck_deadline:
+                        refresh_external_abort_heartbeat()
+                        _wait_for_executor(
+                            executor_thread, timeout_s=min(0.005, max(0.0, crosscheck_deadline - time.monotonic()))
+                        )
+                    runtime_status = None
+                    if readiness_future.done():
+                        try:
+                            readiness_response = readiness_future.result()
+                            if readiness_response is not None:
+                                runtime_status = json.loads(readiness_response.message)
+                                crosscheck["readiness_service_success"] = bool(readiness_response.success)
+                        except (RuntimeError, ValueError, TypeError, json.JSONDecodeError) as error:
+                            crosscheck["query_error"] = type(error).__name__
+                    else:
+                        readiness_future.cancel()
+                        crosscheck["query_timed_out"] = True
+                    if runtime_status is not None:
+                        runtime_measurement = runtime_status.get("localization_measurement")
+                        crosscheck["runtime_localization_reason"] = runtime_status.get("localization_reason")
+                        crosscheck["runtime_localization_valid"] = runtime_status.get("has_valid_localization") is True
+                        if isinstance(runtime_measurement, dict):
+                            received_ns = runtime_measurement.get("map_transform_received_monotonic_ns")
+                            crosscheck["runtime_map_receipt_age_ms"] = (
+                                round((time.monotonic_ns() - received_ns) / 1_000_000.0, 3)
+                                if type(received_ns) is int else None
+                            )
+                            crosscheck["runtime_epoch"] = runtime_measurement.get("epoch")
+                            crosscheck["runtime_map_publisher_gid"] = runtime_measurement.get(
+                                "map_transform_publisher_gid"
+                            )
+                        if supervisor_localization_measurement_is_current(
+                            runtime_status, now_monotonic_ns=time.monotonic_ns(),
+                            expected_epoch=episode_epoch, observer_sim_s=(
+                                observer.clock_sim if observer.clock_sim is not None else math.nan
+                            ), expected_map_publisher_gid=trusted_localization_publishers[0],
+                            expected_pose_publisher_gid=trusted_localization_publishers[1],
+                            max_future_s=amcl_transform_tolerance_s + 0.000001,
+                        ):
+                            failures = []
+                            crosscheck["decision"] = "runtime_monitor_confirmed_fresh_source"
+                        else:
+                            crosscheck["decision"] = "runtime_monitor_did_not_confirm_fresh_source"
+                    else:
+                        crosscheck["decision"] = "runtime_monitor_unavailable"
+                    result.setdefault("localization_freshness_crosschecks", []).append(crosscheck)
                 if (failures or observer.watchdog is None
                         or observer.watchdog.state not in {"leased", "episode_timeout"}
                         or (terminal_timeout and not terminal_timeout_valid)):
@@ -4872,6 +5494,58 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             # A genuine earlier terminal condition stops immediately; its trigger
             # is the actual request, not the unused future operator boundary.
             policy_command_deadline_ns = None
+        if bridge_loss_trial:
+            if fault_window.fault_wall_s is None:
+                raise RuntimeError("bridge fault was not injected")
+            while time.monotonic() < fault_window.observation_deadline_wall_s - .05:
+                refresh_external_abort_heartbeat()
+                now = time.monotonic()
+                fault_window.require_progress(
+                    observer.watchdog, observer.freshness_failures(allow_leased=True), now_wall_s=now,
+                )
+                truth, odometry = fault_samples(
+                    tuple(observer.watchdog_rows), tuple(observer.odom_rows), boot_id=boot_id,
+                    epoch=fault_window.epoch, watchdog_pid=fault_window.watchdog_pid,
+                    start_wall_s=scheduled_start_wall - .1,
+                )
+                fault_completion = fault_window.completed_dwell(truth, odometry, verify_stopping)
+                if fault_completion is not None:
+                    current = process_identity_snapshot(bridge_identity["pid"])
+                    if current["start_ticks"] != bridge_identity["start_ticks"] or current["state"] != "T":
+                        raise RuntimeError("command bridge suspension was lost during dwell")
+                    break
+                _wait_for_executor(executor_thread)
+            else:
+                raise RuntimeError("bridge loss did not establish a complete physical dwell")
+        if (guarded_scheduled_zero or guarded_scheduled_rotation) and not bridge_loss_trial:
+            # Let the pre-acknowledged native scheduler establish the first zero
+            # observation before the correlated cleanup stop can overwrite attribution.
+            native_stop_deadline_ns = scheduled_stop_ns + 850_000_000
+            native_trace_path = output / "watchdog.jsonl"
+            while time.monotonic_ns() < native_stop_deadline_ns:
+                refresh_external_abort_heartbeat()
+                if observer.watchdog is not None and observer.watchdog.state not in {
+                    "leased", "emergency_stop",
+                }:
+                    raise RuntimeError("competing native stop during the scheduled rotation")
+                with native_trace_path.open(encoding="utf-8") as stream:
+                    native_prefix = [json.loads(line) for line in stream if line.endswith("\n")]
+                scheduled_latch = next((
+                    row for row in native_prefix if row.get("event") == "scheduled_stop_latched"
+                    and (row.get("boot_id"), row.get("pid"), row.get("epoch"), row.get("state"))
+                    == (boot_id, observer.watchdog.process_id, observer.watchdog.epoch, str(scheduled_stop_ns))
+                ), None) if observer.watchdog is not None else None
+                if scheduled_latch is not None and any(
+                    row.get("event") == "rotation_guard_pose"
+                    and row.get("sequence", 0) > scheduled_latch["sequence"]
+                    and (row.get("boot_id"), row.get("pid"), row.get("epoch"), row.get("sim_ns"))
+                    == (boot_id, scheduled_latch["pid"], scheduled_latch["epoch"], scheduled_latch["sim_ns"])
+                    and row.get("wheel_targets_zero") is True for row in native_prefix
+                ):
+                    break
+                _wait_for_executor(executor_thread)
+            else:
+                raise RuntimeError("native scheduler did not establish wheel zero before cleanup")
         # Correlated stop is sent down the simulator path and the ROS supervisor path.
         stop_kind = ("navigation-" + str(episode_outcome) if navigation_episode
                      else "bounded-stop" if pulse_duration_s > 0.0 else "zero-prearm")
@@ -4903,6 +5577,10 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             if time.monotonic() >= stop_reply_deadline:
                 raise TimeoutError("prepared correlated stop client missed its bounded response")
         stop_response = prepared_stop_client.result()
+        if bridge_loss_trial:
+            # Native correlated E-stop has acknowledged and latched. Only now can
+            # the owned bridge resume and receive normal launch cleanup signals.
+            signal.pidfd_send_signal(bridge_fd, signal.SIGCONT)
         handoff("stop_rpc_receipt_enqueue", receipt_writer.submit,
                 output / "correlated_stop_response.json", {
                     "event": "gazebo_service_completed",
@@ -5030,8 +5708,30 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
                        and row.get("sequence") in returned_sequences
                        for row in supervisor_events):
                 raise RuntimeError("policy deadline did not produce a returned zero command")
-        if scheduled_stop_ns is not None:
+        rotation_guard_evidence = None
+        bridge_fault_evidence = None
+        if bridge_loss_trial:
+            with trace_path.open(encoding="utf-8") as stream:
+                supervisor_events = [json.loads(line) for line in stream if line.endswith("\n")]
+            # The independently identified command bridge remained suspended
+            # throughout dwell. Supervisor drain/latch cannot reach the plant.
+            isolated_supervisor_events = [
+                row for row in supervisor_events
+                if row.get("event") not in {"scheduled_stop_latched", "scheduled_stop_drain"}
+            ]
+            bridge_fault_evidence = verify_fault_attribution(
+                fault_window, watchdog_events=watchdog_trace_rows,
+                supervisor_events=isolated_supervisor_events,
+                completed_wall_s=fault_completion["completed_wall_s"],
+                stop_metrics=fault_completion["metrics"], source_deadline_ns=140_000_000,
+            )
+        if scheduled_stop_ns is not None and not bridge_loss_trial:
             schedule_proof = json.loads((output / "scheduled_stop.json").read_text(encoding="utf-8"))
+            if guarded_scheduled_rotation:
+                from robot_aplus_rl.motion_fault_qualification import verify_scheduled_rotation_trace
+                rotation_guard_evidence = verify_scheduled_rotation_trace(
+                    watchdog_trace_rows, schedule_proof,
+                )
             supervisor_events = [json.loads(line) for line in trace_path.read_text().splitlines()
                                  if line.strip()]
             for event in ("scheduled_stop_accepted", "scheduled_stop_latched"):
@@ -5065,6 +5765,9 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             "policy_command_deadline" if policy_command_deadline_ns is not None else
             "scheduled_stop_deadline" if scheduled_stop_ns is not None else "explicit_stop_request"
         )
+        if bridge_loss_trial:
+            terminal_trigger_wall = fault_window.fault_wall_s
+            terminal_trigger_source = "command_bridge_loss"
         terminal_timeout_event = None
         if navigation_episode and episode_native_timeout_observed:
             timeout_events = [
@@ -5146,7 +5849,18 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             v != 0.0 or w != 0.0 for wall, v, w in observer.final_rows
             if wall >= terminal_trigger_wall
         )
-        if (pulse_duration_s > 0.0 or navigation_episode) and nonzero_final_commands_after_terminal:
+        if bridge_loss_trial:
+            # During the injected outage this ROS topic is upstream of the
+            # stopped bridge. Enforce the authorization deadline here and
+            # prove effective zero on the native wheel trace.
+            authorization_ns = round(fault_window.deadline_wall_s * 1e9)
+            if any(row.get("event") == "cmd_vel_publish_call"
+                   and row.get("monotonic_ns", 0) >= authorization_ns
+                   and (row.get("linear_x") or row.get("angular_z")) for row in supervisor_events):
+                raise RuntimeError("bridge-loss trial exceeded the command authorization deadline")
+            from robot_aplus_rl.motion_fault_qualification import verify_bridge_loss_wheel_trace
+            verify_bridge_loss_wheel_trace(watchdog_trace_rows, bridge_fault_evidence)
+        elif (pulse_duration_s > 0.0 or navigation_episode) and nonzero_final_commands_after_terminal:
             raise RuntimeError("nonzero final command was observed after the terminal trigger")
         if terminal_command_drain is not None:
             from robot_aplus_rl.terminal_command_window import (
@@ -5375,6 +6089,10 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             "episode_timeout_event": terminal_timeout_event,
             "nonzero_final_commands_after_terminal": nonzero_final_commands_after_terminal,
             "stop_metrics": stop_metrics,
+            **({"bridge_fault_evidence": bridge_fault_evidence}
+               if bridge_fault_evidence is not None else {}),
+            **({"rotation_guard_evidence": rotation_guard_evidence}
+               if rotation_guard_evidence is not None else {}),
             "external_abort": {"pid": external_abort.pid if external_abort else None,
                                 "identity": external_abort_identity,
                                 "started_wall": external_abort_started_wall,
@@ -5388,6 +6106,9 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             "qualification_scan_hz": qualification_scan_hz,
             "rendering_backend": rendering_backend,
             "software_render_threads": software_render_threads,
+            "command_source_deadline_ns": (
+                int(env["ROBOT_APLUS_SOURCE_DEADLINE_NS"]) if stamped_final_commands else None
+            ),
             **({"policy_dds_transport": transport_receipt} if transport_receipt is not None else {}),
             "start_pose_world": scenario["start_pose"],
             "goal_pose_world": scenario["goal_pose"],
@@ -5512,6 +6233,14 @@ def run(manifest_path: Path, scenario_id: str, output: Path, *,
             }
         raise
     finally:
+        if bridge_fd is not None:
+            if fault_window is not None and fault_window.fault_wall_s is not None and result.get("result") != "PASS":
+                # Termination cannot release a queued actuator command on a failed run.
+                try:
+                    signal.pidfd_send_signal(bridge_fd, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            os.close(bridge_fd)
         artifact_failure = None
         nav2_cleanup_failure = None
         if (result.get("result") != "PASS" and
@@ -5885,8 +6614,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help="exact installed DDS XML hash for diagnostic disarmed PPO/SAC validation")
     parser.add_argument("--validation-dds-profile-sha256",
                         help="installed DDS XML hash for full matched PPO/SAC validation episodes")
-    parser.add_argument("--nav2-params", type=Path,
-                        default=DEFAULT_NAV2_PARAMS_PATH)
+    parser.add_argument("--nav2-params", "--localization-params", dest="nav2_params", type=Path,
+                        default=DEFAULT_NAV2_PARAMS_PATH,
+                        help="full Nav2 parameters or the frozen AMCL-only localization profile")
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--expected-sha256")
     parser.add_argument("--policy-max-linear-mps", type=float, default=0.02)

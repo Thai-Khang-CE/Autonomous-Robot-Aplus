@@ -4,6 +4,7 @@ import os
 from queue import SimpleQueue, Empty, Full
 from threading import Thread, get_native_id
 from time import get_clock_info, monotonic_ns, thread_time_ns
+from uuid import uuid4
 
 _MONOTONIC_IMPLEMENTATION = get_clock_info("monotonic").implementation
 _TRACE_CLOCK = ("CLOCK_MONOTONIC" if _MONOTONIC_IMPLEMENTATION == "clock_gettime(CLOCK_MONOTONIC)"
@@ -78,7 +79,7 @@ def trace_event(event, **fields):
     if not _PATH:
         return
     if os.environ.get("ROBOT_APLUS_TRACE_MODE") == "minimal" and event in (
-        "timer_start", "timer_end", "downstream_status"
+        "timer_start", "downstream_status"
     ):
         return
     record = {"clock": _TRACE_CLOCK, "tid": get_native_id(), "thread_cpu_ns": thread_time_ns(), "event": event, "monotonic_ns": monotonic_ns(), "boot_id": _BOOT,
@@ -89,6 +90,41 @@ def trace_event(event, **fields):
     except Full:
         _DROPPED += 1
 
+
+
+def trace_visibility_barrier(*, through_tick_started_monotonic_ns):
+    """Queue a FIFO marker after a worker tick for the reader to observe on disk.
+
+    The writer flushes every JSONL record. Seeing this marker in the trace therefore
+    proves that all records queued before it are complete and readable, without
+    blocking the policy timer on file I/O.
+    """
+    global _DROPPED
+    if (not _PATH or _WRITER is None or not _WRITER.is_alive()
+            or _WRITER_ERROR is not None or _DROPPED != 0
+            or type(through_tick_started_monotonic_ns) is not int
+            or through_tick_started_monotonic_ns <= 0):
+        return None
+    barrier_id = uuid4().hex
+    record = {
+        "clock": _TRACE_CLOCK,
+        "tid": get_native_id(),
+        "thread_cpu_ns": thread_time_ns(),
+        "event": "trace_visibility_barrier",
+        "monotonic_ns": monotonic_ns(),
+        "boot_id": _BOOT,
+        "pid": os.getpid(),
+        "emitter_pid": os.getpid(),
+        "emitter_boot_id": _BOOT,
+        "barrier_id": barrier_id,
+        "through_tick_started_monotonic_ns": through_tick_started_monotonic_ns,
+    }
+    try:
+        _QUEUE.put_nowait(record)
+    except Full:
+        _DROPPED += 1
+        return None
+    return barrier_id
 
 
 def trace_close():

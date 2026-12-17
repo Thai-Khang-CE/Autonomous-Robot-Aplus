@@ -130,7 +130,16 @@ class CommandSupervisorNode(Node):
             self.declare_parameter(SCHEDULED_STOP_PARAMETER, 0)
             self.declare_parameter(SCHEDULED_SIM_STOP_PARAMETER, 0)
             self.add_on_set_parameters_callback(self._set_scheduled_stop)
-        self._source_stamps_enabled = SOURCE_DEADLINE_ENV in os.environ
+        source_deadline_setting = os.environ.get(SOURCE_DEADLINE_ENV)
+        self._source_stamps_enabled = source_deadline_setting is not None
+        try:
+            self._source_deadline_ns = (
+                int(source_deadline_setting) if source_deadline_setting is not None else 0
+            )
+        except ValueError as error:
+            raise ValueError(f"{SOURCE_DEADLINE_ENV} must be an integer") from error
+        if self._source_deadline_ns < 0:
+            raise ValueError(f"{SOURCE_DEADLINE_ENV} must not be negative")
         if self._source_stamps_enabled and not self._local_boot_id:
             raise RuntimeError("stamped final commands require the local boot identity")
         final_message = TwistStamped if self._source_stamps_enabled else Twist

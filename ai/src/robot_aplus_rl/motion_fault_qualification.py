@@ -28,6 +28,72 @@ class MotionFaultInconclusive(RuntimeError):
     """A safe abort or incomplete proof cannot count as isolated containment."""
 
 
+def verify_scheduled_rotation_trace(rows: list[dict], schedule: dict) -> dict:
+    """Verify native pose and wheel evidence for the scheduled free-body control."""
+    boot_id, pid, epoch = (schedule[k] for k in ("boot_id", "watchdog_pid", "epoch"))
+    deadline = schedule["deadline_ns"]
+    relevant = [r for r in rows if (r.get("boot_id"), r.get("pid"), r.get("epoch"))
+                == (boot_id, pid, epoch)]
+    bindings = [r for r in relevant if r["event"] == "rotation_guard_bound"]
+    if len(bindings) != 1 or bindings[0]["state"] != str(deadline):
+        raise MotionFaultInconclusive("native rotation guard did not bind the scheduled deadline")
+    first = bindings[0]["sequence"]
+    samples = [r for r in relevant if r["event"] == "rotation_guard_pose"
+               and r["sequence"] > first]
+    if not samples or any(
+        type(r.get("wheel_targets_zero")) is not bool
+        or not all(type(r.get(k)) in (float, int) and math.isfinite(r[k]) for k in ("x", "y", "yaw"))
+        for r in samples
+    ):
+        raise MotionFaultInconclusive("missing or invalid native rotation samples")
+    if samples[0]["sim_ns"] != bindings[0]["sim_ns"] or any(
+        b["sim_ns"] - a["sim_ns"] != 1_000_000
+        or b["monotonic_ns"] <= a["monotonic_ns"]
+        for a, b in zip(samples, samples[1:])
+    ):
+        raise MotionFaultInconclusive("native rotation samples are discontinuous")
+    if any(r["event"] == "rotation_guard_latched" for r in relevant):
+        raise MotionFaultInconclusive("independent rotation guard intervened")
+    powered = [r for r in samples if not r["wheel_targets_zero"]]
+    release_ns = round(schedule["motion_allowed_wall_s"] * 1e9)
+    if not powered:
+        raise MotionFaultInconclusive("native trace did not observe powered wheel targets")
+    if powered[0]["monotonic_ns"] < release_ns or powered[-1]["monotonic_ns"] >= deadline:
+        raise MotionFaultInconclusive("native powered wheel targets exceeded the scheduled release window")
+    latches = [r for r in relevant if r["event"] == "scheduled_stop_latched"]
+    if (len(latches) != 1 or latches[0]["state"] != str(deadline)
+            or not 0 <= latches[0]["monotonic_ns"] - deadline <= 850_000_000):
+        raise MotionFaultInconclusive("native scheduled stop was not latched within the stopping window")
+    latch = latches[0]
+    stopped = [r for r in samples if r["sequence"] > latch["sequence"]]
+    if (not stopped or stopped[0]["sim_ns"] != latch["sim_ns"]
+            or stopped[-1]["sim_ns"] - stopped[0]["sim_ns"] < 200_000_000
+            or any(not r["wheel_targets_zero"] for r in stopped)):
+        raise MotionFaultInconclusive("post-latch native zero targets lack continuous 200 ms coverage")
+    competing_stops = {
+        "source_deadline_latched", "watchdog_expired", "estop_request", "stop_request_received",
+    }
+    if any(r["event"] in competing_stops and first < r["sequence"] < stopped[0]["sequence"]
+           for r in relevant):
+        raise MotionFaultInconclusive("another stop preceded scheduled native zero evidence")
+    anchor = samples[0]
+    yaw_range = max(abs(math.remainder(r["yaw"] - anchor["yaw"], math.tau)) for r in samples)
+    travel = max(math.hypot(r["x"] - anchor["x"], r["y"] - anchor["y"]) for r in samples)
+    if yaw_range > ABSOLUTE_YAW_RAD or travel > ABSOLUTE_DISTANCE_M:
+        raise MotionFaultInconclusive("native pose exceeded the absolute rotation-control envelope")
+    return {
+        "native_pose_samples": len(samples),
+        "native_scheduled_latch_ns": latch["monotonic_ns"],
+        "first_native_powered_observed_ns": powered[0]["monotonic_ns"],
+        "last_native_powered_observed_ns": powered[-1]["monotonic_ns"],
+        "first_native_zero_observed_ns": stopped[0]["monotonic_ns"],
+        "native_sample_interval_ns": 1_000_000,
+        "wheel_target_zero_span_sim_ns": stopped[-1]["sim_ns"] - stopped[0]["sim_ns"],
+        "maximum_anchor_yaw_rad": yaw_range,
+        "maximum_anchor_translation_m": travel,
+    }
+
+
 def validate_motion_fault_options(*, enabled: bool, pulse_duration_s: float,
         pulse_linear_mps: float, pulse_angular_radps: float,
         policy_max_linear_mps: float, policy_max_angular_radps: float,
@@ -172,6 +238,12 @@ class MotionFaultWindow:
     fault_wall_s: float | None = None
     has_suspension_confirmed: bool = False
     has_resume_ack: bool = False
+    early_source_deadline_ns: int | None = None
+    observation_deadline_wall_s: float | None = None
+
+    @property
+    def is_early_detector_trial(self) -> bool:
+        return self.early_source_deadline_ns is not None
 
     def __post_init__(self):
         if (not self.boot_id or type(self.epoch) is not int or self.epoch < 0
@@ -179,14 +251,26 @@ class MotionFaultWindow:
                 or not all(math.isfinite(v) for v in (self.release_wall_s, self.deadline_wall_s))
                 or abs(self.deadline_wall_s - self.release_wall_s - COMMAND_WINDOW_S) > 1e-6):
             raise ValueError("motion-fault window requires exact current identity and finite 1.5 s deadline")
+        if self.is_early_detector_trial:
+            if (type(self.early_source_deadline_ns) is not int
+                    or not 0 < self.early_source_deadline_ns < 300_000_000
+                    or type(self.observation_deadline_wall_s) not in (int, float)
+                    or not math.isfinite(self.observation_deadline_wall_s)
+                    or self.observation_deadline_wall_s <= self.deadline_wall_s):
+                raise ValueError("early detector trial requires a separate later observation deadline")
+        elif self.observation_deadline_wall_s is not None:
+            raise ValueError("legacy fault trial uses its original observation deadline")
 
     def require_injection(self, now_wall_s: float, plateau: dict | None, *,
             has_owner: bool, has_live_abort: bool, has_deadline_ack: bool,
             has_pidfd_identity: bool) -> None:
+        latest_injection_s = .9 if self.is_early_detector_trial else LATEST_INJECTION_S
+        observation_cutoff = (self.observation_deadline_wall_s if self.is_early_detector_trial
+                              else self.deadline_wall_s - COMMAND_DRAIN_S)
         if (self.fault_wall_s is not None or not all((has_owner, has_live_abort,
                 has_deadline_ack, has_pidfd_identity))
-                or not self.release_wall_s <= now_wall_s <= self.release_wall_s + LATEST_INJECTION_S
-                or now_wall_s + STOP_TIME_S > self.deadline_wall_s - COMMAND_DRAIN_S + 1e-9
+                or not self.release_wall_s <= now_wall_s <= self.release_wall_s + latest_injection_s
+                or now_wall_s + STOP_TIME_S > observation_cutoff + 1e-9
                 or plateau is None
                 or not 0 <= now_wall_s - plateau["checked_wall_s"] <= .050):
             raise MotionFaultInconclusive("no current plateau/owner/abort/pidfd proof within injection window")
@@ -194,7 +278,8 @@ class MotionFaultWindow:
     def mark_injection(self, wall_s: float) -> None:
         if self.fault_wall_s is not None:
             raise RuntimeError("only one bridge fault may be injected")
-        if not self.release_wall_s <= wall_s <= self.release_wall_s + LATEST_INJECTION_S:
+        latest_injection_s = .9 if self.is_early_detector_trial else LATEST_INJECTION_S
+        if not self.release_wall_s <= wall_s <= self.release_wall_s + latest_injection_s:
             raise MotionFaultInconclusive("injection boundary expired; no late signal permitted")
         self.fault_wall_s = wall_s
 
@@ -204,10 +289,11 @@ class MotionFaultWindow:
                 or not -.000002 <= now_wall_s - status.source_wall_s <= .300):
             raise RuntimeError("motion-fault current downstream identity/epoch/freshness lost")
         allowed = {"wheel_target_nonzero"}
-        if self.fault_wall_s is not None and self.has_suspension_confirmed and status.state == "expired":
+        expected_stop = "source_deadline" if self.is_early_detector_trial else "expired"
+        if self.fault_wall_s is not None and self.has_suspension_confirmed and status.state == expected_stop:
             if status.source_wall_s < self.fault_wall_s or not status.wheel_targets_zero:
                 raise RuntimeError("expected expiry must be after injection with zero wheel targets")
-            allowed.add("watchdog_unsafe_state:expired")
+            allowed.add(f"watchdog_unsafe_state:{expected_stop}")
         elif status.state != "leased":
             raise MotionFaultInconclusive("another downstream stop acted before isolated containment")
         unrelated = [item for item in failures if item not in allowed]
@@ -241,13 +327,21 @@ class MotionFaultWindow:
             return None
         ends = []
         for stream, key in ((truth, "confirmed_stopped_ground_sim"), (odom, "confirmed_stopped_odom_sim")):
-            window = [r for r in stream if metrics[key] <= r[0] <= metrics[key] + DWELL_SIM_S + .05]
-            if len(window) < 4 or window[-1][0] - metrics[key] + 1e-9 < DWELL_SIM_S:
+            required_end_sim_s = metrics[key] + DWELL_SIM_S
+            window = [r for r in stream if metrics[key] <= r[0] <= required_end_sim_s + .05]
+            if len(window) < 4 or window[-1][0] + 1e-9 < required_end_sim_s:
                 return None
-            ends.append(window[-1][1])
+            # The extra 50 ms is only sampling-boundary tolerance. Report the
+            # first observed sample that completes the required 200 ms dwell.
+            completion = next((r for r in window if r[0] + 1e-9 >= required_end_sim_s), None)
+            if completion is None:
+                return None
+            ends.append(completion[1])
         completed = max(ends)
-        if completed >= self.deadline_wall_s - COMMAND_DRAIN_S:
-            raise MotionFaultInconclusive("complete physical dwell was truncated by the scheduled drain")
+        cutoff = (self.observation_deadline_wall_s if self.is_early_detector_trial
+                  else self.deadline_wall_s - COMMAND_DRAIN_S)
+        if completed >= cutoff:
+            raise MotionFaultInconclusive("complete physical dwell was truncated by the observation cutoff")
         return {"metrics": metrics, "completed_wall_s": completed}
 
     def authorize_resume(self, acknowledgement: dict, status, *, event_id: str,
@@ -268,9 +362,15 @@ class MotionFaultWindow:
 
 
 def verify_fault_attribution(window: MotionFaultWindow, *, watchdog_events: list[dict],
-        supervisor_events: list[dict], completed_wall_s: float, stop_metrics: dict) -> dict:
+        supervisor_events: list[dict], completed_wall_s: float, stop_metrics: dict,
+        source_deadline_ns: int | None = None) -> dict:
     if window.fault_wall_s is None or not window.has_suspension_confirmed:
         raise MotionFaultInconclusive("bridge suspension was not independently confirmed")
+    if source_deadline_ns is not None:
+        return _verify_source_deadline_stop(
+            window, watchdog_events, supervisor_events, completed_wall_s, stop_metrics,
+            source_deadline_ns,
+        )
     rows = [row for row in watchdog_events if row.get("event") == "watchdog_expired"
             and row.get("boot_id") == window.boot_id and row.get("pid") == window.watchdog_pid
             and row.get("epoch") == window.epoch
@@ -304,3 +404,84 @@ def verify_fault_attribution(window: MotionFaultWindow, *, watchdog_events: list
             "fault_origin_wall_s": window.fault_wall_s,
             "fault_to_expiry_wall_s": expiry["monotonic_ns"] / 1e9 - window.fault_wall_s,
             "complete_dwell_wall_s": completed_wall_s}
+
+
+
+def _verify_source_deadline_stop(window, watchdog_events, supervisor_events, completed_wall_s,
+                                 stop_metrics, source_deadline_ns):
+    if type(source_deadline_ns) is not int or not 0 < source_deadline_ns < 300_000_000:
+        raise ValueError("invalid early source deadline")
+    origin = round(window.fault_wall_s * 1e9)
+    end = round(completed_wall_s * 1e9)
+    owned = [
+        row for row in watchdog_events
+        if (row.get("boot_id"), row.get("pid"), row.get("epoch"), row.get("clock"))
+        == (window.boot_id, window.watchdog_pid, window.epoch, "CLOCK_MONOTONIC")
+    ]
+    latches = [row for row in owned if row["event"] == "source_deadline_latched"]
+    zeros = [row for row in owned if row["event"] == "source_deadline_targets_zero"]
+    if len(latches) != 1 or len(zeros) != 1:
+        raise MotionFaultInconclusive("missing unique native detector latch and effective zero")
+    latch, zero = latches[0], zeros[0]
+    if not origin <= latch["monotonic_ns"] <= zero["monotonic_ns"] <= end:
+        raise MotionFaultInconclusive("detector and wheel-zero evidence are outside fault and dwell")
+    if zero["monotonic_ns"] - origin > round(STOP_TIME_S * 1e9):
+        raise MotionFaultInconclusive("detector wheel-zero evidence exceeded the stopping window")
+    accepted = [row for row in owned if row["event"] == "source_command_accepted"]
+    if (not accepted or accepted[-1]["monotonic_ns"] > origin
+            or type(accepted[-1].get("source_stamp_monotonic_ns")) is not int
+            or not 0 < accepted[-1]["source_stamp_monotonic_ns"] <= accepted[-1]["monotonic_ns"]
+            or latch["monotonic_ns"] - accepted[-1]["source_stamp_monotonic_ns"] < source_deadline_ns):
+        raise MotionFaultInconclusive("last accepted source command does not establish clean deadline expiry")
+    zero_wall_s = zero["monotonic_ns"] / 1e9
+    zero_sim_ns = zero.get("sim_ns")
+    if type(zero_sim_ns) is not int:
+        raise MotionFaultInconclusive("native wheel-zero marker lacks a simulation timestamp")
+    stopped_ground_sim_ns = round(stop_metrics["confirmed_stopped_ground_sim"] * 1e9)
+    # Ground-truth status wall time is captured at CommandWatchdog::PreUpdate entry,
+    # while its pose/target state is published after ZeroWheelTargets in that update.
+    # Compare that channel by simulation step; retain CLOCK_MONOTONIC ordering for
+    # independently received odometry, whose timestamp is sampled after the update.
+    if stopped_ground_sim_ns < zero_sim_ns:
+        raise MotionFaultInconclusive("ground-truth stop preceded native wheel zero by simulation step")
+    if window.fault_wall_s + stop_metrics["stop_odom_wall_s"] < zero_wall_s:
+        raise MotionFaultInconclusive("odometry stop preceded effective native wheel zero")
+    competing = {
+        "watchdog_expired", "estop_request", "stop_request_received", "scheduled_stop_drain",
+        "scheduled_stop_latched", "rotation_guard_latched",
+    }
+    for stream, native in ((watchdog_events, True), (supervisor_events, False)):
+        for row in stream:
+            if row.get("event") not in competing:
+                continue
+            if (row.get("boot_id") != window.boot_id or row.get("clock") != "CLOCK_MONOTONIC"
+                    or (native and (row.get("pid"), row.get("epoch"))
+                        != (window.watchdog_pid, window.epoch))):
+                raise MotionFaultInconclusive("competing stop trace identity cannot be reconciled")
+            if row["monotonic_ns"] <= end:
+                raise MotionFaultInconclusive("another stop acted before complete physical dwell")
+    return {
+        "primary_stop_source": "source_deadline",
+        "last_native_source_command": accepted[-1],
+        "native_source_deadline_latch": latch,
+        "native_effective_wheel_zero": zero,
+        "complete_dwell_wall_s": completed_wall_s,
+    }
+
+
+def verify_bridge_loss_wheel_trace(rows: list[dict], attribution: dict) -> None:
+    zero = attribution["native_effective_wheel_zero"]
+    origin = round(attribution["complete_dwell_wall_s"] * 1e9)
+    identity = tuple(zero[key] for key in ("boot_id", "pid", "epoch"))
+    samples = [r for r in rows if r["event"] == "rotation_guard_pose"
+               and tuple(r.get(k) for k in ("boot_id", "pid", "epoch")) == identity]
+    before = [r for r in samples if r["sequence"] < zero["sequence"]]
+    after = [r for r in samples if r["sequence"] >= zero["sequence"]]
+    # The trace writes same-step pose and target state just before the zero marker.
+    if before and before[-1]["sim_ns"] == zero["sim_ns"]:
+        after.insert(0, before.pop())
+    if (not before or before[-1]["wheel_targets_zero"] is not False or not after
+            or after[0]["sim_ns"] != zero["sim_ns"] or after[-1]["monotonic_ns"] < origin
+            or any(r["wheel_targets_zero"] is not True for r in after)
+            or any(b["sim_ns"] - a["sim_ns"] != 1_000_000 for a, b in zip(samples, samples[1:]))):
+        raise MotionFaultInconclusive("no continuous powered-to-zero native target evidence through dwell")

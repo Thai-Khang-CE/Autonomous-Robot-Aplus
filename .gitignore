@@ -58,3 +58,6 @@ Thumbs.db
 /ai/reports/week09/*.toc
 /ai/reports/week09/*.bbl
 /ai/reports/week09/*.blg
+
+/comparison/models
+/comparison/local/

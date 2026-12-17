@@ -1,0 +1,555 @@
+{
+  "status": "proposal only, no MPPI execution or protocol freeze",
+  "created": "2026-12-17T07:17:04.083513+00:00",
+  "plan_sha256": "358c669e0f403e66803d455db0379c37bdbc6cc4ab523eba12c69bf8f32d0a9b",
+  "schedule_sha256": "020ecc5520b0778cacad5448ba5aba85087bbd6a66e964b565d5a7ee84bac2c2",
+  "rule": "Exclude every scenario referenced in prior results, failures, supersessions or current ledger. Per category select first 20 ascending SHA256(UTF8(schedule_sha256 + \":\" + scenario_id)). No replacement by outcome.",
+  "scope": "Exploratory matched comparison. External controller exposure not verified. Requires compatible runtime and team agreement.",
+  "eligible": {
+    "open": 83,
+    "indoor": 84,
+    "narrow": 84
+  },
+  "cases": [
+    {
+      "scenario_id": "indoor-held_out_test-08-05",
+      "scenario_sha256": "68ee251ba0c43e0a497bcd85bbf0fb74bd7074e6a4c2dd4b4ddff29860a64971",
+      "layout_id": "indoor-held_out_test-08",
+      "world_sha256": "5621f6f3f2726215ec3a3ac742db29c68662331bb3d3a29f993855b561de4212",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-257-sac-indoor-held_out_test-08-05",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-257-ppo-indoor-held_out_test-08-05"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-06",
+      "scenario_sha256": "411f71b71336994543e18420604b1dd1d985651cb69f13c03dbee8f1ef037b89",
+      "layout_id": "indoor-held_out_test-06",
+      "world_sha256": "51e4bbbc03a40a1b114f844f63c591f3b00de9110709b92d3a75d799bc752725",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-200-sac-indoor-held_out_test-06-06",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-200-ppo-indoor-held_out_test-06-06"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-09",
+      "scenario_sha256": "8925d148be2e28994d76109d87c7e18f7aaf4d4e9071c5611f6977f10c96819c",
+      "layout_id": "indoor-held_out_test-09",
+      "world_sha256": "b6c2d06079b6a4e5c01b5b20f427dae076bd3c3745753a8335fb7c47ce5957d0",
+      "category": "indoor",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-298-ppo-indoor-held_out_test-09-09",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-298-sac-indoor-held_out_test-09-09"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-02",
+      "scenario_sha256": "5dde1166b25300ac2268d35d66711b6fb4f6c2ec196298f8873f0d7000db8f37",
+      "layout_id": "indoor-held_out_test-06",
+      "world_sha256": "51e4bbbc03a40a1b114f844f63c591f3b00de9110709b92d3a75d799bc752725",
+      "category": "indoor",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-188-ppo-indoor-held_out_test-06-02",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-188-sac-indoor-held_out_test-06-02"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-01",
+      "scenario_sha256": "29fcee47179d0b5199f705c8e256946184a7398a9706ee6b9819cf478b8c6359",
+      "layout_id": "indoor-held_out_test-07",
+      "world_sha256": "bd320d0f7c444257f643eafacf1372b6c829cbc23e401f0976453cad62b00053",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-215-sac-indoor-held_out_test-07-01",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-215-ppo-indoor-held_out_test-07-01"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-09",
+      "scenario_sha256": "c9048f022bcc9db76aa728cd7c927143d9fabb671730a2597b750604ba8c6661",
+      "layout_id": "indoor-held_out_test-02",
+      "world_sha256": "cb6fc18e96527c53feadbd440a41dd2b7d00ae0be79678617425293755c75358",
+      "category": "indoor",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-089-ppo-indoor-held_out_test-02-09",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-089-sac-indoor-held_out_test-02-09"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-06-05",
+      "scenario_sha256": "a7b6d911aa9b4fc72ff88e2745b9759f94f408e2b00c067cebd6e0f671acf960",
+      "layout_id": "indoor-held_out_test-06",
+      "world_sha256": "51e4bbbc03a40a1b114f844f63c591f3b00de9110709b92d3a75d799bc752725",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-197-sac-indoor-held_out_test-06-05",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-197-ppo-indoor-held_out_test-06-05"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-07",
+      "scenario_sha256": "0fb2f83f883dc89e1bfb09d98853966a43379f6f519c2964719ca20fef876c7e",
+      "layout_id": "indoor-held_out_test-05",
+      "world_sha256": "698a36c89d87a1c3ec7e8721edbc9c15b02a4660c75a49fceec12ffeec5947d5",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-173-sac-indoor-held_out_test-05-07",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-173-ppo-indoor-held_out_test-05-07"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-08",
+      "scenario_sha256": "95174652a0437b1d39218f7800f5557893c2fa8f340133413841e3b7f8326278",
+      "layout_id": "indoor-held_out_test-09",
+      "world_sha256": "b6c2d06079b6a4e5c01b5b20f427dae076bd3c3745753a8335fb7c47ce5957d0",
+      "category": "indoor",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-296-ppo-indoor-held_out_test-09-08",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-296-sac-indoor-held_out_test-09-08"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-08",
+      "scenario_sha256": "f9704f355cee5ceb04c7dc8c29ece32d5adcbb3e463db3c6b2e3a3f9cf807251",
+      "layout_id": "indoor-held_out_test-08",
+      "world_sha256": "5621f6f3f2726215ec3a3ac742db29c68662331bb3d3a29f993855b561de4212",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-266-sac-indoor-held_out_test-08-08",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-266-ppo-indoor-held_out_test-08-08"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-09-06",
+      "scenario_sha256": "db051e4541b6462a07b569f558b9459b7103c5f7829b5ceed9cb233e55c54dc4",
+      "layout_id": "indoor-held_out_test-09",
+      "world_sha256": "b6c2d06079b6a4e5c01b5b20f427dae076bd3c3745753a8335fb7c47ce5957d0",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-290-sac-indoor-held_out_test-09-06",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-290-ppo-indoor-held_out_test-09-06"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-08-00",
+      "scenario_sha256": "e4391866398bfbe99ea9d4175896d998fa2824b2801cc457efa76f45290f381c",
+      "layout_id": "indoor-held_out_test-08",
+      "world_sha256": "5621f6f3f2726215ec3a3ac742db29c68662331bb3d3a29f993855b561de4212",
+      "category": "indoor",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-242-ppo-indoor-held_out_test-08-00",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-242-sac-indoor-held_out_test-08-00"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-06",
+      "scenario_sha256": "f6e4988a32ed0a05e94d1f13ec61625ea1b4c0c21a0cd6a11a8d95debb63d732",
+      "layout_id": "indoor-held_out_test-04",
+      "world_sha256": "f0afb497be7018aec735f58e9510710ec2b24eb4dae5250af40c9dbf41bc8d8b",
+      "category": "indoor",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-140-ppo-indoor-held_out_test-04-06",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-140-sac-indoor-held_out_test-04-06"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-04",
+      "scenario_sha256": "975527fc072fdc3e65a2a7a6da9fa5195f3cd5f53274aca5470c3f49fa6a5f66",
+      "layout_id": "indoor-held_out_test-05",
+      "world_sha256": "698a36c89d87a1c3ec7e8721edbc9c15b02a4660c75a49fceec12ffeec5947d5",
+      "category": "indoor",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-164-ppo-indoor-held_out_test-05-04",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-164-sac-indoor-held_out_test-05-04"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-09",
+      "scenario_sha256": "9d1119061c77dae6c74db1ac1fe0e82e98371861ca61455456b69fbaa29facb8",
+      "layout_id": "indoor-held_out_test-05",
+      "world_sha256": "698a36c89d87a1c3ec7e8721edbc9c15b02a4660c75a49fceec12ffeec5947d5",
+      "category": "indoor",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-179-ppo-indoor-held_out_test-05-09",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-179-sac-indoor-held_out_test-05-09"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-02-03",
+      "scenario_sha256": "8ec66247caeef320c93158e890126a8fc8882b6efb00d1b695eea9cbc3afbb84",
+      "layout_id": "indoor-held_out_test-02",
+      "world_sha256": "cb6fc18e96527c53feadbd440a41dd2b7d00ae0be79678617425293755c75358",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-071-sac-indoor-held_out_test-02-03",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-071-ppo-indoor-held_out_test-02-03"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-03-09",
+      "scenario_sha256": "8a44a74fc025eb9d223c9e1be97c0991cbc138530d32b4920c30c76982e25d0b",
+      "layout_id": "indoor-held_out_test-03",
+      "world_sha256": "522c28dbd51298486809074d59d3ab5ff3e6b16fd9a7f10497116bea1307614a",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-119-sac-indoor-held_out_test-03-09",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-119-ppo-indoor-held_out_test-03-09"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-07-00",
+      "scenario_sha256": "358d76bf07bb03ac723da729b7160854558f6fe6f87d94d33b104b8a0fe08f4f",
+      "layout_id": "indoor-held_out_test-07",
+      "world_sha256": "bd320d0f7c444257f643eafacf1372b6c829cbc23e401f0976453cad62b00053",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-212-sac-indoor-held_out_test-07-00",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-212-ppo-indoor-held_out_test-07-00"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-05-08",
+      "scenario_sha256": "0815964f63a3d0984f73e4ed22a3f64d5e856f90d9114575e649f7ed3c675301",
+      "layout_id": "indoor-held_out_test-05",
+      "world_sha256": "698a36c89d87a1c3ec7e8721edbc9c15b02a4660c75a49fceec12ffeec5947d5",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-176-sac-indoor-held_out_test-05-08",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-176-ppo-indoor-held_out_test-05-08"
+    },
+    {
+      "scenario_id": "indoor-held_out_test-04-07",
+      "scenario_sha256": "f8f9251f74953ed4711810a94f93263cbb725cf149e34a8700206ddc4de14366",
+      "layout_id": "indoor-held_out_test-04",
+      "world_sha256": "f0afb497be7018aec735f58e9510710ec2b24eb4dae5250af40c9dbf41bc8d8b",
+      "category": "indoor",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-143-sac-indoor-held_out_test-04-07",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-143-ppo-indoor-held_out_test-04-07"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-00",
+      "scenario_sha256": "15b6e359f60dcec55aae6e92165a29d681523749453603b5ebbe401d417757a2",
+      "layout_id": "narrow-held_out_test-07",
+      "world_sha256": "aaabb8242f4445f77424b9b211163c8854552a9656a71077321d7e0587c1f5cb",
+      "category": "narrow",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-213-sac-narrow-held_out_test-07-00",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-213-ppo-narrow-held_out_test-07-00"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-01-07",
+      "scenario_sha256": "f613b24aadf514a395fc3bdb9934d022ec97daf88a44b91bc8fee5c002182ff6",
+      "layout_id": "narrow-held_out_test-01",
+      "world_sha256": "ed627ec8f84681a2237a7ff4c3b7c5dc58ab09aae5438ba8f6eee8ba1a7cfc49",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-054-ppo-narrow-held_out_test-01-07",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-054-sac-narrow-held_out_test-01-07"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-03",
+      "scenario_sha256": "57eb535a7770a12263421e8c1fc45f9b4d647b5561a9425595be417fa6b3a947",
+      "layout_id": "narrow-held_out_test-03",
+      "world_sha256": "064127a19717f2097b01efe2cf6b6b34e8ecb39f14e3526db36bc1a3f6c95458",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-102-ppo-narrow-held_out_test-03-03",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-102-sac-narrow-held_out_test-03-03"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-06-01",
+      "scenario_sha256": "d4a9e7eda4dc51f89b3755b76e2d8ec344e6fbbb5445e24bacdb40870acecbe0",
+      "layout_id": "narrow-held_out_test-06",
+      "world_sha256": "33b6e581a17333a76ee9753ca52d624d00e68a6ec85d9ad31c8e98d7cd8701e8",
+      "category": "narrow",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-186-sac-narrow-held_out_test-06-01",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-186-ppo-narrow-held_out_test-06-01"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-04",
+      "scenario_sha256": "88eae3269121c46e3134fcfd648734704a3c8e691de736062d584e41e18f5426",
+      "layout_id": "narrow-held_out_test-04",
+      "world_sha256": "5cdf3dc2603714c3797a6d7e12bde37b91d62c6ef4307b10551e1fc04e2a8656",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-135-ppo-narrow-held_out_test-04-04",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-135-sac-narrow-held_out_test-04-04"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-05",
+      "scenario_sha256": "1e75e569977417fc1128b037cd43d454a6fe0f63f19f9c453cfdb366fd401656",
+      "layout_id": "narrow-held_out_test-09",
+      "world_sha256": "571e5428624ad4416189b5190b27e5a1051aa38f27ff93489b67ac6ec7bcc458",
+      "category": "narrow",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-288-sac-narrow-held_out_test-09-05",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-288-ppo-narrow-held_out_test-09-05"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-08-01",
+      "scenario_sha256": "22d453d457ea4efe0a1fc11d582817a1a4b5ab1e01f38f2a63c34dbe21af0256",
+      "layout_id": "narrow-held_out_test-08",
+      "world_sha256": "76f9b7b6747cfe141674ada09a443679b62824b27fb3955c4281c8f63a7ea1aa",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-246-ppo-narrow-held_out_test-08-01",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-246-sac-narrow-held_out_test-08-01"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-02",
+      "scenario_sha256": "b144b85080b55b464856155adfff0e9d69f7441192da5b9ef29cd1035da9fb53",
+      "layout_id": "narrow-held_out_test-04",
+      "world_sha256": "5cdf3dc2603714c3797a6d7e12bde37b91d62c6ef4307b10551e1fc04e2a8656",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-129-ppo-narrow-held_out_test-04-02",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-129-sac-narrow-held_out_test-04-02"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-04",
+      "scenario_sha256": "bd8410e207a9bea236a25b9fd09e87f1575d3e33bf6e9cef598d047bec9c2873",
+      "layout_id": "narrow-held_out_test-03",
+      "world_sha256": "064127a19717f2097b01efe2cf6b6b34e8ecb39f14e3526db36bc1a3f6c95458",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-105-ppo-narrow-held_out_test-03-04",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-105-sac-narrow-held_out_test-03-04"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-03-02",
+      "scenario_sha256": "d8aa8aff853fa622b9fa38cc21a31f50c6b67d3a1d49042a07a9719a56d1c600",
+      "layout_id": "narrow-held_out_test-03",
+      "world_sha256": "064127a19717f2097b01efe2cf6b6b34e8ecb39f14e3526db36bc1a3f6c95458",
+      "category": "narrow",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-099-sac-narrow-held_out_test-03-02",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-099-ppo-narrow-held_out_test-03-02"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-03",
+      "scenario_sha256": "6aa9f326efd56b44fa63fb2844ad496be50d7e86deb8bfab17642863e33a10ff",
+      "layout_id": "narrow-held_out_test-02",
+      "world_sha256": "6612e3e047efc0e34a84e000492504bb87863efbd938011604c3cb96b399850a",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-072-ppo-narrow-held_out_test-02-03",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-072-sac-narrow-held_out_test-02-03"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-00",
+      "scenario_sha256": "e3694282235f3410fe324b14774831e22d75da30ff5079cf13d9790c5f19f1f0",
+      "layout_id": "narrow-held_out_test-02",
+      "world_sha256": "6612e3e047efc0e34a84e000492504bb87863efbd938011604c3cb96b399850a",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-063-ppo-narrow-held_out_test-02-00",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-063-sac-narrow-held_out_test-02-00"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-01",
+      "scenario_sha256": "e9c240bc0df45c71a0b51cd0f8ed0656584a7d626c329230342c608b5241c636",
+      "layout_id": "narrow-held_out_test-02",
+      "world_sha256": "6612e3e047efc0e34a84e000492504bb87863efbd938011604c3cb96b399850a",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-066-ppo-narrow-held_out_test-02-01",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-066-sac-narrow-held_out_test-02-01"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-04-01",
+      "scenario_sha256": "01dc800d491423fc94315380553f58e60eb28da23b5e70b3ae647aa1eca64077",
+      "layout_id": "narrow-held_out_test-04",
+      "world_sha256": "5cdf3dc2603714c3797a6d7e12bde37b91d62c6ef4307b10551e1fc04e2a8656",
+      "category": "narrow",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-126-sac-narrow-held_out_test-04-01",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-126-ppo-narrow-held_out_test-04-01"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-06",
+      "scenario_sha256": "e97c206842a278f94bcba904e3be648ca762642206e3c73cfaa2b02b700c5b85",
+      "layout_id": "narrow-held_out_test-07",
+      "world_sha256": "aaabb8242f4445f77424b9b211163c8854552a9656a71077321d7e0587c1f5cb",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-231-ppo-narrow-held_out_test-07-06",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-231-sac-narrow-held_out_test-07-06"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-05-02",
+      "scenario_sha256": "964e3fef72287151a6d75cb2b01bdf3e96dd21c722557178b67422b626cf3aa8",
+      "layout_id": "narrow-held_out_test-05",
+      "world_sha256": "679db08ca7fd8cd82bba1a6eed615ee5ffa66fba8d9a7014d26cb6bbfc9e212a",
+      "category": "narrow",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-159-sac-narrow-held_out_test-05-02",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-159-ppo-narrow-held_out_test-05-02"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-09-01",
+      "scenario_sha256": "8bc0567639d3674cad9fdc1998d0a2b6ab802fcf1558a6357a70567feeb351d3",
+      "layout_id": "narrow-held_out_test-09",
+      "world_sha256": "571e5428624ad4416189b5190b27e5a1051aa38f27ff93489b67ac6ec7bcc458",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-276-ppo-narrow-held_out_test-09-01",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-276-sac-narrow-held_out_test-09-01"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-02-07",
+      "scenario_sha256": "a6437c161ea7e0c7334a6af4b923e1e0385c9dea124ef08b1a4620e884279721",
+      "layout_id": "narrow-held_out_test-02",
+      "world_sha256": "6612e3e047efc0e34a84e000492504bb87863efbd938011604c3cb96b399850a",
+      "category": "narrow",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-084-ppo-narrow-held_out_test-02-07",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-084-sac-narrow-held_out_test-02-07"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-04",
+      "scenario_sha256": "a01381a19ec0832aab1b75ef58a1756224929195b9074433b07a05a7e419943b",
+      "layout_id": "narrow-held_out_test-07",
+      "world_sha256": "aaabb8242f4445f77424b9b211163c8854552a9656a71077321d7e0587c1f5cb",
+      "category": "narrow",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-225-sac-narrow-held_out_test-07-04",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-225-ppo-narrow-held_out_test-07-04"
+    },
+    {
+      "scenario_id": "narrow-held_out_test-07-09",
+      "scenario_sha256": "5c2aeb0da94c1197bdaa57ac61e1ca496fe074ba23971a3be72895375a996f19",
+      "layout_id": "narrow-held_out_test-07",
+      "world_sha256": "aaabb8242f4445f77424b9b211163c8854552a9656a71077321d7e0587c1f5cb",
+      "category": "narrow",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-240-sac-narrow-held_out_test-07-09",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-240-ppo-narrow-held_out_test-07-09"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-03",
+      "scenario_sha256": "3e46db63676e90df04a98350de405aa6e4d336bfcc117e363c78ff34ce0ae761",
+      "layout_id": "open-held_out_test-05",
+      "world_sha256": "6fb5e78d0efc6fc6282b37390d1f58cab145f143e758e5febf8f8c90d9803e8c",
+      "category": "open",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-157-sac-open-held_out_test-05-03",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-157-ppo-open-held_out_test-05-03"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-09",
+      "scenario_sha256": "a4efbfb93eab28d66b811d522449573e40351a41867ceccb05a4c2eee8c2c106",
+      "layout_id": "open-held_out_test-01",
+      "world_sha256": "1c54532d4e83dccd03f0e9fef1af06b528baea540734341289227347f6a6ec3e",
+      "category": "open",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-055-sac-open-held_out_test-01-09",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-055-ppo-open-held_out_test-01-09"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-01",
+      "scenario_sha256": "db9f62a2bac5a616b628fcc5abd975155d779b4ac3e50d52f49eed5e3c3a6b68",
+      "layout_id": "open-held_out_test-02",
+      "world_sha256": "52e0db205cf9a4b34bcf1bd9adaa9f9e1a37cdfb5e28e1de1404a99fa929eca2",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-061-ppo-open-held_out_test-02-01",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-061-sac-open-held_out_test-02-01"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-01",
+      "scenario_sha256": "332b62bac747bd1ccdaac3981f3ef01eb1a9164390b50bfc04c9e792868dcd85",
+      "layout_id": "open-held_out_test-09",
+      "world_sha256": "0b1874cddf4c0dc7a838adeea7eb52bfec3450eaf8e133c9ee57616f5eebe994",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-271-ppo-open-held_out_test-09-01",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-271-sac-open-held_out_test-09-01"
+    },
+    {
+      "scenario_id": "open-held_out_test-06-05",
+      "scenario_sha256": "fc263208d097565721b98a488bd9c3801a8ed8f571081112ce6f501983ae13d3",
+      "layout_id": "open-held_out_test-06",
+      "world_sha256": "73e43208114504755f29b6e87d3ab06e18120f286d828dafbc1a3a40d52e808f",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-193-ppo-open-held_out_test-06-05",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-193-sac-open-held_out_test-06-05"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-09",
+      "scenario_sha256": "d2beb50c2af85154d4771696e4176812ac770cd2a824d846c30df8987c46444c",
+      "layout_id": "open-held_out_test-02",
+      "world_sha256": "52e0db205cf9a4b34bcf1bd9adaa9f9e1a37cdfb5e28e1de1404a99fa929eca2",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-085-ppo-open-held_out_test-02-09",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-085-sac-open-held_out_test-02-09"
+    },
+    {
+      "scenario_id": "open-held_out_test-09-05",
+      "scenario_sha256": "1d0d6ffa753b6595cd41af6a47943ab11c521cf619f9fcf578edbd7768198bf0",
+      "layout_id": "open-held_out_test-09",
+      "world_sha256": "0b1874cddf4c0dc7a838adeea7eb52bfec3450eaf8e133c9ee57616f5eebe994",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-283-ppo-open-held_out_test-09-05",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-283-sac-open-held_out_test-09-05"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-07",
+      "scenario_sha256": "a96cc64bfe0d83bf627a0787bf0294d1be67bcf3917243c60a038d7211475922",
+      "layout_id": "open-held_out_test-08",
+      "world_sha256": "62acbd75acc66082e92046f9f8188e1055a1d0968590e30d7e3b3313fe6cc288",
+      "category": "open",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-259-sac-open-held_out_test-08-07",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-259-ppo-open-held_out_test-08-07"
+    },
+    {
+      "scenario_id": "open-held_out_test-08-01",
+      "scenario_sha256": "ddddf41c230c5e08222aca7d2386e43c8d1018004013425e92220e26f95e10e2",
+      "layout_id": "open-held_out_test-08",
+      "world_sha256": "62acbd75acc66082e92046f9f8188e1055a1d0968590e30d7e3b3313fe6cc288",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-241-ppo-open-held_out_test-08-01",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-241-sac-open-held_out_test-08-01"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-08",
+      "scenario_sha256": "513b67311f2cff74095b3d4ee7bfebbf7041151d0fdf6521f613df168377bdbf",
+      "layout_id": "open-held_out_test-04",
+      "world_sha256": "6800ba5eaaf25630a70353779edf5de5f35e83a26feedec20cd52f1af3bd79ea",
+      "category": "open",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-142-sac-open-held_out_test-04-08",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-142-ppo-open-held_out_test-04-08"
+    },
+    {
+      "scenario_id": "open-held_out_test-05-01",
+      "scenario_sha256": "763c64566ebc09094b55dee0e43f4ec10333f696afba1a5a3add894d24dddc08",
+      "layout_id": "open-held_out_test-05",
+      "world_sha256": "6fb5e78d0efc6fc6282b37390d1f58cab145f143e758e5febf8f8c90d9803e8c",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-151-ppo-open-held_out_test-05-01",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-151-sac-open-held_out_test-05-01"
+    },
+    {
+      "scenario_id": "open-held_out_test-02-08",
+      "scenario_sha256": "691adb5fa6a9e30e65294417fe46bd98228e74c4dc1cb6a33062fe095a1a85d9",
+      "layout_id": "open-held_out_test-02",
+      "world_sha256": "52e0db205cf9a4b34bcf1bd9adaa9f9e1a37cdfb5e28e1de1404a99fa929eca2",
+      "category": "open",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-082-sac-open-held_out_test-02-08",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-082-ppo-open-held_out_test-02-08"
+    },
+    {
+      "scenario_id": "open-held_out_test-07-03",
+      "scenario_sha256": "d9e70767fd23d8dd60b3e1f5e647a7c61af39f69ccda3726951cbc667a70a097",
+      "layout_id": "open-held_out_test-07",
+      "world_sha256": "4a66cfcdb2f58cfccb750bbf9018d3e9cfa3127ad3f1a7a79465d10636c6f9cc",
+      "category": "open",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-217-sac-open-held_out_test-07-03",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-217-ppo-open-held_out_test-07-03"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-04",
+      "scenario_sha256": "f89b1e97c823fd51d4bd0969cfdf9e06b191dd60777a9b433f4e66f9b7a04d7d",
+      "layout_id": "open-held_out_test-03",
+      "world_sha256": "ee9579d61de1a440fac484c1cac673bca0c6820c7553f7135cc7ba5b17466748",
+      "category": "open",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-100-sac-open-held_out_test-03-04",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-100-ppo-open-held_out_test-03-04"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-04",
+      "scenario_sha256": "bbff0ec917be7892ee82b1e30ac48e9eb624b22dc84893f574e22e1018ea17fb",
+      "layout_id": "open-held_out_test-04",
+      "world_sha256": "6800ba5eaaf25630a70353779edf5de5f35e83a26feedec20cd52f1af3bd79ea",
+      "category": "open",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-130-sac-open-held_out_test-04-04",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-130-ppo-open-held_out_test-04-04"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-07",
+      "scenario_sha256": "c31a4a0cb7063679e6f3eacf97cd221b5c170e30203550e0a6d740cf295a0d1d",
+      "layout_id": "open-held_out_test-03",
+      "world_sha256": "ee9579d61de1a440fac484c1cac673bca0c6820c7553f7135cc7ba5b17466748",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-109-ppo-open-held_out_test-03-07",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-109-sac-open-held_out_test-03-07"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-00",
+      "scenario_sha256": "887f4562633040518fd01afce148f99faf3fb7811354ba195f2624ef68b0a7dd",
+      "layout_id": "open-held_out_test-04",
+      "world_sha256": "6800ba5eaaf25630a70353779edf5de5f35e83a26feedec20cd52f1af3bd79ea",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-118-ppo-open-held_out_test-04-00",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-118-sac-open-held_out_test-04-00"
+    },
+    {
+      "scenario_id": "open-held_out_test-04-07",
+      "scenario_sha256": "46f5561de74c9b96541bc5c7c48acc4c4e1136bebf70b1c1ea37729bf79dc97c",
+      "layout_id": "open-held_out_test-04",
+      "world_sha256": "6800ba5eaaf25630a70353779edf5de5f35e83a26feedec20cd52f1af3bd79ea",
+      "category": "open",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-139-sac-open-held_out_test-04-07",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-139-ppo-open-held_out_test-04-07"
+    },
+    {
+      "scenario_id": "open-held_out_test-01-08",
+      "scenario_sha256": "61677f623740a1f966aa0b18422f28d4245042eb893f668c86fe2d55eff2e34d",
+      "layout_id": "open-held_out_test-01",
+      "world_sha256": "1c54532d4e83dccd03f0e9fef1af06b528baea540734341289227347f6a6ec3e",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-052-ppo-open-held_out_test-01-08",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-052-sac-open-held_out_test-01-08"
+    },
+    {
+      "scenario_id": "open-held_out_test-03-06",
+      "scenario_sha256": "0fd4590ed44f5dc0c9b97f9e7ea6d5449539e2e4afb367050698d0f81528c17c",
+      "layout_id": "open-held_out_test-03",
+      "world_sha256": "ee9579d61de1a440fac484c1cac673bca0c6820c7553f7135cc7ba5b17466748",
+      "category": "open",
+      "ppo": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-106-ppo-open-held_out_test-03-06",
+      "sac": "0bd765680fd0ac9de61e87460e5815581546fadf295cf1c597a6aadb102da98c-106-sac-open-held_out_test-03-06"
+    }
+  ]
+}

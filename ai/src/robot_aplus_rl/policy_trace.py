@@ -403,3 +403,65 @@ def find_applied_nonzero_candidate(
         if best is None or receipt_wall > best["candidate_received_wall_s"]:
             best = candidate
     return best
+
+
+def find_acknowledged_prearm_candidate(
+    trace_records: Iterable[dict],
+    candidate_rows: Iterable[CandidateRow],
+    *,
+    barrier_id: str | None,
+    acknowledged_tick: int | None,
+    correlation_started_wall_s: float,
+    correlation_deadline_wall_s: float,
+    snapshot_completed_wall_s: float,
+    max_age_s: float,
+    expected_epoch: int,
+) -> dict | None:
+    """Correlate only a worker tick whose FIFO trace barrier is visible in time."""
+    times = (
+        correlation_started_wall_s,
+        correlation_deadline_wall_s,
+        snapshot_completed_wall_s,
+    )
+    if (not isinstance(barrier_id, str) or not barrier_id
+            or type(acknowledged_tick) is not int or acknowledged_tick <= 0
+            or type(expected_epoch) is not int or expected_epoch < 0
+            or any(type(value) not in (int, float) or not math.isfinite(value)
+                   for value in times)
+            or correlation_deadline_wall_s < correlation_started_wall_s
+            or snapshot_completed_wall_s < correlation_started_wall_s
+            or snapshot_completed_wall_s > correlation_deadline_wall_s):
+        return None
+
+    records = list(trace_records)
+    barrier_index = next((
+        index for index in range(len(records) - 1, -1, -1)
+        if records[index].get("event") == "trace_visibility_barrier"
+        and records[index].get("barrier_id") == barrier_id
+    ), None)
+    if barrier_index is None:
+        return None
+    barrier = records[barrier_index]
+    decision_indices = [
+        index for index, record in enumerate(records)
+        if record.get("event") == "policy_feedback_decision"
+        and record.get("tick_started_monotonic_ns") == acknowledged_tick
+    ]
+    candidate_indices = [
+        index for index, record in enumerate(records)
+        if record.get("event") == "policy_candidate"
+        and record.get("tick_started_monotonic_ns") == acknowledged_tick
+    ]
+    if (barrier.get("clock") != "CLOCK_MONOTONIC"
+            or barrier.get("through_tick_started_monotonic_ns") != acknowledged_tick
+            or not decision_indices or not candidate_indices
+            or barrier_index <= max(decision_indices[-1], candidate_indices[-1])):
+        return None
+
+    candidate = find_applied_nonzero_candidate(
+        records, candidate_rows, now_wall_s=snapshot_completed_wall_s,
+        max_age_s=max_age_s, expected_epoch=expected_epoch,
+    )
+    if candidate is None or candidate["tick_started_monotonic_ns"] != acknowledged_tick:
+        return None
+    return candidate

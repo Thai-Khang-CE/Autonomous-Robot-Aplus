@@ -1,0 +1,149 @@
+protocol_status: review_only_pending_freeze
+protocol_version: matched-60-v1
+stage_alias: Stage C-SIM
+scope: Separate Gazebo SAC vs Nav2-MPPI study. External controller exposure unresolved.
+official_capstone_acceptance_specification: unverified
+motion_authorization:
+  granted_by_user: false
+  physical_hardware: false
+  scope: Independent matched Gazebo comparison only
+benchmark:
+  validation:
+    total_scenarios: 90
+    categories:
+      open: 30
+      indoor: 30
+      narrow: 30
+    tuning_only: true
+    included_in_final_test_metrics: false
+  one_active_method_per_episode: true
+  shared_safety_supervisor_required: true
+  common_evaluation_caps:
+    linear_mps: 0.07
+    angular_radps: 0.15
+    qualification_evidence: ai/evidence/controlled_motion_envelope_20261208/qualification_summary.json
+  policy_runtime_profile:
+    command_source_deadline_ns: 140000000
+    dds_profile_sha256: bc07a4424e3bcbf9283346e1344d8c93d40044a07d3cc86f52d206c3ff027abc
+    nav2_composed: true
+    policy_goal_approach_tolerance_m: 0.15
+    software_render_threads: 2
+  runtime_contract: comparison/runtime_contract.yaml
+  policy_manifest: comparison/policy_manifest.yaml
+  methods:
+  - Nav2
+  - SAC
+  scenario_manifest: comparison/manifest.yaml
+  scenario_manifest_sha256: 0ce940be7f2c10cfaa7106d1189741c4473bc7b63ede3cc4d96c9474c1bf9107
+  held_out_test_scenario_list_sha256: 583b12f0494bedc9919ccac16d3d0abe21c4c202bd13b4a3affee1e58f2e7e05
+  nav2_params: comparison/mppi.yaml
+  held_out_test:
+    total_scenarios: 60
+    categories:
+      open: 20
+      indoor: 20
+      narrow: 20
+    same_scenario_ids_for_all_methods: true
+    unique_world_layouts_by_category:
+      open: 9
+      indoor: 8
+      narrow: 9
+model_evaluation:
+  primary_scope: frozen_checkpoint_artifact_comparison
+  existing_checkpoint_runs_per_method: 1
+  policy_inference_mode: deterministic
+  record_checkpoint_sha256: true
+  algorithm_level_claims:
+    requires_independent_training_seeds: 5
+    seeds_per_algorithm: 5
+    evaluate_each_checkpoint_on_all_held_out_scenarios: true
+    status: optional_follow_up_not_required_for_existing_checkpoint_results
+simulation_sensor_timing:
+  qualification_lidar_update_rate_hz: 30
+  policy_inference_period_s: 0.2
+  maximum_sensor_age_wall_s: 0.3
+  qualification_rate_relative_tolerance: 0.1
+  40_hz_candidate_status: rejected
+  40_hz_candidate_failure: simulator_stalled before arming
+  evidence:
+    20_hz: ai/evidence/stage_c_d3d12_zero_sensor_trace_20261207_01
+    40_hz: ai/evidence/stage_c_d3d12_zero_lidar40_20261207_01
+  policy_period_evidence: ai/configs/environment.yaml task.dt=0.2; ai/src/robot_aplus_rl/ros_policy_worker.py
+    uses create_timer(config.dt, clock=Clock(clock_type=ClockType.STEADY_TIME)); the
+    supervisor timer is 0.05 s
+  historical_pre_remediation_source_scan_gaps_wall_s:
+    median: 0.271
+    maximum: 0.393
+  current_profile_qualification_evidence:
+    zero_only_localization_fix: ai/evidence/amcl_assisted_navigation_20261209/zero_only_localization_fix_30hz_01
+    sac_bounded_smoke: ai/evidence/amcl_assisted_navigation_20261209/sac08_after_localization_fix_02
+    policy_motion_envelope: ai/evidence/controlled_motion_envelope_20261208/qualification_summary.json
+  policy_manifest_semantics_status: corrected_in_policy_manifest_runtime_v5
+localization:
+  policy_requires_amcl_goal_assistance: true
+  maximum_map_odom_position_error_m: 0.05
+  maximum_map_odom_yaw_error_rad: 0.1
+episode:
+  task_type: point_goal
+  goal_tolerance_m: 0.25
+  goal_frame: world
+  goal_yaw_required: false
+  record_final_yaw: true
+  goal_hold_duration_sim_s: 1.0
+  stopped_linear_velocity_threshold_mps: 0.003
+  stopped_angular_velocity_threshold_radps: 0.005
+  timeout_sim_s: 120.0
+  pose_source_for_goal_and_path: Gazebo ground-truth pose
+  velocity_source_for_goal_hold: odometry
+  collision_definition: unexpected Gazebo physics contact between robot collision
+    geometry and an obstacle or world boundary; exclude normal wheel/support contact
+    with ground
+  record_all_contact_events: true
+  infrastructure_failures:
+    included_in_attempted_count: true
+    included_in_navigation_outcome_denominator: false
+    must_be_reported_separately: true
+acceptance_reporting:
+  proposed_overall_success_rate_target: 0.8
+  target_interpretation: observed point estimate; always report 95 percent confidence
+    interval
+  require_lower_confidence_bound_at_least_target: false
+  report_per_category_rates_and_intervals: true
+  binary_rate_interval: Wilson 95 percent
+  paired_method_comparison: paired, category-stratified cluster bootstrap over world_sha256
+  never_claim_success_from_motion_alone: true
+  never_claim_official_benchmark_success: true
+  paired_bootstrap_resamples: 10000
+  paired_bootstrap_seed: record per analysis run
+  infrastructure_pair_policy: exclude pairs with either infrastructure failure from
+    navigation comparison; report excluded count and disagreements
+safety:
+  maximum_simulator_stall_wall_s: 0.3
+  emergency_stop_acceptance_wall_s: 0.85
+  diff_drive_max_linear_velocity_mps: 0.25
+  diff_drive_max_angular_velocity_radps: 0.7
+  diff_drive_max_linear_acceleration_mps2: 0.12
+  diff_drive_max_angular_acceleration_radps2: 0.6
+  require_fresh_clock_epoch_scan_odom_tf_and_watchdog: true
+  explicit_arm_required_for_each_episode: true
+  automatic_rearm_prohibited: true
+  stop_on_first_mandatory_safety_failure: true
+  require_external_abort_latch_check_before_motion: true
+reproducibility:
+  preserve_every_attempted_episode: true
+  record_git_sha_and_dirty_patch_hash: true
+  record_ros_gazebo_rmw_world_robot_and_config_hashes: true
+  record_scenario_and_evaluation_seeds: true
+  record_candidate_and_applied_commands: true
+  record_sensor_age_safety_events_and_stop_latency: true
+  preserve_failed_and_infrastructure_runs: true
+current_runtime_safety_contract:
+  early_command_loss_source_deadline_ms: 140
+  native_watchdog_fallback_ms: 300
+  independent_abort_heartbeat_ms: 250
+  observed_stop_max_ms: 850
+  stopped_dwell_sim_ms: 200
+  policy_command_caps:
+    linear_mps: 0.07
+    angular_radps: 0.15
+  source: existing runtime contract and verified B1b evidence; no limits changed

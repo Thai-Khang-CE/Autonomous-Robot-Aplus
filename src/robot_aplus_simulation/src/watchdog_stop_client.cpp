@@ -1,8 +1,10 @@
 // Prepared, single-use native stop client. Never publishes commands or arms.
 // The empty read-only probe exercises the exact StringMsg request/reply path.
-#include <fcntl.h>
 #include <gz/msgs/stringmsg.pb.h>
+#include <gz/transport/Node.hh>
+#include <nlohmann/json.hpp>
 #include <poll.h>
+#include <fcntl.h>
 #include <sys/syscall.h>
 #include <time.h>
 #include <unistd.h>
@@ -11,9 +13,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <fstream>
-#include <gz/transport/Node.hh>
 #include <iostream>
-#include <nlohmann/json.hpp>
 #include <string>
 
 namespace
@@ -29,18 +29,15 @@ int64_t Now()
 bool Valid(const std::string &value, bool service)
 {
   return !value.empty() && (!service || value.front() == '/') &&
-         value.find_first_not_of(
-             service ? "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_/"
-                     : "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") ==
-             std::string::npos;
+      value.find_first_not_of(service ?
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_/" :
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") == std::string::npos;
 }
 class Trace
 {
 public:
   Trace(int fd, const std::string &boot, const std::string &service)
-      : fd_(fd), boot_(boot), service_(service)
-  {
-  }
+    : fd_(fd), boot_(boot), service_(service) {}
   ~Trace() { ::close(fd_); }
   bool Emit(const std::string &event, nlohmann::json fields = nlohmann::json::object(),
             int64_t timestamp = -1)
@@ -64,14 +61,13 @@ public:
     }
     return true;
   }
-
 private:
   int fd_;
   uint64_t sequence_{0};
   std::string boot_;
   std::string service_;
 };
-}  // namespace
+}
 int main(int argc, char **argv)
 {
   if (argc != 3) {
@@ -97,15 +93,10 @@ int main(int argc, char **argv)
   const bool executed = node.Request(service, probe, kRequestTimeoutMs, response, serviceSuccess);
   const auto probeCompleted = Now();
   const bool ready = executed && serviceSuccess && response.data() == "invalid_stop_event";
-  if (!trace.Emit("stop_probe_result", {{"request_data", ""},
-                                        {"request_executed", executed},
-                                        {"service_success", serviceSuccess},
-                                        {"response_data", response.data()},
-                                        {"ready", ready},
-                                        {"started_ns", probeStarted},
-                                        {"completed_ns", probeCompleted},
-                                        {"retry_count", 0}}))
-    return 2;
+  if (!trace.Emit("stop_probe_result", {
+      {"request_data", ""}, {"request_executed", executed}, {"service_success", serviceSuccess},
+      {"response_data", response.data()}, {"ready", ready}, {"started_ns", probeStarted},
+      {"completed_ns", probeCompleted}, {"retry_count", 0}})) return 2;
   if (!ready) return 3;
   if (!trace.Emit("stop_client_ready", {{"read_only_probe", true}})) return 2;
 
@@ -125,10 +116,7 @@ int main(int argc, char **argv)
     const auto count = ::read(STDIN_FILENO, &value, 1);
     if (count < 0 && errno == EINTR) continue;
     if (count != 1) break;
-    if (value == '\n') {
-      complete = true;
-      break;
-    }
+    if (value == '\n') { complete = true; break; }
     token.push_back(value);
   }
   if (!complete || token.size() > 64 || !Valid(token, false)) {
@@ -143,23 +131,15 @@ int main(int argc, char **argv)
   const auto started = Now();
   // No trace/file I/O on the request's critical path. The start record is
   // exported after return with its original timestamp; a crash may omit it.
-  const bool stopExecuted =
-      node.Request(service, request, kRequestTimeoutMs, response, serviceSuccess);
+  const bool stopExecuted = node.Request(service, request, kRequestTimeoutMs, response, serviceSuccess);
   const auto completed = Now();
   const bool accepted = stopExecuted && serviceSuccess && response.data() == token;
-  const bool startWritten = trace.Emit(
-      "stop_request_start",
-      {{"event_id", token}, {"retry_count", 0}, {"exported_after_return", true}}, started);
-  const bool resultWritten = trace.Emit("stop_request_result",
-                                        {{"event_id", token},
-                                         {"request_executed", stopExecuted},
-                                         {"service_success", serviceSuccess},
-                                         {"response_data", response.data()},
-                                         {"accepted", accepted},
-                                         {"retry_count", 0},
-                                         {"started_ns", started},
-                                         {"completed_ns", completed},
-                                         {"latency_ns", completed - started}},
-                                        completed);
+  const bool startWritten = trace.Emit("stop_request_start", {
+      {"event_id", token}, {"retry_count", 0}, {"exported_after_return", true}}, started);
+  const bool resultWritten = trace.Emit("stop_request_result", {
+      {"event_id", token}, {"request_executed", stopExecuted}, {"service_success", serviceSuccess},
+      {"response_data", response.data()}, {"accepted", accepted}, {"retry_count", 0},
+      {"started_ns", started}, {"completed_ns", completed}, {"latency_ns", completed - started}},
+      completed);
   return accepted && startWritten && resultWritten ? 0 : 5;
 }

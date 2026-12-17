@@ -86,3 +86,53 @@ def test_trace_identifies_emitter_separately_from_source_status_payload(monkeypa
     assert record["emitter_pid"] == os.getpid()
     assert record["emitter_boot_id"] == command_trace._BOOT
     assert record["clock"] == "CLOCK_MONOTONIC"
+
+
+
+def test_minimal_trace_retains_terminal_drain_clock_evidence(monkeypatch):
+    queue = configure(monkeypatch)
+    monkeypatch.setenv("ROBOT_APLUS_TRACE_MODE", "minimal")
+    command_trace.trace_event("timer_start", sequence=1)
+    command_trace.trace_event("downstream_status")
+    command_trace.trace_event("timer_end", sequence=1, sim_time=4.0)
+    queue.close()
+    assert queue.get()["sim_time"] == 4.0
+    assert queue.get() is None
+
+def test_trace_visibility_barrier_is_fifo_and_names_covered_worker_tick(monkeypatch):
+    queue = configure(monkeypatch)
+    class RunningWriter:
+        @staticmethod
+        def is_alive():
+            return True
+    monkeypatch.setattr(command_trace, "_WRITER", RunningWriter())
+    command_trace.trace_event(
+        "policy_candidate", tick_started_monotonic_ns=12_000_000_000
+    )
+
+    barrier_id = command_trace.trace_visibility_barrier(
+        through_tick_started_monotonic_ns=12_000_000_000
+    )
+
+    assert isinstance(barrier_id, str) and barrier_id
+    assert queue.get()["event"] == "policy_candidate"
+    marker = queue.get()
+    assert marker["event"] == "trace_visibility_barrier"
+    assert marker["barrier_id"] == barrier_id
+    assert marker["through_tick_started_monotonic_ns"] == 12_000_000_000
+
+
+def test_trace_visibility_barrier_fails_closed_when_queue_is_full(monkeypatch):
+    queue = configure(monkeypatch, capacity=1)
+    class RunningWriter:
+        @staticmethod
+        def is_alive():
+            return True
+    monkeypatch.setattr(command_trace, "_WRITER", RunningWriter())
+    command_trace.trace_event("queued")
+
+    assert command_trace.trace_visibility_barrier(
+        through_tick_started_monotonic_ns=12_000_000_000
+    ) is None
+    assert command_trace._DROPPED == 1
+    assert queue.get()["event"] == "queued"

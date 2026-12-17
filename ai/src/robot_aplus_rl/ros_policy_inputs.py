@@ -395,7 +395,6 @@ class RosPolicyInputs:
             self._set_gazebo_clock_monitor_fault("clock_monitor_process_missing")
         elif process.poll() is not None:
             self._set_gazebo_clock_monitor_fault("clock_monitor_process_exited")
-        now_ns = monotonic_ns()
         with self._gazebo_clock_lock:
             epoch = self._gazebo_clock_epoch
             sequence = self._gazebo_clock_sequence
@@ -408,6 +407,10 @@ class RosPolicyInputs:
             invalidate_fault = fault is not None and not self._gazebo_clock_fault_applied
             if invalidate_fault:
                 self._gazebo_clock_fault_applied = True
+        # Sample after taking the snapshot. Sampling before acquiring the lock
+        # can compare a newly published child status against an earlier parent
+        # time and falsely classify that valid status as a future timestamp.
+        now_ns = monotonic_ns()
         process = self._gazebo_clock_monitor_process
         native_details = {
             "native_clock_sequence": sequence,

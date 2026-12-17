@@ -10,7 +10,8 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"ai/src"))
 from robot_aplus_rl.navigation_benchmark_plan import (
     BenchmarkPlanError,frozen_lifecycle_requirements,load_benchmark_plan,
-    require_frozen_motion_authorization,sha256_file,validate_plan_current,
+    QUALIFIED_C2_POLICY_RUNTIME_PROFILE,require_frozen_motion_authorization,
+    sha256_file,validate_plan_current,
 )
 from robot_aplus_rl.navigation_benchmark_ledger import (
     LedgerError,append_attempt_event,pending_plan_entries,read_attempt_ledger,
@@ -25,32 +26,53 @@ def _method_for_result(result:dict)->str:
 
 def _classify_attempt(result_status:str|None,outcome:str|None,
                       watchdog_expirations:int|None)->tuple[str,str|None,bool]:
-    """Keep navigation outcomes distinct from safety/infrastructure failures."""
+    """Accept frozen episode outcomes; reject runner and watchdog failures separately."""
     if result_status != "PASS":
-        return "FAIL", "runner_result_not_PASS", False
-    if outcome == "safety_abort" or (watchdog_expirations or 0) > 0:
-        return "FAIL", "safety_abort_requires_review", True
+        return "FAIL", "runner_result_not_PASS", True
     if watchdog_expirations is None:
         return "FAIL", "missing_or_invalid_watchdog_trace", True
-    if outcome not in ("success", "collision", "timeout"):
+    if watchdog_expirations > 0:
+        return "FAIL", "watchdog_expiration_requires_review", True
+    # The frozen metric contract counts safety_abort as an observed episode outcome.
+    if outcome not in ("success", "collision", "timeout", "safety_abort"):
         return "FAIL", "missing_or_invalid_navigation_outcome", True
     return "PASS", None, False
 
+def _finalize_attempt_classification(status:str,reason:str|None,
+                                     result_status:str|None,outcome:str|None,
+                                     watchdog_expirations:int|None)->tuple[str,str|None,bool]:
+    """Require review for every runner failure while preserving valid nav outcomes."""
+    if status != "PASS":
+        return status, reason, True
+    return _classify_attempt(result_status,outcome,watchdog_expirations)
+
 def _command(plan:dict,entry:dict,run_dir:Path)->list[str]:
     root=Path(plan["workspace_root"])
+    method=entry["method"]
+    if method == "nav2":
+        params_key, params_option = "nav2_params", "--nav2-params"
+    elif method == "sac" and plan.get("methods") == ["nav2", "sac"]:
+        params_key, params_option = "nav2_params", "--localization-params"
+    elif method in {"ppo", "sac"}:
+        params_key, params_option = "localization_params", "--localization-params"
+    else:
+        raise BenchmarkPlanError(f"unsupported held-out method: {method}")
+    params_path = plan.get("config_paths", {}).get(params_key)
+    if not isinstance(params_path, str) or not params_path:
+        raise BenchmarkPlanError(f"held-out {method} entry lacks frozen {params_key}")
     cmd=[sys.executable,str(root/"ai/scripts/verify_navigation_safety.py"),
         "--manifest",plan["config_paths"]["scenario_manifest"],
         "--scenario-id",entry["scenario_id"],"--output",str(run_dir),
         "--qualification-scan-hz","30","--benchmark-navigation","--navigation-episode",
-        "--episode-timeout-sim-s","120",
-        "--nav2-params",plan["config_paths"]["nav2_params"],
+        "--episode-timeout-sim-s","120",params_option,params_path,
         "--benchmark-plan",str(Path(plan["_plan_path"]).resolve()),
         "--benchmark-entry-id",entry["entry_id"]]
-    method=entry["method"]
     if method=="nav2":
         cmd += ["--navigation-method","nav2",
             "--policy-max-linear-mps","0.07","--policy-max-angular-radps","0.15",
             "--nav2-composed","--retain-nav2-behavior-plugins"]
+        if plan.get("methods") == ["nav2", "sac"]:
+            cmd += ["--software-render-threads", "2"]
     else:
         checkpoint=plan["checkpoints"][method]
         cmd += ["--algorithm",method,"--checkpoint",checkpoint["path"],
@@ -81,7 +103,9 @@ def _terminate_runner(process:subprocess.Popen,grace_s:float)->int:
 def execute_plan(plan_path:Path,*,workspace_root:Path,max_episodes:int|None,
                  external_timeout_s:float,dry_run:bool,confirm_motion:bool,
                  min_evidence_free_bytes: int | None = None,
-                 evidence_backing_volume: Path | None = None) -> dict:
+                 evidence_backing_volume: Path | None = None,
+                 archive_passed_attempts: bool = False,
+                 archive_xz_preset: int = 1) -> dict:
     if min_evidence_free_bytes is not None and min_evidence_free_bytes <= 0:
         raise BenchmarkPlanError("minimum evidence free bytes must be positive")
     if evidence_backing_volume is not None and min_evidence_free_bytes is None:
@@ -103,6 +127,17 @@ def execute_plan(plan_path:Path,*,workspace_root:Path,max_episodes:int|None,
         if not confirm_motion:
             raise BenchmarkPlanError("held-out motion requires --confirm-held-out-motion")
         require_frozen_motion_authorization(plan)
+        source_deadline_ns = (plan.get("policy_runtime_profile") or {}).get("command_source_deadline_ns")
+        expected_source_deadline = str(source_deadline_ns) if source_deadline_ns is not None else None
+        if os.environ.get("ROBOT_APLUS_SOURCE_DEADLINE_NS") != expected_source_deadline:
+            raise BenchmarkPlanError("command source deadline environment differs from the frozen plan")
+        if source_deadline_ns is not None and (
+            plan.get("methods") not in (["ppo", "sac"], ["nav2", "sac"])
+            or plan.get("policy_runtime_profile") != QUALIFIED_C2_POLICY_RUNTIME_PROFILE
+        ):
+            raise BenchmarkPlanError(
+                "stamped held-out execution requires the exact C1-qualified PPO/SAC profile"
+            )
     if not os.environ.get("ROS_DISTRO","").startswith("jazzy"):
         raise BenchmarkPlanError("source ROS 2 Jazzy before executing the held-out schedule")
     if float(plan["acceptance_limits"]["watchdog_timeout_s"])!=0.3 or float(plan["acceptance_limits"]["emergency_stop_wall_s"])!=0.85:
@@ -113,14 +148,146 @@ def execute_plan(plan_path:Path,*,workspace_root:Path,max_episodes:int|None,
     lock_path = root / "ai/evidence/.navigation-benchmark-runtime.lock"
     if dry_run:
         return _execute_entries(plan_path, plan, root, max_episodes, external_timeout_s, True,
-                                **storage_options)
+                                archive_passed_attempts=archive_passed_attempts,
+                                archive_xz_preset=archive_xz_preset, **storage_options)
     with lock_path.open("a") as lock_file:
         try:
             fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise LedgerError("another benchmark executor owns this workspace runtime") from exc
         return _execute_entries(plan_path, plan, root, max_episodes, external_timeout_s,
-                                False, lock_fd=lock_file.fileno(), **storage_options)
+                                False, lock_fd=lock_file.fileno(),
+                                archive_passed_attempts=archive_passed_attempts,
+                                archive_xz_preset=archive_xz_preset, **storage_options)
+
+
+def _hash_regular_tree(root: Path) -> dict[str, str]:
+    """Hash every regular file in a canonical attempt tree without following links."""
+    import stat
+
+    root = root.resolve(strict=True)
+    hashes = {}
+    for directory, dirs, names in os.walk(root, followlinks=False):
+        dirs.sort()
+        for name in dirs:
+            if not stat.S_ISDIR((Path(directory) / name).lstat().st_mode):
+                raise LedgerError("attempt evidence contains a non-directory entry")
+        for name in sorted(names):
+            path = Path(directory) / name
+            before = path.lstat()
+            if not stat.S_ISREG(before.st_mode):
+                raise LedgerError("attempt evidence contains a non-regular file")
+            digest = sha256()
+            with path.open("rb") as stream:
+                opened = os.fstat(stream.fileno())
+                if (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino):
+                    raise LedgerError("attempt evidence changed before hashing")
+                while chunk := stream.read(1 << 20):
+                    digest.update(chunk)
+                after = os.fstat(stream.fileno())
+            if (opened.st_size, opened.st_ctime_ns) != (after.st_size, after.st_ctime_ns):
+                raise LedgerError("attempt evidence changed while hashing")
+            hashes[path.relative_to(root).as_posix()] = digest.hexdigest()
+    return hashes
+
+
+def _verify_archived_state(entry_id: str, state: dict, output_root: Path) -> None:
+    from robot_aplus_rl.benchmark_archive_verification import verify_attempt_archive
+
+    event = state.get("archive")
+    if not event:
+        return
+    receipt = event.get("payload", {})
+    expected_path = f"attempt_archives/{entry_id}.tar.xz"
+    if receipt.get("archive_path") != expected_path:
+        raise LedgerError(f"archive path differs from the canonical plan-local location: {entry_id}")
+    archive = output_root / expected_path
+    if (archive.is_symlink() or not archive.is_file()
+            or not archive.resolve().is_relative_to(output_root.resolve())
+            or archive.stat().st_size != receipt.get("archive_bytes")
+            or sha256_file(archive) != receipt.get("archive_sha256")):
+        raise LedgerError(f"archived evidence file is absent or changed: {entry_id}")
+    try:
+        verify_attempt_archive(
+            archive, receipt["archive_member_sha256"], max_members=256,
+            max_payload_bytes=256_000_000, max_decoded_bytes=258_000_000,
+            exact_members=True,
+        )
+    except (OSError, ValueError, KeyError) as exc:
+        raise LedgerError(f"archived evidence failed verification: {entry_id}: {exc}") from exc
+
+
+def _archive_and_prune_pass(
+    plan_path: Path, plan: dict, entry_id: str, attempts_root: Path, preset: int = 1
+) -> dict:
+    """Losslessly archive one valid PASS, attest it in the ledger, then remove its raw duplicate."""
+    from robot_aplus_rl.benchmark_archive_publication import pack
+    from robot_aplus_rl.benchmark_archive_verification import verify_attempt_archive
+
+    output_root = plan_path.resolve(strict=True).parent
+    attempts_root = attempts_root.resolve(strict=True)
+    source = attempts_root / entry_id
+    archive_root = output_root / "attempt_archives"
+    if (Path(entry_id).name != entry_id or entry_id in {"", ".", ".."}
+            or attempts_root.name != "attempts" or attempts_root.resolve() != attempts_root
+            or source.resolve(strict=True) != source or source.is_symlink() or not source.is_dir()):
+        raise LedgerError("noncanonical attempt path prevents evidence archival")
+    archive_root.mkdir(mode=0o700, exist_ok=True)
+    if archive_root.resolve() != archive_root or archive_root.is_symlink():
+        raise LedgerError("attempt archives must use the canonical plan-local directory")
+
+    packed = pack(
+        output_root, plan["plan_sha256"], entry_id, archive_root,
+        max_members=256, max_payload_bytes=256_000_000,
+        max_decoded_bytes=258_000_000, preset=preset,
+    )
+    archive = archive_root / f"{entry_id}.tar.xz"
+    archive_members = packed["archive_member_sha256"]
+    if (packed["archive"] != str(archive) or archive.is_symlink()
+            or not archive.is_file() or archive.stat().st_size != packed["archive_bytes"]
+            or sha256_file(archive) != packed["archive_sha256"]
+            or _hash_regular_tree(source) != archive_members):
+        raise LedgerError("attempt changed or archive identity failed before pruning")
+    verify_attempt_archive(
+        archive, archive_members, max_members=256,
+        max_payload_bytes=256_000_000, max_decoded_bytes=258_000_000,
+        exact_members=True,
+    )
+    ledger_path = output_root / "attempts.jsonl"
+    state = read_attempt_ledger(ledger_path, plan["plan_sha256"])["states"].get(entry_id, {})
+    finish_payload = state.get("finish", {}).get("payload", {})
+    if finish_payload.get("result_status") != "PASS":
+        raise LedgerError("only a verified PASS attempt may be pruned")
+    receipt = {
+        "archive_path": archive.relative_to(output_root).as_posix(),
+        "archive_sha256": packed["archive_sha256"],
+        "archive_bytes": packed["archive_bytes"],
+        "archive_member_sha256": archive_members,
+        "source_evidence_sha256": finish_payload.get("evidence_sha256"),
+        "all_member_hashes_verified": True,
+    }
+    append_attempt_event(
+        ledger_path, plan["plan_sha256"], entry_id, "evidence_archived", receipt
+    )
+    _verify_archived_state(
+        entry_id, read_attempt_ledger(ledger_path, plan["plan_sha256"])["states"][entry_id],
+        output_root,
+    )
+    if _hash_regular_tree(source) != archive_members:
+        raise LedgerError("raw attempt changed after archive attestation; source retained")
+    shutil.rmtree(source)
+    fd = os.open(attempts_root, os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    return {
+        "archive_path": receipt["archive_path"],
+        "archive_sha256": receipt["archive_sha256"],
+        "archive_bytes": receipt["archive_bytes"],
+        "raw_bytes_removed": packed.get("payload_bytes", 0),
+        "all_member_hashes_verified": True,
+    }
 
 
 def _verify_resumable_result_files(ledger: dict, attempts_root: Path, logs_root: Path) -> None:
@@ -129,6 +296,7 @@ def _verify_resumable_result_files(ledger: dict, attempts_root: Path, logs_root:
         if not state["finished"]:
             continue
         payload = state["finish"]["payload"]
+        _verify_archived_state(entry_id, state, attempts_root.parent)
         result = attempts_root / entry_id / "result.json"
         if os.path.lexists(result.parent):
             # An existing raw directory is authoritative. Corruption cannot
@@ -145,7 +313,14 @@ def _verify_resumable_result_files(ledger: dict, attempts_root: Path, logs_root:
                 or not _evidence_matches(result.parent, evidence)
             ):
                 raise LedgerError(f"prior PASS episode evidence is absent or changed; cannot resume: {entry_id}")
+            if state.get("archived") and (
+                _hash_regular_tree(result.parent)
+                != state["archive"]["payload"].get("archive_member_sha256")
+            ):
+                raise LedgerError(f"raw episode differs from its archive receipt: {entry_id}")
         else:
+            if not state.get("archived"):
+                raise LedgerError(f"raw PASS evidence is missing without a ledger archive receipt: {entry_id}")
             from robot_aplus_rl.benchmark_archive_verification import verify_attempt_archive
             archive = attempts_root.parent / "attempt_archives" / (entry_id + ".tar.xz")
             evidence = payload.get("evidence_sha256")
@@ -213,7 +388,8 @@ def _check_evidence_capacity(paths: tuple[Path, ...], minimum: int) -> dict[str,
 def _execute_entries(plan_path: Path, plan: dict, root: Path, max_episodes: int | None,
                      external_timeout_s: float, dry_run: bool,
                      *, lock_fd: int | None = None, min_evidence_free_bytes: int | None = None,
-                     evidence_backing_volume: Path | None = None) -> dict:
+                     evidence_backing_volume: Path | None = None,
+                     archive_passed_attempts: bool = False, archive_xz_preset: int = 1) -> dict:
     output_root = plan_path.resolve().parent
     attempts_root = output_root / "attempts"
     logs_root = output_root / "launcher_logs"
@@ -330,14 +506,9 @@ def _execute_entries(plan_path: Path, plan: dict, root: Path, max_episodes: int 
                 watchdog_expirations = sum(row["event"] == "watchdog_expired" for row in events)
         except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             pass
-        if outcome == "safety_abort" or (watchdog_expirations or 0) > 0:
-            requires_review = True
         result_status=result.get("result") if isinstance(result,dict) else None
-        if status=="PASS":
-            classified,classification_reason,requires_review=_classify_attempt(
-                result_status,outcome,watchdog_expirations)
-            if classified!="PASS":
-                status=classified;reason=classification_reason
+        status,reason,requires_review=_finalize_attempt_classification(
+            status,reason,result_status,outcome,watchdog_expirations)
         evidence_hashes = None
         if status=="PASS":
             from robot_aplus_rl.benchmark_result_ingestion import ingest_navigation_runs
@@ -358,6 +529,8 @@ def _execute_entries(plan_path: Path, plan: dict, root: Path, max_episodes: int 
                 evidence_hashes = hashes
             except Exception as exc:
                 status="FAIL";reason=f"evidence_validation:{type(exc).__name__}:{exc}"
+        if status != "PASS":
+            requires_review = True
         elapsed=time.monotonic()-started
         finish_payload={"result_status":status,"reason":reason,"runner_returncode":returncode,
             "timed_out":timed_out,"outcome":outcome,"watchdog_expirations":watchdog_expirations,
@@ -371,8 +544,14 @@ def _execute_entries(plan_path: Path, plan: dict, root: Path, max_episodes: int 
         if evidence_hashes is not None:
             finish_payload["evidence_sha256"] = evidence_hashes
         append_attempt_event(ledger_path,plan["plan_sha256"],entry["entry_id"],"attempt_finished",finish_payload)
+        archive_receipt = None
+        if status == "PASS" and archive_passed_attempts:
+            archive_receipt = _archive_and_prune_pass(
+                plan_path, plan, entry["entry_id"], attempts_root, archive_xz_preset
+            )
         completed+=1
-        print(json.dumps({"entry_id":entry["entry_id"],**finish_payload},ensure_ascii=False),flush=True)
+        print(json.dumps({"entry_id":entry["entry_id"],**finish_payload,
+                          "evidence_archive":archive_receipt},ensure_ascii=False),flush=True)
         if interrupted:
             raise KeyboardInterrupt
         if status!="PASS":
@@ -382,7 +561,8 @@ def _execute_entries(plan_path: Path, plan: dict, root: Path, max_episodes: int 
     return {"result":"DRY_RUN" if dry_run else "PASS","dry_run":dry_run,"new_entries_run":0 if dry_run else completed,
         "entries_previewed":completed if dry_run else 0,"finished_entries":finished,
         "total_entries":len(plan["entries"]),"remaining_entries":len(plan["entries"])-finished,
-        "plan_sha256":plan["plan_sha256"], **dry_run_storage}
+        "plan_sha256":plan["plan_sha256"], "archive_passed_attempts":archive_passed_attempts,
+        **dry_run_storage}
 
 def archive_completed_entry(plan_path: Path, root: Path, entry_id: str, preset: int) -> dict:
     """Publish one prior PASS offline under the executor's runtime lock."""
@@ -420,6 +600,8 @@ def main()->int:
                         help="publish one completed PASS archive offline and retain raw files")
     parser.add_argument("--archive-xz-preset", choices=(1, 3, 6), type=int,
                         help="compression level for offline archive publication")
+    parser.add_argument("--archive-passed-attempts", action="store_true",
+                        help="verify lossless XZ evidence archives and prune only completed valid PASS raw duplicates")
     parser.add_argument("--min-evidence-free-bytes", type=int,
                         help="check free bytes before each new attempt")
     parser.add_argument("--evidence-backing-volume", type=Path,
@@ -428,10 +610,10 @@ def main()->int:
     if args.archive_completed_entry is not None:
         if (args.confirm_held_out_motion or args.dry_run or args.max_episodes is not None
                 or args.min_evidence_free_bytes is not None
-                or args.evidence_backing_volume is not None):
+                or args.evidence_backing_volume is not None or args.archive_passed_attempts):
             parser.error("archive publication cannot be combined with execution options")
-    elif args.archive_xz_preset is not None:
-        parser.error("--archive-xz-preset requires --archive-completed-entry")
+    elif args.archive_xz_preset is not None and not args.archive_passed_attempts:
+        parser.error("--archive-xz-preset requires an archive operation")
     if args.max_episodes is not None and args.max_episodes<=0:
         parser.error("--max-episodes must be positive")
     try:
@@ -442,7 +624,9 @@ def main()->int:
             result=execute_plan(args.plan,workspace_root=args.workspace_root,max_episodes=args.max_episodes,
                 external_timeout_s=args.external_timeout_s,dry_run=args.dry_run,confirm_motion=args.confirm_held_out_motion,
                 min_evidence_free_bytes=args.min_evidence_free_bytes,
-                evidence_backing_volume=args.evidence_backing_volume)
+                evidence_backing_volume=args.evidence_backing_volume,
+                archive_passed_attempts=args.archive_passed_attempts,
+                archive_xz_preset=args.archive_xz_preset or 1)
     except (BenchmarkPlanError,LedgerError,OSError,ValueError) as exc:
         print(f"Stage C execution stopped: {exc}",file=sys.stderr);return 2
     print(json.dumps(result,indent=2));return 0

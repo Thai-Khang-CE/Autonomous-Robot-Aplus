@@ -3,8 +3,9 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import re
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from robot_aplus_rl.navigation_benchmark_plan import BenchmarkPlanError, canonical_bytes, digest
@@ -45,6 +46,43 @@ def _validate_adopted_state(
     return payload
 
 
+def _validate_archive_event_payload(
+    entry_id: str, payload: dict[str, Any], finish_payload: dict[str, Any]
+) -> None:
+    required = {
+        "archive_path", "archive_sha256", "archive_bytes", "archive_member_sha256",
+        "source_evidence_sha256", "all_member_hashes_verified",
+    }
+    if not isinstance(payload, dict) or not required.issubset(payload):
+        raise LedgerError(f"archived evidence receipt is incomplete: {entry_id}")
+    archive_path = payload.get("archive_path")
+    member_hashes = payload.get("archive_member_sha256")
+    evidence_hashes = finish_payload.get("evidence_sha256")
+    archive_size = payload.get("archive_bytes")
+    if (not isinstance(archive_path, str)
+            or PurePosixPath(archive_path).is_absolute()
+            or ".." in PurePosixPath(archive_path).parts
+            or "\\" in archive_path
+            or not archive_path.endswith(".tar.xz")
+            or not isinstance(archive_size, int) or isinstance(archive_size, bool) or archive_size <= 0
+            or not isinstance(member_hashes, dict) or not member_hashes
+            or not isinstance(evidence_hashes, dict)
+            or payload.get("source_evidence_sha256") != evidence_hashes
+            or payload.get("all_member_hashes_verified") is not True):
+        raise LedgerError(f"archived evidence receipt has invalid paths or values: {entry_id}")
+    if (not isinstance(payload.get("archive_sha256"), str)
+            or re.fullmatch(r"[0-9a-f]{64}", payload["archive_sha256"]) is None):
+        raise LedgerError(f"archived evidence receipt has an invalid archive hash: {entry_id}")
+    for name, value in member_hashes.items():
+        member = PurePosixPath(name) if isinstance(name, str) else PurePosixPath("..")
+        if (not member.parts or member.is_absolute() or ".." in member.parts
+                or member.as_posix() != name or "\\" in name
+                or not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None):
+            raise LedgerError(f"archived evidence receipt has an invalid member: {entry_id}")
+    if any(member_hashes.get(name) != value for name, value in evidence_hashes.items()):
+        raise LedgerError(f"archive does not contain all ledger evidence: {entry_id}")
+
+
 def read_attempt_ledger(path: Path, plan_sha256: str) -> dict[str, Any]:
     events = []
     states = {}
@@ -66,11 +104,11 @@ def read_attempt_ledger(path: Path, plan_sha256: str) -> dict[str, Any]:
             entry = row.get("entry_id")
             event = row.get("event")
             if not isinstance(entry, str) or event not in {
-                "attempt_started", "attempt_finished", "evidence_adopted"
+                "attempt_started", "attempt_finished", "evidence_adopted", "evidence_archived"
             }:
                 raise LedgerError(f"invalid ledger event at line {number}")
             state = states.setdefault(entry, {
-                "started": False, "finished": False, "adopted": False,
+                "started": False, "finished": False, "adopted": False, "archived": False,
             })
             if event == "evidence_adopted":
                 if state["started"] or state["finished"] or state["adopted"]:
@@ -82,11 +120,19 @@ def read_attempt_ledger(path: Path, plan_sha256: str) -> dict[str, Any]:
                     raise LedgerError(f"duplicate or prohibited start for {entry}")
                 state["started"] = True
                 state["start"] = row
-            else:
+            elif event == "attempt_finished":
                 if not state["started"] or state["finished"] or state["adopted"]:
                     raise LedgerError(f"invalid finish order for {entry}")
                 state["finished"] = True
                 state["finish"] = row
+            else:
+                finish_payload = state.get("finish", {}).get("payload", {})
+                if (not state["started"] or not state["finished"] or state["adopted"]
+                        or state["archived"] or finish_payload.get("result_status") != "PASS"):
+                    raise LedgerError(f"archive receipt must follow one successful finish: {entry}")
+                _validate_archive_event_payload(entry, row.get("payload", {}), finish_payload)
+                state["archived"] = True
+                state["archive"] = row
             events.append(row)
             previous = recorded
     return {"events": events, "states": states, "last_hash": previous}
@@ -99,7 +145,7 @@ def append_attempt_event(
     event: str,
     payload: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    if event not in {"attempt_started", "attempt_finished", "evidence_adopted"}:
+    if event not in {"attempt_started", "attempt_finished", "evidence_adopted", "evidence_archived"}:
         raise LedgerError(f"unsupported event {event}")
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     path.touch(mode=0o600, exist_ok=True)
@@ -108,7 +154,7 @@ def append_attempt_event(
         fcntl.flock(fd, fcntl.LOCK_EX)
         state = read_attempt_ledger(path, plan_sha256)
         entry_state = state["states"].get(entry_id, {
-            "started": False, "finished": False, "adopted": False,
+            "started": False, "finished": False, "adopted": False, "archived": False,
         })
         if event == "evidence_adopted":
             if (entry_state["started"] or entry_state["finished"] or entry_state["adopted"]
@@ -117,8 +163,16 @@ def append_attempt_event(
         elif event == "attempt_started":
             if entry_state["started"] or entry_state["finished"] or entry_state["adopted"]:
                 raise LedgerError(f"automatic retry or adopted-entry execution is prohibited: {entry_id}")
-        elif (not entry_state["started"] or entry_state["finished"] or entry_state["adopted"]):
-            raise LedgerError(f"finish must follow exactly one start: {entry_id}")
+        elif event == "attempt_finished":
+            if not entry_state["started"] or entry_state["finished"] or entry_state["adopted"]:
+                raise LedgerError(f"finish must follow exactly one start: {entry_id}")
+        else:
+            finish_payload = entry_state.get("finish", {}).get("payload", {})
+            if (not entry_state["started"] or not entry_state["finished"]
+                    or entry_state["adopted"] or entry_state["archived"]
+                    or finish_payload.get("result_status") != "PASS"):
+                raise LedgerError(f"archive receipt must follow one successful finish: {entry_id}")
+            _validate_archive_event_payload(entry_id, payload or {}, finish_payload)
         body = {
             "sequence": len(state["events"]) + 1,
             "event": event,
